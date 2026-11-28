@@ -56,7 +56,9 @@ function deco34(){
     p.insertAdjacentHTML('beforeend',` <small>${esc(s.a)} + ${esc(s.b)}</small>`);
   });
 }
-new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))requestAnimationFrame(()=>{try{deco34()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
+/* uma passada por quadro, por mais lotes de mutação que cheguem */
+let DECO34Q=0;
+new MutationObserver(m=>{if(DECO34Q||!m.some(x=>x.addedNodes.length))return;DECO34Q=requestAnimationFrame(()=>{DECO34Q=0;try{deco34()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
 
 /* compatibilidade: rituais personalizados antigos marcados como "Apofenia" */
 setTimeout(()=>{try{RITUALS.forEach(r=>{if(r.element==='Apofenia')r.element='Pofenia'});(window.data?.customRituals||[]).forEach(r=>{if(r.element==='Apofenia')r.element='Pofenia'})}catch(e){}},800);

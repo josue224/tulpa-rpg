@@ -90,7 +90,7 @@
     var el=document.getElementById(id);
     if(!el)return;
     var clean=String(label||'').trim();
-    el.hidden=!clean;
+    if(el.hidden!==!clean)el.hidden=!clean;
     if(clean&&el.textContent!==clean)el.textContent=clean;
   }
 
@@ -124,7 +124,7 @@
   function update(){
     if(!head)return;
     var on=document.body.classList.contains('sheet-view');
-    head.hidden=!on;
+    if(head.hidden!==!on)head.hidden=!on;
     if(!on)return;
 
     var nm=document.getElementById('charName');
@@ -178,9 +178,11 @@
         if(fill.style.width!==w)fill.style.width=w;
         var cs=getComputedStyle(bar);
         var bg=(cs.backgroundImage&&cs.backgroundImage!=='none')?cs.backgroundImage:cs.backgroundColor;
-        if(fill.style.background!==bg)fill.style.background=bg;
-        var pct=parseFloat(w);
-        m.dataset.low=(isFinite(pct)&&pct<=25)?'1':'0';
+        /* compara com o último valor aplicado: o navegador reescreve o atalho
+           `background`, e comparar com style.background regravava a cada quadro */
+        if(fill.__bg!==bg){fill.__bg=bg;fill.style.background=bg}
+        var pct=parseFloat(w),low=(isFinite(pct)&&pct<=25)?'1':'0';
+        if(m.dataset.low!==low)m.dataset.low=low;
       }
     });
   }
@@ -207,10 +209,17 @@
     if(document.documentElement.style.getPropertyValue('--sh-h')!==h+'px')document.documentElement.style.setProperty('--sh-h',h+'px');
   }
 
+  /* só reposiciona a faixa de abas quando a aba ativa ou a largura mudam
+     (ler offsetLeft a cada atualização forçava o navegador a refazer o layout) */
+  var lastTab='';
   function keepActiveTabVisible(){
     var a=document.querySelector('.side .navbtn.active');
     var side=document.querySelector('.side');
     if(!a||!side||!document.body.classList.contains('sheet-view'))return;
+    var key=(a.dataset.tab||'')+'|'+window.innerWidth+'|'+document.body.classList.contains('rail-open');
+    if(key===lastTab)return;
+    if(!side.clientWidth)return;
+    lastTab=key;
     var l=a.offsetLeft-side.offsetLeft,vw=side.clientWidth;
     if(l<side.scrollLeft||l+a.offsetWidth>side.scrollLeft+vw){
       side.scrollLeft=Math.max(0,l-vw/2+a.offsetWidth/2);
@@ -218,7 +227,18 @@
   }
 
   function tick(){
-    try{build();update();measure();tagTopbar();measureHead();keepActiveTabVisible()}
+    try{
+      build();
+      /* fora da ficha só falta esconder o cabeçalho: nada a espelhar nem medir */
+      if(!document.body.classList.contains('sheet-view')){
+        if(head&&!head.hidden){head.hidden=true;measureHead()}
+        lastTab='';
+        return;
+      }
+      /* com o Manual, a Bancada ou as Alterações por cima, a ficha não aparece */
+      if(document.body.classList.contains('doc-open'))return;
+      update();measure();tagTopbar();measureHead();keepActiveTabVisible();
+    }
     catch(e){console.warn('[fi60]',e)}
   }
 
@@ -229,15 +249,20 @@
       if(q)return;q=true;
       requestAnimationFrame(function(){q=false;tick()});
     };
+    /* observa só a ficha (.shell) e as classes do body: antes observava a página
+       inteira e rodava também a cada quadro do mapa, do Quadro e do Manual */
     try{
-      new MutationObserver(go).observe(document.body,{
+      var mo=new MutationObserver(go),sh=document.querySelector('.shell');
+      if(sh)mo.observe(sh,{
         subtree:true,childList:true,characterData:true,attributes:true,
         attributeFilter:['class','style','hidden']
       });
+      new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class','style','data-aesthetic']});
     }catch(e){}
     document.addEventListener('input',go,true);
     window.addEventListener('resize',go);
-    setInterval(go,1200);
+    setInterval(function(){if(!document.hidden)go()},1200);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);

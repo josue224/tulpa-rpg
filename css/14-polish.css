@@ -310,7 +310,9 @@ html body:not([data-ae-sh="bevel"]):not([data-ae-sh="hard"]) :is(#mesaBar,#mesaM
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
     scroll-behavior:auto!important;
-    transition-duration:.01ms!important;
+    /* zero, e não .01ms: ver a nota no css/07 */
+    transition-duration:0s!important;
+    transition-delay:0s!important;
     animation-duration:.01ms!important;
   }
 }

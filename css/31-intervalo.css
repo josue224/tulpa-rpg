@@ -1,0 +1,132 @@
+/* ==========================================================================
+   TULPA RPG — Bloco 1 · Onda 1 · Modo Intervalo (js/60za)
+   A tela do Intervalo cobre só a área tática da Mesa; o aviso fixo mora no menu
+   lateral (PC) ou numa faixa acima da barra inferior (celular).
+   Sem cor, fonte nem raio fixos: só variáveis da estética. Escala 4/8 px.
+   ========================================================================== */
+
+/* ---------- tela do Intervalo (substitui o modal de página inteira do css/07) ---------- */
+body #mesaPause{
+  position:relative;inset:auto;z-index:20;display:none;min-width:0;
+  padding:var(--sp-4);overflow:auto;
+  background:linear-gradient(var(--panel,#11151d),var(--panel,#11151d)),var(--bg,#090b10);color:var(--text,#edf2f7);
+  border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--surface-r,12px);
+  font-family:var(--f-ui,inherit);
+}
+body #mesaPause.show{display:grid;place-items:center;align-content:safe center}
+body.iv-min #mesaPause.show{display:none}
+@media (min-width:861px){
+  body.mesa-view #mesaCenter>#mesaPause{grid-column:1 / 3;grid-row:1 / span 3;align-self:stretch;min-height:0}
+}
+body #mesaPause .pause-card{
+  width:min(100%,440px);gap:var(--sp-2);text-align:center;color:var(--text,#edf2f7);margin:auto;
+}
+body #mesaPause .pause-ico{
+  width:56px;height:56px;flex:none;
+  border:1px solid var(--border-strong,var(--line,#2a3442));
+  background:color-mix(in srgb,var(--accent,#b7d7d5) 14%,transparent);
+}
+body #mesaPause .iv-ico{width:20px;height:20px}
+body #mesaPause .pause-ico .iv-ico{width:28px;height:28px}
+body #mesaPause .pause-card h2{
+  margin:0;font-family:var(--f-display,inherit);font-size:clamp(28px,5vw,44px);line-height:var(--lh-tight,1.22);color:var(--text,#edf2f7);
+}
+body #mesaPause .pause-card>p{margin:0;max-width:44ch;color:var(--text,#edf2f7);font-size:var(--fs-md,14.5px);line-height:var(--lh-body,1.5)}
+body #mesaPause .pause-time{font-size:var(--fs-xl,22px);color:var(--text,#edf2f7)}
+body #mesaPause .pause-vol{
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-3);
+  width:100%;color:var(--text,#edf2f7);font-size:var(--fs-xs,12px);
+}
+body #mesaPause .pause-vol label{display:flex;flex-direction:column;gap:var(--sp-1);flex:1 1 160px;max-width:240px;margin:0;color:inherit;text-transform:none;letter-spacing:0}
+body #mesaPause .pause-vol input{width:100%;min-height:32px;accent-color:var(--accent,#b7d7d5)}
+body #mesaPause .iv-mute{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--touch,44px)}
+body #mesaPause .pause-act{flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-1)}
+body #mesaPause .pause-act .btn{min-height:var(--touch,44px);white-space:normal}
+body #mesaPause .pause-act [hidden]{display:none!important}
+body #mesaPause .pause-act:not(:has(.btn:not([hidden]))){display:none}
+body #mesaPause .mg-pausebox{width:min(100%,380px)}
+/* placar da pausa legível em qualquer estética (era um cartão escuro fixo) */
+html body #mesaPause .mg-board{
+  background:var(--surf-1,var(--panel,#11151d));color:var(--text,#edf2f7);
+  border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--shell-r,10px);
+}
+html body #mesaPause .mg-board :is(h3,p,li,span,b,small,.sub){color:var(--text,#edf2f7)}
+
+/* ---------- jogadores: o que é tático fica visível, esmaecido e sem clique ---------- */
+body.iv-lock.mesa-view #tableCharacters{opacity:.55}
+body.iv-lock #mesaDock :is([data-pane="combate"],[data-pane="rolagens"])::before{
+  content:"Pausado durante o Intervalo. O Chat, os Documentos e as Notas continuam liberados.";
+  display:block;margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);
+  border:1px dashed var(--border-strong,var(--line,#2a3442));border-radius:var(--shell-r,10px);
+  font:600 var(--fs-xs,12px)/var(--lh-body,1.5) var(--f-ui,inherit);color:var(--text,#edf2f7);
+}
+body.iv-lock #mesaDock :is([data-pane="combate"],[data-pane="rolagens"])>*{opacity:.55}
+body.iv-lock.mesa-view #cbHud{display:none!important}
+
+/* ---------- aviso fixo do Intervalo ---------- */
+#ivDock{display:none}
+body.iv-on #ivDock{display:flex}
+/* com a tela do Intervalo aberta na Mesa o aviso seria repetido */
+body.iv-on.mesa-view:not(.doc-open):not(.iv-min) #ivDock{display:none}
+#ivDock .iv-b{
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-width:0;
+  min-height:var(--touch,44px);padding:var(--sp-1) var(--sp-2);margin:0;cursor:pointer;
+  border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--shell-r,10px);
+  background:var(--surf-active,transparent);color:var(--text,#edf2f7);
+  font:600 var(--fs-xs,12px)/var(--lh-tight,1.22) var(--f-ui,inherit);
+}
+#ivDock .iv-b[hidden]{display:none!important}
+#ivDock .iv-b:hover{background:var(--surf-hover,transparent);border-color:var(--accent,#b7d7d5)}
+#ivDock .iv-b:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:2px}
+#ivDock .iv-b[aria-pressed="true"]{background:color-mix(in srgb,var(--accent,#b7d7d5) 32%,var(--panel,#11151d))}
+#ivDock .iv-ico{width:18px;height:18px;flex:none}
+.iv-ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iv-t{font-variant-numeric:tabular-nums}
+
+@media (min-width:861px){
+  #appRail60 #ivDock{
+    flex-direction:column;gap:var(--sp-1);flex:none;margin:0;padding:var(--sp-2) 0;
+    border-top:1px solid var(--border-strong,var(--line,#2a3442));
+    border-bottom:1px solid var(--border-strong,var(--line,#2a3442));
+  }
+  #appRail60:not(.open) #ivDock .iv-lbl{display:none}
+  #appRail60:not(.open) #ivDock .iv-b{width:100%;padding:var(--sp-1) 0}
+  #appRail60:not(.open) #ivDock .iv-go{flex-direction:column;gap:var(--sp-1);font-size:var(--fs-2xs,11px)}
+  #appRail60.open #ivDock .iv-b{justify-content:flex-start;padding:0 var(--sp-3)}
+  #appRail60.open #ivDock .iv-go .iv-t{margin-left:auto}
+}
+/* telas baixas: o "Retomar" fica na tela do Intervalo e na barra da Mesa */
+@media (min-width:861px) and (max-height:760px){
+  #appRail60 #ivDock .iv-resume{display:none}
+  body.iv-on #appRail60 .rl-item{min-height:36px}
+  body.iv-on #appRail60 .rl-cap{display:none!important}
+}
+@media (max-width:860px){
+  body.iv-on{--iv-h:56px}
+  body.iv-on.mesa-view:not(.doc-open):not(.iv-min){--iv-h:0px}
+  body>#ivDock{
+    position:fixed;z-index:124;left:0;right:0;
+    bottom:calc(var(--bar-h,62px) + env(safe-area-inset-bottom,0px));
+    height:var(--iv-h,56px);align-items:center;gap:var(--sp-2);padding:var(--sp-1) var(--sp-2);
+    background:var(--panel,#11151d);border-top:1px solid var(--border-strong,var(--line,#2a3442));
+  }
+  body:not(.has-shell)>#ivDock{display:none!important}
+  body>#ivDock .iv-b{flex:1 1 0}
+  body>#ivDock .iv-resume{flex:0 1 auto}
+  /* a faixa não cobre o fim de nenhuma tela */
+  body.has-shell.iv-on{padding-bottom:calc(var(--bar-h,62px) + var(--iv-h,0px) + env(safe-area-inset-bottom,0px))}
+  body.has-shell.iv-on :is(.man31,.sys29,.bn60r){bottom:calc(var(--bar-h,62px) + var(--iv-h,0px) + env(safe-area-inset-bottom,0px))}
+  html body.has-shell.iv-on .toast{bottom:calc(var(--bar-h,62px) + var(--iv-h,0px) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
+
+  /* o Perseus sobe para não cobrir a faixa */
+  html body.iv-on:is(:not(.mesa-view),.doc-open,.iv-min) #t3Cat{bottom:calc(var(--bar-h,62px) + var(--iv-h,0px) + env(safe-area-inset-bottom,0px) + var(--sp-2))}
+  html body.iv-on:is(:not(.mesa-view),.doc-open,.iv-min) #t3CatBubble{bottom:calc(var(--bar-h,62px) + var(--iv-h,0px) + env(safe-area-inset-bottom,0px) + 72px)}
+
+  /* no celular a tela do Intervalo toma o lugar do mapa; chat e jogadores ficam abaixo */
+  body.mesa-view #mesaCenter>#mesaPause{order:-1;width:100%}
+  body.iv-on.mesa-view:not(.iv-min) #mesaCenter>:is(#mesaM,#cbBar,#mapStage,#cbHud){display:none!important}
+}
+
+#mgRoot #ivMgMute{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-height:var(--touch,44px);min-width:var(--touch,44px)}
+#mgRoot #ivMgMute .iv-ico{width:20px;height:20px}
+#mgRoot #ivMgMute .iv-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

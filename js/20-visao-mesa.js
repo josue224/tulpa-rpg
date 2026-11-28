@@ -786,10 +786,29 @@ async function ytInfo6(vid){
   }catch(e){}
   return{ok:true,title:''}; /* não deu para conferir: deixa adicionar */
 }
+/* ===== PONTO ÚNICO do volume e do mudo da música NESTE APARELHO =====
+   Toda fonte de áudio da mesa (YouTube, <audio>, música de espera e ambientes) lê
+   musicVol6() (0 a 100, já considerando o mudo) e é atualizada por applyVol6().
+   Trocar a fonte do áudio não muda estas funções: é só usá-las.
+   O mudo (prefs.musicMuted) fica no aparelho e não mexe na música dos outros.
+   Fora deste arquivo: T3.musicOut.{vol,muted,mute,set} e o evento 'tulpa:musicvol'. */
+function musicVol6(){return prefs.musicMuted?0:Math.max(0,Math.min(100,Number(prefs.musicVol)||0))}
+function musicMuted6(){return musicVol6()<=0}
+function muteMusic6(on){
+  on=on===undefined?!musicMuted6():!!on;
+  prefs.musicMuted=on;
+  if(!on&&!(Number(prefs.musicVol)>0))prefs.musicVol=60;
+  savePrefs();applyVol6();renderVol6();
+  /* o toque no botão também serve para liberar o som que o navegador tinha bloqueado */
+  if(!on&&YT6.blocked){try{unlockMusic6()}catch(e){}}
+  window.dispatchEvent(new CustomEvent('tulpa:musicvol'));
+  return on;
+}
 function applyVol6(){
-  try{if(YT6.audio){YT6.audio.volume=Math.max(0,Math.min(1,(prefs.musicVol||0)/100));YT6.audio.muted=(prefs.musicVol||0)<=0}T3.ambient?.vol()}catch(e){}
+  const v=musicVol6();
+  try{if(YT6.audio){YT6.audio.volume=v/100;YT6.audio.muted=v<=0}T3.ambient?.vol()}catch(e){}
   const p=YT6.player;if(!p||typeof p.setVolume!=='function')return;
-  try{p.setVolume(prefs.musicVol);if(prefs.musicVol<=0)p.mute();else if(!YT6.muted&&p.isMuted&&p.isMuted())p.unMute()}catch(e){}
+  try{p.setVolume(v);if(v<=0)p.mute();else if(!YT6.muted&&p.isMuted&&p.isMuted())p.unMute()}catch(e){}
 }
 /* primeiro toque na tela: liga o som da música (o navegador só deixa tocar com som depois de um toque) */
 function unlockMusic6(){
@@ -886,7 +905,7 @@ function audPlay6(m){
   if(!a){a=YT6.audio=new Audio();a.preload='auto';
     a.addEventListener('error',()=>{const mm=wantMusic6();if(mm&&mm.url&&a.dataset.src===mm.url){YT6.err={vid:mm.url,msg:'O link de áudio não pôde ser tocado (formato, bloqueio do servidor ou link vencido).'};renderVol6();if(isGM6())toast('🎵 '+YT6.err.msg)}})}
   const url=m.url;if(a.dataset.src!==url){a.src=url;a.dataset.src=url}
-  YT6.err=null;YT6.warned='';a.loop=m.loop!==false;a.volume=Math.max(0,Math.min(1,(prefs.musicVol||0)/100));a.muted=(prefs.musicVol||0)<=0;
+  YT6.err=null;YT6.warned='';a.loop=m.loop!==false;a.volume=musicVol6()/100;a.muted=musicVol6()<=0;
   const el=Math.max(0,(Number(m.pos)||0)+(Date.now()-(m.ts||Date.now()))/1000);
   const seek=()=>{try{if(isFinite(a.duration)&&a.duration>0&&el>1)a.currentTime=a.loop?el%a.duration:Math.min(el,a.duration-.1)}catch(e){}};
   if(a.readyState>=1)seek();else a.addEventListener('loadedmetadata',seek,{once:true});
@@ -933,7 +952,7 @@ function startWait6(){
   if(YT6.synth)return;const c=actx();if(!c)return;
   const scale=[523.25,587.33,659.25,783.99,880,1046.5],bass=[130.81,174.61,146.83,196];let i=0;
   const tick=()=>{
-    const v=(prefs.musicVol||0)/100;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
+    const v=musicVol6()/100;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
     if(i%8===0)o5('sine',bass[bar],t,2.4,{gain:.05*v,attack:.05,wet:.7});
     const n=scale[(i*3+bar*2+(i%3===0?2:0))%scale.length];
     if(i%2===0||Math.random()<.35){o5('triangle',n,t,.9,{gain:.035*v,wet:.8});o5('sine',n*2,t,.6,{gain:.012*v,wet:.8})}
@@ -942,7 +961,8 @@ function startWait6(){
   YT6.synth=setInterval(tick,330);tick();
 }
 function stopWait6(){if(YT6.synth){clearInterval(YT6.synth);YT6.synth=null}}
-function setVol6(v){prefs.musicVol=Math.max(0,Math.min(100,Number(v)||0));savePrefs();applyVol6()}
+function setVol6(v){prefs.musicVol=Math.max(0,Math.min(100,Number(v)||0));prefs.musicMuted=false;savePrefs();applyVol6();window.dispatchEvent(new CustomEvent('tulpa:musicvol'))}
+T3.musicOut={vol:musicVol6,muted:musicMuted6,mute:muteMusic6,set:setVol6};
 function renderVol6(){
   const b=$('mbMusic');if(!b)return;const m=wantMusic6(),on=!!(m&&m.playing);
   const label=on?(m.synth?'Música de espera':(m.title||'Música da mesa')):'Sem música';
@@ -951,17 +971,17 @@ function renderVol6(){
     $('mbAmbLocal').onclick=toggleLocalAmb6;
     $('mbAmb').onchange=e=>{const v=e.target.value;if(v==='__stop'){if(M6.state.music?.amb)stopMusic6()}else if(v)playAmbient6(v);e.target.value=''};
     $('mbVol').oninput=e=>{setVol6(e.target.value);renderVol6()};
-    $('mbMute').onclick=()=>{if(prefs.musicVol>0){M6.volBack=prefs.musicVol;setVol6(0)}else setVol6(M6.volBack||60);renderVol6()};
+    $('mbMute').onclick=()=>muteMusic6();
     $('mbUnlock').onclick=()=>unlockMusic6();
   }
-  $('mbVol').value=prefs.musicVol;$('mbMute').textContent=prefs.musicVol>0?'🔊':'🔇';$('mbMute').title=prefs.musicVol>0?'Silenciar a música (só para você)':'Ligar a música';
+  const mudo=musicMuted6();$('mbVol').value=musicVol6();$('mbMute').textContent=mudo?'🔇':'🔊';$('mbMute').title=mudo?'Desmutar a música (só neste aparelho)':'Mutar a música (só neste aparelho)';$('mbMute').setAttribute('aria-label',$('mbMute').title);$('mbMute').setAttribute('aria-pressed',String(mudo));
   const bad=!!(on&&!m.synth&&YT6.err&&YT6.err.vid===(m.vid||m.url));
   $('mbNow').textContent=(bad?'⚠ ':on?'♪ ':'')+label+(bad?' · não toca neste navegador':'');$('mbNow').classList.toggle('on',on&&!bad);$('mbNow').title=bad?YT6.err.msg:'';
   $('mbUnlock').classList.toggle('hide',!(on&&YT6.blocked));
   const yt=$('mbYt');if(yt){const sh=!!(bad&&m.vid);yt.classList.toggle('hide',!sh);if(sh)yt.href='https://www.youtube.com/watch?v='+encodeURIComponent(m.vid)}
   const al=$('mbAmbLocal');if(al){al.classList.toggle('hide',!(bad||YT6.lamb));al.textContent=YT6.lamb?'Parar Ambiente':'Ativar Ambiente';al.setAttribute('aria-pressed',String(!!YT6.lamb))}
   const sa=$('mbAmb');if(sa)sa.classList.toggle('hide',!isGM6());
-  const pv=$('pauseVol');if(pv)pv.value=prefs.musicVol;
+  const pv=$('pauseVol');if(pv)pv.value=musicVol6();
 }
 /* comandos do Mestre */
 function curPos6(){try{if(YT6.audio&&!YT6.audio.paused&&wantMusic6()?.url)return YT6.audio.currentTime;return YT6.player&&YT6.player.getCurrentTime?YT6.player.getCurrentTime():0}catch(e){return 0}}
@@ -1013,28 +1033,9 @@ function togglePause6(on){
   setState6({pause:on?{on:true,since:Date.now()}:{on:false,since:0}});return on;
 }
 T3.pause=togglePause6;
-function renderPause6(){
-  const p=M6.state.pause||{},isM=isGM6();
-  let o=$('mesaPause');
-  if(!p.on||!camp3()){if(o){o.classList.remove('show','mini');clearInterval(M6.pauseTick)}M6.pauseShown=false;return}
-  if(!o){
-    o=document.createElement('div');o.id='mesaPause';
-    o.innerHTML=`<div class="pause-card" role="dialog" aria-label="Intervalo"><div class="pause-ico" aria-hidden="true">⏸</div><h2>Intervalo</h2><p id="pauseMsg"></p><div class="pause-time" id="pauseTime">00:00</div><label class="pause-vol"><span>🔊 Volume da música de espera</span><input type="range" id="pauseVol" min="0" max="100" step="1"></label><div class="inline pause-act"><button type="button" class="btn primary" id="pauseResume">▶ Retomar a sessão</button><button type="button" class="btn small" id="pauseMin">Minimizar</button></div></div><button type="button" class="pause-pill" id="pausePill">⏸ Intervalo · toque para abrir</button>`;
-    document.body.append(o);
-    $('pauseVol').oninput=e=>{setVol6(e.target.value);renderVol6()};
-    $('pauseResume').onclick=()=>togglePause6(false);
-    $('pauseMin').onclick=()=>{if(isGM6())o.classList.add('mini')};$('pausePill').onclick=()=>o.classList.remove('mini');
-  }
-  $('pauseMsg').textContent=isM?'A mesa está em pausa para todos. A música de espera está tocando.':'O Mestre pausou a sessão. Pegue uma água: a mesa volta já.';
-  $('pauseResume').style.display=isM?'':'none';$('pauseVol').value=prefs.musicVol;
-  /* jogadores não minimizam nem fecham o intervalo: só o Mestre encerra */
-  $('pauseMin').hidden=!isM;$('pauseMin').style.display=isM?'':'none';o.classList.toggle('locked',!isM);if(!isM)o.classList.remove('mini');
-  if(!M6.pauseShown){M6.pauseShown=true;o.classList.remove('mini');fx5('round')}
-  o.classList.add('show');
-  clearInterval(M6.pauseTick);
-  const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-(p.since||Date.now()))/1000));const e=$('pauseTime');if(e)e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-  tick();M6.pauseTick=setInterval(tick,1000);
-}
+/* a tela do Intervalo (só a Mesa fica travada) e o botão rápido de mudo ficam no
+   js/60za-intervalo.js, que substitui esta função ao carregar */
+function renderPause6(){}
 
 /* ---------- Perseus: bloco de notas e comandos do Mestre ---------- */
 const RX_ADD6=/^\s*(?:perseus[,:!]?\s*)?(?:por favor[,]?\s*)?(?:adiciona|adicione|adicionar|anota|anote|anotar|salva|salve|salvar|guarda|guarde|guardar|coloca|coloque|colocar|bota|bote|botar|escreve|escreva|escrever|registra|registre|registrar|poe|põe|ponha)\b(.*?)\b(?:n[oa]s?|a[os]?|em|pr[oa]|para [oa])\s+(?:meu\s+|minha\s+|minhas\s+|meus\s+)?(?:b\.?n\.?|bloco de notas|bloco|notas|anota[cç][oõ]es)(?![\wÀ-ÿ])\s*(?:que\b|[:\-–—,])?\s*(.*)$/i;
@@ -1109,7 +1110,7 @@ T3.mesaCommand=mesaCommand6;
  ['mesa-layout','Lugares na Visão de Mesa',['lugar','lugares','caixa m','caixa p','mestre no topo','ordem de chegada','narrador','falando como'],'Na <b>Visão de Mesa</b>, o Mestre fica na caixa do topo e os jogadores ocupam os lados na ordem em que chegaram, sempre equilibrados (com seis, três de cada lado). Embaixo de cada foto ficam Vital, Essência, Lucidez, a DF e os estados. O botão <b>⋯</b> abre os controles. O Mestre escolhe com um clique se está <b>narrando</b> (a máscara) ou falando como um NPC ou chefe.'],
  ['mesa-mapa','Mapa tático e tokens',['mapa','token','tokens','grade','nevoa','névoa','regua','régua','camera','câmera','zoom','mover token'],'O centro da mesa é o <b>mapa</b>. O Mestre envia mapas em 🗺 <b>Mapas</b>, ajusta a grade e coloca os tokens. Cada jogador move só o <b>próprio token</b>; a câmera e o zoom são do Mestre e todo mundo acompanha. A <b>régua</b> mede em metros e a <b>névoa</b> esconde o que ainda não foi revelado.'],
  ['mesa-call','Chamada de voz',['call','chamada','voz','microfone','mutar','mudo','sussurro','falar em particular','discord'],'O Mestre clica em <b>📞 Iniciar call</b> e todos na Visão de Mesa entram na hora. Quem fala fica com o <b>contorno verde</b> na foto. Use 🎙 para mutar. No <b>🤫 Sussurro</b>, o Mestre marca um ou mais jogadores e só eles se ouvem até ele voltar ao áudio geral.'],
- ['mesa-musica','Música e intervalo',['musica','música','youtube','playlist','trilha','intervalo','pausa','volume da musica'],'Na aba <b>🎵 Música</b> o Mestre cola links do YouTube e diz o <b>momento</b> de cada música. Tocou, toca para todos; o volume é de cada um, no topo da mesa. O botão <b>⏸ Intervalo</b> pausa a sessão e põe a música de espera. O Mestre também pode me pedir: “toca a música para revelação da sala”.'],
+ ['mesa-musica','Música e intervalo',['musica','música','youtube','playlist','trilha','intervalo','pausa','volume da musica'],'Na aba <b>🎵 Música</b> o Mestre cola links do YouTube e diz o <b>momento</b> de cada música. Tocou, toca para todos; o volume é de cada um, no topo da mesa. O botão <b>⏸ Intervalo</b> pausa só a Visão de Mesa (ficha, Manual, Bancada e o resto continuam liberados) e põe a música de espera, com um botão de mudo que vale só no seu aparelho. O Mestre também pode me pedir: “toca a música para revelação da sala”.'],
  ['mesa-docs','Imagens e documentos',['imagem','pop-up','popup','pista','pistas','documento','documentos','carta','enviar imagem'],'O Mestre usa <b>🖼 Enviar imagem</b> e escolhe: <b>todos</b> (fica na aba 📂 Documentos da mesa, e só ele apaga) ou <b>jogadores marcados</b> (aparece só para eles e fica na ficha, em Documentos / Pistas).'],
  ['bn','Bloco de notas (BN)',['bn','bloco de notas','anotar','anotacao','anotação','notas','minhas notas'],'Me diga <b>“adiciona no BN: a senha da porta é 1904”</b> e eu guardo. Depois pergunte <b>“o que tem no meu BN?”</b> ou <b>“busca no BN sobre a porta”</b>. Cada jogador tem o seu, guardado na própria ficha, e o Mestre tem o dele. As notas também ficam na aba 📝 Notas.'],
  ['rolar-atributo','Rolar atributo puro ou trocar o atributo',['atributo puro','rolar atributo','trocar atributo','outro atributo','rolar forca','teste de atributo'],'Na ficha, cada atributo tem um botão <b>🎲</b> para rolar o atributo puro (sem perícia, vale o maior dado). Em cada perícia há um seletor para escolher <b>com qual atributo</b> rolar aquele teste; o padrão já vem marcado. Na Visão de Mesa, o botão <b>🎲 Rolar</b> oferece as duas coisas.'],

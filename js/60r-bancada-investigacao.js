@@ -413,9 +413,9 @@
             '<button type="button" data-view="docs" aria-pressed="true">Documentos</button>'+
             '<button type="button" data-view="quadro" aria-pressed="false">Quadro de Pesquisa</button>'+
           '</div>'+
-          '<div class="bn-scope" role="group" aria-label="Onde guardar">'+
-            '<button type="button" data-scope="shared" aria-pressed="true">Bancada da Campanha</button>'+
-            '<button type="button" data-scope="personal" aria-pressed="false">Caderno Pessoal</button>'+
+          '<div class="bn-scope" role="group" aria-label="Bancada geral ou caderno pessoal">'+
+            '<button type="button" data-scope="shared" aria-pressed="true"><span>Bancada da Campanha</span><small>Geral · todos veem</small></button>'+
+            '<button type="button" data-scope="personal" aria-pressed="false"><span>Caderno Pessoal</span><small>Pessoal · só você</small></button>'+
           '</div>'+
           '<div class="bn-tools">'+
             '<button type="button" class="btn small primary" data-act="new">'+ic(ICO.plus)+'<span>Novo documento</span></button>'+
@@ -1031,21 +1031,23 @@
     loadShared(true);
     if(gm())scanReqs();
   }
-  /* mudança no registro (tempo real) */
+  /* mudança no registro (tempo real): avisos em rajada viram uma releitura só */
+  var reloadT=null;
+  function reloadSoon(){clearTimeout(reloadT);reloadT=setTimeout(function(){reloadT=null;reload()},150)}
   if(typeof onStoreChange6==='function'){
     var _osc=onStoreChange6;
     onStoreChange6=function(p){
       var out=_osc.apply(this,arguments);
       try{
         var r=p&&p.new&&Object.keys(p.new).length?p.new:null,k=r?(r.key||r.item_key||''):'';
-        if(!r||/(^|~)bancada$/.test(String(k)))reload();
+        if(!r||/(^|~)bancada$/.test(String(k)))reloadSoon();
       }catch(e){console.warn('[T60r] store',e)}
       return out;
     };
   }
   try{
     M6.hooks.cast.push(function(p){
-      if(p&&p.t==='bancada'&&p.from!==me())reload();
+      if(p&&p.t==='bancada'&&p.from!==me())reloadSoon();
     });
   }catch(e){}
   window.addEventListener('tulpa:sync',function(){if(cid()&&(SH.err||!SH.loaded))reload()});

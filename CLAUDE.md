@@ -14,7 +14,7 @@ Hospedado no **GitHub Pages** (`josue224/tulpa-rpg`, branch `main`), backend **S
 
 ```
 index.html                 markup + <link>/<script> na ordem de execução
-css/01…28-*.css            estilos (a ordem importa: é a cascata original)
+css/01…31-*.css            estilos (a ordem importa: é a cascata original)
 js/01…61-*.js              scripts clássicos (escopo global compartilhado)
 js/09b-catalogo-vertentes.js  18 perícias, vertentes, atributos e números das regras (dados; editáveis pela chave rules)
 supabase/functions/perseus-ai/index.ts   Edge Function da IA do Perseus (Gemini)
@@ -36,10 +36,10 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
    - Antes de criar um nome de topo: `grep -rn "const NOME\b\|let NOME\b\|function NOME\b\|class NOME\b" js/`.
    - Um `const` repetido derruba o arquivo inteiro, com o erro `Identifier already declared`.
 4. **`js/61-init.js` é sempre o ÚLTIMO.** Ele completa o `T3` e dispara `initTheme`, `renderSheetTabs`, `initNav`, `initPerseus` e `render`.
-   - Código novo vai num arquivo novo **antes** do 61 (ex.: `js/60n-xxx.js`; CSS novo: `css/22-…`), com uma `<script>` na posição certa.
+   - Código novo vai num arquivo novo **antes** do 61 (ex.: `js/60zb-xxx.js`; CSS novo: `css/32-…`), com uma `<script>` na posição certa.
 5. Uma função pode chamar algo de um arquivo **posterior** só depois do carregamento (eventos, timers, cliques). Nunca no topo do arquivo.
 6. O padrão de encadeamento continua válido: `const _f=fn; fn=function(){ … _f.apply(this,arguments) … }`.
-7. Arquivos novos de camada (`60b`–`60e`, `60g`–`60q`) usam **IIFE**, sem criar nomes globais.
+7. Arquivos novos de camada (`60b`–`60e`, `60g`–`60za`) usam **IIFE**, sem criar nomes globais.
 8. **Assets base64:** `js/15`, `js/36`, `js/45` e `js/47`. Não edite e não leia inteiros (~770 KB). Mexa neles só para trocar a arte.
 
 ### Carregamento sob demanda do Arcade (`js/60d-arcade-loader.js`)
@@ -52,12 +52,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112734`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112801`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112734'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112801'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -99,6 +99,14 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
    - `aria-label` em botão só com ícone;
    - sem rolagem horizontal em 390 px.
 9. Novo destino na navegação: item no array `ITEMS` e ícone em `IC`, no `js/60b-app-shell.js`.
+10. **Barra lateral:** a partir de 1100 px, aberta ela fica fixa e **empurra** o conteúdo (`body.rail-open` troca `--rail-w`); de 861 a 1099 px é gaveta por cima (`#appRailBg60`). Tudo que se alinha a ela usa `var(--rail-w)`, nunca 64 px fixos. Em layout que aperta com a barra aberta, escreva a regra com `body.rail-open`.
+11. **Ajuda "?":** seção nova importante ganha um texto em `TOPICS` e um ponto em `SPOTS` (`js/60z`). O texto tem de ser verdadeiro (confira quem vê e quem edita) e **sem número de regra fixo**.
+12. **Desempenho:**
+    - dentro de código chamado por `MutationObserver`, **só escreva no DOM quando o valor mudar** (regravar `hidden` já é mutação: foi assim que o site passou a redesenhar a cada quadro);
+    - observe o menor pedaço possível, não o `body` inteiro com atributos;
+    - não leia `offsetWidth`/`getBoundingClientRect`/`getComputedStyle` em observador ou laço sem necessidade;
+    - em `prefers-reduced-motion`, zere a transição com `transition-duration:0s`, **nunca `.01ms` em `*`** (travava o Manual por segundos);
+    - aviso de tempo real que só manda reler o banco pode ser agrupado (`coalesce` no `js/06`); **fila de eventos (`campaign_rolls`) nunca**.
 
 ---
 
@@ -134,9 +142,15 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - Trilhas só liberam depois que o personagem ativa o **Despertar**, não automaticamente no Estágio 3.
 
 ### Trava de turno (`js/39`, `canMove7`)
+- No **Modo Intervalo** o `js/60za` acrescenta um bloqueio para jogadores em `canMove7` e `keyOk10` (só aperta; o Mestre não é afetado).
 - Em combate **só o token da vez se move**. Isso vale **também para o Mestre**: na vez de um jogador, o Mestre fica travado.
 - A única exceção é o botão de emergência do Mestre "🔓 Destravar Posição Manual" (`CB26.unlock`). Ele vem desligado, não gasta metros e é desligado ao fim do combate.
 - Nunca afrouxe essa trava em código novo. Toda movimentação passa por `canMove7`/`T3.canMove`.
+
+### Modo Intervalo e música (`js/20`, `js/60za`)
+- O Intervalo (`state.pause`, só o Mestre grava) trava **só a Visão de Mesa**: mapa, faixa do Mestre, combate, rolagens e cartões ficam `inert` para jogadores. Ficha, Manual, Bancada, Perseus, Arcade, chat, call e a barra da Mesa seguem livres. **Nunca volte a cobrir a página inteira.**
+- O Mestre pode esconder a tela ("Usar a Mesa durante o Intervalo") e encerra pela tela, pelo menu lateral ou pela barra da Mesa.
+- **Ponto único do volume e do mudo deste aparelho:** `musicVol6()` (0–100, já com o mudo), `muteMusic6()`, `applyVol6()` e o evento `tulpa:musicvol` (`js/20`; fora dele `T3.musicOut`). Toda fonte de áudio da mesa, inclusive uma nova, lê `musicVol6()`. O mudo (`prefs.musicMuted`) é local e não grava nada na mesa. Botão de mudo novo: basta o atributo `data-iv-mute`.
 
 ### Furtividade e IA de inimigos (`js/35`)
 - **Inimigos:**
@@ -270,6 +284,14 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Painel de áudio minimizável (`?v=2026112734`)**: o painel "🎧 Áudio de X" (`js/39` + fim do `css/09`) abre como uma pílula pequena (🎧 + mudo + minimizar) no canto inferior direito, acima da barra no celular, sem cobrir o mapa; "▢" expande o volume e "▁" volta à pílula (a escolha fica em `localStorage tulpa_aud_mini`, padrão minimizado).
 
 **Bloco A (visual do Arcade, Ondas 1–7) e Bloco B (regras novas, Ondas 8–13) concluídos. Ciclo de revisão Ondas 1–5 (layout, vertentes em ação, Perseus dinâmico, Manual reconciliado e PDF) concluído. Ciclo Bancada: as 4 ondas (Bancada, Quadro, Guia e Grimório) estão concluídas; falta só a validação manual pós-login.** Testado só no Edge headless com campanha e Supabase falsos.
+
+- **Bloco 1 · Onda 1 · Desempenho, barra lateral, ajuda “?” e Intervalo (`?v=2026112801`)**:
+  - **Desempenho, causas confirmadas no navegador:** (1) o `js/60b` e o `js/60c` se acordavam um ao outro (um regravava `hidden`/`aria-current`, o outro `hidden`/`background`) e o site redesenhava **a cada quadro, para sempre**, em todos os aparelhos (~900 mutações em 3 s; hoje ~10); o `60c` ainda observava o `body` inteiro e media o layout em toda atualização; (2) em aparelho com “reduzir movimento”, o `transition-duration:.01ms` em `*` (`css/07` e `css/14`) criava uma transição por propriedade em cada elemento: abrir o Manual no celular caiu de ~2,7 s para ~1 s; (3) cada aviso do Realtime em `characters`/`character_sheets` relia tudo e desenhava a mesa duas vezes (24 avisos: ~108 consultas e 48 desenhos): agora há uma leitura por vez e uma releitura no fim da rajada (`coalesce`, `js/06`), a mesa é desenhada uma vez por leitura, o histórico de rolagens só redesenha quando muda e o “Limpar histórico” relê uma vez (`js/08`). `campaign_rolls` (fila) e `state` continuam processados na hora. Também: `js/60u` só calcula o papel no Modo Grimório, `docOpen` (`60b`) não força layout, laços do quarto dos Óbolos param ao fechar, observadores do `js/48`/`js/49` rodam uma vez por quadro, Bancada junta avisos em 150 ms. Nada de IA, rede, call, música ou host do Arcade foi pausado; as telas pesadas (Arcade, Manual, Grimório, Bancada, Quadro, Guia) já eram criadas sob demanda.
+  - **Barra lateral, causa:** aberta (228 px) ela flutuava por cima de um espaço reservado de 64 px (cobria ficha, mesa e elenco) e o Manual, a Bancada e as Alterações (z 110–120) a cortavam; fechar clicando fora não atualizava o botão nem a preferência. Agora: fixa e empurrando a partir de 1100 px, gaveta com fundo abaixo disso, um só ponto de estado (`setRail`), títulos de grupo (Campanha, Diversão, Mestre, Ajustes).
+  - **Ajuda “?” e clareza** (`js/60z` + `css/30`): Mesa, mapa, 6 abas do painel (agora com título), fichas e cada aba da ficha, Manual, Grimório/Rolagem, Bancada (geral × pessoal escrito no próprio seletor), Quadro, Guia e Alterações. Nome “Visão de Mesa” na barra e chat do painel com campo largo.
+  - **Intervalo, causa:** `#mesaPause` era um modal fixo de página inteira (z 130) que o jogador não podia minimizar. Agora fica dentro da Mesa (`js/60za` + `css/31`), com aviso fixo no menu/faixa do celular, **mudo rápido** local e botão de mudo no Arcade.
+  - Decisões: o chat, a call, Documentos, Música e Notas seguem liberados no Intervalo; o cartão de entrada do jogador (foto/token) continua como antes; o mudo rápido também silencia o “Só áudio” transmitido; a barra fixa aberta é lembrada, a gaveta não.
+  - Testado só no Edge headless com campanha e Supabase falsos (`validar.py` no scratchpad da sessão). **Teste manual:** (a) celular real: sem travadas na Mesa, na ficha e no Manual, bateria/aquecimento; (b) Mestre e jogador em aparelhos separados: Intervalo no meio de um combate (jogador não move token nem abre porta, edita a ficha, fala no chat e na call), música de espera e mudo, “Usar a Mesa”, retomar pelos três caminhos; (c) mudo com YouTube, link .mp3, ambiente e “Só áudio”; (d) barra lateral aberta no notebook em todas as abas; (e) “?” com mouse, teclado e toque; (f) mudanças de ficha de vários jogadores ao mesmo tempo chegando ao Mestre, inclusive com a aba do Mestre em segundo plano.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

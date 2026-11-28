@@ -92,7 +92,8 @@ function cycle33(where){
 T3.cycle33=cycle33;
 /* celular: sem os textos dos sub-elementos (viram lista), recorta o desenho */
 const vb33=()=>{const n=matchMedia('(max-width:640px)').matches;$$('svg.cy33').forEach(s=>{const v=n?'110 50 1340 940':'0 0 1560 1040';if(s.getAttribute('viewBox')!==v)s.setAttribute('viewBox',v)})};
-addEventListener('resize',vb33);new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))vb33()}).observe(document.body,{childList:true,subtree:true});
+let VB33Q=0;
+addEventListener('resize',vb33);new MutationObserver(m=>{if(VB33Q||!m.some(x=>x.addedNodes.length))return;VB33Q=requestAnimationFrame(()=>{VB33Q=0;vb33()})}).observe(document.body,{childList:true,subtree:true});
 
 /* destaque: elemento acende os sub-elementos que nascem dele; sub-elemento acende seus dois pais */
 function hi33(fig,k,sub){

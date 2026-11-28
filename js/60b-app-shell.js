@@ -12,6 +12,9 @@
   function lsGet(k){try{return localStorage.getItem(LS+k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(LS+k,v)}catch(e){}}
   var mqMobile=window.matchMedia?window.matchMedia('(max-width:860px)'):{matches:false,addEventListener:function(){}};
+  /* a partir desta largura a navegação aberta fica fixa e empurra o conteúdo (css/10);
+     abaixo dela é uma gaveta temporária por cima, com um fundo que fecha ao tocar */
+  var mqDock=window.matchMedia?window.matchMedia('(min-width:1100px)'):{matches:true,addEventListener:function(){}};
 
   /* ---- Ícones em traço limpo (herdam currentColor de qualquer estética) ---- */
   var IC={
@@ -40,12 +43,14 @@
   function press(id){var b=document.getElementById(id);if(b)b.click()}
   function isTyping(el){return !!(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))}
 
+  /* basta a classe "hide": ler offsetWidth forçava o navegador a calcular o layout
+     do Manual inteiro antes da hora (segundos no celular) */
   function docOpen(){
     var m=document.getElementById('man31'),y=document.getElementById('sys29');
-    if(m&&!m.classList.contains('hide')&&m.offsetWidth)return 'manual';
-    if(y&&!y.classList.contains('hide')&&y.offsetWidth)return 'sistema';
+    if(m&&!m.classList.contains('hide'))return 'manual';
+    if(y&&!y.classList.contains('hide'))return 'sistema';
     var bn=document.getElementById('bn60r');
-    if(bn&&!bn.classList.contains('hide')&&bn.offsetWidth)return 'bancada';
+    if(bn&&!bn.classList.contains('hide'))return 'bancada';
     return '';
   }
   function closeDocs(){
@@ -78,7 +83,9 @@
     {id:'voltar',   label:'Campanhas',            group:'d', more:1,  go:function(){if(T3.back)T3.back()}}
   ];
 
-  var rail=null,more=null,moreBg=null,moreBtn=null,els={};
+  var GROUPS={a:'Campanha',b:'Diversão',c:'Mestre',d:'Ajustes'};
+  var rail=null,more=null,moreBg=null,moreBtn=null,railBg=null,els={},caps={};
+  var railPinned=lsGet('rail')==='1';
   var focusMode=false;
   var mobPane=lsGet('mobPane')==='seats'?'seats':'dock';
 
@@ -87,7 +94,8 @@
     b.type='button';b.className='rl-item';b.dataset.id=it.id;
     b.dataset.tip=it.key?it.label+' (Alt+'+it.key+')':it.label;
     if(it.more&&!inMore)b.dataset.more='1';
-    b.title=it.label;b.setAttribute('aria-label',it.label);
+    /* sem title: recolhida, a barra mostra a própria dica (data-tip); aberta, mostra o nome */
+    b.setAttribute('aria-label',it.label);
     b.innerHTML='<span class="rl-ico">'+svg(it.id)+'</span><span class="rl-lbl">'+it.label+'</span>'+
       (it.short&&!inMore?'<span class="rl-sh">'+it.short+'</span>':'');
     b.onclick=function(){
@@ -101,8 +109,13 @@
     return b;
   }
   function li(el){var l=document.createElement('li');l.appendChild(el);return l}
+  /* título do grupo (só aparece com a navegação aberta) */
+  function cap(group){
+    var p=document.createElement('p');p.className='rl-cap';p.textContent=GROUPS[group];p.setAttribute('aria-hidden','true');
+    caps[group]=p;return p;
+  }
   function list(group){
-    var ul=document.createElement('ul');ul.className='rl-list';
+    var ul=document.createElement('ul');ul.className='rl-list';ul.setAttribute('aria-label',GROUPS[group]);
     ITEMS.forEach(function(it){
       if(it.group!==group)return;
       var b=mkItem(it,false);els[it.id]=b;ul.appendChild(li(b));
@@ -122,17 +135,17 @@
     brand.onclick=function(){toggleRail()};
     rail.appendChild(brand);
 
-    rail.appendChild(list('a'));
+    rail.appendChild(cap('a'));rail.appendChild(list('a'));
     var s1=document.createElement('hr');s1.className='rl-sep';rail.appendChild(s1);
-    rail.appendChild(list('b'));
+    rail.appendChild(cap('b'));rail.appendChild(list('b'));
     var s2=document.createElement('hr');s2.className='rl-sep';rail.appendChild(s2);
-    rail.appendChild(list('c'));
+    rail.appendChild(cap('c'));rail.appendChild(list('c'));
     var g=document.createElement('div');g.className='rl-grow';rail.appendChild(g);
-    rail.appendChild(list('d'));
+    rail.appendChild(cap('d'));rail.appendChild(list('d'));
 
     var col=document.createElement('button');col.type='button';col.className='rl-item rl-collapse';
     col.dataset.tip='Expandir / Recolher ([)';
-    col.title='Recolher navegação';col.setAttribute('aria-label','Recolher navegação');
+    col.setAttribute('aria-label','Expandir a navegação');
     col.innerHTML='<span class="rl-ico">'+svg('recolher')+'</span><span class="rl-lbl">Recolher</span>';
     col.onclick=function(){toggleRail()};
     rail.appendChild(col);
@@ -154,7 +167,11 @@
       var b=mkItem(it,true);b.dataset.mid=it.id;b.setAttribute('role','menuitem');more.appendChild(b);
     });
 
+    railBg=document.createElement('div');railBg.id='appRailBg60';railBg.hidden=true;
+    railBg.onclick=collapse;
+
     document.body.appendChild(rail);
+    document.body.appendChild(railBg);
     document.body.appendChild(moreBg);
     document.body.appendChild(more);
 
@@ -185,13 +202,35 @@
     });
   }
 
+  /* ---- Abrir / recolher: um único ponto cuida da classe, dos rótulos e do conteúdo ----
+     body.rail-open (nunca no celular) faz o css/10 trocar --rail-w na barra fixa,
+     e tudo que se alinha a ela (ficha, mesa, Manual, Bancada, Alterações, barra de
+     combate) acompanha. */
+  function setRail(on){
+    if(!rail)return;
+    on=!!on&&!mqMobile.matches;
+    var mudou=rail.classList.contains('open')!==on;
+    if(mudou)rail.classList.toggle('open',on);
+    if(document.body.classList.contains('rail-open')!==on)document.body.classList.toggle('rail-open',on);
+    var br=rail.querySelector('.rl-brand'),col=rail.querySelector('.rl-collapse');
+    if(br){br.setAttribute('aria-expanded',on?'true':'false');br.title=on?'Recolher navegação ([)':'Expandir navegação ([)'}
+    if(col){
+      col.setAttribute('aria-label',on?'Recolher a navegação':'Expandir a navegação');
+      col.dataset.tip=on?'Recolher ([)':'Expandir ([)';
+    }
+    if(railBg){var semFundo=!(on&&!mqDock.matches);if(railBg.hidden!==semFundo)railBg.hidden=semFundo}
+    /* o mapa, o Quadro e o Grimório se remedem depois que a largura muda */
+    if(mudou)requestAnimationFrame(function(){try{window.dispatchEvent(new Event('resize'))}catch(e){}});
+  }
   function toggleRail(){
     var on=!rail.classList.contains('open');
-    rail.classList.toggle('open',on);lsSet('rail',on?'1':'0');
-    var br=rail.querySelector('.rl-brand');
-    if(br){br.setAttribute('aria-expanded',on?'true':'false');br.title=on?'Recolher navegação ([)':'Expandir navegação ([)'}
+    /* só a barra fixa vira preferência; a gaveta temporária das telas estreitas não */
+    if(mqDock.matches){railPinned=on;lsSet('rail',on?'1':'0')}
+    setRail(on);
   }
-  function collapse(){if(rail&&rail.classList.contains('open'))rail.classList.remove('open')}
+  /* fecha a gaveta temporária; a barra fixa só fecha quando a pessoa manda */
+  function collapse(){if(rail&&!mqDock.matches&&rail.classList.contains('open'))setRail(false)}
+  function railDefault(){setRail(mqDock.matches&&railPinned)}
   function toggleMore(){
     var on=more.hidden;
     more.hidden=!on;
@@ -334,20 +373,27 @@
     }
   }
 
-  /* ---- Sincronização de Estado ---- */
+  /* ---- Sincronização de Estado ----
+     Só escreve no DOM quando o valor muda: regravar `hidden` gera uma mutação, o
+     observador chamava sync de novo e a tela ficava redesenhando a cada quadro. */
+  function setHidden(el,h){if(el&&el.hidden!==h)el.hidden=h}
+  function setCur(el,on){
+    if(on){if(el.getAttribute('aria-current')!=='page')el.setAttribute('aria-current','page')}
+    else if(el.hasAttribute('aria-current'))el.removeAttribute('aria-current');
+  }
   var lastView='';
   function sync(){
     if(!rail)return;
     var k=viewK();
     var shell=(k.indexOf('hub')===0||k.indexOf('sheet')===0);
+    var dk=shell?docOpen():''; /* leitura de layout antes de qualquer escrita */
     var b=document.body;
     b.classList.toggle('has-shell',shell);
     b.classList.toggle('mesa-view',k==='hub:table');
     b.classList.toggle('sheet-view',k.indexOf('sheet')===0);
-    rail.hidden=!shell;
-    if(!shell){closeMore();return}
+    setHidden(rail,!shell);
+    if(!shell){closeMore();collapse();return}
 
-    var dk=docOpen();
     b.classList.toggle('doc-open',!!dk);
     var cur={
       mesa:!dk&&k==='hub:table',
@@ -356,15 +402,21 @@
       sistema:dk==='sistema',
       bancada:dk==='bancada'
     };
-    var cmb=combatOn();
+    var cmb=combatOn(),vis={};
     ITEMS.forEach(function(it){
       var show=it.vis?!!it.vis():true;
+      if(show)vis[it.group]=true;
       [els[it.id],more&&more.querySelector('[data-mid="'+it.id+'"]')].forEach(function(el){
         if(!el)return;
-        el.hidden=!show;
-        if(cur[it.id])el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+        setHidden(el,!show);
+        setCur(el,!!cur[it.id]);
         if(it.id==='mesa')el.classList.toggle('has-alert',cmb&&!cur.mesa);
       });
+    });
+    /* grupo sem nenhum item (ex.: "Mestre" para o jogador) não mostra título nem divisória */
+    Object.keys(caps).forEach(function(g){
+      var p=caps[g];setHidden(p,!vis[g]);
+      var s=p.previousElementSibling;if(s&&s.classList.contains('rl-sep'))setHidden(s,!vis[g]);
     });
 
     var camp=document.getElementById('rlCamp60');
@@ -401,9 +453,14 @@
     }catch(e){}
     document.addEventListener('click',q,true);
     window.addEventListener('resize',q);
-    setInterval(q,1200);
-    if(mqMobile.addEventListener)mqMobile.addEventListener('change',function(){closeMore();applyMesa()});
-    if(lsGet('rail')==='1'&&!mqMobile.matches)rail.classList.add('open');
+    /* reserva de segurança; com a aba oculta não há o que desenhar */
+    setInterval(function(){if(!document.hidden)q()},1200);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)q()});
+    if(mqMobile.addEventListener){
+      mqMobile.addEventListener('change',function(){closeMore();railDefault();applyMesa()});
+      mqDock.addEventListener('change',railDefault);
+    }
+    railDefault();
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);

@@ -1,0 +1,128 @@
+/* ==========================================================================
+   TULPA RPG — Bloco 1 · Onda 1 · Ajuda contextual "?" (js/60z) e títulos de área
+   Sem cor, fonte nem raio fixos: só variáveis da estética. Escala 4/8 px.
+   ========================================================================== */
+
+/* ---------- o botão: 28 px visíveis, 44 px de área de toque ---------- */
+html body button.aj-btn{
+  position:relative;display:inline-grid;place-items:center;flex:0 0 28px;align-self:center;
+  box-sizing:border-box;width:28px;height:28px;min-width:0;min-height:0;padding:0;margin:0 0 0 var(--sp-2);
+  vertical-align:middle;cursor:pointer;
+  border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--ae-brad,999px);
+  background:var(--surf-1,var(--panel,#11151d));color:var(--text,#edf2f7);
+  font:700 var(--fs-sm,13px)/1 var(--f-ui,inherit);letter-spacing:0;text-transform:none;text-shadow:none;box-shadow:none;
+}
+html body button.aj-btn::after{content:"";position:absolute;inset:-9px;background:none;border:0;box-shadow:none;opacity:1}
+html body button.aj-btn::before{content:none}
+html body button.aj-btn:hover,
+html body button.aj-btn[aria-expanded="true"]{background:var(--surf-active,var(--panel,#11151d));border-color:var(--accent,#b7d7d5)}
+html body button.aj-btn:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:2px}
+
+/* ---------- a caixa ---------- */
+#ajPop{
+  position:fixed;z-index:200;box-sizing:border-box;width:min(360px,calc(100vw - 2*var(--sp-4)));
+  overflow:auto;overscroll-behavior:contain;padding:0 var(--sp-4) var(--sp-4);
+  background:linear-gradient(var(--panel,#11151d),var(--panel,#11151d)),var(--bg,#090b10);color:var(--text,#edf2f7);
+  border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--surface-r,12px);
+  box-shadow:0 20px 44px -12px rgba(0,0,0,.55);
+  font:400 var(--fs-sm,13px)/var(--lh-body,1.5) var(--f-ui,inherit);text-align:left;text-transform:none;letter-spacing:0;
+}
+#ajPop[hidden]{display:none}
+#ajPop:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:2px}
+#ajPop .aj-ph{
+  position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);
+  padding:var(--sp-1) 0;background:linear-gradient(var(--panel,#11151d),var(--panel,#11151d)),var(--bg,#090b10);
+}
+#ajPop h4{margin:0;font:700 var(--fs-md,14.5px)/var(--lh-tight,1.22) var(--f-display,inherit);color:var(--text,#edf2f7)}
+#ajPop .aj-x{
+  flex:none;width:var(--touch,44px);height:var(--touch,44px);min-height:0;padding:0;margin-right:calc(-1*var(--sp-3));cursor:pointer;
+  background:transparent;border:0;border-radius:var(--shell-r,10px);color:var(--text,#edf2f7);font:600 var(--fs-md,14.5px)/1 var(--f-ui,inherit);box-shadow:none;
+}
+#ajPop .aj-x:hover{background:var(--surf-hover,transparent)}
+#ajPop .aj-x:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:-2px}
+#ajPop p{margin:0 0 var(--sp-2);color:inherit;font-size:inherit}
+#ajPop ul{margin:0;padding-left:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-1)}
+#ajPop li{margin:0}
+#ajPop .aj-body>:last-child{margin-bottom:0}
+#ajPop .aj-k{
+  margin:var(--sp-2) 0 var(--sp-1);padding-left:var(--sp-2);border-left:3px solid var(--accent,#b7d7d5);
+  font-size:var(--fs-2xs,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+@media (max-width:860px){
+  /* celular: folha acima da barra inferior, nunca cortada na borda */
+  #ajPop{
+    left:var(--sp-3);right:var(--sp-3);top:auto;width:auto;max-height:60dvh;
+    bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));
+  }
+  body.has-shell #ajPop{bottom:calc(var(--bar-h,62px) + var(--iv-h,0px) + env(safe-area-inset-bottom,0px) + var(--sp-2))}
+}
+
+/* ---------- títulos de área ---------- */
+/* Visão de Mesa: a barra ganha o nome da tela */
+#mesaBar>.mb-group.aj-titulo{display:flex;flex:none;align-items:center;gap:0}
+#mesaBar .aj-titulo h2{
+  margin:0;white-space:nowrap;font:700 var(--fs-md,14.5px)/var(--lh-tight,1.22) var(--f-display,inherit);color:var(--text,#edf2f7);
+}
+body.mesa-view #mesaBar>.mb-group.aj-titulo{padding-right:var(--sp-2);border-right:1px solid var(--border-subtle,var(--line,#2a3442))}
+@media (min-width:861px) and (max-width:1279px){
+  #mesaBar .aj-titulo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.mesa-view #mesaBar .aj-titulo .aj-btn{margin-left:0}
+}
+@media (min-width:1280px) and (max-width:1439px){
+  body.rail-open #mesaBar .aj-titulo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.rail-open #mesaBar .aj-titulo .aj-btn{margin-left:0}
+}
+/* chat no painel estreito: destinatário numa linha, mensagem com largura útil embaixo */
+body.mesa-view #mesaDock .chat-form{grid-template-columns:minmax(0,1fr) auto}
+body.mesa-view #mesaDock .chat-to{grid-column:1 / -1}
+body.mesa-view #mesaDock .chat-to select{width:100%;max-width:none}
+body.mesa-view #mesaDock .chat-form textarea{min-width:0;width:100%}
+
+/* no celular o título divide a primeira linha com a chamada */
+@media (max-width:860px){
+  body.mesa-view #mesaBar>.mb-group.aj-titulo{padding-right:0;border-right:0}
+  #mesaBar .aj-titulo h2{font-size:var(--fs-sm,13px)}
+  #mesaBar .aj-titulo .aj-longo{display:none}
+  body.mesa-view #mesaBar .aj-titulo .aj-btn{margin-left:var(--sp-1)}
+}
+
+/* cada aba do painel tem o próprio título */
+#mesaDock .aj-head{display:flex;flex:none;align-items:center;margin:0 0 var(--sp-3)}
+#mesaDock .aj-head h3{margin:0;font:700 var(--fs-md,14.5px)/var(--lh-tight,1.22) var(--f-display,inherit);color:var(--text,#edf2f7)}
+/* vence a regra das estéticas que mistura o h3 com o destaque (ficava ilegível em várias) */
+html body.t3-pal #mesaDock .aj-head h3{color:var(--text,#edf2f7)!important}
+
+/* mapa: canto superior direito, com a paleta de ferramentas abrindo espaço */
+html body #mapStage>button.aj-mapa{position:absolute;z-index:5;top:calc(var(--sp-3) + var(--sp-2));right:var(--sp-3);margin:0}
+#mapStage:fullscreen>.aj-mapa,#mapStage.cb-full>.aj-mapa{display:none!important}
+@media (min-width:861px){
+  /* a paleta se centra no espaço que sobra à esquerda do "?" */
+  body.mesa-view #mapStage #mapTools>.mt-row:not(.mt-view){
+    left:var(--sp-3);right:calc(var(--sp-7) + var(--sp-2));transform:none;margin-inline:auto;
+    width:max-content;max-width:calc(100% - var(--sp-3) - var(--sp-7) - var(--sp-2));
+  }
+}
+@media (max-width:860px){
+  html body #mapStage>button.aj-mapa{top:var(--sp-4);right:var(--sp-2)}
+  body.mesa-view #mapStage #mapTools>.mt-row:not(.mt-view){left:var(--sp-2);transform:none;max-width:calc(100% - var(--sp-7) - var(--sp-4))}
+}
+
+/* ficha: o "?" fica colado no título, mesmo em cabeçalhos com itens à direita */
+.panel-head>h2+.aj-btn{margin-right:auto}
+
+/* Manual, Bancada e Alterações */
+#man31 .m31-ttl h1{display:inline-block;vertical-align:middle;max-width:calc(100% - var(--sp-7))}
+#bn60r .bn-ttl h1{display:inline-block;vertical-align:middle}
+#bn60r .bn-top>.aj-esc{margin-left:calc(-1*var(--sp-2))}
+#bn60r .bn-view-quadro .aj-esc,#bn60r .bn-view-guia .aj-esc{display:none}
+#sys29 .sys29-top h2{display:inline-block;vertical-align:middle}
+
+/* Bancada: qual é a geral e qual é a pessoal fica escrito no próprio seletor */
+.bn-scope button{flex-direction:column;justify-content:center;align-items:flex-start;gap:0;line-height:var(--lh-tight,1.22)}
+.bn-scope button small{display:block;font-size:var(--fs-2xs,11px);font-weight:600;color:var(--text,#edf2f7)}
+@media (max-width:860px){
+  .bn-scope button{align-items:center}
+  /* o "?" do seletor divide a linha com ele */
+  #bn60r .bn-top>.bn-scope{width:auto;flex:1 1 0;min-width:0}
+  #bn60r .bn-top>.aj-esc{margin-left:0}
+}

@@ -182,7 +182,40 @@ html body.t3-pal[data-ae-glass="1"] #appMore60{
 
 .rl-item.rl-more,#appMore60,#appMoreBg60{display:none}
 
-/* Espaço reservado para o Rail recolhido (expandir sobrepõe sem causar pulo) */
+/* Títulos dos grupos: separam as áreas quando a navegação está aberta */
+#appRail60 .rl-cap{
+  display:none;margin:0;padding:var(--sp-1) var(--sp-3) 0;flex:none;
+  font-size:var(--fs-2xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  line-height:var(--lh-tight);color:var(--ink-dim);white-space:nowrap;
+}
+@media (min-width:861px) and (min-height:700px){
+  #appRail60.open .rl-cap:not([hidden]){display:block}
+}
+
+/* Rail fixo (≥1100 px): abrir troca --rail-w em `body`, e o conteúdo, o Manual, a
+   Bancada, as Alterações e a barra de combate (todos alinhados por essa variável)
+   se ajustam em vez de ficarem por baixo do menu. */
+@media (min-width:1100px){
+  body.has-shell.rail-open{--rail-w:var(--rail-w-open)}
+  body.has-shell.rail-open #appRail60.open{box-shadow:none}
+}
+/* com a barra fixa aberta o meio da Mesa encolhe: fora de combate quem cede é a
+   faixa do Mestre (o elenco rola), e o botão "Iniciar Combate" aparece inteiro */
+@media (min-width:861px){
+  body.mesa-view.rail-open:not(:has(#cbBar .cb-ord)) #mesaCenter{grid-template-columns:minmax(0,1fr) auto var(--dockw,0px)}
+  body.mesa-view.rail-open:not(:has(#cbBar .cb-ord)) #mesaM{width:auto;max-width:none}
+}
+/* Telas médias (861–1099 px): gaveta temporária por cima de qualquer aba, com fundo */
+#appRailBg60{display:none}
+@media (min-width:861px) and (max-width:1099px){
+  /* acima do Manual, da Bancada e das Alterações (z 110–120) */
+  #appRail60.open{z-index:126}
+  #appRailBg60{display:block;position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.4)}
+  body:not(.has-shell) #appRailBg60{display:none}
+}
+#appRailBg60[hidden]{display:none!important}
+
+/* Espaço reservado para o Rail */
 body.has-shell{padding-left:var(--rail-w)}
 body.has-shell .topbar{position:sticky}
 body.has-shell #campaignHub>.portal-grid{display:none!important}
@@ -514,7 +547,7 @@ body.mesa-view #mapStage:not(:has(#mtView)) .map-info{max-width:calc(100% - 2*va
     box-shadow:0 -8px 24px -12px rgba(0,0,0,.45);
     overflow:hidden;
   }
-  #appRail60 .rl-brand,#appRail60 .rl-sep,#appRail60 .rl-grow,#appRail60 .rl-collapse{display:none!important}
+  #appRail60 .rl-brand,#appRail60 .rl-sep,#appRail60 .rl-grow,#appRail60 .rl-collapse,#appRail60 .rl-cap{display:none!important}
   #appRail60 .rl-list{display:contents}
   #appRail60 .rl-list:nth-of-type(n+3){display:none}
   #appRail60 .rl-list>li{flex:1 1 0;min-width:0;display:flex}

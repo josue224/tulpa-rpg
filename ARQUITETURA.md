@@ -15,7 +15,7 @@ Roda direto no GitHub Pages (`usuario.github.io/tulpa-rpg/`): sem bundler, sem b
 
 ## Cache (importante no GitHub Pages)
 
-O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112714`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
+O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112801`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
 
 ```bash
 sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
@@ -32,6 +32,8 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          → css/07 → css/08 → css/09 → css/10 (App Shell) → css/11 (Fichas) → css/12 (Manual/Alterações) → css/13 (Arcade/mapa) → css/14 (Polimento) → css/15 (Ficha: regras) → css/16 (Corpo a corpo) → css/17 (Tiroteio) → css/18 (Itens caídos) → css/19 (Manual: regras) → css/20 … css/23 → css/24 (Reconciliação do Manual)
          → js/09 → js/09b → js/10 … js/28 → js/32 → js/33 → js/35 … js/49 → js/60b (App Shell) → js/60c (Fichas) → js/60d (carregador) → js/60e (filtros Arcade)
          → js/60g (Ficha: regras) → js/60h (Corpo a corpo) → js/60i (Tiroteio) → js/60j (Itens caídos) → js/60k (Manual: regras) → js/60l (Sincronização) → js/60m (Mapa em branco) → js/60n (Ações das especializações) → js/60o (Barricadas) → js/60p (Reconciliação do Manual) → js/60q (Exportar PDF) → js/60r (Bancada & Investigação) → js/60s (Quadro de Pesquisa + motor) → js/60t (Guia do Mestre) → js/60u (Manual Grimório) → js/61   (61 = inicialização, sempre por último)
+         … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/61
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
@@ -71,6 +73,9 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 26 | `26-quadro.css` | novo | 14 KB | **Quadro (Onda 2)**: seletor Documentos/Quadro (`.bn-views`, `.bn-qwrap`) e o motor do mural (`.qd-*`): palco com grade de pontos, nós, âncoras, conexões SVG, barras flutuantes (faixas roláveis no celular, alvos 44 px), minimapa, menus, vidro só nas barras. Cores só de variáveis, exceto post-its e fios (dados). |
 | 27 | `27-guia-mestre.css` | novo | 9 KB | **Guia do Mestre (Onda 3)**: `.gm-*` (seções recolhíveis, cards do Pinboard, relógios SVG, checklist, fluxograma, diálogo de revelação). Só variáveis; exceções: cores dos relógios e o vermelho da conexão de falha (dados). Sem vidro. |
 | 28 | `28-grimorio.css` | novo | 14 KB | **Manual Grimório (Onda 4)**: `.gr-*` (barra de modos, livro, página, folha 3D, capa, índice, fitas, controles). Papel/tinta/ouro vêm do JS (`--gr-*` em `#grWrap`); o CSS só usa `--panel --text --accent --line --ae-rad --ae-brad --f-ui --f-display`. Sem vidro, exceto as fitas com `body.t3-pal[data-ae-glass="1"]`. |
+| 29 | `29-cropper-npc.css` | novo | 5 KB | Recortador de imagem e NPC sem ficha. |
+| 30 | `30-ajuda.css` | novo | 8 KB | **Bloco 1 · Onda 1**: botão “?” e caixa de explicação (`#ajPop`, folha inferior no celular), títulos da Mesa e das abas do painel, chat do painel, seletor Geral/Pessoal da Bancada. |
+| 31 | `31-intervalo.css` | novo | 8 KB | **Bloco 1 · Onda 1**: tela do Intervalo dentro da Mesa (`#mesaPause`), trava visual, aviso fixo `#ivDock` (menu no PC, faixa no celular) e mudo no Arcade. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -163,6 +168,8 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60s | `60s-quadro-investigacao.js` | novo | 70 KB | **Quadro (Onda 2)** (IIFE, publica só `T3.quadroEngine` e `T3.quadro`): (1) **motor reutilizável** de mural estilo Miro (`T3.quadroEngine.create`); (2) **Quadro de Pesquisa** da campanha: tipos de nó, estilos de conexão, 5 modelos, adaptador `campaign_store` (chave `quadro`) com pedidos de jogador. Veja a seção abaixo. |
 | 60t | `60t-guia-mestre.js` | novo | 45 KB | **Guia da Campanha (Onda 3)** (IIFE, sem globais; só Mestre): Pinboard, relógios, checklist, fluxograma (usa `T3.quadroEngine`) e Revelação Seletiva. Registro privado `guia`. Veja a seção abaixo. |
 | 60u | `60u-manual-grimorio.js` | novo | 40 KB | **Manual Grimório (Onda 4)** (IIFE; só publica `T3.manualGrim`): apresentação paginada e 3D do Manual Vivo (clona os blocos de `#m31content`, pagina medindo alturas reais, índice com número de página, fitas, lacre, posição lembrada). Encadeia `paint31` e `go31`. Seção "Manual Grimório" abaixo. |
+| 60z | `60z-ajuda.js` | novo | 20 KB | **Bloco 1 · Onda 1** (IIFE): ajuda contextual “?”. `TOPICS` (textos) e `SPOTS` (onde entram); `refresh()` idempotente reaplica após re-renderizações. `T3.ajuda`. Ver seção abaixo. |
+| 60za | `60za-intervalo.js` | novo | 12 KB | **Bloco 1 · Onda 1** (IIFE): substitui `renderPause6`, trava só a área tática (`inert`), aviso fixo e mudo rápido; aperta `canMove7`/`keyOk10` para jogadores no Intervalo; envolve `layoutMesa6`. Ver seção abaixo. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -337,6 +344,19 @@ Entrada: `{id,line,st:'floor'|'taken',map,x,y,from,by?,as?,item,...}`. `line` li
 - Breakpoint único de celular: `max-width:860px` (o mesmo do `css/07`). Abaixo dele o rail vira barra inferior de 60 px + gaveta "Mais".
 - **Manual e Alterações como aba:** enquanto `#man31` ou `#sys29` estiver aberto, o `60b` põe `body.doc-open` e o `css/12-docs.css` esconde `#portal`, `.topbar` e `.shell` (a tela de baixo some e volta igual ao fechar). O rail marca o item ativo e, ao clicar em outro destino, fecha a aba aberta (`#m31x` / `#sys29x`). O Arcade continua em tela cheia própria.
 - Para adicionar um destino novo na navegação, inclua um item no array `ITEMS` do `js/60b-app-shell.js` e um ícone em `IC`.
+- **Largura da barra:** `setRail(on)` é o único ponto que abre/recolhe (classe `open` no `#appRail60`, `rail-open` no `body`, rótulos, fundo da gaveta e um `resize`). ≥ 1100 px: `body.has-shell.rail-open{--rail-w:var(--rail-w-open)}`, então ficha, Mesa, Manual, Bancada, Alterações e barra de combate acompanham; a preferência `t60b.rail` só vale aqui. 861–1099 px: gaveta com `#appRailBg60`, fecha ao navegar, tocar fora ou Esc. Celular: nunca abre.
+- `sync()` só escreve quando o valor muda (`setHidden`/`setCur`). Regravar `hidden` acordava o próprio observador a cada quadro.
+
+## Ajuda contextual e Modo Intervalo (Bloco 1 · Onda 1)
+
+| Grupo | Chamada |
+|---|---|
+| Ajuda | `T3.ajuda.open(chave)` · `.close()` · `.refresh()` · `.topics` (`{t:título|fn, h:()=>html}`). Botão: `button.aj-btn[data-aj=chave]`; 28 px visíveis, 44 px de toque. Mouse/foco mostra, clique fixa, toque abre e fecha, Esc fecha sem fechar a aba por baixo |
+| Volume e mudo (ponto único, `js/20`) | `musicVol6()` (0–100 efetivo) · `musicMuted6()` · `muteMusic6(on?)` · `setVol6(v)` (desmuta) · `applyVol6()` · evento `window` `tulpa:musicvol` · `T3.musicOut={vol,muted,mute,set}` · preferências locais `prefs.musicVol`/`prefs.musicMuted` |
+| Mudo na tela | qualquer elemento com `data-iv-mute` vira botão de mudo (o `60za` pinta ícone, texto e `aria-pressed`) |
+| Intervalo | classes no `body`: `iv-on`, `iv-lock` (jogador), `iv-gm`, `iv-min` (Mestre usando a Mesa); `#mesaPause` dentro de `#mesaCenter`; `#ivDock` no rail (PC) ou no `body` (celular, altura `--iv-h`) |
+
+**Tempo real (`js/06`).** `coalesce(job)`: o primeiro aviso roda na hora; os que chegam durante a leitura viram uma releitura em seguida (sem leituras paralelas; com a aba oculta, sem pausa entre elas). Usado em campanhas, membros, contagem, fichas e Reflexo. `campaign_rolls`, `campaign_runtime` e o `state` da mesa não passam por ele.
 
 ## Motor gráfico do Arcade (GFX60)
 

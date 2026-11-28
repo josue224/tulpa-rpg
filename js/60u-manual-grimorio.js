@@ -125,6 +125,7 @@
     if(o.persist!==false)lsSet(KMODE,m);
     banner();
     if(m==='grimorio'){
+      applyPaper();
       if(prev!=='grimorio'){G.key='';schedule(0)}
       if(o.focus!==false)setTimeout(function(){var s=$('grStage');if(s&&G.mode==='grimorio')s.focus({preventScroll:true})},60);
     }else if(prev==='grimorio'){
@@ -174,7 +175,6 @@
       '<div class="gr-in gr-measure" id="grMeasure" aria-hidden="true"></div>';
     main.appendChild(wrap);
     wire(w);
-    applyPaper();
     var m=storedMode()||defMode();
     setMode(m,{persist:false,focus:false});
     return true;
@@ -227,7 +227,9 @@
     window.addEventListener('orientationchange',function(){schedule(300)});
     if(window.ResizeObserver)safe(function(){new ResizeObserver(function(){if(G.mode==='grimorio'&&visible())schedule(200)}).observe(st)});
     if(document.fonts&&document.fonts.addEventListener)safe(function(){document.fonts.addEventListener('loadingdone',function(){schedule(160)})});
-    if(window.MutationObserver)safe(function(){new MutationObserver(function(){if(!visible())return;if(applyPaper()||G.mode==='grimorio')schedule(200)}).observe(document.body,{attributes:true,attributeFilter:['class','data-aesthetic','style','data-ae-glass']})});
+    /* o papel só existe no Modo Grimório. Ler as cores recalcula o estilo da página
+       inteira: no Modo Rolagem, com o Manual aberto, isso custava segundos no celular */
+    if(window.MutationObserver)safe(function(){new MutationObserver(function(){if(G.mode!=='grimorio'||!visible())return;applyPaper();schedule(200)}).observe(document.body,{attributes:true,attributeFilter:['class','data-aesthetic','style','data-ae-glass']})});
   }
 
   /* ---------- paginação ---------- */

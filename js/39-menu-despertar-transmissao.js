@@ -293,7 +293,7 @@ function scView28(from,name,fs){
       if(v.audio){
         /* só som: tenta tocar com volume; se o navegador exigir um toque, deixa mudo e avisa */
         const sb=pn.querySelector('[data-sca="snd"]'),vol=pn.querySelector('.sc28-vol');
-        vid.muted=false;vid.volume=Math.max(0,Math.min(1,(prefs.musicVol==null?60:prefs.musicVol)/100));if(vol)vol.value=Math.round(vid.volume*100);
+        vid.muted=!!prefs.musicMuted;vid.volume=Math.max(0,Math.min(1,(prefs.musicVol==null?60:prefs.musicVol)/100));if(vol)vol.value=Math.round(vid.volume*100);
         const set=()=>{sb.textContent=vid.muted?'🔇':'🔊';sb.setAttribute('aria-pressed',String(!vid.muted))};
         const pr=vid.play?.();if(pr&&pr.catch)pr.catch(()=>{vid.muted=true;set();vid.play?.().catch(()=>{});toast('🎧 Toque em 🔇 para ouvir o áudio transmitido.')});set();
       }else vid.play?.().catch(()=>{})};

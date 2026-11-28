@@ -395,3 +395,9 @@ body.sheet-view .ritual-card p{font-size:var(--fs-xs,12px);line-height:1.45}
   }
   body.sheet-view #stageList{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* barra lateral fixa aberta entre 1100 e 1359 px: a ficha fica estreita */
+@media (min-width:1100px) and (max-width:1359px){
+  body.rail-open #sheetHead60 .sh-top{flex-direction:column;align-items:flex-start;gap:var(--sp-1)}
+  body.rail-open.sheet-view .topbar .brand small{display:none}
+}

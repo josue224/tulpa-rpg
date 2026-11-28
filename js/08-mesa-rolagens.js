@@ -56,12 +56,14 @@
  function renderHistory(){
    const box=el('rollHistoryList');if(!box)return;
    const clear=el('clearRollHistory');if(clear)clear.style.display=role()==='master'?'':'none';
-   if(rollsError){box.innerHTML=`<div class="empty">${esc(rollsError)}</div>`;return}
-   if(!rollHistory.length){box.innerHTML='<div class="empty">Nenhuma rolagem registrada ainda.</div>';return}
-   box.innerHTML=rollHistory.map(r=>{if(r.detail&&r.detail.cmb==='res'&&window.tulpaHistItem)return window.tulpaHistItem(r);
+   /* cada redesenho da mesa chama isto: só troca o conteúdo quando ele muda */
+   const put=html=>{if(box.__html===html&&box.firstChild)return;box.__html=html;box.innerHTML=html};
+   if(rollsError){put(`<div class="empty">${esc(rollsError)}</div>`);return}
+   if(!rollHistory.length){put('<div class="empty">Nenhuma rolagem registrada ainda.</div>');return}
+   put(rollHistory.map(r=>{if(r.detail&&r.detail.cmb==='res'&&window.tulpaHistItem)return window.tulpaHistItem(r);
      const dice=(Array.isArray(r.dice)?r.dice:[]).map(Number),best=dice.length?Math.max(...dice):0,bonus=Number(r.bonus)||0;
      return `<div class="roll-hist-item"><div><span class="rh-name">${esc(r.character_name||'Personagem')}</span><span class="rh-skill">${esc(r.skill)}</span></div><div class="rh-dice">${dice.map(x=>`<span class="rh-die ${x===best?'best':''}">${x}</span>`).join('')}<span class="rh-bonus">${sign(bonus)}</span></div><div class="rh-total">${Number(r.total)||0}</div><div class="rh-meta">${esc(fmtTime(r.created_at))} · ${esc(r.attribute||'')} · por ${esc(r.roller_label||'—')}</div></div>`;
-   }).join('');
+   }).join(''));
  }
  function ensureHistoryPanel(){
    const tp=el('tablePanel');if(!tp||el('rollHistoryPanel'))return;
@@ -87,6 +89,18 @@
      else toast('Histórico limpo.');
    }catch(e){console.error(e);toast('Não foi possível limpar o histórico: '+(e?.message||'erro'))}
  }
+ /* uma rajada de avisos (várias linhas por ação; "Limpar histórico" apaga dezenas)
+    redesenha a lista e relê o histórico uma vez só. A fila de rolagens e o combate
+    continuam processados linha a linha, na hora e na ordem em que chegam. */
+ let histPaint=null,histReload=null;
+ function paintHistorySoon(){
+   if(histPaint)return;
+   histPaint=setTimeout(()=>{histPaint=null;renderHistory()},60);
+ }
+ function reloadHistorySoon(id){
+   clearTimeout(histReload);
+   histReload=setTimeout(()=>{if(rollChannelCampaign===id)loadHistory(id)},250);
+ }
  function registerRoll(row){
    if(!row||!row.id)return;
    if(row.detail&&row.detail.cmb){shownRolls.add(row.id);window.tulpaOnCombatRow&&window.tulpaOnCombatRow(row);if(!['res','rollx'].includes(row.detail.cmb))return}
@@ -95,7 +109,7 @@
      rollHistory.unshift(row);
      rollHistory.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
      rollHistory=rollHistory.slice(0,150);
-     renderHistory();
+     paintHistorySoon();
    }
    if(!shownRolls.has(row.id)){shownRolls.add(row.id);queuePopup(row)}
  }
@@ -114,7 +128,7 @@
    loadHistory(id);
    rollChannel=sb.channel('tulpa-rolls-'+id)
      .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_rolls',filter:'campaign_id=eq.'+id},p=>{if(rollChannelCampaign===id)registerRoll(p.new)})
-     .on('postgres_changes',{event:'DELETE',schema:'public',table:'campaign_rolls',filter:'campaign_id=eq.'+id},()=>{if(rollChannelCampaign===id)loadHistory(id)})
+     .on('postgres_changes',{event:'DELETE',schema:'public',table:'campaign_rolls',filter:'campaign_id=eq.'+id},()=>{if(rollChannelCampaign===id)reloadHistorySoon(id)})
      .subscribe();
  }
  // ---------- Rolagem ----------

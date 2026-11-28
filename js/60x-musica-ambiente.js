@@ -8,7 +8,8 @@
   var A={id:null,src:null,bus:null,nodes:[],gen:0,timers:[]};
 
   function ctx(){try{return actx()}catch(e){return null}}
-  function vol(){var v=(typeof prefs!=='undefined'&&prefs.musicVol!=null)?prefs.musicVol:60;return Math.max(0,Math.min(1,v/100))}
+  /* volume e mudo deste aparelho: ponto único no js/20 (musicVol6) */
+  function vol(){return Math.max(0,Math.min(1,musicVol6()/100))}
   function noiseBuf(c,sec,brown){
     var len=Math.floor(c.sampleRate*sec),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0),last=0;
     for(var i=0;i<len;i++){var w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}

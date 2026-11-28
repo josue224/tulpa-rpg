@@ -142,7 +142,7 @@ function decoTab30(body){
   const x=x30();
   body.innerHTML=`<div class="x30"><p class="pt-hint">Monte o quarto do seu Perseus. Os amigos da mesa podem visitar e deixar carinho.</p><canvas class="x30-room" id="x30room" width="480" height="420" aria-label="Prévia do quarto"></canvas>
     <div class="pt-shop">${Object.entries(MV30).map(([k,m])=>{const own=!!x.mv.own[k],on=!!x.mv.on[k];return`<article class="pt-item${on?' eq':''}"><div class="x30-ico" aria-hidden="true">${m.ico}</div><div class="pt-itx"><b>${esc(m.n)}</b><span class="sub">${esc(m.d)}</span></div><button type="button" class="btn small ${own?'':'primary'}" data-mv30="${k}">${!own?`Comprar · 🪙 ${m.p}`:on?'Guardar':'Colocar no quarto'}</button></article>`}).join('')}</div></div>`;
-  const cv=$('x30room');const loop=now=>{roomCanvas30(cv,PET,now/1000);PS30.raf=requestAnimationFrame(loop)};if(SPR.ok)PS30.raf=requestAnimationFrame(loop);else setTimeout(()=>roomCanvas30(cv,PET),400);
+  const cv=$('x30room');const loop=now=>{if(!MG.open||!cv||!cv.isConnected){PS30.raf=0;return}roomCanvas30(cv,PET,now/1000);PS30.raf=requestAnimationFrame(loop)};if(SPR.ok)PS30.raf=requestAnimationFrame(loop);else setTimeout(()=>roomCanvas30(cv,PET),400);
   $$('[data-mv30]').forEach(b=>b.onclick=()=>{const k=b.dataset.mv30,m=MV30[k];
     if(!x.mv.own[k]){if(PET.coins<m.p){toast(`🪙 Faltam ${m.p-PET.coins} Óbolos para ${m.n}.`);fx5('error');return}PET.coins-=m.p;x.mv.own[k]=1;x.mv.on[k]=1;fx5('buy20');toast(`🪑 ${m.n} já está no quarto.`)}
     else if(x.mv.on[k])delete x.mv.on[k];else x.mv.on[k]=1;
@@ -174,7 +174,7 @@ async function visitRoom30(body,u){
   if(PS20.tab!=='visit')return;
   body.innerHTML=`<div class="x30"><div class="x30-vhead"><button type="button" class="btn small" id="x30back">← Voltar</button><h3>Quarto do Perseus de ${esc(f.n)}</h3><span class="sub">❤️ ${(L[u]||[]).length}</span></div><canvas class="x30-room" id="x30vroom" width="480" height="420" aria-label="Quarto de ${esc(f.n)}"></canvas>
     <button type="button" class="btn primary" id="x30like" ${done?'disabled':''}>${done?'💜 Carinho deixado hoje':'💜 Deixar carinho'}</button></div>`;
-  const cv=$('x30vroom');const loop=now=>{roomCanvas30(cv,f.p,now/1000);PS30.raf=requestAnimationFrame(loop)};if(SPR.ok)PS30.raf=requestAnimationFrame(loop);else setTimeout(()=>roomCanvas30(cv,f.p),400);
+  const cv=$('x30vroom');const loop=now=>{if(!MG.open||!cv||!cv.isConnected){PS30.raf=0;return}roomCanvas30(cv,f.p,now/1000);PS30.raf=requestAnimationFrame(loop)};if(SPR.ok)PS30.raf=requestAnimationFrame(loop);else setTimeout(()=>roomCanvas30(cv,f.p),400);
   $('x30back').onclick=()=>{PS30.visit=null;petRender20()};
   $('x30like').onclick=async()=>{const b=$('x30like');b.disabled=true;
     try{await stPut6(k,'like30',{meta:{t:u,f:uid3(),n:mgName?.()||'',day:day30(),at:Date.now()}});(PS30.likes[u]=PS30.likes[u]||[]).push({t:u,f:uid3(),day:day30()});

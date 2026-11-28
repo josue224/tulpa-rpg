@@ -12,6 +12,30 @@
  const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
  let cloudLoading=false, realtimeChannel=null, dashboardChannel=null, saveTimer=null, saveQueue=Promise.resolve(), combatRollCache=[];
  let lastCloudCampaignId=null;
+ /* ---------- tempo real: juntar rajadas ----------
+    Estes avisos só dizem "algo mudou" e a leitura é refeita do banco. A primeira
+    roda na hora; tudo o que chegar enquanto ela anda vira UMA releitura em seguida.
+    Nenhum aviso se perde, duas leituras nunca correm em paralelo (a resposta velha
+    não passa por cima da nova) e a tela é redesenhada muito menos.
+    Não usar em filas de eventos (campaign_rolls). */
+ function coalesce(job,gap=80){
+   let running=null,pending=false;
+   return()=>{
+     if(running){pending=true;return running}
+     running=(async()=>{
+       try{
+         for(;;){
+           pending=false;
+           try{await job()}catch(e){console.error(e)}
+           if(!pending)break;
+           /* com a aba em segundo plano o navegador atrasa temporizadores: segue direto */
+           if(!document.hidden)await new Promise(r=>setTimeout(r,gap));
+         }
+       }finally{running=null}
+     })();
+     return running;
+   };
+ }
  let endingCombat=false; // trava o recálculo de rolagens enquanto o combate está sendo encerrado
  const publicSummary=d=>window.tulpaPubSummary?window.tulpaPubSummary(d):({
    name:d?.name||'Personagem sem nome',
@@ -60,7 +84,7 @@
    if(error)throw error;
    c.combat=safeState;renderTable();return safeState;
  }
- async function refreshCombatRolls(campaignId=currentCampaign()?.id){
+ async function refreshCombatRolls(campaignId=currentCampaign()?.id,{skipRender=false}={}){
    if(!campaignId)return [];
    try{
      const rolls=await fetchCombatRolls(campaignId),c=currentCampaign();
@@ -72,7 +96,7 @@
          await publishCombatState({...c.combat,active:true,phase:'active',round:1,turnIndex:0,order});
        }else await publishCombatState(c.combat);
      }
-     if(c?.id===campaignId)renderTable();
+     if(c?.id===campaignId&&!skipRender)renderTable();
      return rolls;
    }catch(e){console.error('[Tulpa Combat] Falha ao atualizar rolagens',e);return []}
  }
@@ -161,9 +185,10 @@
    });
     c.characterCount=c.characters.length;
    await loadCombatState(campaignId);
-   await refreshCombatRolls(campaignId);
+   await refreshCombatRolls(campaignId,{skipRender:true});
    renderCharacters();
-   if(!$id('tablePanel').classList.contains('hide'))renderTable();
+   /* a mesa é desenhada uma vez por leitura (antes eram duas seguidas) */
+   if(currentCampaign()?.id===campaignId){try{renderTable()}catch(e){console.error('[Tulpa Cloud] desenhar a mesa',e)}}
    if(role()==='player'&&c.combat?.active)openCombatView();
  }
  async function cloudOpenCampaign(id){
@@ -305,12 +330,14 @@
    setSheetSaveStatus('Salvando na nuvem…');
    saveTimer=setTimeout(persistCloudCharacter,450);
  }
+ const reloadDashboard=coalesce(()=>loadDashboard());
+ const reloadCounts=coalesce(()=>refreshCampaignCharacterCounts().then(renderCampaigns));
  function subscribeDashboard(){
    if(dashboardChannel)return;
    dashboardChannel=sb.channel('tulpa-dashboard-'+uid())
-     .on('postgres_changes',{event:'*',schema:'public',table:'campaigns'},()=>{loadDashboard().catch(e=>console.error(e))})
-     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_members',filter:'user_id=eq.'+uid()},()=>{loadDashboard().catch(e=>console.error(e))})
-      .on('postgres_changes',{event:'*',schema:'public',table:'characters'},()=>{refreshCampaignCharacterCounts().then(renderCampaigns).catch(e=>console.error(e))})
+     .on('postgres_changes',{event:'*',schema:'public',table:'campaigns'},()=>{reloadDashboard()})
+     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_members',filter:'user_id=eq.'+uid()},()=>{reloadDashboard()})
+      .on('postgres_changes',{event:'*',schema:'public',table:'characters'},()=>{reloadCounts()})
      .on('postgres_changes',{event:'*',schema:'public',table:'campaign_runtime'},async payload=>{
        if(role()!=='player'||!payload.new?.combat_state?.active)return;
        const id=payload.new.campaign_id;
@@ -323,8 +350,19 @@
  function subscribeCampaign(id){
    if(realtimeChannel)sb.removeChannel(realtimeChannel);
    window.__tulpaCampSt='JOINING';
+   /* fichas que mudaram em outro aparelho desde a última leitura */
+   const changedSheets=new Set();
+   const reloadChars=coalesce(async()=>{
+     const ids=[...changedSheets];changedSheets.clear();
+     try{await loadCampaignCharacters(id)}catch(e){ids.forEach(x=>changedSheets.add(x));throw e}
+     if(ids.includes(activeCharacterId)){
+       const fresh=currentCampaign()?.characters.find(c=>c.id===activeCharacterId);
+       if(fresh?._sheetAvailable){if((saveTimer!==null||Date.now()<(window.__sheetBusy||0))&&window.tulpaMergeSheet){data=window.tulpaMergeSheet(data,clone(fresh.data))}else{data={...blank(),...clone(fresh.data)};vocations=clone(fresh.vocations||vocations);tracks=clone(fresh.tracks||tracks)}render()}
+     }
+   });
+   const reloadReflex=coalesce(()=>refreshCombatRolls(id));
    const ch=realtimeChannel=sb.channel('tulpa-campaign-'+id)
-     .on('postgres_changes',{event:'*',schema:'public',table:'characters',filter:'campaign_id=eq.'+id},async payload=>{if(payload?.new?.id&&Date.now()-(OWN_WRITE_AT[payload.new.id]||0)<3000)return;if(!cloudLoading)try{await loadCampaignCharacters(id)}catch(e){console.error(e)}})
+     .on('postgres_changes',{event:'*',schema:'public',table:'characters',filter:'campaign_id=eq.'+id},payload=>{if(payload?.new?.id&&Date.now()-(OWN_WRITE_AT[payload.new.id]||0)<3000)return;if(!cloudLoading)reloadChars()})
      .on('postgres_changes',{event:'*',schema:'public',table:'campaign_runtime',filter:'campaign_id=eq.'+id},async payload=>{
        const c=currentCampaign();if(!c||c.id!==id)return;
        const nextState=cleanCombatState(payload.new?.combat_state||{}),previousRound=Number(c.combat?.round)||0;
@@ -334,22 +372,16 @@
        if(c.combat.active&&role()==='player')openCombatView();
        renderTable();
      })
-     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_reflex_rolls',filter:'campaign_id=eq.'+id},async()=>{
-       if(role()==='master')await refreshCombatRolls(id);
+     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_reflex_rolls',filter:'campaign_id=eq.'+id},()=>{
+       if(role()==='master')reloadReflex();
      })
-     .on('postgres_changes',{event:'*',schema:'public',table:'character_sheets'},async payload=>{
+     .on('postgres_changes',{event:'*',schema:'public',table:'character_sheets'},payload=>{
        if(payload.new?.updated_by&&payload.new.updated_by===uid())return;
        if(payload.new?.character_id&&currentCampaign()?.characters.some(c=>c.id===payload.new.character_id)){
-         try{
-           await loadCampaignCharacters(id);
-           if(activeCharacterId===payload.new.character_id){
-             const fresh=currentCampaign()?.characters.find(c=>c.id===activeCharacterId);
-             if(fresh?._sheetAvailable){if((saveTimer!==null||Date.now()<(window.__sheetBusy||0))&&window.tulpaMergeSheet){data=window.tulpaMergeSheet(data,clone(fresh.data))}else{data={...blank(),...clone(fresh.data)};vocations=clone(fresh.vocations||vocations);tracks=clone(fresh.tracks||tracks)}render()}
-           }
-         }catch(e){console.error(e)}
+         changedSheets.add(payload.new.character_id);reloadChars();
        }
      })
-     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_members',filter:'campaign_id=eq.'+id},async()=>{try{await loadDashboard()}catch(e){console.error(e)}})
+     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_members',filter:'campaign_id=eq.'+id},()=>{reloadDashboard()})
      .subscribe(status=>{
        if(realtimeChannel!==ch)return;
        window.__tulpaCampSt=status;
