@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Ciclo 28/11 · Onda 3 — Defesa Base x Defesa e aprimoramentos de armas.
+   Só estrutura: cor, fonte e raio vêm das variáveis da estética.
+   ========================================================================== */
+
+/* os dois números de defesa, sempre separados */
+.def-duo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-1)}
+.def-num{display:inline-flex;align-items:baseline;gap:var(--sp-1);padding:var(--sp-1) var(--sp-3);
+  border:1px solid var(--line,rgba(128,128,128,.35));border-radius:var(--ae-brad,10px)}
+.def-num b{font-family:var(--f-display,inherit);font-size:var(--fs-lg,1.1rem);line-height:var(--lh-tight,1.2)}
+.def-num small{font-size:var(--fs-2xs,11px);text-transform:uppercase;letter-spacing:.06em}
+.def-base{border-style:dashed}
+.def-df{border-width:2px;border-color:var(--accent,currentColor)}
+.def-k{font-size:var(--fs-sm,.85rem);font-weight:700}
+.def-conta{margin:0 0 var(--sp-2);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.def-chip-base{border-style:dashed}
+
+/* os botões longos da defesa contra tiros quebram a linha em vez de vazar da janela */
+#modalBody .tiro-acts .btn{white-space:normal;height:auto;max-width:100%;overflow-wrap:anywhere}
+
+/* janela de aprimoramentos */
+.wm35>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wm35 i{font-style:normal;font-weight:700}
+.wm35-bom,.wm35-con{display:block}
+.wm35-con{padding-left:var(--sp-2);border-left:2px solid var(--line,rgba(128,128,128,.45))}
+.wm35-res{display:block;flex:1 1 100%}
+@media (max-width:860px){
+  .wm35{min-height:var(--touch,44px)}
+}

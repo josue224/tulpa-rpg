@@ -112,7 +112,8 @@ function ctlTok10(){
 }
 function hasLight10(ch){
   const items=dOf6(ch)?.inventory?.items;if(!Array.isArray(items))return false;
-  return items.some(i=>i&&LIGHT_RE10.test(String(i.name||''))&&i.loc!=='chao'&&(i.qty==null||Number(i.qty)>0));
+  return items.some(i=>i&&i.loc!=='chao'&&(i.qty==null||Number(i.qty)>0)&&(LIGHT_RE10.test(String(i.name||''))
+    ||(i.kind==='weapon'&&['maos','cintura','bandoleira'].includes(i.loc)&&E.wmodSum(i.w,'light')>0))); /* Lanterna Tática */
 }
 T3.hasLight=hasLight10;
 /* lanterna: tem o item E está ligada (token.lt; o aviso ao vivo vale até o banco confirmar) */

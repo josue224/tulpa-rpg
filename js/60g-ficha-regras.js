@@ -48,7 +48,7 @@
       var di=E.defenseInfo(data),leve=E.damageBonus(data,{skill:'Armas Brancas',cat:'Corpo a corpo',peso:'Leve'});
       var heavy=E.heavyProtection(data).map(function(i){return esc(i.name)}).join(', ');
       var note=di.dexAllowed?'inclui +'+di.dex+' de DES':di.dexWhy==='protecao-pesada'?'<strong>Proteção pesada ('+heavy+'): DES não soma</strong>':di.dexWhy==='sobrecarga'?'<strong>Excesso de carga: DES não soma</strong>':'sem bônus de DES';
-      return row('Defesa total (DF)',di.DF,note,di.dexAllowed?'':'warn')+
+      return row('Defesa Base',di.DB,'fixa: nada a altera')+row('Defesa (DF)',di.DF,note,di.dexAllowed?'':'warn')+
         row('Dano com arma leve',plus(leve.bonus),'DES no lugar de FOR se for maior · usa '+S3(leve.attr||'Força'));
     },
     'Constituição':function(){

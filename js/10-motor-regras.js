@@ -2,7 +2,8 @@
 const E={};
 const _C=(typeof require!=='undefined'&&typeof CARGA==='undefined')?require('./catalog.js'):null;
 const C=_C||{CARGA,SOCIAL,MENTAL_ATTRS,AGILITY_SKILLS,ATTACK_SKILLS,STATUS_BY_ID,TRAUMA_BY_ID,EXTASE_BY_ID,UNARMED,REST_TABLE};
-/* DB, cobertura, guarda e os demais números de regra vêm de REGRA_NUM (js/09b, editável pela chave rules) */
+/* Cobertura, guarda e os demais números de regra vêm de REGRA_NUM (js/09b, editável pela chave rules).
+   A Defesa Base (E.DB) é a única exceção: constante 10, que nada altera. */
 E.rng=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
 E.die=(s,r=E.rng)=>1+Math.floor(r()*s);
 E.parseDice=str=>{const m=String(str||'0').replace(/\s/g,'').match(/^(\d+)d(\d+)([+-]\d+)?$/i);if(m)return{n:+m[1],s:+m[2],mod:+(m[3]||0)};const k=Number(str);return{n:0,s:0,mod:Number.isFinite(k)?k:0}};
@@ -15,8 +16,12 @@ E.ensureInv=d=>{const inv=d.inventory=d.inventory||{};if(!Array.isArray(inv.item
 E.pesoVal=p=>C.CARGA[p]??0;
 E.itemCarga=it=>{
   if(!it||it.loc==='chao')return 0;
-  const q=Math.max(1,Number(it.qty)||1),base=E.pesoVal(it.peso);
+  const q=Math.max(1,Number(it.qty)||1);
+  let base=E.pesoVal(it.peso);
   if(it.peso==='Bolso')return 0;
+  /* aprimoramentos de arma podem aliviar ou somar carga (nunca abaixo de 1) */
+  const extra=it.kind==='weapon'?E.wmodSum(it.w,'carga'):0;
+  if(extra&&base>0)base=Math.max(1,base+extra);
   if(it.kind==='prot'&&it.loc==='vestido'){
     if(it.name==='Roupas comuns')return 0;
     if(it.p&&it.p.slot==='escudo')return base*q;
@@ -111,6 +116,7 @@ E.computeMods=d=>{
   if(load.level===1)E.addSrc(m,{skillDice:Object.fromEntries(C.AGILITY_SKILLS.map(s=>[s,-1])),defense:-2},'Carga: Pesado');
   if(load.level===2){E.addSrc(m,{physDice:-1,skillDice:{'Esquiva':-2,'Reflexo':-2},defense:-5,flags:['semCorrer','semSaltar']},'Carga: Sobrecarregado');exaust+=-1}
   if(load.level===3)E.addSrc(m,{defense:-5,flags:['semAtacar','semEsquivar','semMover']},'Carga: Imobilizado');
+  E.weaponPassives(d).forEach(p=>E.addSrc(m,p.def,p.label)); /* contrapartidas de arma empunhada */
   (d.activeEffects||[]).forEach(e=>{
     E.addSrc(m,{defense:+e.defense||0,atk:+e.atk||0,dodge:+e.dodge||0,dmg:+e.dmg||0,dmgDice:+e.dmgDice||0,resist:+e.resist||0,attrDice:e.attrDice,skillDice:e.skillDice,flags:e.flags},e.name);
   });
@@ -132,7 +138,8 @@ E.pendingDieDelta=d=>(d.statuses||[]).reduce((a,s)=>a+(C.STATUS_BY_ID[s.id]?.onc
 /* Proficiência em proteções (pág. 19): Lutador, Militar e Seguranças são proficientes; os demais marcam item a item */
 E.autoProficient=d=>d?.archetype==='Lutador'||['Militar','Seguranças'].includes(d?.vocation);
 E.protProficient=d=>{if(E.autoProficient(d))return true;const eq=Object.values(E.equippedBySlot(d)).filter(i=>(Number(i.p?.def)||0)>0);return eq.every(i=>i.prof===true)};
-/* DF = 10 + proteções vestidas + estados/habilidades + DES (sem proteção Pesada nem excesso de carga).
+/* Defesa Base (DB) = 10, fixa: é o alvo das comparações e o ponto de partida da Defesa.
+   Defesa (DF) = 10 + proteções vestidas + estados/habilidades + DES (sem proteção Pesada nem excesso de carga).
    Cobertura e posição entram no confronto (E.coverBonus). hasDefense/armored = há proteção ou bônus que
    "bloqueia" (a Destreza sozinha não conta: desviar continua sendo Esquiva). */
 E.defenseInfo=d=>{
@@ -141,6 +148,21 @@ E.defenseInfo=d=>{
   if(d._publico&&Number(d.df)>0){const df=Number(d.df);return{DB:E.DB,equip,mods:df-E.DB-equip,dex:0,dexAllowed:false,dexWhy:'publico',DF:df,hasDefense:df>E.DB,armored:df>E.DB,parts:{equip,mods:df-E.DB-equip,dex:0}}}
   const dx=E.defenseDex(d),df=base+dx.value;
   return{DB:E.DB,equip,mods:m.defense,dex:dx.value,dexAllowed:dx.allowed,dexWhy:dx.why,DF:df,hasDefense,armored:hasDefense,parts:{equip,mods:m.defense,dex:dx.value}};
+};
+
+/* a conta da Defesa em texto, com a Defesa Base à parte. `extra` = parcelas do confronto
+   ([{label,v}]: cobertura, Disparada, Caído, munição perfurante) */
+E.defenseFormula=(info,extra=[])=>{
+  const sinal=v=>(v<0?'− ':'+ ')+Math.abs(v);
+  const total=info.DF+extra.reduce((a,p)=>a+p.v,0);
+  const tail=extra.map(p=>` ${sinal(p.v)} ${String(p.label).toLowerCase()}`).join('');
+  if(info.dexWhy==='publico')return`${info.DF} (publicada pelo dono da ficha)${tail}${extra.length?' = '+total:''}`;
+  const parts=[];
+  if(info.equip)parts.push(`${sinal(info.equip)} proteções`);
+  if(info.dex)parts.push(`${sinal(info.dex)} DES`);
+  if(info.mods)parts.push(`${sinal(info.mods)} estados e efeitos`);
+  if(!parts.length&&!extra.length)return`${total} (sem proteção nem outros bônus)`;
+  return`${E.DB}${parts.length?' '+parts.join(' '):''}${tail} = ${total}`;
 };
 
 /* ---------- Rolagem ---------- */
@@ -164,13 +186,15 @@ E.rollDamage=(weapon,{extraDice=0,flat=0,rng=E.rng,critWeaponOnly=false}={})=>{
   const rollSet=n=>Array.from({length:n},()=>E.die(p.s,rng));
   /* critWeaponOnly (balístico/perfurante): o crítico dobra só os dados impressos na arma */
   const normal=rollSet(p.n+extraDice),crit=rollSet(critWeaponOnly?p.n:p.n+extraDice);
-  const base=normal.reduce((a,b)=>a+b,0)+p.mod+flat;
-  const critTotal=base+crit.reduce((a,b)=>a+b,0);
+  const raw=normal.reduce((a,b)=>a+b,0)+p.mod+flat,min=p.n?1:0;
+  const base=Math.max(min,raw);
+  const critTotal=Math.max(min,raw+crit.reduce((a,b)=>a+b,0));
   return{normal,crit,flat,mod:p.mod,total:base,critTotal,sides:p.s};
 };
 
 /* ---------- Resolução de ataque × defesa (Tabela de Defesa do manual) ---------- */
-E.resolveAttack=({ATA,RF,DB=E.DB,DF=E.DB,canDefend=true,crit=false,nat20=false,targetDown=false,proficient=true,armored})=>{
+E.resolveAttack=({ATA,RF,DF=E.DB,canDefend=true,crit=false,nat20=false,targetDown=false,proficient=true,armored})=>{
+  const DB=E.DB; /* Defesa Base fixa: nenhum chamador muda */
   /* armored: há proteção/bônus que bloqueia (a DF pode passar de 10 só pela Destreza) */
   const rf=canDefend?RF:0,hasDef=armored===undefined?DF>DB:!!armored;
   let outcome,hit=false,extraAtk=0,extraDef=0,forced=false,full=false;
@@ -324,9 +348,10 @@ E.regraClean=(def,raw)=>{
   if(!Number.isFinite(n)||n<def.min||n>def.max)return undefined;
   const st=def.step||1;return Math.abs(n/st-Math.round(n/st))<1e-9?n:undefined;
 };
-E.regra=id=>{const def=E.regraDef(id);if(!def)return undefined;const v=E.regraClean(def,typeof REGRA_NUM!=='undefined'?REGRA_NUM[id]:undefined);return v===undefined?def.d:v};
+E.regra=id=>{if(id==='db')return E.DB; /* fixa: um rules.num.db antigo é ignorado; {{r:db}} continua valendo */
+  const def=E.regraDef(id);if(!def)return undefined;const v=E.regraClean(def,typeof REGRA_NUM!=='undefined'?REGRA_NUM[id]:undefined);return v===undefined?def.d:v};
 {const g=(k,get)=>Object.defineProperty(E,k,{get,enumerable:true,configurable:true});
-  g('DB',()=>E.regra('db'));
+  Object.defineProperty(E,'DB',{value:10,writable:false,configurable:false,enumerable:true});
   g('COVER',()=>({parcial:E.regra('coberturaParcial'),pesada:E.regra('coberturaPesada')}));
   g('GUARDA_BONUS',()=>E.regra('guardaBonus'));g('GUARDA_CAP',()=>E.regra('guardaUsos'));
   g('POINT_BLANK',()=>E.regra('queimaRoupa'));g('SHOTGUN_RANGE',()=>E.regra('espingardaAlcance'));
@@ -737,7 +762,8 @@ E.canBlock=(d,{weapon,turn=null,noDefense=false,surprise=false,pointBlank=false}
 E.blockPlan=(d,styleId,turn=null)=>{
   const list=E.blockStyles(d),st=list.find(x=>x.id===styleId)||list[0],guard=E.reactionInfo(d,turn).guard;
   const rd=E.blockReduction(d,{guarda:guard});
-  return{...st,guard,reduction:rd.total,parts:rd,extraDice:st.id==='arma'?E.vertSum(d,'dados',{quando:'bloqueioArma'}):0};
+  const arma=st.id==='arma'?E.blockWeapon(d):null;
+  return{...st,guard,reduction:rd.total,parts:rd,extraDice:st.id==='arma'?E.vertSum(d,'dados',{quando:'bloqueioArma'})+E.wmodSum(arma?.w,'blockDice'):0};
 };
 /* Os 4 desfechos. A ordem importa:
    1º Erro Total (ATA<DB e Bloqueio>=DB), senão a 1ª condição da Brecha o engoliria;
@@ -746,8 +772,8 @@ E.blockPlan=(d,styleId,turn=null)=>{
    4º Guarda Quebrada (Bloqueio<DB e ATA>=DB).
    O que as 4 condições não cobrem vira Parcial: Bloqueio>=ATA>=DB com folga menor que 5, e os dois
    abaixo da DB com o ataque maior. 20 natural nunca vira Erro Total: nesse caso vira Parcial. */
-E.resolveBlock=({block,ATA,DB=E.DB,damage=0,reduction=0,nat20=false})=>{
-  let outcome;
+E.resolveBlock=({block,ATA,damage=0,reduction=0,nat20=false})=>{
+  const DB=E.DB;let outcome;
   if(ATA<DB&&block>=DB)outcome=nat20?'parcial':'erro';
   else if((block>=ATA&&ATA<DB)||block-ATA>=E.regra('brechaMargem'))outcome='brecha';
   else if(block>=DB&&ATA>block)outcome='parcial';
@@ -764,7 +790,10 @@ E.resolveBlock=({block,ATA,DB=E.DB,damage=0,reduction=0,nat20=false})=>{
 
 /* ---------- Ataque corpo a corpo: efeitos das vertentes ---------- */
 E.meleePlan=(d,w,{surprise=false,counter=false}={})=>{
-  const out={attr:null,extraDice:0,flat:0,notes:[]};
+  const out={attr:null,extraDice:0,flat:0,bonus:0,notes:[]};
+  if(w&&!E.isGun(w)){ /* aprimoramentos de lâminas, cabos e arremesso (os de disparo entram em E.shotEffects) */
+    const a=E.wmodAttack(w,{});out.bonus+=a.bonus;out.flat+=a.flat;out.extraDice+=a.dice;out.notes.push(...a.notes);
+  }
   if(!E.isMeleeWeapon(w)||E.isCreature(d)||E.isCreatureAttack(w))return out;
   if(E.isShortBlade(w)){
     if(E.vertEffects(d,'atributoAtaque').length&&E.attr(d,'Destreza')>E.attr(d,'Força')){out.attr='Destreza';out.notes.push('Lâminas Curtas: Destreza no acerto e no dano')}
@@ -819,7 +848,8 @@ E.contest=(atk,def)=>({success:atk>def,margin:atk-def}); /* empate favorece quem
 E.pushDT=target=>E.regra('empurraoDT')+Math.max(1,E.attr(target,'Força'),E.attr(target,'Constituição'));
 E.pushMeters=(margin,atkFor)=>margin<0?0:Math.min((margin>=E.regra('empurraoMargem3')?3:margin>=E.regra('empurraoMargem2')?2:1)*E.regra('empurraoPasso'),E.regra('empurraoTeto')*Math.max(1,Number(atkFor)||1));
 /* resolução no lado do alvo: def = total do defensor (null = indefeso) */
-E.resolveManeuver=({m,atk,def=null,dt=0,atkFor=1,twoHanded=false})=>{
+E.resolveManeuver=({m,atk,def=null,dt=0,atkFor=1,twoHanded=false,defBonus=0})=>{
+  if(def!==null&&def!==undefined)def+=Number(defBonus)||0; /* ex.: cabo antiderrapante ao resistir a Desarmar */
   const total=atk+(m==='desarmar'&&twoHanded?-E.regra('desarmeDuasMaos'):0);
   if(m==='empurrar'){const margin=total-dt,meters=E.pushMeters(margin,atkFor);return{success:meters>0,margin,meters,total,dt}}
   if(def===null||def===undefined)return{success:true,margin:total,meters:0,total,def:null};
@@ -910,7 +940,7 @@ E.gunSpec=(d,w)=>{
 E.shotEffects=(d,w,ctx={})=>{
   const spec=E.gunSpec(d,w),f=(tipo,o={})=>spec.trained?E.vertEffects(d,tipo,{...o,vert:spec.vert}):[];
   const sum=(tipo,quando)=>f(tipo,{quando}).reduce((a,x)=>a+(Number(x.effect.valor)||0),0);
-  const r={spec,extraDice:0,disadv:false,flat:0,critMin:Number(w?.critMin)||20,canAim:false,aimed:false,push:0,silent:false,recover:false,quickDraw:false,notes:[]};
+  const r={spec,extraDice:0,bonus:0,disadv:false,flat:0,critMin:Number(w?.critMin)||20,canAim:false,aimed:false,push:0,silent:false,recover:false,quickDraw:false,effects:[],notes:[]};
   if(!E.isGun(w))return r;
   r.quickDraw=f('permite').some(x=>x.effect.acao==='sacarEDisparar');
   r.silent=f('permite').some(x=>x.effect.acao==='disparoSilencioso');
@@ -921,7 +951,9 @@ E.shotEffects=(d,w,ctx={})=>{
     const n=sum('dano','queimaRoupa');if(n){r.flat+=n;r.notes.push(`${spec.name}: +${n} de dano à queima-roupa`)}
   }
   if(ctx.rangePenalty){
+    const luneta=E.wmodsOf(w).find(m=>m.mec.ignoreRange);
     if(f('ignora',{quando:'alcanceMedioLongo'}).length)r.notes.push(spec.name+': ignora a penalidade de alcance');
+    else if(luneta)r.notes.push(luneta.name+': ignora a penalidade de alcance');
     else{r.extraDice-=1;r.notes.push('Médio/longo alcance: −1d20')}
   }
   if(ctx.suppress){const n=sum('dados','supressao');if(n){r.extraDice+=n;r.notes.push(`${spec.name}: +${n}d20 na supressão`)}}
@@ -932,10 +964,16 @@ E.shotEffects=(d,w,ctx={})=>{
     const max=Number(pu.effect.alcanceMax)||E.SHOTGUN_RANGE;
     if(ctx.pointBlank||ctx.short||(ctx.dist!=null&&ctx.dist<=max+.01)){r.push=Number(pu.effect.metros)||1.5;r.notes.push(`${spec.name}: empurra ${String(r.push).replace('.',',')} m ao superar a DF`)}
   }
+  /* aprimoramentos da arma: benefício e contrapartida conforme o contexto do tiro */
+  const a=E.wmodAttack(w,ctx);r.bonus+=a.bonus;r.extraDice+=a.dice;r.flat+=a.flat;r.effects.push(...a.effects);r.notes.push(...a.notes);
   return r;
 };
 /* raio do barulho do disparo, em quadrados do mapa (0 = silencioso: não revela a posição) */
-E.shotNoise=(d,w)=>!E.isGun(w)?0:E.shotEffects(d,w).silent?0:E.gunClass(w)==='arcos'?3:16;
+E.shotNoise=(d,w)=>{
+  if(!E.isGun(w)||E.shotEffects(d,w).silent)return 0;
+  const base=E.gunClass(w)==='arcos'?3:16,k=E.wmodMul(w,'noise'); /* supressor e subsônica abafam; freio de boca amplia */
+  return k===1?base:Math.max(2,Math.round(base*k));
+};
 /* Mirar (Sniper) custa a Ação de Movimento inteira: só antes de andar e sem Disparada */
 E.canAim=(d,w,{moved=0,ran=false}={})=>{
   if(!E.shotEffects(d,w).canAim)return{ok:false,msg:'Mirar exige a especialização em Rifles de Precisão com um rifle de precisão.'};
@@ -956,11 +994,12 @@ E.markSprint=(d,t)=>{if(t)d.disparada={r:t.round,i:t.turnIndex}}; /* (altera d) 
 E.isSprinting=(d,t)=>!!(d?.disparada&&t&&!E.reactionFresh(d.disparada,t));
 
 /* ---------- Defesa contra o tiro: DF da ficha + cobertura + Disparada + Caído ---------- */
-E.shotDF=(target,{cover='',sprint=false,aimed=false}={})=>{
+E.shotDF=(target,{cover='',sprint=false,aimed=false}={},weapon=null)=>{
   const base=E.defenseInfo(target).DF,parts=[],ignored=!!(aimed&&cover==='parcial');
   const c=ignored?0:E.coverBonus(cover);if(c)parts.push({label:cover==='pesada'?'Cobertura pesada':'Cobertura parcial',v:c});
   if(sprint)parts.push({label:'Em Disparada',v:E.SPRINT_DF});
   if(E.hasStatus(target,'caido'))parts.push({label:'Caído',v:E.PRONE_DF});
+  const pierce=E.wmodPierce(weapon,target);if(pierce)parts.push({label:'Munição perfurante',v:-pierce});
   return{base,DF:base+parts.reduce((a,p)=>a+p.v,0),parts,ignored};
 };
 
@@ -998,7 +1037,8 @@ E.shotOptions=(d,shot,{turn=null,nat20=false,weapon=null}={})=>{
       ATA>=DB e RF<DB   Acerto Violento (acerta, Caído, +1 Ação Padrão para o 2º Disparo)
       ATA<DB  e RF<DB   Erro e Queda (Caído)
    crit = o dado caiu na margem da arma: só conta quando acerta. */
-E.resolveShot=({ATA,RF=null,DB=E.DB,DF=E.DB,nat20=false,crit=false})=>{
+E.resolveShot=({ATA,RF=null,DF=E.DB,nat20=false,crit=false})=>{
+  const DB=E.DB;
   const dived=RF!==null&&RF!==undefined;let id;
   if(nat20)id='critico';
   else if(!dived)id=ATA>=DF?'direto':'errou';
@@ -1164,6 +1204,71 @@ E.dropPrune=(drops,now,confirmed=()=>true)=>{
     return e.st==='floor'||recent||!confirmed(e);
   });
   return out.length===drops.length?drops:out;
+};
+
+/* ===================================================================
+   Aprimoramentos de armas. Os dados (nome, teste, material, textos e
+   efeitos `mec`) moram em WMOD35 (js/49), o mesmo catálogo do Manual e
+   do inventário; a ficha guarda só os ids em w.mods. Aqui só se aplica.
+   =================================================================== */
+E.wmodDefs=()=>typeof WMOD35!=='undefined'?WMOD35:(C.WMOD35||[]);
+E.wmodsOf=w=>{const ids=w?.mods;if(!Array.isArray(ids)||!ids.length)return[];const all=E.wmodDefs();return ids.map(id=>all.find(m=>m.id===id)).filter(m=>m&&m.mec)};
+E.wmodSum=(w,key)=>E.wmodsOf(w).reduce((a,m)=>a+(Number(m.mec[key])||0),0);
+E.wmodMul=(w,key)=>E.wmodsOf(w).reduce((a,m)=>a*(Number(m.mec[key])||1),1);
+/* efeitos no ataque. ctx = contexto do tiro ({} fora de um tiro) */
+E.wmodAttack=(w,ctx={})=>{
+  const out={bonus:0,dice:0,flat:0,effects:[],notes:[]},list=E.wmodsOf(w);if(!list.length)return out;
+  const gun=E.isGun(w),perto=!!(ctx.pointBlank||ctx.short),sg=v=>(v>0?'+':'−')+Math.abs(v);
+  list.forEach(m=>{
+    const c=m.mec,n=k=>Number(c[k])||0,got=[];
+    let b=n('atk'),dc=0,dm=n('dmg');
+    if(gun){
+      if(perto)b+=n('atkShort');
+      if(ctx.pointBlank){b+=n('atkPB');if(!ctx.suppress)dc+=n('pbDice')}else b+=n('atkNotPB');
+      if(ctx.rangePenalty)b+=n('atkFar');
+      if(ctx.suppress){b+=n('atkSup');dc+=n('supDice')}
+      if(ctx.second)b+=n('atkSecond');
+      if(ctx.second||ctx.free)dc+=n('followDice');
+      if(c.pbStatus&&ctx.pointBlank&&!ctx.suppress){out.effects.push({status:c.pbStatus,when:'crit'});got.push('o crítico à queima-roupa ofusca')}
+    }else dm+=n('dmgMelee');
+    if(ctx.suppress)dm=0;
+    if(b)got.unshift(`${sg(b)} no ataque`);
+    if(dc)got.push(`${sg(dc)}d20`);
+    if(dm)got.push(`${sg(dm)} de dano`);
+    out.bonus+=b;out.dice+=dc;out.flat+=dm;
+    if(got.length)out.notes.push(`${m.name}: ${got.join(', ')}`);
+  });
+  return out;
+};
+/* munição perfurante: tira até N das proteções vestidas do alvo (nunca da Defesa Base nem da DES) */
+E.wmodPierce=(w,target)=>{const p=E.wmodSum(w,'pierce');if(!p||!target)return 0;return Math.max(0,Math.min(p,E.equipDefense(target)))};
+/* munição ponta oca: o dano depende da proteção do alvo. Devolve {damage,delta,note} */
+E.wmodTargetDamage=(w,target,damage)=>{
+  const m=E.wmodsOf(w).find(x=>x.mec.dmgUnarmored||x.mec.dmgArmored);
+  if(!m||!(damage>0)||!target)return{damage,delta:0,note:''};
+  const armored=E.equipDefense(target)>=(Number(m.mec.armorMin)||1),v=Number(armored?m.mec.dmgArmored:m.mec.dmgUnarmored)||0;
+  const out=Math.max(1,damage+v);
+  return{damage:out,delta:out-damage,note:out===damage?'':`${m.name}: ${v>0?'+':'−'}${Math.abs(v)} de dano (alvo ${armored?'blindado':'sem blindagem'}).`};
+};
+/* contrapartidas passivas: valem com a arma nas mãos */
+E.weaponPassives=d=>{
+  const out=[];
+  (d?.inventory?.items||[]).forEach(it=>{if(!it||it.kind!=='weapon'||it.loc!=='maos')return;E.wmodsOf(it.w).forEach(m=>{if(m.mec.passive)out.push({def:m.mec.passive,label:`Arma: ${m.name}`})})});
+  return out;
+};
+/* baioneta: a arma de disparo ganha um segundo modo de ataque, corpo a corpo */
+E.bayonetWeapon=it=>{
+  const m=E.wmodsOf(it?.w).find(x=>x.mec.bayonet);if(!m)return null;
+  return{name:`Baioneta (${it.name})`,cat:'Corpo a corpo',peso:'Pesado',dado:m.mec.bayonet,critMin:19,skill:'Armas Brancas',area:false,effects:[{status:'sangrando',when:'crit'}],note:'baioneta'};
+};
+/* lista de ataques do inventário com os modos extras (id próprio; baseId aponta o item) */
+E.attackItems=items=>(items||[]).flatMap(it=>{const w=E.bayonetWeapon(it);return w?[it,{...it,id:it.id+'~bay',baseId:it.id,peso:w.peso,useAmmo:false,w}]:[it]});
+/* aprimoramentos que não convivem (mesmo grupo). Só reclama do que foi marcado agora:
+   uma combinação já salva continua valendo. Devolve o par em conflito ou null */
+E.wmodConflict=(ids,before=[])=>{
+  const all=E.wmodDefs(),def=id=>all.find(m=>m.id===id);
+  for(const id of ids){if(before.includes(id))continue;const a=def(id);if(!a?.group)continue;const other=ids.find(x=>x!==id&&def(x)?.group===a.group);if(other)return[a,def(other)]}
+  return null;
 };
 
 if(typeof module!=='undefined')module.exports=E;

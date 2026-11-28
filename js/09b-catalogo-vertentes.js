@@ -211,7 +211,7 @@ const REGRA_DEFS=(()=>{
   R('socialPorCar','Carisma','Diálogo contínuo: bônus por ponto de CAR',1,0,10);
   R('socialPorApa','Aparência','1ª rolagem social: bônus por ponto de APA',1,0,10);
 
-  R('db','Defesa e Coberturas','Defesa Base (DB)',10,1,30);
+  /* a Defesa Base não está aqui de propósito: é a constante E.DB (js/10), que ninguém edita */
   R('coberturaParcial','Defesa e Coberturas','Cobertura Parcial: bônus na DF',4,0,20);
   R('coberturaPesada','Defesa e Coberturas','Cobertura Pesada: bônus na DF',6,0,30);
   R('disparadaDF','Defesa e Coberturas','Alvo em Disparada: bônus na DF contra tiros',2,0,20);

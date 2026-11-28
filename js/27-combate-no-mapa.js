@@ -175,7 +175,7 @@ startAttack=async function(ch,{retal=false,areaOnly=false}={}){
   if(m.flags.has('semAgir')||m.flags.has('semAtacar')){toast('Neste estado você não pode atacar.');return}
   if(retal){if(retalOf(ch)<=0){toast('Você não tem ação de retaliação.');return}}
   else if(actionsLeft(ch)<=0){toast('Você já usou sua Ação Padrão neste turno.');return}
-  let quick=E.quickWeapons(d);const pack=areaOnly||retal?[]:E.packWeapons(d);
+  let quick=E.attackItems(E.quickWeapons(d));const pack=areaOnly||retal?[]:E.packWeapons(d);
   if(areaOnly)quick=quick.filter(i=>aoe14(i.w));
   const counter=retal&&!!d.retalCounter;if(counter)quick=quick.filter(i=>E.isMeleeWeapon(i.w));
   /* Pistolas treinadas: saca da mochila ou do bolso e dispara na mesma ação */
@@ -185,7 +185,7 @@ startAttack=async function(ch,{retal=false,areaOnly=false}={}){
   openModal(areaOnly?'ARREMESSAR':'ATACAR',nm(ch),`<p class="sub">${areaOnly?'Escolha o explosivo. Depois mire no mapa: a DT do Arremesso sobe com a distância.':'Escolha a arma. Depois clique no alvo direto no mapa.'}</p><div class="t3-weapons">${quick.map(i=>card(i.w,i.id,LOCS[i.loc]+(saque.includes(i)?' · saca e dispara na mesma ação':''))).join('')}${areaOnly?'':card(UNARMED,'__soco','1d2 · Briga')}</div>${guardadas.length?`<h4 style="margin-top:12px">Sacar da mochila (gasta a Ação Padrão)</h4><div class="t3-weapons">${guardadas.map(i=>`<button class="t3-weapon" data-draw="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.w.skill)} · ${esc(i.w.dado)} · crít. ${i.w.critMin>=20?'20':i.w.critMin+'-20'}</span><span class="sub">${LOCS[i.loc]} → mãos</span></button>`).join('')}</div>`:''}${retal?`<div class="notice t3-alert">${counter?'Contra-Ataque do bloqueio: <b>só corpo a corpo</b>, de graça e <b>não pode ser esquivado</b>.':'Contra-ataque de Retaliação: <b>não pode ser esquivado</b>.'}</div>`:''}<label class="t3-check" style="margin-top:10px;${retal||areaOnly?'display:none':''}"><input type="checkbox" id="atkSurprise"> Ataque de surpresa (o alvo está desprevenido e só pode rolar Reflexo)</label>`,'Fechar',closeModal);
   $$('[data-w]').forEach(b=>b.onclick=()=>{
     const surprise=!!$('atkSurprise')?.checked,id=b.dataset.w,it0=quick.find(i=>i.id===id);
-    const w=id==='__soco'?UNARMED:(it0?{peso:it0.peso,...it0.w,_itemId:it0.id,_ammo:!!it0.useAmmo,_draw:saque.includes(it0)}:null);closeModal();_modalResolve=null;if(!w)return;
+    const w=id==='__soco'?UNARMED:(it0?{peso:it0.peso,...it0.w,_itemId:it0.baseId||it0.id,_ammo:!!it0.useAmmo,_draw:saque.includes(it0)}:null);closeModal();_modalResolve=null;if(!w)return;
     const rg=weaponRange14(w),tp=E.throwProfile(d,w,rg.m),range=rg.melee?rg.m:tp.range;
     const wa=E.weaponAllowed(d,w);if(!wa.ok){toast(wa.msg);return}
     if(aoe14(w))startAim14({kind:'aoe',ch,w,max:range,r:aoeR14(w),short:tp.short});

@@ -125,47 +125,110 @@ const PSTEP35=['Bolso','Leve','Médio','Pesado'];
 const up35=(v,arr)=>{const i=arr.indexOf(v);return i>=0&&i<arr.length-1?arr[i+1]:v};
 const melee35=w=>w.cat==='Corpo a corpo',gun35=w=>w.skill==='Armas de Disparo',blade35=w=>w.skill==='Armas Brancas';
 const addFx35=(w,status,when)=>{if(!w.effects.some(e=>e.status===status))w.effects.push({status,when})};
+/* Cada aprimoramento: teste de fabricação (skill + dt), material, benefício (txt), contrapartida (con),
+   grupo (só um por grupo), quem aceita e os efeitos. `ap` muda a própria arma (antigos); `mec` é lido pelo
+   motor (E.wmod*, js/10) na hora do ataque, da carga, do barulho e da defesa. Ids antigos não mudam. */
+const nome35=w=>String(w?.name||'').toLowerCase();
+const edge35=w=>blade35(w)&&/faca|canivete|espada|machad|katana|adaga|punhal|fac[ãa]o|bisturi|foice|lan[çc]a|montante|claymore|picareta|tridente/.test(nome35(w));
+/* arma de fogo (nem arco, besta, estilingue, zarabatana, arpão, chamas, sinalizador, pregos, dardos ou área) */
+const fogo35=w=>gun35(w)&&!w.area&&!/(^|\s)arco(\s|$)|besta|balestra|estilingue|zarabatana|arp[ãa]o|lan[çc]a-|sinalizadora|pregos|dardos|taser/.test(nome35(w));
+const trilho35=w=>fogo35(w)||(gun35(w)&&/besta|balestra/.test(nome35(w)));
+const cls35=(w,...c)=>fogo35(w)&&c.includes(E.gunClass(w));
 const WMOD35=[
-  {id:'afiada',name:'Fio Afiado',ok:w=>melee35(w)&&blade35(w),txt:'Crítico 1 ponto mais fácil (mínimo 17).',req:'Artesanato DT 12 · pedra de amolar',ap:w=>{w.critMin=Math.max(17,(Number(w.critMin)||20)-1)}},
-  {id:'contrapeso',name:'Contrapeso',ok:w=>melee35(w),txt:'O dado de dano sobe um passo (1d6 → 1d8). A arma fica um passo mais pesada.',req:'Mecânica DT 13 · chumbo e fita',ap:w=>{w.dado=up35(w.dado,DSTEP35);w._peso=1}},
-  {id:'serrilha',name:'Serrilha',ok:w=>melee35(w)&&blade35(w),txt:'Críticos causam Sangrando.',req:'Artesanato DT 12 · lima',ap:w=>addFx35(w,'sangrando','crit')},
-  {id:'bobina',name:'Bobina Elétrica',ok:w=>melee35(w),txt:'Críticos causam Atordoado.',req:'Tecnologia DT 14 · bateria e fios',ap:w=>addFx35(w,'atordoado','crit')},
-  {id:'envenenada',name:'Banho de Veneno',ok:w=>blade35(w),txt:'Acertos causam Envenenado.',req:'Ciências DT 14 · toxina',ap:w=>addFx35(w,'envenenado','hit')},
-  {id:'mira',name:'Mira Telescópica',ok:w=>gun35(w),txt:'Crítico 1 ponto mais fácil (mínimo 17).',req:'Mecânica DT 12 · luneta',ap:w=>{w.critMin=Math.max(17,(Number(w.critMin)||20)-1)}},
-  {id:'canolongo',name:'Cano Longo',ok:w=>gun35(w),txt:'O dado de dano sobe um passo. A arma fica um passo mais pesada.',req:'Mecânica DT 14 · cano sobressalente',ap:w=>{w.dado=up35(w.dado,DSTEP35);w._peso=1}},
-  {id:'incendiaria',name:'Munição Incendiária',ok:w=>gun35(w),txt:'Críticos causam Queimando.',req:'Ciências DT 13 · fósforo',ap:w=>addFx35(w,'queimando','crit')},
-  {id:'salgrosso',name:'Carga de Sal Grosso',ok:w=>gun35(w),txt:'Críticos deixam o alvo Exposto (espíritos e espantos recuam).',req:'Teosofia DT 12 · sal benzido',ap:w=>addFx35(w,'exposto','crit')},
-  {id:'sigilo',name:'Sigilo Gravado',ok:()=>true,txt:'Acertos deixam o alvo Marcado (a arma "lembra" de quem feriu).',req:'Teosofia DT 15 · gravação ritual (1 hora)',ap:w=>addFx35(w,'marcado','hit')}
+  {id:'afiada',name:'Fio Afiado',skill:'Artesanato',dt:12,mat:'pedra de amolar',aceita:'lâminas corpo a corpo',ok:w=>melee35(w)&&blade35(w),txt:'Crítico 1 ponto mais fácil (mínimo 17).',con:'',ap:w=>{w.critMin=Math.max(17,(Number(w.critMin)||20)-1)}},
+  {id:'contrapeso',name:'Contrapeso',skill:'Mecânica',dt:13,mat:'chumbo e fita',aceita:'corpo a corpo',group:'peso',ok:w=>melee35(w),txt:'O dado de dano sobe um passo (1d6 → 1d8).',con:'A arma fica um passo mais pesada.',ap:w=>{w.dado=up35(w.dado,DSTEP35);w._peso=1}},
+  {id:'serrilha',name:'Serrilha',skill:'Artesanato',dt:12,mat:'lima',aceita:'lâminas corpo a corpo',ok:w=>melee35(w)&&blade35(w),txt:'Críticos causam Sangrando.',con:'',ap:w=>addFx35(w,'sangrando','crit')},
+  {id:'bobina',name:'Bobina Elétrica',skill:'Tecnologia',dt:14,mat:'bateria e fios',aceita:'corpo a corpo',ok:w=>melee35(w),txt:'Críticos causam Atordoado.',con:'',ap:w=>addFx35(w,'atordoado','crit')},
+  {id:'envenenada',name:'Banho de Veneno',skill:'Ciências',dt:14,mat:'toxina',aceita:'armas brancas',ok:w=>blade35(w),txt:'Acertos causam Envenenado.',con:'',ap:w=>addFx35(w,'envenenado','hit')},
+  {id:'mira',name:'Mira Telescópica',skill:'Mecânica',dt:12,mat:'luneta',aceita:'armas de disparo',group:'mira',ok:w=>gun35(w),txt:'Crítico 1 ponto mais fácil (mínimo 17).',con:'',ap:w=>{w.critMin=Math.max(17,(Number(w.critMin)||20)-1)}},
+  {id:'canolongo',name:'Cano Longo',skill:'Mecânica',dt:14,mat:'cano sobressalente',aceita:'armas de disparo',ok:w=>gun35(w),txt:'O dado de dano sobe um passo.',con:'A arma fica um passo mais pesada.',ap:w=>{w.dado=up35(w.dado,DSTEP35);w._peso=1}},
+  {id:'incendiaria',name:'Munição Incendiária',skill:'Ciências',dt:13,mat:'fósforo',aceita:'armas de disparo',group:'municao',ok:w=>gun35(w),txt:'Críticos causam Queimando.',con:'',ap:w=>addFx35(w,'queimando','crit')},
+  {id:'salgrosso',name:'Carga de Sal Grosso',skill:'Teosofia',dt:12,mat:'sal benzido',aceita:'armas de disparo',group:'municao',ok:w=>gun35(w),txt:'Críticos deixam o alvo Exposto (espíritos e espantos recuam).',con:'',ap:w=>addFx35(w,'exposto','crit')},
+  {id:'sigilo',name:'Sigilo Gravado',skill:'Teosofia',dt:15,mat:'gravação ritual (1 hora)',aceita:'qualquer arma',ok:()=>true,txt:'Acertos deixam o alvo Marcado (a arma "lembra" de quem feriu).',con:'',ap:w=>addFx35(w,'marcado','hit')},
+  /* ---- armas de disparo ---- */
+  {id:'supressor',name:'Supressor / Silenciador',skill:'Mecânica',dt:17,mat:'supressor rosqueável de armeiro',aceita:'pistolas, submetralhadoras, fuzis e rifles',group:'boca',
+    ok:w=>fogo35(w)&&!/rev[óo]lver|mosquete|escopeta|espingarda/.test(nome35(w)),txt:'O barulho do disparo cai para cerca de um terço do raio.',con:'−1d20 à queima-roupa (o cano fica comprido).',mec:{noise:.35,pbDice:-1}},
+  {id:'reddot',name:'Mira Holográfica / Red Dot',skill:'Tecnologia',dt:12,mat:'mira de ponto vermelho e trilho',aceita:'armas de fogo e bestas',group:'mira',
+    ok:w=>trilho35(w),txt:'+2 no ataque à queima-roupa e em alcance curto.',con:'−2 no ataque com a penalidade de médio/longo alcance marcada (não amplia).',mec:{atkShort:2,atkFar:-2}},
+  {id:'acog',name:'Luneta Tática / ACOG',skill:'Mecânica',dt:14,mat:'luneta prismática e trilho',aceita:'fuzis, carabinas e rifles',group:'mira',
+    ok:w=>cls35(w,'fuzis','precisao'),txt:'Ignora a penalidade de médio/longo alcance.',con:'−1d20 à queima-roupa (campo de visão estreito).',mec:{ignoreRange:1,pbDice:-1}},
+  {id:'laser',name:'Mira Laser',skill:'Tecnologia',dt:12,mat:'módulo laser e pilhas',aceita:'armas de fogo e bestas',
+    ok:w=>trilho35(w),txt:'+2 no ataque à queima-roupa e em alcance curto.',con:'Com a arma nas mãos, −1d20 em Furtividade (o feixe denuncia).',mec:{atkShort:2,passive:{skillDice:{'Furtividade':-1}}}},
+  {id:'empunhadura',name:'Empunhadura Vertical',skill:'Mecânica',dt:11,mat:'empunhadura frontal de polímero',aceita:'submetralhadoras, fuzis e espingardas',
+    ok:w=>cls35(w,'fuzis','espingardas'),txt:'+1 no ataque fora da queima-roupa.',con:'−2 no ataque à queima-roupa (a arma fica mais larga).',mec:{atkNotPB:1,atkPB:-2}},
+  {id:'coronha',name:'Coronha Retrátil / Dobrável',skill:'Mecânica',dt:13,mat:'coronha articulada e pinos',aceita:'fuzis, espingardas e rifles',
+    ok:w=>cls35(w,'fuzis','espingardas','precisao'),txt:'A arma ocupa 1 de Carga a menos.',con:'−2 no ataque com a penalidade de médio/longo alcance marcada.',mec:{carga:-1,atkFar:-2}},
+  {id:'estendido',name:'Carregador Estendido',skill:'Mecânica',dt:12,mat:'carregador de alta capacidade',aceita:'pistolas, submetralhadoras, fuzis e espingardas',group:'carregador',
+    ok:w=>cls35(w,'pistolas','fuzis','espingardas')&&!/rev[óo]lver|mosquete/.test(nome35(w)),txt:'+1d20 no Fogo de Supressão.',con:'A arma ocupa 1 de Carga a mais.',mec:{supDice:1,carga:1}},
+  {id:'duplo',name:'Carregador Duplo / Acoplado',skill:'Artesanato',dt:11,mat:'dois carregadores e presilha',aceita:'submetralhadoras e fuzis',group:'carregador',
+    ok:w=>cls35(w,'fuzis')&&!/mosquete/.test(nome35(w)),txt:'+1d20 no 2º Disparo e no Tiro Livre.',con:'Com a arma nas mãos, −1d20 em Furtividade (os carregadores batem).',mec:{followDice:1,passive:{skillDice:{'Furtividade':-1}}}},
+  {id:'freio',name:'Freio de Boca / Compensador',skill:'Mecânica',dt:14,mat:'compensador rosqueável',aceita:'armas de fogo, menos mosquete',group:'boca',
+    ok:w=>fogo35(w)&&!/mosquete/.test(nome35(w)),txt:'+2 no ataque no Fogo de Supressão e no 2º Disparo.',con:'O barulho do disparo alcança 50% mais longe.',mec:{atkSup:2,atkSecond:2,noise:1.5}},
+  {id:'lanterna',name:'Lanterna Tática',skill:'Tecnologia',dt:10,mat:'lanterna compacta de trilho',aceita:'armas de fogo e bestas',
+    ok:w=>trilho35(w),txt:'Serve de lanterna no mapa (arma nas mãos, cintura ou bandoleira) e o crítico à queima-roupa causa Ofuscado.',con:'Com a arma nas mãos, −1d20 em Furtividade.',mec:{light:1,pbStatus:'ofuscado',passive:{skillDice:{'Furtividade':-1}}}},
+  {id:'gatilho',name:'Gatilho Aliviado',skill:'Mecânica',dt:15,mat:'conjunto de gatilho de competição',aceita:'armas de fogo e bestas',
+    ok:w=>trilho35(w),txt:'+1 no ataque com a arma.',con:'−1d20 no Fogo de Supressão (rajada irregular).',mec:{atk:1,supDice:-1}},
+  {id:'pontaoca',name:'Munição Ponta Oca',skill:'Ciências',dt:13,mat:'lote de munição expansiva',aceita:'pistolas, submetralhadoras, fuzis e rifles',group:'municao',
+    ok:w=>fogo35(w)&&!/espingarda|escopeta|mosquete/.test(nome35(w)),txt:'+2 de dano contra alvo com menos de 3 de Defesa em proteções.',con:'−2 de dano contra alvo blindado (3 ou mais em proteções).',mec:{dmgUnarmored:2,dmgArmored:-2,armorMin:3}},
+  {id:'perfurante',name:'Munição Perfurante',skill:'Ciências',dt:15,mat:'lote de munição ou pontas de núcleo endurecido',aceita:'armas de fogo, arcos e bestas',group:'municao',
+    ok:w=>(fogo35(w)&&!/espingarda|escopeta|mosquete/.test(nome35(w)))||(gun35(w)&&E.gunClass(w)==='arcos'),txt:'O disparo ignora até 2 de Defesa vinda das proteções do alvo.',con:'−1 de dano.',mec:{pierce:2,dmg:-1}},
+  {id:'subsonica',name:'Munição Subsônica',skill:'Ciências',dt:12,mat:'lote de munição subsônica',aceita:'pistolas, submetralhadoras, fuzis e rifles',group:'municao',
+    ok:w=>fogo35(w)&&!/espingarda|escopeta|mosquete/.test(nome35(w)),txt:'O barulho do disparo cai para menos da metade do raio (soma com o Supressor).',con:'−1 de dano.',mec:{noise:.4,dmg:-1}},
+  {id:'baioneta',name:'Baioneta / Lâmina Acoplada',skill:'Artesanato',dt:12,mat:'lâmina e suporte de cano',aceita:'fuzis, espingardas e rifles',
+    ok:w=>cls35(w,'fuzis','espingardas','precisao'),txt:'Abre um ataque corpo a corpo com a própria arma: Armas Brancas, 1d6, crítico 19–20 com Sangrando.',con:'−1 no ataque dos disparos fora da queima-roupa.',mec:{bayonet:'1d6',atkNotPB:-1}},
+  /* ---- corpo a corpo, arremesso e estrutura ---- */
+  {id:'temperado',name:'Fio Temperado',skill:'Artesanato',dt:15,mat:'aço de ferramenta e óleo de têmpera',aceita:'lâminas corpo a corpo',
+    ok:w=>melee35(w)&&edge35(w),txt:'+2 de dano.',con:'−1d20 ao Bloquear com a arma (o fio duro lasca ao aparar).',mec:{dmg:2,blockDice:-1}},
+  {id:'cabo',name:'Cabo Antiderrapante / Balanceado',skill:'Artesanato',dt:10,mat:'fita de couro e contrapesos pequenos',aceita:'armas brancas e de arremesso',
+    ok:w=>!w.area&&(blade35(w)||w.skill==='Arremesso'),txt:'+1 no ataque e +2 para resistir a Desarmar.',con:'−1 de dano (a empunhadura amortece o golpe).',mec:{atk:1,disarmDef:2,dmg:-1}},
+  {id:'polimero',name:'Alívio de Peso em Polímero',skill:'Artesanato',dt:14,mat:'peças de polímero reforçado',aceita:'armas Médias ou Pesadas',group:'peso',
+    ok:w=>!w.area&&(w.peso==='Médio'||w.peso==='Pesado'),txt:'A arma ocupa 1 de Carga a menos.',con:'−2 no ataque no Fogo de Supressão (mais recuo); em golpes e arremessos, −1 de dano.',mec:{carga:-1,atkSup:-2,dmgMelee:-1}}
 ];
+/* "teste e material" em uma frase (o Mestre pode reescrever na tabela do Manual) */
+WMOD35.forEach(m=>{m.req=`${m.skill} DT ${m.dt} · ${m.mat}`});
 const WMOD_BY35=Object.fromEntries(WMOD35.map(m=>[m.id,m]));
 function applyMods35(it){
   if(!it.wBase)it.wBase=JSON.parse(JSON.stringify(it.w));if(!it.pesoBase)it.pesoBase=it.peso;
   const w=JSON.parse(JSON.stringify(it.wBase));w.effects=w.effects||[];let peso=it.pesoBase;
-  (it.mods||[]).forEach(id=>{const m=WMOD_BY35[id];if(m&&m.ok(w)){m.ap(w);if(w._peso){peso=up35(peso,PSTEP35);delete w._peso}}});
+  (it.mods||[]).forEach(id=>{const m=WMOD_BY35[id];if(m&&m.ap&&m.ok({peso,...w})){m.ap(w);if(w._peso){peso=up35(peso,PSTEP35);delete w._peso}}});
   w.mods=(it.mods||[]).slice();it.w=w;it.peso=peso;if(w.peso)w.peso=peso;
 }
+/* texto de um aprimoramento para a janela, a etiqueta e o Perseus */
+const wmResumo35=m=>`${m.txt}${m.con?' Contrapartida: '+m.con:''}`;
 async function mod35(id){
   const inv=E.ensureInv(data),it=inv.items.find(i=>i.id===id);if(!it||it.kind!=='weapon')return;
-  const base=it.wBase||it.w,cur=new Set(it.mods||[]);
-  const list=WMOD35.filter(m=>m.ok(base));
+  const base=it.wBase||it.w,alvo={peso:it.pesoBase||it.peso,...base},cur=new Set(it.mods||[]);
+  /* o que já está aplicado continua na lista, para poder ser retirado */
+  const list=WMOD35.filter(m=>cur.has(m.id)||m.ok(alvo));
   if(!list.length){toast('Esta arma não aceita aprimoramentos.');return}
   SEL35=new Set(cur);
-  const ok=await askModal('APRIMORAR ARMA',it.name,`<p class="sub">Até <b>2 aprimoramentos</b> por arma. O teste e o material indicados são feitos na mesa, com o Mestre.</p><div class="wm35-list">${list.map(m=>`<label class="wm35"><input type="checkbox" value="${m.id}" ${cur.has(m.id)?'checked':''}><span><b>${esc(m.name)}</b> ${esc(m.txt)}<br><span class="sub">${esc(m.req)}</span></span></label>`).join('')}</div>`,'Aplicar');
+  const ok=await askModal('APRIMORAR ARMA',it.name,`<p class="sub">Até <b>2 aprimoramentos</b> por arma. O teste e o material indicados são feitos na mesa, com o Mestre. Marcar outro do mesmo grupo (mira, boca do cano, munição, carregador ou peso) troca o anterior.</p><div class="wm35-list">${list.map(m=>`<label class="wm35"><input type="checkbox" value="${m.id}" ${cur.has(m.id)?'checked':''}><span><b>${esc(m.name)}</b><span class="wm35-bom"><i>Benefício:</i> ${esc(m.txt)}</span>${m.con?`<span class="wm35-con"><i>Contrapartida:</i> ${esc(m.con)}</span>`:''}<span class="sub">${esc(m.req)}</span></span></label>`).join('')}</div>`,'Aplicar');
   if(!ok)return;
   const sel=[...SEL35];
   if(sel.length>2){toast('No máximo 2 aprimoramentos por arma.');return}
+  const briga=E.wmodConflict(sel,[...cur]);
+  if(briga){toast(`${briga[0].name} e ${briga[1].name} não podem ficar juntos.`);return}
   it.mods=sel;applyMods35(it);save();
   toast(sel.length?`${it.name}: ${sel.map(i=>WMOD_BY35[i].name).join(' + ')}.`:`${it.name} voltou ao original.`);
 }
 T3.mod35=mod35;T3.CAT35={WEAPONS,GEAR,PROTECTIONS,ITEMFX35,USE35,WMOD35,NEW_TRACKS};
 let SEL35=new Set();
-document.addEventListener('change',e=>{if(!e.target.matches?.('.wm35 input'))return;if(e.target.checked&&SEL35.size>=2){e.target.checked=false;toast('No máximo 2 aprimoramentos por arma.');return}if(e.target.checked)SEL35.add(e.target.value);else SEL35.delete(e.target.value)});
+document.addEventListener('change',e=>{
+  const box=e.target;if(!box.matches?.('.wm35 input'))return;
+  if(!box.checked){SEL35.delete(box.value);return}
+  /* mesmo grupo: o novo substitui o que estava marcado */
+  const g=WMOD_BY35[box.value]?.group;
+  if(g)[...SEL35].filter(id=>id!==box.value&&WMOD_BY35[id]?.group===g).forEach(id=>{
+    SEL35.delete(id);const o=document.querySelector(`.wm35 input[value="${id}"]`);if(o)o.checked=false;
+    toast(`${WMOD_BY35[box.value].name} substitui ${WMOD_BY35[id].name}.`)});
+  if(SEL35.size>=2){box.checked=false;toast('No máximo 2 aprimoramentos por arma.');return}
+  SEL35.add(box.value)});
 
 /* ---------- inventário: botões e etiquetas ---------- */
 {const _il=itemLine;itemLine=function(it){
   let h=_il.apply(this,arguments);
   let extra='';
-  if(it.kind==='weapon'){const n=(it.mods||[]).length;extra+=`${(it.mods||[]).map(i=>WMOD_BY35[i]?`<span class="tag wm35-tag" title="${esc(WMOD_BY35[i].txt)}">🔧 ${esc(WMOD_BY35[i].name)}</span>`:'').join('')}<button class="btn small" data-mod35="${it.id}" title="Aprimoramentos de arma">🔧 Aprimorar${n?` (${n}/2)`:''}</button>`}
+  if(it.kind==='weapon'){const n=(it.mods||[]).length;extra+=`${(it.mods||[]).map(i=>WMOD_BY35[i]?`<span class="tag wm35-tag" title="${esc(wmResumo35(WMOD_BY35[i]))}">🔧 ${esc(WMOD_BY35[i].name)}</span>`:'').join('')}<button class="btn small" data-mod35="${it.id}" title="Aprimoramentos de arma">🔧 Aprimorar${n?` (${n}/2)`:''}</button>${n?`<span class="sub wm35-res">${(it.mods||[]).filter(i=>WMOD_BY35[i]).map(i=>`<b>${esc(WMOD_BY35[i].name)}:</b> ${esc(wmResumo35(WMOD_BY35[i]))}`).join(' ')}</span>`:''}`}
   if(USE35[it.name])extra+=`<button class="btn small primary" data-use35="${it.id}" title="${esc(USE35[it.name].txt)}">Usar</button><span class="sub">${esc(USE35[it.name].txt)}</span>`;
   if(ITEMFX35[it.name]){const f=ITEMFX35[it.name],on=fxOn35(it);extra+=`<span class="tag ${f.curse?'t3-chip-bad':'t3-chip-good'}" title="${esc(f.txt)}">${f.art?(f.curse?'☠ artefato amaldiçoado':'✶ artefato'):'🔍 ferramenta'}${on?'':' · guardado'}</span><span class="sub">${esc(f.txt)}${on?'':' Só vale nas mãos, na cintura ou no bolso.'}</span>`}
   if(extra)h=h.replace('<div class="inline" style="margin-top:4px">','<div class="inline" style="margin-top:4px">'+extra);
@@ -176,13 +239,13 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- Manual Vivo: capítulo 9 ---------- */
-LIVE31.wmods=()=>tb31(['Aprimoramento','Aceita','Efeito','Teste e material'],WMOD35.map(m=>tr31([`<b>${esc(m.name)}</b>`,esc(m.id==='sigilo'?'qualquer arma':['afiada','serrilha'].includes(m.id)?'lâminas corpo a corpo':m.id==='envenenada'?'armas brancas':['contrapeso','bobina'].includes(m.id)?'corpo a corpo':'armas de disparo'),link31(esc(m.txt)),esc(m.req)])));
+LIVE31.wmods=()=>tb31(['Aprimoramento','Aceita','Benefício','Contrapartida','Teste e material'],WMOD35.map(m=>tr31([`<b>${esc(m.name)}</b>`,esc(m.aceita),link31(esc(m.txt)),m.con?link31(esc(m.con)):'—',esc(m.req)])));
 LIVE31.itemfx=()=>tb31(['Item','Tipo','Efeito enquanto carregado'],Object.entries(ITEMFX35).map(([n,f])=>tr31([`<b>${esc(n)}</b>`,f.art?(f.curse?'Artefato amaldiçoado':'Artefato'):'Ferramenta',link31(esc(f.txt))])));
 LIVE31.consum=()=>tb31(['Consumível','Efeito ao usar'],Object.entries(USE35).map(([n,u])=>tr31([`<b>${esc(n)}</b>`,link31(esc(u.txt))])));
 {const c9=MAN31.find(c=>c.id==='c9');
  if(c9&&!c9.secs.some(s=>s.id==='c9.w2')){const n=c9.secs.length;
   c9.secs.push(
-   {id:'c9.w2',h:`9.${n+1} Aprimoramentos de Armas`,b:[['c9.w2.p','Cada arma aceita até **2 aprimoramentos**. O jogador abre o inventário, toca em **🔧 Aprimorar** na arma e escolhe; o teste e o material ficam a cargo da mesa. O aprimoramento muda a própria arma: dado, margem de crítico, peso (e a carga) e os estados aplicados no acerto ou no crítico.'],{live:'wmods'}]},
+   {id:'c9.w2',h:`9.${n+1} Aprimoramentos de Armas`,b:[['c9.w2.p','Cada arma aceita até **2 aprimoramentos**. O jogador abre o inventário, toca em **🔧 Aprimorar** na arma e escolhe; o teste e o material ficam a cargo da mesa. Cada um tem um **benefício** e, quase sempre, uma **contrapartida**, aplicados pelo sistema: dado e margem de crítico, ataque e d20 conforme a situação do tiro, dano, Carga, barulho do disparo, Defesa ignorada e estados. Só vale **um por grupo** (mira, boca do cano, munição, carregador e peso). As contrapartidas de Furtividade valem com a arma **nas mãos**.'],{live:'wmods'}]},
    {id:'c9.fx2',h:`9.${n+2} Ferramentas e Artefatos`,b:[['c9.fx2.p','Ferramentas e artefatos só funcionam **nas mãos, na cintura ou no bolso**; guardados na mochila, não fazem nada. Artefatos amaldiçoados cobram um preço enquanto você os carrega.'],{live:'itemfx'}]},
    {id:'c9.cs2',h:`9.${n+3} Consumíveis Médicos e Psicológicos`,b:[['c9.cs2.p','Consumíveis têm o botão **Usar** no inventário. Cada uso gasta 1 unidade, aplica o efeito na ficha e avisa a mesa.'],{live:'consum'}]}
   )}}
@@ -383,7 +446,7 @@ console.info('[Tulpa] Etapa 36 carregada (Onda 3: bestiário, IA, fases e sinerg
 const DEF37={
   itemfx:JSON.parse(JSON.stringify(ITEMFX35)),
   consum:JSON.parse(JSON.stringify(USE35)),
-  wmods:WMOD35.map(m=>({id:m.id,name:m.name,txt:m.txt,req:m.req}))
+  wmods:WMOD35.map(m=>({id:m.id,name:m.name,txt:m.txt,con:m.con,req:m.req}))
 };
 const TIPO37=['Ferramenta','Artefato','Artefato amaldiçoado'];
 const stName37=id=>STATUS_BY_ID[id]?.name||id;
@@ -399,7 +462,8 @@ function applyCat37(){
   Object.keys(USE35).forEach(k=>delete USE35[k]);
   if(T.consum&&T.consum.length)T.consum.forEach(r=>{const u={txt:r.txt};if(r.heal)u.heal=r.heal;if(r.luc)u.luc=r.luc;if(r.rem?.length)u.rem=r.rem;if(r.add?.length)u.add=r.add;USE35[r.n]=u});
   else Object.entries(DEF37.consum).forEach(([k,v])=>{USE35[k]=JSON.parse(JSON.stringify(v))});
-  WMOD35.forEach(m=>{const d=DEF37.wmods.find(x=>x.id===m.id),o=(T.wmods||[]).find(x=>x.id===m.id)||d;m.name=o.name;m.txt=o.txt;m.req=o.req});
+  /* tabela salva antes da contrapartida (sem "con"): vale o texto padrão */
+  WMOD35.forEach(m=>{const d=DEF37.wmods.find(x=>x.id===m.id),o=(T.wmods||[]).find(x=>x.id===m.id)||d;m.name=o.name;m.txt=o.txt;m.con=o.con??d.con;m.req=o.req});
 }
 {const _a=applyTbl31;applyTbl31=function(){const r=_a.apply(this,arguments);try{applyCat37()}catch(e){console.warn('[T37] catálogos',e)}return r}}
 
@@ -410,9 +474,9 @@ const KINDS37={
   consum:{label:'Consumíveis',hint:'Cura e Lucidez aceitam dados (ex.: 2d6, 1d4+1). Em "Remove" e "Adiciona", escreva nomes de estados separados por vírgula.',canAdd:1,canDel:1,
     cols:[{k:'n',l:'Consumível',t:'text'},{k:'heal',l:'Cura (VT)',t:'text'},{k:'luc',l:'Lucidez',t:'text'},{k:'rem',l:'Remove estados',t:'text'},{k:'add',l:'Adiciona estados',t:'text'},{k:'txt',l:'Descrição',t:'text'}],
     rows:()=>Object.entries(USE35).map(([n,u])=>useRow37(n,u))},
-  wmods:{label:'Aprimoramentos de armas',hint:'Edite o nome, o texto e o teste/material. O efeito mecânico de cada aprimoramento é fixo.',
-    cols:[{k:'name',l:'Aprimoramento',t:'text'},{k:'txt',l:'Efeito',t:'text'},{k:'req',l:'Teste e material',t:'text'}],
-    rows:()=>WMOD35.map(m=>({id:m.id,name:m.name,txt:m.txt,req:m.req}))}
+  wmods:{label:'Aprimoramentos de armas',hint:'Edite o nome, os textos e o teste/material. O efeito mecânico de cada aprimoramento é fixo: mantenha o benefício e a contrapartida fiéis a ele.',
+    cols:[{k:'name',l:'Aprimoramento',t:'text'},{k:'txt',l:'Benefício',t:'text'},{k:'con',l:'Contrapartida',t:'text'},{k:'req',l:'Teste e material',t:'text'}],
+    rows:()=>WMOD35.map(m=>({id:m.id,name:m.name,txt:m.txt,con:m.con,req:m.req}))}
 };
 {const _o=open31g;open31g=function(kind){
   const K=KINDS37[kind];if(!K)return _o.apply(this,arguments);
@@ -422,7 +486,7 @@ const KINDS37={
   const g=M31.tg;if(!g||!KINDS37[g.kind])return _s.apply(this,arguments);
   if(!isGM6())return;const T=ensTbl31(),fail=m=>{g.err=m;paint31(true)},seen=new Set();let out=[];
   for(const r of g.rows){
-    if(g.kind==='wmods'){const nm=String(r.name||'').trim();if(!nm)return fail('Todo aprimoramento precisa de nome.');out.push({id:r.id,name:nm.slice(0,40),txt:String(r.txt||'').trim().slice(0,200),req:String(r.req||'').trim().slice(0,120)});continue}
+    if(g.kind==='wmods'){const nm=String(r.name||'').trim();if(!nm)return fail('Todo aprimoramento precisa de nome.');out.push({id:r.id,name:nm.slice(0,40),txt:String(r.txt||'').trim().slice(0,200),con:String(r.con||'').trim().slice(0,200),req:String(r.req||'').trim().slice(0,120)});continue}
     const n=String(r.n||'').trim();if(!n)return fail('Toda linha precisa de nome.');if(seen.has(nrm32(n)))return fail(`Nome repetido: ${n}`);seen.add(nrm32(n));
     const txt=String(r.txt||'').trim();if(!txt)return fail(`${n}: escreva a descrição.`);
     if(g.kind==='itemfx'){const d=parseSk31(r.dice,BASE_SKILLS);if(d.err)return fail(`${n}: ${d.err}.`);

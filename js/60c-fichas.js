@@ -44,7 +44,7 @@
             '<button type="button" class="sh-chip sh-stage" id="shStage60" data-go="overview|stageList" title="Ver progressão de estágio"></button>'+
             '<button type="button" class="sh-chip" id="shVoc60" data-go="vocation" title="Abrir aba Vocação" hidden></button>'+
             '<button type="button" class="sh-chip" id="shTrack60" data-go="track" title="Abrir aba Arquétipo & Trilha" hidden></button>'+
-            '<button type="button" class="sh-chip" id="shDef60" data-go="attributes" title="Defesa final (DF) · abrir Atributos" hidden></button>'+
+            '<button type="button" class="sh-chip" id="shDef60" data-go="attributes" title="Defesa Base (fixa) e Defesa (DF) · abrir Atributos" hidden></button>'+
           '</div>'+
         '</div>'+
       '</div>'+
@@ -106,12 +106,12 @@
     try{
       if(typeof E!=='undefined'&&E&&typeof E.defenseInfo==='function'&&typeof data!=='undefined'&&data){
         var di=E.defenseInfo(data);
-        if(di&&isFinite(di.DF))return 'DF '+di.DF;
+        if(di&&isFinite(di.DF))return 'Base '+di.DB+' · Defesa '+di.DF;
       }
     }catch(e){}
     var bd=Number(document.getElementById('baseDefense')?.value||10);
     var eq=Number(document.getElementById('defense')?.value||0);
-    return isFinite(bd+eq)?'DF '+(bd+eq):'';
+    return isFinite(bd+eq)?'Base '+bd+' · Defesa '+(bd+eq):'';
   }
 
   function findStatBox(key){

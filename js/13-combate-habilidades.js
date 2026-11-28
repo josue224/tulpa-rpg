@@ -450,7 +450,7 @@ async function defendPrompt(aid,tid){
   const blkHtml=forced||!E.isMeleeWeapon(p.dt.weapon)?'':bopts.length?`<div class="cac-block" role="group" aria-label="Bloquear (Reação)"><p class="sub"><b>Bloquear (Reação)</b>${ri.guard?' · Guarda Fechada: restam '+ri.left:''} · vence com folga de ${E.regra('brechaMargem')} ou se o ataque errar a Defesa Base ${E.DB}: Contra-Ataque grátis.</p><div class="inline">${bopts.map(o=>`<button class="btn" data-blk="${o.pl.id}">🛡 ${esc(o.pl.label)} · ${o.n}d20 ${sign(o.bonus)} · reduz ${o.pl.reduction}</button>`).join('')}</div></div>`:`<p class="sub cac-no">🛡 Bloqueio indisponível: ${esc(bchk.msg||'')}</p>`;
   const rxOff=rxAll.length&&!rx.length?'<p class="sub">Reação desta rodada já usada: rituais de reação indisponíveis.</p>':'';
   const rxHtml=rx.length?`<div class="field" style="margin-top:8px"><label>Reação instantânea (opcional, paga Essência)</label><select id="defReact"><option value="">Nenhuma</option>${rx.map(x=>`<option value="${x.id}">${esc(x.name)} — ${x.cost} ES · ${esc(x.hint)}</option>`).join('')}</select></div>`:'';
-  const body=`<div class="notice t3-alert"><b>${esc(p.dt.attackerName)}</b> ataca <b>${esc(nm(ch))}</b> com <b>${esc(p.dt.weapon.name)}</b>!</div><p>${forced?'Você <b>não pode se defender</b> neste estado.':reflexOnly?'Você foi pego desprevenido: role <b>Reflexo</b>.':'Se você está vendo o ataque role <b>Esquiva</b>; se foi pego desprevenido role <b>Reflexo</b>.'}</p><p class="sub">Sua Defesa (DF): ${di.DF} · Defesa Base ${E.DB}${di.hasDefense?' · o equipamento pode bloquear o golpe':''}. ${m.disadv.size||m.disadvSkills.size?'Há desvantagens em vigor.':''}</p>${forced?'':`<div class="inline">${reflexOnly?'':'<button class="btn primary" id="defEsq">🎲 Esquiva (estou vendo)</button>'}<button class="btn ${reflexOnly?'primary':''}" id="defRef">🎲 Reflexo (desprevenido)</button></div>`}${blkHtml}${rxHtml}${rxOff}${di.hasDefense?`<p class="sub">${E.protProficient(d)?'Proficiente nas proteções vestidas.':'Sem proficiência na proteção: a retaliação só vem se a rolagem superar a sua DF.'}</p>`:''}`;
+  const body=`<div class="notice t3-alert"><b>${esc(p.dt.attackerName)}</b> ataca <b>${esc(nm(ch))}</b> com <b>${esc(p.dt.weapon.name)}</b>!</div><p>${forced?'Você <b>não pode se defender</b> neste estado.':reflexOnly?'Você foi pego desprevenido: role <b>Reflexo</b>.':'Se você está vendo o ataque role <b>Esquiva</b>; se foi pego desprevenido role <b>Reflexo</b>.'}</p>${defHtml12(di)}<p class="sub">Defesa do equipamento e bônus${di.hasDefense?': podem bloquear o golpe':': nada que bloqueie o golpe'}. ${m.disadv.size||m.disadvSkills.size?'Há desvantagens em vigor.':''}</p>${forced?'':`<div class="inline">${reflexOnly?'':'<button class="btn primary" id="defEsq">🎲 Esquiva (estou vendo)</button>'}<button class="btn ${reflexOnly?'primary':''}" id="defRef">🎲 Reflexo (desprevenido)</button></div>`}${blkHtml}${rxHtml}${rxOff}${di.hasDefense?`<p class="sub">${E.protProficient(d)?'Proficiente nas proteções vestidas.':'Sem proficiência na proteção: a retaliação só vem se a rolagem superar a sua DF.'}</p>`:''}`;
   const label=forced?'Sofrer o ataque':(reflexOnly?'Rolar Reflexo':'Rolar Esquiva');
   const dflt=forced?'none':reflexOnly?'reflexo':'esquiva';
   const rv=()=>$('defReact')?.value||'';
@@ -490,7 +490,7 @@ async function doDefenseNow(aid,tid,mode,byMaster=false,react=''){
   const cal=skillCalc3({data:d,vocations:ch.vocations||vocations,tracks:ch.tracks||tracks},skill,dive?'Destreza':undefined);
   r=E.rollTest(d,skill,cal.SA,{mods:cal.mods,bonus:cal.bonus,disadv:cal.dis,consumeDelta:true});fx3('dice');
   mutateChar(ch,x=>{consumeOnce(x,cal);if(dive)E.useReaction(x,turn)});
-  showRollPopup({eyebrow:dive?'MERGULHO':'DEFESA',title:`${nm(ch)} · ${lb}`,sub:dive?`contra a Defesa Base ${E.DB}`:`DF ${di.DF}`,sets:[{label:`${skill} ${r.n}d20`,dice:r.dice,bonus:r.bonus,total:r.total,hi:'max',note:r.mode!=='normal'?r.mode:''}],big:r.total,detail:'Aguardando o resultado do confronto…'});
+  showRollPopup({eyebrow:dive?'MERGULHO':'DEFESA',title:`${nm(ch)} · ${lb}`,sub:dive?`contra a Defesa Base ${E.DB}`:`Defesa Base ${E.DB} · Defesa ${di.DF}`,sets:[{label:`${skill} ${r.n}d20`,dice:r.dice,bonus:r.bonus,total:r.total,hi:'max',note:r.mode!=='normal'?r.mode:''}],big:r.total,detail:'Aguardando o resultado do confronto…'});
   const row=await insertRow(ch,lb+(byMaster?' (pelo Mestre)':''),{dice:r.dice,bonus:r.bonus,total:r.total,attribute:'Destreza',detail:{...detail,best:r.best}});
   await resolveFor(aid,tid,row);
 }
@@ -515,9 +515,9 @@ async function resolveFor(aid,tid,defRow){
   /* cobertura parcial (mapa tático): +N na defesa de quem está atrás de uma quina */
   const cov=Math.max(0,Number(a.cover)||0),RFc=canDefend?defRow.total+cov:0;
   /* tiro: a cobertura, a Disparada e o Caído entram na DF (nunca no RF) */
-  const sdf=sh?E.shotDF(dT,sh):null,DF=sdf?sdf.DF:dd.df,porTiro=!!sh&&!targetDown&&(dd.mode==='tiro'||dd.mode==='mergulho');
+  const sdf=sh?E.shotDF(dT,sh,a.weapon):null,DF=sdf?sdf.DF:dd.df-E.wmodPierce(a.weapon,dT),porTiro=!!sh&&!targetDown&&(dd.mode==='tiro'||dd.mode==='mergulho');
   const confronto=(ATA,n20,cr)=>porTiro?E.resolveShot({ATA,nat20:n20,crit:cr,DF,RF:dd.mode==='mergulho'?defRow.total:null})
-    :E.resolveAttack({ATA,RF:RFc,DB:10,DF,canDefend:canDefend&&!targetDown,crit:cr||n20,nat20:n20,targetDown,proficient:dd.prof!==false,armored:dd.armored});
+    :E.resolveAttack({ATA,RF:RFc,DF,canDefend:canDefend&&!targetDown,crit:cr||n20,nat20:n20,targetDown,proficient:dd.prof!==false,armored:dd.armored});
   let res=confronto(p.row.total,nat20,crit);
   const out={final:0,absorbed:0,resisted:0,notes:[]},stAdd=[];
   /* reações instantâneas do defensor */
@@ -536,7 +536,7 @@ async function resolveFor(aid,tid,defRow){
   let blk=null;
   if(dd.block&&canDefend&&!targetDown){
     const full=critNow?a.dmg.critTotal:a.dmg.total;
-    blk=E.resolveBlock({block:defRow.total,ATA:p.row.total,DB:10,damage:full,reduction:dd.block.rd,nat20});
+    blk=E.resolveBlock({block:defRow.total,ATA:p.row.total,damage:full,reduction:dd.block.rd,nat20});
     res={...res,outcome:blk.hit?'normal':'retaliacao',hit:blk.hit,crit:blk.hit&&critNow,forced:false,extraAtk:0,extraDef:blk.counter?1:0,label:blk.label,text:blk.text,RF:defRow.total};
     if(blk.outcome==='brecha'||blk.outcome==='parcial')out.notes.push(`Bloqueio: ${full} ÷ 2 − ${dd.block.rd} (CON${dd.block.parts?.vert?' + Boxe':''}${dd.block.guard?' + Guarda':''}) = ${blk.damage} (mínimo 1).`);
   }
@@ -544,7 +544,7 @@ async function resolveFor(aid,tid,defRow){
   if(res.hit||hadAlert||fall){
     let base=blk?blk.damage:critNow?a.dmg.critTotal:a.dmg.total;
     if(res.hit&&dd.react==='intervencao'){const rr=E.rollExpr('2d6');announceRoll(ch,'Intervenção Divina Menor · redução 2d6',{dice:rr.rolls,sides:6,total:rr.total,eyebrow:'REAÇÃO'});base=Math.max(0,base-rr.total);out.notes.push(`Reação: Intervenção Divina Menor reduziu o dano em ${rr.total}.`)}
-    if(res.hit){dmgInfo.usedCrit=critNow;dmgInfo.total=base}
+    if(res.hit){const alvo=E.wmodTargetDamage(a.weapon,dT,base);if(alvo.note){base=alvo.damage;out.notes.push(alvo.note)}dmgInfo.usedCrit=critNow;dmgInfo.total=base}
     mutateChar(ch,d=>{
       d.statuses=d.statuses||[];d.activeEffects=d.activeEffects||[];
       /* o Estado de Alerta termina assim que o personagem é atacado */
@@ -582,7 +582,7 @@ async function resolveFor(aid,tid,defRow){
   /* espingarda: empurrão quando o tiro supera a DF */
   const push=sh&&res.hit&&sh.push>0&&res.ATA>=DF?{meters:sh.push}:null;
   const tiro=sh?{outcome:res.shotOutcome||'',shot2:!!res.shot2&&!targetDown,fellNew:stAdd.includes('caido'),aimed:!!sh.aimed,itemId:a.weapon.itemId||'',w:a.weapon}:null;
-  const detail={cmb:'res',...(blk?{block:blk.outcome,reduction:blk.reduction,counter:!!res.extraDef}:{}),cover:cov,aid,targetId:tid,targetName:nm(ch),attackerId:a.attackerId,attackerName:a.attackerName,weapon:a.weapon.name,mode:dd.mode,outcome:res.outcome,label:res.label,text:res.text,hit:res.hit,crit:res.crit,ATA:res.ATA,RF:res.RF,DB:10,DF,...(tiro?{shot:tiro}:{}),...(push?{push}:{}),dmg:{final:out.final,absorbed:out.absorbed,resisted:out.resisted},statuses:stAdd,notes:out.notes,forced:!!res.forced,extraAtk:res.extraAtk,extraDef:res.extraDef,atk:atkView,react:dd.react||'',def:{skill:dd.block?'Bloqueio ('+dd.block.skill+')':dd.mode==='mergulho'?'Mergulho (Reflexo)':dd.mode==='tiro'?'Sem reação':dd.mode==='reflexo'?'Reflexo':dd.mode==='none'?'Sem defesa':'Esquiva',dice:defRow.dice||[],bonus:defRow.bonus||0,total:defRow.total},dmgInfo};
+  const detail={cmb:'res',...(blk?{block:blk.outcome,reduction:blk.reduction,counter:!!res.extraDef}:{}),cover:cov,aid,targetId:tid,targetName:nm(ch),attackerId:a.attackerId,attackerName:a.attackerName,weapon:a.weapon.name,mode:dd.mode,outcome:res.outcome,label:res.label,text:res.text,hit:res.hit,crit:res.crit,ATA:res.ATA,RF:res.RF,DB:E.DB,DF,...(tiro?{shot:tiro}:{}),...(push?{push}:{}),dmg:{final:out.final,absorbed:out.absorbed,resisted:out.resisted},statuses:stAdd,notes:out.notes,forced:!!res.forced,extraAtk:res.extraAtk,extraDef:res.extraDef,atk:atkView,react:dd.react||'',def:{skill:dd.block?'Bloqueio ('+dd.block.skill+')':dd.mode==='mergulho'?'Mergulho (Reflexo)':dd.mode==='tiro'?'Sem reação':dd.mode==='reflexo'?'Reflexo':dd.mode==='none'?'Sem defesa':'Esquiva',dice:defRow.dice||[],bonus:defRow.bonus||0,total:defRow.total},dmgInfo};
   try{await insertRow(ch,'Resultado do confronto',{dice:[],bonus:0,total:out.final,detail})}catch(e){fail3('registrar resultado',e)}
 }
 
@@ -671,13 +671,13 @@ async function startAttack(ch,{retal=false}={}){
   if(retal){if(retalOf(ch)<=0){toast('Você não tem ação de retaliação.');return}}
   else if(actionsLeft(ch)<=0){toast('Você já usou sua ação neste turno.');return}
   const counter=retal&&!!d.retalCounter;
-  let quick=E.quickWeapons(d).filter(i=>!counter||E.isMeleeWeapon(i.w)),pack=E.packWeapons(d);
+  let quick=E.attackItems(E.quickWeapons(d)).filter(i=>!counter||E.isMeleeWeapon(i.w)),pack=E.packWeapons(d);
   /* Pistolas treinadas: saca da mochila ou do bolso e dispara na mesma ação */
   const saque=retal?[]:pack.filter(i=>T3.quickDraws?.(d,i));quick=quick.concat(saque);pack=pack.filter(i=>!saque.includes(i));
   const card=(w,id,tag)=>`<button class="t3-weapon" data-w="${id}"><b>${esc(w.name)}${d.favWeaponId&&d.favWeaponId===id?' ★':''}</b><span>${esc(w.skill)} · dano <b>${esc(w.dado)}</b> · crítico ${w.critMin>=20?'20':w.critMin+'-20'}${w.area?' · área':''}</span><span class="sub">${(w.effects||[]).map(e=>(STATUS_BY_ID[e.status]?.name||e.status)+' ('+(e.when==='crit'?'no crítico':'no acerto')+')').join(' · ')||'sem estado'}${tag?' · '+tag:''}</span></button>`;
   openModal('ATACAR',nm(ch),`<p class="sub">Escolha a arma do saque rápido (mãos, cintura/coldre, bandoleira) ou ataque desarmado.</p><div class="t3-weapons">${quick.map(i=>card(i.w,i.id,LOCS[i.loc]+(saque.includes(i)?' · saca e dispara na mesma ação':''))).join('')}${card(UNARMED,'__soco','1d2 · Briga')}</div>${pack.length&&!retal?`<h4 style="margin-top:12px">Sacar da mochila (gasta a ação)</h4><div class="t3-weapons">${pack.map(i=>`<button class="t3-weapon" data-draw="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.w.skill)} · ${esc(i.w.dado)} · crít. ${i.w.critMin>=20?'20':i.w.critMin+'-20'}</span><span class="sub">${LOCS[i.loc]} → mãos</span></button>`).join('')}</div>`:''}${retal?`<div class="notice t3-alert">${counter?'Contra-Ataque do bloqueio: <b>só corpo a corpo</b>, de graça e <b>não pode ser esquivado</b>.':'Contra-ataque de Retaliação: <b>não pode ser esquivado</b>.'}</div>`:''}<label class="t3-check" style="margin-top:10px;${retal?'display:none':''}"><input type="checkbox" id="atkSurprise"> Ataque de surpresa (o alvo está desprevenido e só pode rolar Reflexo)</label>`,'Fechar',closeModal);
   $$('[data-w]').forEach(b=>b.onclick=async()=>{
-    const surprise=!!$('atkSurprise')?.checked,id=b.dataset.w;const it0=quick.find(i=>i.id===id);const w=id==='__soco'?UNARMED:(it0?{peso:it0.peso,...it0.w,_itemId:it0.id,_ammo:!!it0.useAmmo,_draw:saque.includes(it0)}:null);closeModal();_modalResolve=null;
+    const surprise=!!$('atkSurprise')?.checked,id=b.dataset.w;const it0=quick.find(i=>i.id===id);const w=id==='__soco'?UNARMED:(it0?{peso:it0.peso,...it0.w,_itemId:it0.baseId||it0.id,_ammo:!!it0.useAmmo,_draw:saque.includes(it0)}:null);closeModal();_modalResolve=null;
     if(!w)return;
     const area=w.area;
     const p=await pickTargets({title:'Alvo do ataque · '+w.name,hint:area?'Arma em área: marque todos os atingidos.':'Escolha o alvo (jogador ou NPC).',multi:area,exclude:[ch.id],skipDead:true,preset:retal&&d.retalTarget?[d.retalTarget]:[]});
@@ -709,13 +709,13 @@ async function performAttack(ch,w,targetIds,{surprise=false,retal=false,noSpend=
   if(w._draw){const it=E.ensureInv(d).items.find(i=>i.id===w._itemId),v=it?E.validPlacement(d,it,'maos'):{ok:false,msg:'item não encontrado.'};if(!v.ok){toast('Libere as mãos antes: '+v.msg);return}}
   /* armas de disparo: especialização (ou metade fora dela) e o contexto do Tiroteio Tático */
   const gun=E.isGun(w)?T3.shotPlan?.(ch,w,ids[0],shot):null,gfx=gun?.fx;
-  if(gfx){w={...w,critMin:gfx.critMin};if(gun.ctx)surprise=!gun.ctx.aware}
+  if(gfx){w={...w,critMin:gfx.critMin,effects:[...(w.effects||[]),...(gfx.effects||[])]};if(gun.ctx)surprise=!gun.ctx.aware}
   /* especializações corpo a corpo: atributo no acerto, +1d20 e dano extra */
   const plan=E.meleePlan(d,w,{surprise,counter});
   const cal=skillCalc3({data:d,vocations:ch.vocations||vocations,tracks:ch.tracks||tracks},w.skill,plan.attr,gfx?.spec.calc||undefined);
   /* alvo Caído: vantagem em ataques corpo a corpo */
   const melee=w.cat==='Corpo a corpo'||w.skill==='Briga',downAdv=melee&&ids.length>0&&ids.every(i=>stIds(charById(i)?.data).includes('caido'));
-  const r=E.rollTest(d,w.skill,cal.SA,{mods:cal.mods,bonus:cal.bonus,disadv:cal.dis||!!gfx?.disadv,adv:downAdv,extraDice:plan.extraDice+(gfx?.extraDice||0),consumeDelta:true});fx3('dice');
+  const r=E.rollTest(d,w.skill,cal.SA,{mods:cal.mods,bonus:cal.bonus+plan.bonus+(gfx?.bonus||0),disadv:cal.dis||!!gfx?.disadv,adv:downAdv,extraDice:plan.extraDice+(gfx?.extraDice||0),consumeDelta:true});fx3('dice');
   if(downAdv)toast('Alvo Caído: vantagem no ataque corpo a corpo.');
   /* FOR (ou DES em armas Leves e Briga) soma no dano corpo a corpo e de arremesso */
   const attrDmg=E.damageBonus(d,w,plan.attr?{attr:plan.attr}:{});
@@ -726,7 +726,7 @@ async function performAttack(ch,w,targetIds,{surprise=false,retal=false,noSpend=
   if(gfx)plan.notes.push(...gfx.notes,...(gfx.spec.status==='generalista'?['Fora da especialização: metade do bônus']:[]));
   const aid=rid(),cm=camp3()?.combat;
   const des=d.extase?.on&&d.extase.bonus==='desarme';
-  const detail={cmb:'atk',aid,round:cm?.round||0,attackerId:ch.id,attackerName:nm(ch),targets:ids.map(i=>({id:i,name:nm(charById(i))})),weapon:{name:w.name,dado:w.dado,critMin:w.critMin,skill:w.skill,cat:w.cat,area:!!w.area,effects:w.effects||[],itemId:w._itemId||''},best:r.best,dmg:{total:dmg.total,critTotal:dmg.critTotal,normal:dmg.normal,crit:dmg.crit},surprise,ignoreResist:ignore,desarme:!!des,noDefense:!!retal,...(extra||{}),...(gun?.ctx?{shot:{...gun.ctx,push:gfx.push,aimed:gfx.aimed}}:{})};
+  const detail={cmb:'atk',aid,round:cm?.round||0,attackerId:ch.id,attackerName:nm(ch),targets:ids.map(i=>({id:i,name:nm(charById(i))})),weapon:{name:w.name,dado:w.dado,critMin:w.critMin,skill:w.skill,cat:w.cat,area:!!w.area,effects:w.effects||[],itemId:w._itemId||'',...(w.mods?.length?{mods:w.mods}:{}),...(w.spec?{spec:w.spec}:{})},best:r.best,dmg:{total:dmg.total,critTotal:dmg.critTotal,normal:dmg.normal,crit:dmg.crit},surprise,ignoreResist:ignore,desarme:!!des,noDefense:!!retal,...(extra||{}),...(gun?.ctx?{shot:{...gun.ctx,push:gfx.push,aimed:gfx.aimed}}:{})};
   mutateChar(ch,x=>{if(w._itemId)x.armaEmUso=w._itemId;consumeOnce(x,cal,{attack:true});(x.activeEffects||[]).forEach(e=>{if(e.ignoreResist&&e.type==='once')e._used=1});if(w._draw){const it=E.ensureInv(x).items.find(i=>i.id===w._itemId);if(it)it.loc='maos'}if(w._ammo){const am=E.ensureInv(x).items.find(i=>/muni[çc][ãa]o/i.test(i.name)&&i.loc!=='chao'&&(Number(i.qty)||0)>0);if(am){if(gfx?.recover)E.registerRecovery(x,am);am.qty=(Number(am.qty)||1)-1;if(am.qty<=0)x.inventory.items=x.inventory.items.filter(i=>i!==am)}}});
   showRollPopup({eyebrow:counter?'CONTRA-ATAQUE':retal?'RETALIAÇÃO':'ATAQUE',title:`${nm(ch)} · ${w.name}`,sub:`${w.skill} → ${detail.targets.map(t=>t.name).join(', ')}`,
     sets:[{label:`${w.skill} ${r.n}d20`,dice:r.dice,bonus:r.bonus,total:r.total,hi:'max',note:r.mode!=='normal'?r.mode:''},
@@ -896,7 +896,7 @@ window.renderTable=function(){
       const ch=charById(card.dataset.cid);if(!ch||card.querySelector('.t3-chips'))return;
       const d=ch.data||{},hid=!!d.hideStats,isM=role3()==='master',seeAll=isM||ch.ownerId===uid3();
       const box=document.createElement('div');box.className='t3-chips inline';
-      box.innerHTML=`${statusChips(d)||'<span class="sub">Sem estados</span>'}${(seeAll||!hid)?`<span class="pill">DF ${E.defenseInfo(ch.id===activeCharacterId?data:d).DF}</span>`:''}${(seeAll||!hid)&&Number(d.vitalTemp??d.temp)?`<span class="pill">+${Number(d.vitalTemp??d.temp)} VT temp.</span>`:''}${hid&&isM?'<span class="pill">🔒 status ocultos aos jogadores</span>':''}`;
+      box.innerHTML=`${statusChips(d)||'<span class="sub">Sem estados</span>'}${(seeAll||!hid)?`${defChips12(E.defenseInfo(ch.id===activeCharacterId?data:d))}`:''}${(seeAll||!hid)&&Number(d.vitalTemp??d.temp)?`<span class="pill">+${Number(d.vitalTemp??d.temp)} VT temp.</span>`:''}${hid&&isM?'<span class="pill">🔒 status ocultos aos jogadores</span>':''}`;
       card.querySelector('.owner')?.after(box);
       if(hid&&!seeAll){card.querySelectorAll('.resource-row').forEach(n=>n.remove());const n=document.createElement('div');n.className='notice';n.textContent='🔒 Vital, Lucidez e Essência ocultos pelo Mestre.';box.after(n)}
       if(isM){const row=document.createElement('div');row.className='inline';row.style.marginTop='8px';

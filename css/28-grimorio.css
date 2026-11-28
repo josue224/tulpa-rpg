@@ -5,6 +5,8 @@
    --accent) com contraste garantido e entram em #grWrap como --gr-*.
    Layout não fixa cor/fonte/raio: só --bg --panel --line --text --accent
    --ae-brad --ae-rad --f-ui --f-display e os --gr-* derivados.
+   Diagramação densa: os seletores com #grWrap vencem os de leitura corrida
+   (#man31 …, css/12) e valem também no contêiner de medição (#grMeasure).
    ========================================================================== */
 
 /* ---------- barra de modos (sempre visível, discreta) ---------- */
@@ -221,6 +223,82 @@ body.t3-pal[data-ae-glass="1"] .gr-tab{backdrop-filter:blur(var(--ae-blur,6px));
 
 /* movimento reduzido: sem folha 3D (o JS troca com fade) */
 @media (prefers-reduced-motion:reduce){.gr-leaf,.gr-cast{display:none}}
+
+/* ---------- diagramação de livro impresso ---------- */
+.gr-cols{display:grid;grid-template-columns:repeat(2,var(--gr-cw));column-gap:var(--gr-gap);align-items:start;position:relative}
+.gr-cols::before{content:"";position:absolute;top:var(--sp-1);bottom:var(--sp-1);left:calc(var(--gr-cw) + var(--gr-gap)/2);width:1px;background:color-mix(in srgb,var(--gr-rule) 55%,transparent);pointer-events:none}
+.gr-col{min-width:0}
+#grWrap .gr-in{line-height:1.42;hyphens:auto}
+#grWrap .gr-in .m31-blk,#grWrap .gr-in .m31-aside,#grWrap .gr-in .m31-glitch,#grWrap .gr-in .m31-f,#grWrap .gr-in .m31-rules,#grWrap .gr-in .m31-subel,#grWrap .gr-in .m31-note{max-width:none}
+#grWrap .gr-in :is(p,li,dd){font-size:inherit;line-height:1.42}
+#grWrap .gr-in p{margin:0 0 var(--sp-1)}
+#grWrap .gr-in :is(ul,ol){margin:2px 0 var(--sp-1);padding-left:var(--sp-4);display:block}
+#grWrap .gr-in li{margin:0 0 2px}
+#grWrap .gr-in .m31-h3{font-size:1.04rem;line-height:1.2;margin:var(--sp-2) 0 var(--sp-1);padding-bottom:2px;gap:var(--sp-1)}
+#grWrap .gr-in :is(h4,h5){font-size:.95rem;line-height:1.25;margin:var(--sp-1) 0 2px}
+#grWrap .gr-in .m31-perhead{margin:var(--sp-1) 0;gap:var(--sp-1)}
+#grWrap .gr-in .m31-per{margin:0 0 var(--sp-1)}
+#grWrap .gr-in .m31-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-1);margin:var(--sp-1) 0}
+#grWrap .gr-in :is(.m31-card,.m31-track,.m31-rit){padding:var(--sp-1) var(--sp-2);gap:2px;border-radius:var(--ae-rad,6px)}
+#grWrap .gr-in :is(.m31-track,.m31-rit){margin:0 0 var(--sp-1)}
+#grWrap .gr-in :is(.m31-card,.m31-track,.m31-rit)>header{gap:var(--sp-1);margin:0;padding-bottom:2px}
+#grWrap .gr-in :is(.m31-card,.m31-track,.m31-rit)>header h4{font-size:.95rem;margin:0}
+#grWrap .gr-in :is(.m31-card,.m31-track,.m31-rit) :is(p,ul,ol){margin-top:0;margin-bottom:0}
+#grWrap .gr-in .m31-stages li{margin-bottom:2px}
+#grWrap .gr-in :is(.m31-chips,.m31-meta){gap:2px var(--sp-2);font-size:.76rem;margin:0}
+#grWrap .gr-in :is(.m31-chip,.m31-cost,.m31-stg){padding-top:0;padding-bottom:0;font-size:.72rem;line-height:1.5}
+/* potências dos rituais: o rótulo abre o parágrafo */
+#grWrap .gr-in .m31-pot{display:flow-root;margin:2px 0 0}
+#grWrap .gr-in .m31-pot dt{float:left;clear:left;margin:0 var(--sp-1) 0 0;padding:0;font-size:.7rem;line-height:18px}
+#grWrap .gr-in .gr-cut{border-bottom:0;margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
+#grWrap .gr-in .gr-cont{border-top:0;margin-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:0}
+#grWrap .gr-in .m31-pot dd{margin:0 0 2px;max-width:none;font-size:.95em}
+#grWrap .gr-in .m31-fx summary{font-size:.72rem;line-height:1.4;font-weight:700}
+#grWrap .gr-in .m31-fx ul{font-size:.8rem}
+#grWrap .gr-in .m31-aside{padding:var(--sp-1) var(--sp-2);margin:var(--sp-1) 0}
+#grWrap .gr-in :is(.m31-glitch,blockquote){margin:var(--sp-1) 0;padding:var(--sp-2)}
+#grWrap .gr-in .m31-f{font-size:.76rem;line-height:1.4;padding:var(--sp-1) var(--sp-2);margin:var(--sp-1) 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#grWrap .gr-in .m31-tw{margin:var(--sp-1) 0 var(--sp-2);border-radius:var(--ae-rad,6px)}
+#grWrap .gr-in .m31-tb{font-size:.76rem}
+#grWrap .gr-in .m31-tb th{padding:3px var(--sp-1);font-size:.68rem;letter-spacing:.02em;white-space:normal;line-height:1.3;overflow-wrap:normal;hyphens:manual}
+#grWrap .gr-in .m31-tb td{padding:2px var(--sp-1);line-height:1.32;overflow-wrap:normal;hyphens:auto}
+#grWrap .gr-in .m31-sec{margin:0}
+#grWrap .gr-in :is(.m31-count,.m31-note){font-size:.76rem;margin:0 0 var(--sp-1)}
+#grWrap .gr-in svg.rsym{width:28px;height:28px}
+#grWrap .gr-in .cy33w{margin:var(--sp-1) auto}
+#grWrap .gr-in .cy33w svg{max-width:min(100%,300px);max-height:300px;height:auto}
+/* tabela larga demais para a página: uma ficha por linha, sem nada cortado */
+#grWrap .gr-in .m31-tb.gr-stack{display:block;width:100%}
+#grWrap .gr-in .gr-stack thead{display:none}
+#grWrap .gr-in .gr-stack tbody{display:block}
+#grWrap .gr-in .gr-stack tr{display:block;padding:var(--sp-1) var(--sp-2);border-bottom:1px solid var(--gr-rule)}
+#grWrap .gr-in .gr-stack td{display:inline;padding:0;border:0;background:none;overflow-wrap:anywhere}
+#grWrap .gr-in .gr-stack td:first-child{display:block;font-weight:700}
+#grWrap .gr-in .gr-stack td[data-th]:not(:first-child)::before{content:attr(data-th) ": ";font-weight:700;color:var(--gr-ink2)}
+#grWrap .gr-in .gr-stack td:not(:first-child):not(:last-child)::after{content:" · ";color:var(--gr-ink2)}
+/* abertura de capítulo em faixa baixa, com o diagrama no canto */
+.gr-chead{padding:var(--sp-1) 0;margin-bottom:var(--sp-1)}
+.gr-chead .gr-h2{font-size:clamp(1.12rem,2.4vw,1.4rem);margin-bottom:2px;padding:0 var(--sp-6)}
+.gr-chead .gr-eyebrow{margin-bottom:0}
+.gr-chead .gr-flourish{height:10px}
+.gr-chead .gr-chdiag,.gr-wrap.gr-sg .gr-chead .gr-chdiag{position:absolute;left:0;top:var(--sp-1);width:40px;height:40px;margin:0}
+.gr-cap{font-size:2.5em;margin:2px var(--sp-2) 0 0;padding:var(--sp-1) var(--sp-2) 2px}
+.gr-ixe{min-height:22px;padding:1px 2px;line-height:1.3}
+.gr-ixl0{margin-top:var(--sp-1)}
+.gr-ixl1{padding-left:var(--sp-3);font-size:.86em}
+@media (hover:none){.gr-ixe{min-height:var(--touch,44px)}}
+.gr-fsi{flex:none}
+@media (max-width:860px){.gr-ctl .gr-fullbtn .gr-bt{display:none}.gr-ctl .btn{min-width:var(--touch,44px);justify-content:center}}
+
+/* ---------- tela cheia: o livro toma a janela inteira (com ou sem Fullscreen API) ---------- */
+body.gr-full-on{overflow:hidden}
+body.gr-full-on #man31{position:fixed;inset:0;z-index:128;padding:0;margin:0;width:auto;animation:none}
+#man31.gr-full .m31-box{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}
+#man31.gr-full :is(.m31-top,.gr-bar){display:none}
+#man31.gr-full.m31-grim .m31-main{padding:max(var(--sp-2),env(safe-area-inset-top)) max(var(--sp-2),env(safe-area-inset-right)) max(var(--sp-1),env(safe-area-inset-bottom)) max(var(--sp-2),env(safe-area-inset-left))}
+#man31.gr-full .gr-wrap{gap:var(--sp-1)}
+#man31.gr-full .gr-wrap.gr-sg .gr-tabs{display:none}
+#man31.gr-full .gr-wrap.gr-sg .gr-area{grid-template-rows:minmax(0,1fr)}
 
 /* impressão do Manual (PDF) nunca vê o Grimório */
 @media print{.gr-bar,.gr-wrap{display:none!important}}

@@ -109,11 +109,12 @@ function selector(ch,w,tid,o){
   function preview(){
     if(!$('tiroSum'))return;
     const c=read(),fx=E.shotEffects(sheet(ch),w,c),k=calc(ch,w.skill,undefined,fx.spec.calc||undefined),n=Math.max(1,k.n+fx.extraDice);
-    const td=sheet(tc),df=E.shotDF(td,c),opts=c.aware?E.shotOptions(td,c,{turn:turnOf(tc),weapon:w}):null;
+    const td=sheet(tc),df=E.shotDF(td,c,w),opts=c.aware?E.shotOptions(td,c,{turn:turnOf(tc),weapon:w}):null;
     const how=fx.spec.status==='generalista'?'fora da especialização (metade)':fx.spec.trained?fx.spec.name:fx.spec.status==='pendente'?'treino antigo (escolha a vertente)':'';
     const resp=!c.aware?'Desprevenido: tiro direto ATA × DF, sem Mergulho.':opts.direct?'O alvo não pode reagir agora: ATA × DF.':`O alvo pode ${[opts.dive.ok?`mergulhar (RF contra a Defesa Base ${E.DB})`:'',opts.dodge?'esquivar':'',opts.block?'bloquear':''].filter(Boolean).join(', ')} ou ficar firme (ATA × DF).`;
-    $('tiroSum').innerHTML=`<div><b>Ataque</b> ${n}d20 ${sign(k.bonus)}${fx.disadv||k.dis?' · desvantagem':''} · crítico ${fx.critMin>=20?'20':fx.critMin+'–20'}${how?' · '+esc(how):''}</div>
-      <div><b>Defesa do alvo</b> ${seeDF?`DF ${df.DF}${df.parts.length?` (${df.base}${df.parts.map(p=>` + ${p.v} ${p.label.toLowerCase()}`).join('')})`:''}`:'oculta pelo Mestre'}${df.ignored?' · a mira ignora a Cobertura Parcial':''}</div>
+    $('tiroSum').innerHTML=`<div><b>Ataque</b> ${n}d20 ${sign(k.bonus+fx.bonus)}${fx.disadv||k.dis?' · desvantagem':''} · crítico ${fx.critMin>=20?'20':fx.critMin+'–20'}${how?' · '+esc(how):''}</div>
+      <div><b>Defesa Base:</b> ${E.DB} (fixa)</div>
+      <div><b>Defesa do alvo:</b> ${seeDF?esc(E.defenseFormula(E.defenseInfo(td),df.parts)):'oculta pelo Mestre'}${df.ignored?' · a mira ignora a Cobertura Parcial':''}</div>
       <div>${resp}</div>${fx.notes.length?`<div class="sub">${fx.notes.map(esc).join(' · ')}</div>`:''}`;
     const s=E.canSuppress(sheet(ch),w,c),turnOk=onTurn&&actionsLeft(ch)>0;
     $('tiroSup').disabled=!s.ok||!turnOk||!!o.noSpend;
@@ -160,14 +161,14 @@ const _dp11=defendPrompt;
 defendPrompt=async function(aid,tid){
   const p=CB.pending[aid];if(!p?.dt?.shot)return _dp11.apply(this,arguments);
   const ch=who(tid),a=p.dt,sh=a.shot;if(!ch||p.targets[tid]?.def||p.targets[tid]?.res)return;
-  const d=sheet(ch),turn=turnOf(ch),o=E.shotOptions(d,sh,{turn,nat20:a.best===20,weapon:a.weapon}),df=E.shotDF(d,sh),byMaster=!controls(ch);
+  const d=sheet(ch),turn=turnOf(ch),o=E.shotOptions(d,sh,{turn,nat20:a.best===20,weapon:a.weapon}),df=E.shotDF(d,sh,a.weapon),byMaster=!controls(ch);
   const react=sh.aware&&!sh.second&&!sh.free&&E.reactionInfo(d,turn).reactionAvailable?reactionsFor(ch,d):[];
   const rf=calc(ch,'Reflexo','Destreza');
   const blocks=o.block?E.blockStyles(d).map(s=>{const pl=E.blockPlan(d,s.id,turn),k=calc(ch,pl.skill,pl.attr);return{pl,n:Math.max(1,k.n+pl.extraDice),bonus:k.bonus}}):[];
   const tags=[sh.pointBlank?'Queima-roupa':'',sh.cover?(sh.cover==='pesada'?'Cobertura pesada':'Cobertura parcial'):'',sh.sprint?'Em Disparada':'',sh.aimed?'Atirador mirando':''].filter(Boolean);
   const body=`<div class="notice t3-alert"><b>${esc(a.attackerName)}</b> dispara contra <b>${esc(nm(ch))}</b> com <b>${esc(a.weapon.name)}</b>!</div>
     ${tags.length?`<div class="inline">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
-    <p class="sub">Defesa contra este tiro: <b>DF ${df.DF}</b>${df.parts.length?` (${df.base}${df.parts.map(p=>` + ${p.v} ${p.label.toLowerCase()}`).join('')})`:''}.${sh.pointBlank?'':' À distância não há Esquiva nem Bloqueio.'}</p>
+    <p class="sub">Defesa Base: <b>${E.DB}</b> (o alvo do Mergulho). Defesa contra este tiro: <b>${esc(E.defenseFormula(E.defenseInfo(d),df.parts))}</b>.${sh.pointBlank?'':' À distância não há Esquiva nem Bloqueio.'}</p>
     <div class="tiro-acts">
       ${o.dive.ok?`<button type="button" class="btn primary" id="tiroDive">🤸 Mergulhar · Reflexo ${rf.n}d20 ${sign(rf.bonus)} (gasta a Reação, até ${fm(E.DIVE_M)} m)</button>`:`<p class="sub">🤸 Mergulho indisponível: ${esc(o.dive.msg)}</p>`}
       ${o.dodge?'<button type="button" class="btn" id="tiroDodge">🎲 Esquiva (queima-roupa)</button>':''}
@@ -270,7 +271,7 @@ async function suppress(ch,w,tid,ctx,det){
   const ok=ready(ch,w);if(!ok.ok){toast(ok.msg);return}
   shotExpose(ch,'se expôs para atirar');
   const d=sheet(ch),fx=E.shotEffects(d,w,{...ctx,suppress:true}),c=calc(ch,w.skill,undefined,fx.spec.calc||undefined);
-  const r=E.rollTest(d,w.skill,c.SA,{mods:c.mods,bonus:c.bonus,disadv:c.dis,extraDice:fx.extraDice,consumeDelta:true});fx3('dice');
+  const r=E.rollTest(d,w.skill,c.SA,{mods:c.mods,bonus:c.bonus+fx.bonus,disadv:c.dis,extraDice:fx.extraDice,consumeDelta:true});fx3('dice');
   spend(ch);lockMove14(ch);
   mutateChar(ch,x=>{consumeOnce(x,c,{attack:true});if(w._draw){const it=E.ensureInv(x).items.find(i=>i.id===w._itemId);if(it)it.loc='maos'}if(w._ammo){const am=ammoOf(x);if(am){if(fx.recover)E.registerRecovery(x,am);am.qty=(Number(am.qty)||1)-1;if(am.qty<=0)x.inventory.items=x.inventory.items.filter(i=>i!==am)}}});
   showRollPopup({eyebrow:'FOGO DE SUPRESSÃO',title:`${nm(ch)} · ${w.name}`,sub:'Alvo: '+nm(tc),sets:[{label:`${w.skill} ${r.n}d20`,dice:r.dice,bonus:r.bonus,total:r.total,hi:'max',note:r.mode!=='normal'?r.mode:''}],big:r.total,detail:(fx.notes.map(esc).join(' · ')||'Aguardando a Resistência do alvo…')});
@@ -427,8 +428,8 @@ function sheetPanel(){
   const guns=E.ensureInv(d).items.filter(i=>i.w&&E.isGun(i.w)&&i.loc!=='chao');
   const rows=guns.map(i=>{
     const fx=E.shotEffects(d,i.w),k=calc(ch,i.w.skill,undefined,fx.spec.calc||undefined),pb=E.shotEffects(d,i.w,{pointBlank:true});
-    const tags=[fx.spec.trained?fx.spec.name:fx.spec.status==='generalista'?'Fora da especialização: metade':fx.spec.status==='pendente'?'Escolha a vertente':'',fx.quickDraw?'Saca e dispara':'',fx.canAim?'Pode mirar':'',fx.silent?'Silencioso':'',fx.recover?'Recupera munição':'',E.isBallistic(i.w)?'Crítico faz sangrar':'',pb.disadv?'Queima-roupa: desvantagem':'',pb.flat?`Queima-roupa: +${pb.flat} de dano`:''].filter(Boolean);
-    return`<div class="t3-item"><div class="grow"><b>${esc(i.name)}</b><div class="inline"><span class="tag">${Math.max(1,k.n)}d20 ${sign(k.bonus)} (${esc(k.attr)})</span><span class="tag">dano ${esc(i.w.dado)}</span>${tags.map(t=>`<span class="tag t3-chip-good">${esc(t)}</span>`).join('')}</div></div></div>`;
+    const tags=[...E.wmodsOf(i.w).map(m=>'🔧 '+m.name),fx.spec.trained?fx.spec.name:fx.spec.status==='generalista'?'Fora da especialização: metade':fx.spec.status==='pendente'?'Escolha a vertente':'',fx.quickDraw?'Saca e dispara':'',fx.canAim?'Pode mirar':'',fx.silent?'Silencioso':'',fx.recover?'Recupera munição':'',E.isBallistic(i.w)?'Crítico faz sangrar':'',pb.disadv?'Queima-roupa: desvantagem':'',pb.flat?`Queima-roupa: +${pb.flat} de dano`:''].filter(Boolean);
+    return`<div class="t3-item"><div class="grow"><b>${esc(i.name)}</b><div class="inline"><span class="tag">${Math.max(1,k.n+fx.extraDice)}d20 ${sign(k.bonus+fx.bonus)} (${esc(k.attr)})</span><span class="tag">dano ${esc(i.w.dado)}${fx.flat?' '+sign(fx.flat):''}</span>${tags.map(t=>`<span class="tag t3-chip-good">${esc(t)}</span>`).join('')}</div></div></div>`;
   }).join('');
   const rf=calc(ch,'Reflexo','Destreza'),el=document.createElement('div');el.className='panel';el.id='tiroSheet';
   el.innerHTML=`<div class="panel-head"><h2>Tiroteio</h2><span class="pill">Mergulho ${rf.n}d20 ${sign(rf.bonus)}</span></div>

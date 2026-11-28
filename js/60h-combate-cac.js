@@ -157,7 +157,7 @@ async function resolve(mid,skill,byMaster=false){
       mutateChar(tc,x=>consumeOnce(x,c));
     }
     const weapon=dt.m==='desarmar'?E.disarmTarget(d):null;
-    const res=E.resolveManeuver({m:dt.m,atk:Number(dt.atk.total)||0,def:r?r.total:null,dt:dt.m==='empurrar'?E.pushDT(d):0,atkFor:dt.atkFor,twoHanded:E.isTwoHanded(weapon)});
+    const res=E.resolveManeuver({m:dt.m,atk:Number(dt.atk.total)||0,def:r?r.total:null,dt:dt.m==='empurrar'?E.pushDT(d):0,atkFor:dt.atkFor,twoHanded:E.isTwoHanded(weapon),defBonus:E.wmodSum(weapon?.w,'disarmDef')});
     let success=res.success,drop=null,note='';const released=[];
     if(dt.m==='desarmar'&&!weapon){success=false;note='o alvo não empunha nenhuma arma'}
     if(success)mutateChar(tc,x=>{

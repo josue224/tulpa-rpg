@@ -90,6 +90,11 @@
       'O bloco de notas daqui é <b>pessoal</b>: outros jogadores não veem.',
       'Pistas do grupo ficam na <b>Bancada da Campanha</b>.'])}},
     'f-records':{t:'Registros e rituais',h:function(){return '<p>Rituais conhecidos (aprender, conjurar e esquecer) e as anotações livres do personagem.</p>'}},
+    defesa:{t:'Defesa Base e Defesa',h:function(){return ul([
+      '<b>Defesa Base:</b> sempre <b>'+E.DB+'</b>. Nada a altera. Ela decide os desfechos do confronto, como Acerto Violento, Retaliação, Bloqueio e Mergulho.',
+      '<b>Defesa (DF):</b> o número que o ataque precisa alcançar. Parte da Base e soma proteções vestidas, Destreza (sem proteção Pesada nem excesso de carga) e estados.',
+      'Em um tiro, cobertura, Disparada e Caído entram só na Defesa daquele confronto.',
+      'A conta de cada ficha aparece logo abaixo dos dois números; o capítulo de combate do <b>Manual Vivo</b> explica tudo.'])}},
     manual:{t:'Manual Vivo',h:function(){return ul([
       'As regras em vigor <b>nesta campanha</b>, as mesmas usadas pela ficha e pelo combate.',
       gm()?'Você edita pelo lápis no <b>Modo Rolagem</b>; a mudança vale para todos na hora.':'Somente leitura. Quando o Mestre mudar algo que afeta você, o Perseus avisa com "!".',
@@ -166,6 +171,8 @@
       if(s.querySelector('.aj-btn[data-aj="f-'+t+'"]'))return;
       after(s.querySelector('h2'),'f-'+t);
     })},
+    function(){ /* ao lado dos dois números de defesa, na ficha e nas janelas de combate */
+      var l=document.querySelectorAll('.def-duo');for(var i=0;i<l.length;i++)inside(l[i],'defesa')},
     function(){after(q('#man31 .m31-ttl h1'),'manual','aj-man')},
     function(){inside($id('grBar'),'grimorio')},
     function(){after(q('#bn60r .bn-ttl h1'),'bancada')},

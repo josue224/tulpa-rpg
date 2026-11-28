@@ -16,6 +16,7 @@ python tests/validar.py
 |---|---|
 | `validar.py` | Rodar antes de todo commit. Sintaxe de todos os `js/*.js`, arquivos referenciados no `index.html`, telas em 1440×900 e 390×844 como Mestre e jogador, erros de console, estouro horizontal, barra lateral, ajuda `?`, Modo Intervalo, mudo e rajadas de tempo real. |
 | `onda2.py` | Uma aba dona do áudio, música por arquivos (envio, playlist, sincronização, cache) e aviso de mão levantada. Leva alguns minutos. `--so abas\|musica\|mao\|visual` roda uma parte. |
+| `onda3.py` | Defesa Base fixa, aprimoramentos de armas (catálogo, motor, janela, ataque real) e Grimório (páginas sem corte, texto completo, tela cheia). `--so motor\|ficha\|combate\|grimorio`, `--capturas`. |
 | `profundo.py` | Aba em segundo plano (simulada), rede lenta, barra lateral lembrada e larguras intermediárias. |
 | `teclado.py` | Ajuda `?` só pelo teclado e com o mouse. |
 | `contraste.py` | Contraste (≥ 4,5:1) dos elementos de ajuda, Intervalo e navegação em todas as estéticas. Uma triagem rápida estima o fundo; o que ela aponta é fotografado e medido no fundo real sob cada letra, e só essa segunda medida faz o script falhar. `--autoteste` confere que a medição reprova texto ilegível. |

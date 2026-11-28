@@ -521,7 +521,7 @@ function edit29(sec,key){
   if(sec==='trauma'){const t=c||{name:'',grp:'Mente',text:''};f=fI29('e29n','Nome',t.name)+fI29('e29g','Grupo',t.grp)+fT29('e29d','Efeito',t.text)}
   if(sec==='beast'){const b=c||cur29('beast',null);f=fI29('e29n','Nome',b.name)+fS29('e29tier','Tipo',b.tier||'Inimigo',['Capanga','Inimigo','Elite','Chefe','Entidade'])+`<div class="sys29-3">${fS29('e29bel','Elemento',b.el||'',['','Natureza','Inexistência','Ilusão','Verdade','Fé','Sol','Desrealização','Pofenia','Confabulação','Metáfora'])}${fS29('e29ai','Comportamento (IA)',b.ai||'agressivo',['agressivo','cacador','covarde','protetor','conjurador','emboscador','chefe'])}</div>`+`<div class="sys29-3">${fI29('e29vt','Vitalidade',b.vital,'number','min="1" max="999"')}${fI29('e29def','Defesa',b.def,'number','min="0" max="40"')}${fI29('e29atk','Ataque (bônus)',b.atk)}</div>`+fI29('e29dano','Dano',b.dano)+fT29('e29sk','Perícias e poderes',b.skills,2)+fT29('e29nt','Notas e comportamento',b.notes,3)}
   if(sec==='attr'){f=`<p class="sub full">Hoje: ${esc(E.attrBenefits(c.name).join(' '))}</p>`+fT29('e29d','Resumo do atributo (aparece no Manual)',c.desc,2)+group29(c.name).map(r=>numField29(r,c.num[r.id])).join('')}
-  if(sec==='num'){f=group29(c.name).map(r=>numField29(r,c.num[r.id])).join('')}
+  if(sec==='num'){f=(c.name==='Defesa e Coberturas'?`<p class="sub">A <b>Defesa Base é sempre ${E.DB}</b> e não é editável. Aqui ficam os bônus que entram na Defesa durante o confronto.</p>`:'')+group29(c.name).map(r=>numField29(r,c.num[r.id])).join('')}
   if(sec==='pericia'){const x=c||{name:'',desc:'',skills:[]};f=fI29('e29n','Nome da perícia',x.name)+fT29('e29d','Descrição',x.desc,3)+`<p class="sub full">Perícia(s) da ficha ligadas: <b>${esc((x.skills||[]).join(', '))}</b>.</p>`}
   if(sec==='vert'){const first=PERICIA_DEFS.find(p=>p.id===R29.newPericia)||PERICIA_DEFS[0];f=vertForm29(c||{pericia:first.id,name:'',desc:'',attrs:['Força'],effects:[],requiresTraining:false},isNew)}
   if(sec==='subel'){const s=c||cur29('subel',null);
@@ -765,7 +765,7 @@ try{$('masterPanel')?.classList.add('hide')}catch(e){}
 try{base29()}catch(e){console.warn('[T29] base',e)}
 /* Perseus (Onda 4): alterações recentes do Mestre e a revisão das regras, para o conhecimento e o prompt da IA */
 T3.rulesLog29=(n=8)=>(rules29().log||[]).slice(0,n).map(e=>({at:e.at,kind:KIND29[e.kind]||e.kind,label:String(e.label||e.key||''),add:!!e.add,del:!!e.del,
-  changes:(e.changes||[]).slice(0,4).map(([f,a,b])=>`${f}: ${a??'—'} → ${b??'—'}`)}));
+  changes:(e.changes||[]).filter(([f])=>!/^Defesa Base/i.test(String(f))).slice(0,4).map(([f,a,b])=>`${f}: ${a??'—'} → ${b??'—'}`)}));
 T3.rulesRev29=()=>Number(R29.rules?.rev)||0;
 T3.rulesTable29=()=>{const t=rules29().table||{};return{move:T3.moveBase(),dtThrow:Number(t.dtThrow)>0?Number(t.dtThrow):12,dtStealth:Number(t.dtStealth)||0}};
 console.info('[Tulpa] Etapa 29 carregada');

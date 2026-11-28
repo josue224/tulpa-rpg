@@ -78,6 +78,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 31 | `31-intervalo.css` | novo | 8 KB | **Bloco 1 · Onda 1**: tela do Intervalo dentro da Mesa (`#mesaPause`), trava visual, aviso fixo `#ivDock` (menu no PC, faixa no celular) e mudo no Arcade. |
 | 32 | `32-audio-musica.css` | novo | 6 KB | **Bloco 1 · Onda 2**: aviso `#abaAudio` (aba muda) e aba Música (`.mx-*`). Só estrutura, alvos de 44 px. |
 | 33 | `33-mao-alerta.css` | novo | 5 KB | **Bloco 1 · Onda 2**: cartão grande `#maoAlerta` (pulso, selo minimizado, movimento reduzido) e rolagem da lista de mãos na barra da Mesa. |
+| 34 | `34-defesa-aprimoramentos.css` | novo | 2 KB | **Ciclo 28/11 · Onda 3**: os dois números de defesa (`.def-duo`, `.def-chip`), janela Aprimorar (`.wm35-*`) e quebra de linha dos botões da defesa contra tiros. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -324,15 +325,36 @@ Entrada: `{id,line,st:'floor'|'taken',map,x,y,from,by?,as?,item,...}`. `line` li
 
 **Fluxograma.** `T3.quadroEngine.create(null,{id:'guia-fluxo', masterOnly:true, isMaster:gm, nodeTypes:NT, connTypes:CT, templates:TPL, adapter})`, `viewKey tulpa_guia_v_*`; o adaptador lê/grava `G.flow` e chama `touch()`. Tipos de nó `ato|cena|enc|virada|segredo|gancho|npc` (render próprio, botão "Detalhes" abre o diálogo com status, notas secretas e Revelar); conexões `principal|alt|falha|oculta`; modelos `atos|teia|arvore|cronograma`.
 
+## Defesa Base e aprimoramentos de armas (ciclo 28/11, Onda 3)
+
+**Defesa Base.** `E.DB` é uma propriedade não gravável (10). `E.regra('db')` devolve `E.DB`; não existe `regraDef('db')`. `E.defenseInfo(d)` segue devolvendo `DB` e `DF`; `E.defenseFormula(info,extra)` escreve a conta (`extra` = parcelas do confronto). UI: `defHtml12(di,{conta})` (dois números e a conta) e `defChips12(di)` (HUD e cartões), globais no topo do `js/12`; o "?" entra em todo `.def-duo` pelo `js/60z`. Estilos em `css/34-defesa-aprimoramentos.css`.
+
+**Catálogo** (`WMOD35`, `js/49`): `{id,name,skill,dt,mat,req,aceita,group?,ok(w),txt,con,ap?(w),mec?}`. `req` nasce de perícia, DT e material; o Mestre pode reescrever `name/txt/con/req` (`manual.tbl.wmods`; linha antiga sem `con` usa o padrão). Chaves de `mec`: `atk`, `atkShort`, `atkPB`, `atkNotPB`, `atkFar`, `atkSup`, `atkSecond`, `pbDice`, `supDice`, `followDice`, `dmg`, `dmgMelee`, `ignoreRange`, `noise` (multiplica), `pierce`, `dmgUnarmored`/`dmgArmored`/`armorMin`, `carga`, `passive` (modificadores com a arma nas mãos), `pbStatus`, `light`, `bayonet` (dado), `blockDice`, `disarmDef`.
+
+| Motor (`js/10`) | Onde entra |
+|---|---|
+| `E.wmodDefs/wmodsOf/wmodSum/wmodMul` | leitura de `w.mods` |
+| `E.wmodAttack(w,ctx)` → `{bonus,dice,flat,effects,notes}` | `E.shotEffects` (disparo; agora devolve `bonus` e `effects`) e `E.meleePlan` (demais; agora devolve `bonus`) |
+| `E.wmodPierce(w,alvo)` · `E.wmodTargetDamage(w,alvo,dano)` | `E.shotDF(alvo,ctx,w)` e `resolveFor` (`js/13`) |
+| `E.weaponPassives(d)` | `E.computeMods` |
+| `E.bayonetWeapon(item)` · `E.attackItems(lista)` | janelas de ataque (`js/13`, `js/27`); id `<item>~bay`, `baseId` aponta o item |
+| `E.wmodConflict(ids,antes)` | janela Aprimorar (grupos) |
+
+Outros pontos: `E.itemCarga` (Carga), `E.shotNoise` (barulho), `E.blockPlan` (`blockDice`), `E.resolveManeuver({defBonus})` (`js/60h`), `hasLight10` (`js/23`). A linha `atk` do combate leva `weapon.mods` e `weapon.spec`.
+
 ## Manual Grimório (Bancada, Onda 4)
 
 **Arquivos.** `js/60u-manual-grimorio.js` (IIFE), `css/28-grimorio.css`, e o som `pageTurn` em `S5` do `js/19` (o motor de som é o `js/19`: o `js/04` só delega para `tulpaFx5`). Carrega depois do `60t` e antes do `61`.
 
 **Princípio.** É só uma apresentação: nenhuma regra ou texto novo. A fonte é o `#m31content` que o `paint31` (`js/43`, já encadeado pelo `js/60p`) mantém pintado, inclusive escondido no Modo Grimório (`#man31.m31-grim .m31-paper{display:none}`). O `60u` encadeia `paint31` e `go31` (mesmo padrão do `60p`) e injeta, uma vez, a barra `#grBar` e `#grWrap` dentro de `#m31main`. Os cliques nos clones (`.m31-ref` e os pop-ups de ritual/estado/trauma) usam a delegação que o `js/43` já tem em `#m31main`.
 
-**Pipeline (`build`).** (1) clona cada `.m31-chap` e limpa (`clean`: tira controles do Mestre, `rec-*`, `textarea`, ids, `.m31-hid`; abre `details`); (2) vira uma lista de *unidades* (cada filho de `.m31-sec`; cabeçalhos grudam no bloco seguinte), cada uma num `div.gr-u` (`display:flow-root`) dentro do `#grMeasure`, que tem a mesma largura e tipografia da página; (3) uma leitura de layout mede todas; (4) `flow` enche páginas de altura `H`; o que não cabe é cortado por `split`: tabela por linhas (repete `thead`), contêiner de blocos pelos filhos, descendo na cadeia de invólucros de um só filho e, se o primeiro item sozinho já passa da página, quebrando-o por dentro; só o que continua indivisível vira página `gr-tall` (rolagem interna, `tabindex=0`); (5) o índice é paginado à parte e os números reais saem de `índice + capa + posição`; (6) as páginas são criadas sob demanda (`buildEl`) e **movidas** entre os encaixes `#grSL`/`#grSR`/folha; virar nunca re-renderiza.
+**Pipeline (`build`).** (1) clona cada `.m31-chap` e limpa (`clean`: tira controles do Mestre, `rec-*`, `textarea`, ids, `.m31-hid`; os ids de dentro de SVG são renomeados por `ownIds` para os gradientes continuarem valendo; abre `details`); (2) vira uma lista de *unidades* (cada filho de `.m31-sec`; cabeçalhos grudam no bloco seguinte, `minPiece`), cada uma num `div.gr-u` (`display:flow-root`) dentro do `#grMeasure`; (3) `spread` decide a largura: com duas colunas (página útil de 480 px ou mais), unidade de coluna ou de página inteira (abertura de capítulo, tabela com 4+ colunas, ciclo, bloco solitário, o que não couber); tabela que não cabe nem inteira vira `gr-stack` (uma ficha por linha, `data-th`); (4) uma leitura de layout mede todas e `describe` mede os itens das que podem ser cortadas (maiores que `PART` da página; larguras das colunas de tabela em `cg`); (5) `flow` monta páginas como pilhas de **faixas** (`{full:true,w}` ou `{full:false,w:[esq,dir]}`), equilibrando a faixa curta; `split` corta tabela por linhas (repete `thead`, fixa as larguras), contêiner pelos filhos, e entra no próximo item para aproveitar a sobra (cartão cortado ganha `gr-cut`/`gr-cont`); título, `header` e `dt` não ficam sozinhos no pé; só o indivisível maior que a página vira `gr-tall`. Capítulo novo abre página só se a atual passou da metade. (6) O índice usa o mesmo fluxo e os números reais saem de `índice + capa + posição`; (7) as páginas são criadas sob demanda (`buildEl`/`mount`, faixas em `.gr-cols > .gr-col`) e **movidas** entre `#grSL`/`#grSR`/folha; virar nunca re-renderiza.
 
-**API (`T3.manualGrim`).** `setMode('grimorio'|'rolagem',{persist,focus})`, `go(t,{user,instant})` (`t` = par de páginas em página dupla, página em página única), `goPage(i,o)`, `goSection(id,user)`, `step(±1,user)`, `repaginate()`, `defMode()`, `state()` (`mode,dbl,t,max,pages,index,pw,ph,anim,chaps,secPg`). Páginas: 0 capa, 1… índice, depois o conteúdo; número exibido = índice + 1.
+**Tela cheia.** `setFull(on)` põe `body.gr-full-on` e `#man31.gr-full` (cobre a janela, esconde o cabeçalho e a barra de modos; z-index 128) e, quando o navegador permite, `documentElement.requestFullscreen()` (janelas e avisos continuam por cima). Sem a API (iPhone) fica só o modo CSS. Saídas: botão `#grFull`, tecla `F`, `Esc` (capturado antes do Manual, mas depois de pop-up, ajuda e janela abertos), Esc nativo (`fullscreenchange`), Modo Rolagem e fechar o Manual.
+
+**Diagramação (`css/28`).** Os seletores `#grWrap .gr-in …` vencem os de leitura corrida (`#man31 …`, `css/12`) e valem também na medição. Texto-base `.86rem`.
+
+**API (`T3.manualGrim`).** `setFull(bool)`, `inspect(i)`, `state().cols/full`, `setMode('grimorio'|'rolagem',{persist,focus})`, `go(t,{user,instant})` (`t` = par de páginas em página dupla, página em página única), `goPage(i,o)`, `goSection(id,user)`, `step(±1,user)`, `repaginate()`, `defMode()`, `state()` (`mode,dbl,t,max,pages,index,pw,ph,anim,chaps,secPg`). Páginas: 0 capa, 1… índice, depois o conteúdo; número exibido = índice + 1.
 
 **Armazenamento (só no aparelho).** `tulpa_manual_modo` (`grimorio|rolagem`), `tulpa_manual_pos_<camp>_<uid>` (`{sid,off,i}`: id de seção + deslocamento, resolvido de novo a cada paginação), `tulpa_manual_lacre_<camp>_<uid>`. Tudo com `try/catch`.
 

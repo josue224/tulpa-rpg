@@ -14,7 +14,7 @@ Hospedado no **GitHub Pages** (`josue224/tulpa-rpg`, branch `main`), backend **S
 
 ```
 index.html                 markup + <link>/<script> na ordem de execução
-css/01…33-*.css            estilos (a ordem importa: é a cascata original)
+css/01…34-*.css            estilos (a ordem importa: é a cascata original)
 js/01…61-*.js              scripts clássicos (escopo global compartilhado)
 js/09b-catalogo-vertentes.js  18 perícias, vertentes, atributos e números das regras (dados; editáveis pela chave rules)
 supabase/functions/perseus-ai/index.ts   Edge Function da IA do Perseus (Gemini)
@@ -52,17 +52,17 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112804`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112805`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112804'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112805'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
 - Sintaxe de cada arquivo: `for f in js/*.js; do node --check "$f" || echo "ERRO $f"; done`.
-- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
+- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
 - Rodar local: `python3 -m http.server 8000` e abrir `http://localhost:8000/`.
   - O console (F12) não pode mostrar `ReferenceError`, `is not defined` nem `already declared`.
 - Testar em **1440×900 e 390×844**, com algumas estéticas: sem rolagem horizontal, foco de teclado visível e contraste ≥ 4,5:1.
@@ -115,7 +115,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Combate (`js/10` motor puro, `js/13` ficha, `js/27` mapa, `js/39` trava)
 - O motor de regras (`E.*` em `js/10`) é **lógica pura, sem DOM**. A UI só escolhe alvos e chama o motor. Não duplique regra na UI.
-- **Números editáveis:** os valores abaixo são o **padrão**. Benefícios de atributo, DB, coberturas, bloqueio, manobras, tiroteio, generalismo e DTs de medicina ficam em `REGRA_DEFS`/`REGRA_NUM` (`js/09b`), são lidos por `E.regra(id)` (ou pelos getters `E.DB`, `E.COVER`…) e o Mestre os muda pela chave `rules` (`rules.num`, `rules.attr`). Valor salvo antigo ou inválido cai no padrão. **Nunca escreva um desses números fixo** no motor, na UI ou no texto (no Manual use `{{r:id}}`). Regra nova com número: acrescente a linha em `REGRA_DEFS`.
+- **Defesa Base (DB) = 10, constante (`E.DB`).** Nenhum atributo, equipamento, estado, regra, tela ou chamada a altera: ela não está em `REGRA_DEFS`, `E.regra('db')`/`{{r:db}}` devolvem sempre `E.DB`, um `rules.num.db` antigo é ignorado (e não é apagado) e `resolveAttack`/`resolveBlock`/`resolveShot` ignoram `DB` passada. **Defesa (DF)** é outro número (ver abaixo); a interface mostra os dois separados (`defHtml12`/`defChips12`, `js/12`) com a conta (`E.defenseFormula`). Texto de item, ritual ou habilidade que fale em bônus mexe na **Defesa**, nunca na Base.
+- **Números editáveis:** os valores abaixo são o **padrão**. Benefícios de atributo, coberturas, bloqueio, manobras, tiroteio, generalismo e DTs de medicina ficam em `REGRA_DEFS`/`REGRA_NUM` (`js/09b`), são lidos por `E.regra(id)` (ou pelos getters `E.DB`, `E.COVER`…) e o Mestre os muda pela chave `rules` (`rules.num`, `rules.attr`). Valor salvo antigo ou inválido cai no padrão. **Nunca escreva um desses números fixo** no motor, na UI ou no texto (no Manual use `{{r:id}}`). Regra nova com número: acrescente a linha em `REGRA_DEFS`.
 - **Iniciativa:** o aparelho do Mestre rola o Reflexo de todos e monta a ordem. Todos veem os dados.
 - **Economia por turno:**
   - **9 m exatos** de movimento (`MOVE14=9`);
@@ -131,7 +132,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Especializações de disparo:** Pistolas (saca e dispara, sem desvantagem à queima-roupa), Espingardas (+2 dano à queima-roupa, empurra 1,5 m até 6 m se ATA ≥ DF), Fuzis (+1d20 na supressão, ignora a penalidade opcional de −1d20 de médio/longo alcance), Precisão (Mirar gasta o movimento, ignora Cobertura Parcial, crítico +1), Arcos (silencioso, recupera a munição no fim da cena). Fora da especialização: metade do grau.
 - **Mergulho** move o token só pelo aparelho do Mestre (linhas `dive`), como o empurrão.
 - **Itens no chão (`E.drop*`, UI em `js/60j`):** desarme vencido ou **largar** (ação livre, no próprio turno em combate) põe o item no mapa, na célula livre a até 1 célula sem parede nem porta fechada no caminho (sem nenhuma: aos pés; sem token: fica em "Largado" na ficha). **Pegar** = 1 Ação, a até 1 célula, só no próprio turno. O livro é `M6.state.drops` (**só o Mestre escreve**; o jogador pede por `dropreq`/`pickreq` em `campaign_rolls` e o primeiro pedido leva). O inventário é **derivado do livro** (`E.dropReconcile`): nunca mova um item caído mexendo só na ficha, e nunca ponha imagem no estado.
-- **Defesa:** DF = 10 + proteções + estados + **DES** (sem proteção Pesada vestida nem excesso de carga). A DES sozinha não conta como "bloqueio" (`armored`).
+- **Defesa:** DF = 10 + proteções + estados + **DES** (sem proteção Pesada vestida nem excesso de carga). A DES sozinha não conta como "bloqueio" (`armored`). No confronto somam-se cobertura, Disparada e Caído (e a munição perfurante subtrai da parte vinda das proteções).
+- **Aprimoramentos de armas (`WMOD35`, `js/49`; motor `E.wmod*`, `js/10`):** 28 (10 antigos, que mudam a própria arma com `ap`, e 18 com `mec`, aplicados na hora). A ficha guarda só os ids (`it.mods`, `it.w.mods`); **nunca renomeie um id**. Até 2 por arma e 1 por grupo (`mira`, `boca`, `municao`, `carregador`, `peso`); combinação já salva continua valendo. Cada um tem perícia, DT, material, benefício e contrapartida (os antigos, quase todos sem contrapartida); o Mestre edita os textos pela tabela do Manual (chave `manual`, `tbl.wmods`), o efeito é fixo. Efeito novo: leia `mec` no motor, nunca repita a conta na UI.
 - **Atributos (`js/10`, nunca somar de novo na UI):** FOR carga 3+FOR e dano CaC/arremesso (DES em armas Leves e Briga ágil, `E.damageBonus`); CON +VT máximo, redução de bloqueio e Combustão CON+2; PRE +ES máxima e blindagem do 1º dano de Lucidez por cena; INT perícias extras INT−1 e cura médica; PER DT furtiva 10+PER e Lucidez na Trégua; CAR/APA bônus sociais. Máximos sempre por `E.maxStats`/`dmax`, nunca direto de `STAGES`. Criaturas (`beastId`) não somam esses benefícios.
 - **Efeitos fora do combate:** `E.situations` (+d20 que o jogador marca na ficha ou na Mesa; os de `QUANDO_AUTO` o combate aplica sozinho), `E.grant`/`T3.vertGrant` (Comando Tático 1×/cena com Ação de Movimento; Inspiração ao grupo), `E.healBonus`/`E.healDice`/`E.supportBonus` (Sutura, Síntese e Trégua).
 - **Vertentes:** treino em `d.vertentes`; o treino antigo (`extraSkills`/`skillUpgrades`) nunca é apagado e vale cheio até virar vertente. Fora da especialização: metade do grau (`E.generalist`) mais o +V inteiro, sem efeito tático; `requiresTraining` bloqueia. Dados só em `PERICIA_DEFS`/`VERT_DEFS` (`rules.pericia`/`rules.vert`).
@@ -202,6 +204,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - O cliente (`js/05`) usa só a **chave publicável**. Segredos ficam em Edge Function Secrets.
 
 ### Manual Vivo (`js/42`–`js/44`) e Alterações do Sistema (`js/40`)
+- O Grimório (`js/60u`) diagrama em **duas colunas** quando a página útil tem 480 px ou mais; tabelas de 4+ colunas atravessam a página e, se ainda não couberem, viram uma ficha por linha. Nada é cortado nem rola de lado: confira com `tests/onda3.py`. Dentro da paginação, **nunca leia layout em laço** (o `flow` é só aritmética).
 - O **Manual Vivo é a fonte única da verdade.** Vocações, trilhas, rituais, itens, estados, traumas, bestiário e regras da mesa vêm de `list29`/`cur29`, os **mesmos dados** das fichas e do combate (chave `rules`).
 - O Mestre edita inline (central ⚙️ ou o próprio Manual, que usam o mesmo editor validado). Para jogadores é somente leitura.
 - Uma mudança avisa **só os jogadores afetados**, pelo alerta "!" do Perseus (`hits29`: quem tem a vertente ou a perícia; valores de tiro só para quem tem arma ou treino; medicina só para quem tem Medicina).
@@ -301,6 +304,13 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Visão dos jogadores configurável (`?v=2026112734`)**: botão **👁 Visão** no canto do mapa (só Mestre; junto de "＋ Novo Token NPC", agora no canto esquerdo para não ficar sob o Perseus) abre `js/60y-visao-config.js`: **Cone de visão** (abertura 30–360°, padrão 200°, e alcance ilimitado ou 3–30 m) ou **Só a sala inteira** (o jogador enxerga o cômodo em que está, sem espiar por portas; fora de cômodos volta ao redor todo). Grava `M6.state.vision` (`{mode,fov,rng}`), lido por `visCfg10`/`fovOf10`/`rngOf10` e por `tokView10` (`js/23`), e vale ao vivo para todos; "Padrão" restaura cone de 200° ilimitado. NPCs, inimigos (cone próprio na ficha de IA) e a lanterna no escuro não mudam. Testado só com campanha falsa (modo, ângulo e alcance chegam ao motor). **Teste manual:** com cômodos desenhados e um jogador dentro de um deles, alternar para "Só a sala inteira" e ver que a porta aberta não revela o cômodo ao lado; voltar ao cone e ajustar o ângulo.
 
 - **Painel de áudio minimizável (`?v=2026112734`)**: o painel "🎧 Áudio de X" (`js/39` + fim do `css/09`) abre como uma pílula pequena (🎧 + mudo + minimizar) no canto inferior direito, acima da barra no celular, sem cobrir o mapa; "▢" expande o volume e "▁" volta à pílula (a escolha fica em `localStorage tulpa_aud_mini`, padrão minimizado).
+
+- **Ciclo 28/11 · Onda 3 · Defesa Base fixa, aprimoramentos de armas e Grimório denso em tela cheia (`?v=2026112805`)**:
+  - **Defesa Base 10 constante** (`js/10`); saiu `db` de `REGRA_DEFS` e da central ⚙️ (o grupo avisa que é fixa). Ficha (visão geral, atributos, inventário, combate, cabeçalho), janelas de defesa e de tiro, painel do combate, cartões da Mesa e NPC mostram **Base** e **Defesa** separadas; ajuda “?” nova (`defesa`); bloco `c5.4.db` no Manual. Perseus atualizado, e o histórico antigo de “Defesa Base” não vai para ele. `BASE_REV31=3` (`c5.4.f1`, `c9.3.p1`, `c9.w2.p`). O ritual Seiva Revitalizante deixou de falar em “DB”.
+  - **18 aprimoramentos novos** (Supressor, Red Dot, ACOG, Laser, Empunhadura, Coronha, carregadores estendido e duplo, Freio de Boca, Lanterna Tática, Gatilho Aliviado, munições ponta oca, perfurante e subsônica, Baioneta, Fio Temperado, Cabo, Polímero) com benefício e contrapartida aplicados pelo motor: ataque e d20 conforme o tiro e a supressão, dano, Carga, barulho (IA), Defesa ignorada, dano conforme a blindagem, Furtividade com a arma nas mãos, Bloqueio, Desarmar, estado no crítico, lanterna no mapa e ataque de baioneta. Sem SQL.
+  - **Grimório:** diagramação densa (duas colunas por página, cartões e tabelas compactos, corte aproveitando a sobra, tabelas viram fichas na página estreita, símbolos dos rituais voltaram a aparecer) e **Tela Cheia** (botão e tecla F; Fullscreen API quando existe e sempre o modo expandido por CSS, para o iPhone; Esc ou botão saem). Páginas na campanha de teste (variam poucas unidades entre execuções): 1440×900 de 299 para 124 (96 em tela cheia); 1920×1080 de 218 para 82; 1024×768 de 484 para 246 (168); 390×844 de 554 para 285 como jogador e de 640 para 329 como Mestre (194 e 196 em tela cheia).
+  - **Decisões (confirmar com o Mestre):** os 10 aprimoramentos antigos mantêm a mecânica; a fabricação continua rolada na mesa; ponta oca considera blindado quem tem 3 ou mais de Defesa em proteções; carregadores não criam pente nem recarga (valem em supressão, 2º Disparo e Tiro Livre); a tela cheia esconde a busca e a barra de modos.
+  - Testado só no Edge headless com campanha falsa (`tests/onda3.py`). **Teste manual:** (a) Mestre e jogador em aparelhos separados: tiro com supressor perto de inimigo em patrulha, perfurante e ponta oca contra alvo de colete, ataque de baioneta e Lanterna Tática no escuro; (b) arma antiga já aprimorada continua igual e aceita retirar; (c) o Mestre reescreve a tabela de aprimoramentos e o jogador vê; os avisos de reconciliação aparecem nos trechos que ele já tinha editado; (d) Grimório no PC e no celular: capítulos 2, 3, 8 e 9 sem corte, virar páginas, busca; (e) Tela Cheia no Chrome, no Android e no iPhone (girando o aparelho).
 
 **Bloco A (visual do Arcade, Ondas 1–7) e Bloco B (regras novas, Ondas 8–13) concluídos. Ciclo de revisão Ondas 1–5 (layout, vertentes em ação, Perseus dinâmico, Manual reconciliado e PDF) concluído. Ciclo Bancada: as 4 ondas (Bancada, Quadro, Guia e Grimório) estão concluídas; falta só a validação manual pós-login.** Testado só no Edge headless com campanha e Supabase falsos.
 

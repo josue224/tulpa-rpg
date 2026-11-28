@@ -95,7 +95,8 @@ const MAN31=[
   ['c5.3.l1','- **Trava pós-ataque:** após realizar um ataque no seu turno, o movimento restante é travado. Ganhar uma ação extra via Acerto Violento não restaura movimento.\n- **Terreno difícil:** cada 1 m percorrido custa 2 m de deslocamento.\n- **Disparada (Correr):** consome a Ação Padrão para dobrar o movimento do turno. Indisponível sob Exausto, Exaurido, Sobrecarregado ou efeitos que impeçam correr.\n- **Movimento 0:** aplica-se sob Agarrado, Paralisado, Congelado, Amarrado, Morrendo, Morto ou Imobilizado pela carga.\n- **Modificadores especiais:** Gigante Invulnerável e efeitos de aceleração dobram o deslocamento; inimigos dentro de Névoa da Alma têm o deslocamento reduzido à metade.']
  ]},
  {id:'c5.4',h:'5.4 Sistema de Ataque e Defesa',b:[
-  {f:'Ataque (ATA) = (Atributo da perícia ou da vertente)d20 + bônus\n  • Briga e Armas Brancas = Força | Armas de Disparo e Arremesso = Destreza (a vertente pode trocar)\nDefesa Base (DB) = {{r:db}}\nDefesa (DF) = {{r:db}} + melhor proteção vestida por encaixe (Roupa, Tronco, Cabeça, Escudo) + modificadores\n  + Destreza (sem proteção Pesada nem excesso de carga) + cobertura e posição\nDefesa Ativa (RF) = (Destreza)d20 + Esquiva (viu o ataque) ou Reflexo (surpreendido)\nDano corpo a corpo e arremesso = dados da arma + Força (ou Destreza em armas Leves, Briga ágil ou pela vertente)'},
+  {f:'Ataque (ATA) = (Atributo da perícia ou da vertente)d20 + bônus\n  • Briga e Armas Brancas = Força | Armas de Disparo e Arremesso = Destreza (a vertente pode trocar)\nDefesa Base (DB) = {{r:db}}, fixa: nada a altera\nDefesa (DF) = {{r:db}} + melhor proteção vestida por encaixe (Roupa, Tronco, Cabeça, Escudo)\n  + Destreza (sem proteção Pesada nem excesso de carga) + estados e efeitos\n  No confronto somam-se cobertura e posição\nDefesa Ativa (RF) = (Destreza)d20 + Esquiva (viu o ataque) ou Reflexo (surpreendido)\nDano corpo a corpo e arremesso = dados da arma + Força (ou Destreza em armas Leves, Briga ágil ou pela vertente)'},
+  ['c5.4.db','**Duas defesas, não confunda.** A **Defesa Base (DB)** é sempre **{{r:db}}**: nenhum atributo, equipamento, estado ou regra a muda. Ela é a linha que decide Acerto Violento, Retaliação, os desfechos do Bloqueio e o Mergulho. A **Defesa (DF)** é o número que o ataque precisa alcançar para acertar: parte da Base e soma proteções vestidas, Destreza (quando permitida), estados e, no confronto, cobertura e posição. Proteção, ritual ou condição que fala em "Defesa" mexe só na DF.'],
   ['c5.4.p1','**Ordem fixa de resolução de cada ataque:**'],
   ['c5.4.l1','- **1. Alvo Morrendo ou Morto:** acerta automaticamente, sem conceder ação extra ao atacante.\n- **2. 20 Natural no ataque:** sempre acerta, independentemente da defesa.\n- **3. RF < {{r:db}} (falha contra a DB):** o ataque acerta. Se ATA > {{r:db}}, ocorre um **Acerto Violento** (+1 Ação Padrão para o atacante).\n- **4. ATA < {{r:db}} e RF > {{r:db}} (sem proficiência):** se o defensor possui DF > {{r:db}}, não tem proficiência na proteção e obteve RF ≤ DF, ocorre **Defesa Completa** (golpe bloqueado, sem Retaliação).\n- **5. ATA < {{r:db}} e RF > {{r:db}} (demais casos):** ocorre **Retaliação** (o defensor ganha 1 ação extra imediata).\n- **6. Confronto direto:** compara-se ATA com o maior valor entre RF e DF. Se ATA ≥ maior valor, é **Acerto Normal**. Caso contrário, resulta em **Bloqueio Perfeito** (se DF > RF e DF > {{r:db}}) ou **Esquiva Perfeita**.\n- Corpo a corpo também pode ser respondido com **Bloqueio** (seção 5.12). Armas de disparo seguem o **Tiroteio Tático** (seção 5.14).']
  ]},
@@ -212,7 +213,7 @@ const MAN31=[
  ]},
  {id:'c9.2',h:'9.2 Tabela Completa de Armamentos',b:[{live:'weapons'}]},
  {id:'c9.3',h:'9.3 Tabela Completa de Proteções',b:[
-  ['c9.3.p1','A Defesa total soma {{r:db}} + a melhor proteção vestida de cada encaixe (Roupa, Tronco, Cabeça e Escudo) + a Destreza, esta só sem proteção Pesada e sem excesso de carga.'],
+  ['c9.3.p1','A **Defesa (DF)** parte da Defesa Base fixa ({{r:db}}) e soma a melhor proteção vestida de cada encaixe (Roupa, Tronco, Cabeça e Escudo) + a Destreza, esta só sem proteção Pesada e sem excesso de carga. A coluna Defesa abaixo é o que cada proteção acrescenta à DF; a Defesa Base continua {{r:db}}.'],
   {live:'prot'}
  ]},
  {id:'c9.4',h:'9.4 Equipamentos Gerais',b:[{live:'gear'}]}
@@ -236,12 +237,14 @@ const MAN31=[
    Toda edição do Mestre guarda "br" (a revisão-base sobre a qual foi feita); sem "br" vale 1.
    Só os trechos listados aqui disparam aviso (js/60p). Não acrescente trecho que só ganhou
    texto novo: blocos criados do zero não têm edição anterior para contradizer. */
-const BASE_REV31=2;
+const BASE_REV31=3;
 const BASE_CHG31={
   'c1.2.p1':2,   /* perícias começam em 0 */
-  'c5.4.f1':2,'c5.4.l1':2,'c5.5.l1':2,'c5.7.p1':2,'c5.9.p1':2,  /* ataque, defesa, bloqueio, cobertura, reações */
+  'c5.4.l1':2,'c5.5.l1':2,'c5.7.p1':2,'c5.9.p1':2,  /* ataque, defesa, bloqueio, cobertura, reações */
   'c6.1.l1':2,'c6.2.l1':2,   /* Combustão Vital, Sutura e Síntese */
   'c9.1.f1':2,'c9.3.p1':2,   /* carga e proteções */
   'c10.2.l1':2,  /* bestiário e personalização */
-  'live:turn':2  /* economia do turno (Reação por rodada) */
+  'live:turn':2, /* economia do turno (Reação por rodada) */
+  /* revisão 3: Defesa Base fixa e aprimoramentos de armas com contrapartida */
+  'c5.4.f1':3,'c9.3.p1':3,'c9.w2.p':3
 };
