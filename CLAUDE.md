@@ -62,10 +62,11 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 ### Como verificar antes de commitar
 
 - Sintaxe de cada arquivo: `for f in js/*.js; do node --check "$f" || echo "ERRO $f"; done`.
+- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
 - Rodar local: `python3 -m http.server 8000` e abrir `http://localhost:8000/`.
   - O console (F12) não pode mostrar `ReferenceError`, `is not defined` nem `already declared`.
 - Testar em **1440×900 e 390×844**, com algumas estéticas: sem rolagem horizontal, foco de teclado visível e contraste ≥ 4,5:1.
-- Fluxos pós-login (Supabase real, mesa, mapa, call, Arcade) **não têm teste automático no repo**. Descreva ao usuário o que testar manualmente.
+- Os testes não alcançam o Supabase real, vários aparelhos, call de verdade, celular físico, iOS, Firefox nem partidas do Arcade. Descreva ao usuário o que testar manualmente.
 
 ---
 
@@ -322,7 +323,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Lista de campanhas vazia, causa:** com a sessão guardada, o banco podia responder antes de o `js/06` carregar; o `js/05` chamava o `openDashboard` local (`js/02`, lista vazia) e o `js/06`, vendo o usuário já definido, não abria de novo. Agora quem abre o painel sozinho espera `window.tulpaAppReady` (`js/05`: último `<script>` mais os inícios do `DOMContentLoaded`). O `js/06` também desiste se o `js/05` já abriu o painel, para um segundo `openDashboard` não tirar a pessoa da campanha. A ordem das tags não mudou.
   - **Manual fechado na entrada, causa:** `joinMesa6` (`js/20`) rodava os ganchos de saída (`M6.hooks.leave`) antes de **toda** entrada, inclusive a primeira, que só acontece quando os personagens chegam: o Manual (e o Arcade) aberto nesse intervalo era fechado. Agora a saída só roda com uma mesa ligada; a entrada que falha na detecção do armazenamento só desliga (`unlinkMesa6`); a troca de campanha sai da anterior já no clique (`T3.mesaSwitch`, chamado por `cloudOpenCampaign`).
   - **Regra para código novo:** `M6.hooks.leave` significa sair de uma mesa ligada; não conte com ele para inicializar um módulo.
-  - Reproduzido antes e conferido depois no Edge headless com Supabase falso (Mestre e jogador, 1440×900 e 390×844; script `corridas.py` fora do repo). **Teste manual:** (a) logado, F5 várias vezes (também no celular em rede lenta): a lista de campanhas sempre aparece; (b) abrir a campanha e tocar no Manual na hora: ele continua aberto; (c) “← Campanhas” e sair da conta continuam fechando o Manual e desligando call e música.
+  - Reproduzido antes e conferido depois no Edge headless com Supabase falso (Mestre e jogador, 1440×900 e 390×844; script `corridas.py` fora do repo). **Teste manual:** (a) logado, F5 várias vezes (também no celular em rede lenta): a lista de campanhas sempre aparece; (b) abrir a campanha e tocar no Manual na hora: ele continua aberto; (c) “← Campanhas” e sair da conta continuam fechando o Manual.
+  - **Conhecido, anterior a esta correção e não alterado:** poucos segundos depois de “← Campanhas”, o `js/60l` religa a mesa da campanha deixada (visto no teste com Supabase falso).
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
@@ -353,7 +355,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 1. **Rodar os testes manuais do Bloco B** listados acima e os das Ondas 4 e 5.
 2. **Teste manual pós-login** de tudo que o teste automático não cobre: login real, mesa, mapa, call, transmissão e Arcade com carregamento sob demanda (inclusive em sala multijogador, com convidado entrando antes de o Arcade carregar).
 3. **Balancear a Coleta de Essência.** A Receita 7, "Destilado do Vazio", foi a mais difícil para o bot (6 de 8 tentativas). Ajuste se os jogadores reclamarem.
-4. **Criar uma suíte de testes no repo** (Playwright + Supabase falso) para os fluxos críticos: combate e trava de turno, Manual Vivo e Arcade.
+4. **Ampliar os testes de `tests/`** para os fluxos críticos que faltam: combate e trava de turno, regras do Manual Vivo e partidas do Arcade.
 5. Avaliar a cópia duplicada de `tulpa-mapa-tatico.sql` na raiz. **Só remova com aprovação do usuário.**
 
 ---
