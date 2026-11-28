@@ -192,6 +192,9 @@
    if(role()==='player'&&c.combat?.active)openCombatView();
  }
  async function cloudOpenCampaign(id){
+   /* trocar de campanha desliga a mesa anterior já no clique (antes de portalCampaignId mudar).
+      Deixar para quando os personagens chegassem fechava o que a pessoa abrisse nesse meio-tempo */
+   window.T3?.mesaSwitch?.(id);
    window.__cbOpened='';
    portalCampaignId=id;
    updateCampaignBadge();
@@ -518,6 +521,9 @@
        if(error)throw error;
        const normalizedRole=window.tulpaNormalizeProfileRole?.(p.role);
        if(!normalizedRole)throw new Error('Função do perfil não reconhecida. Confira o campo profiles.role no Supabase.');
+       await window.tulpaAppReady;
+       /* o js/05 pode ter aberto o painel enquanto isso: abrir de novo tiraria a pessoa da campanha em que já entrou */
+       if(window.tulpaCloudUser)return;
        window.tulpaCloudUser=session.user;window.tulpaCloudRole=normalizedRole;
        openDashboard(normalizedRole,session.user.id);
      }catch(e){fail('restaurar sessão',e)}

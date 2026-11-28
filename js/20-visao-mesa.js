@@ -191,7 +191,8 @@ async function joinMesa6(){
   const c=camp3();if(!c)return;
   if(M6.campId===c.id)return;
   if(M6.joinFailAt&&Date.now()-M6.joinFailAt<3000)return;
-  leaveMesa6();
+  /* a saída só roda quando há uma mesa ligada: numa primeira entrada ela fechava o Manual e o Arcade abertos enquanto a campanha carregava */
+  if(M6.campId)leaveMesa6();
   M6.campId=c.id;M6.backend='';M6.state=defState6();M6.present={};M6.myChar=null;M6.maps=[];M6.docs=[];M6.live=false;
   const jk='tulpa_join_'+c.id;let at=0;try{at=Number(sessionStorage.getItem(jk))||0}catch(e){}
   if(!at){at=Date.now();try{sessionStorage.setItem(jk,String(at))}catch(e){}}
@@ -202,7 +203,7 @@ async function joinMesa6(){
   const id=c.id;
   try{await stDetect6()}catch(e){
     /* sem saber qual armazenamento a campanha usa, não dá para assinar o canal certo: desfaz a entrada e deixa o módulo de sincronização (60l) tentar de novo com espera */
-    console.warn('[T6] detectar armazenamento',e);if(M6.campId===id){leaveMesa6();M6.joinFailAt=Date.now()}sync6();return;
+    console.warn('[T6] detectar armazenamento',e);if(M6.campId===id){unlinkMesa6();M6.joinFailAt=Date.now()}sync6();return;
   }
   if(M6.campId!==id)return;
   if(cloud6()&&typeof sb().channel==='function'){
@@ -212,8 +213,13 @@ async function joinMesa6(){
   if(isGM6()&&M6.backend==='store'){try{const v=await stGet6('gmnotes:'+uid3());if(v&&Array.isArray(v.list)&&v.list.length>=M6.gmNotes.length){M6.gmNotes=v.list;lsSet6('tulpa_bn_gm_'+id,M6.gmNotes)}}catch(e){}}
   refreshDocs6();T3.mapRefreshList?.();
 }
+/* sair de verdade (voltar às campanhas, sair da conta, trocar de campanha): avisa os módulos e desliga */
 function leaveMesa6(){
   M6.hooks.leave.forEach(f=>{try{f()}catch(e){}});
+  unlinkMesa6();
+}
+/* só desliga a ligação: uma entrada que falhou continua na mesma campanha e não fecha nada */
+function unlinkMesa6(){
   const a=M6.ch,b=M6.dbch;M6.ch=M6.dbch=null;M6.live=false;M6.campId=null;M6.chSt=M6.dbSt='';clearTimeout(M6.saveTimer);
   try{if(a)sb()?.removeChannel(a)}catch(e){}
   try{if(b)sb()?.removeChannel(b)}catch(e){}
@@ -1038,6 +1044,8 @@ T3.mesaCommand=mesaCommand6;
 }}
 {const _rc6=renderCombatUI;renderCombatUI=function(){_rc6.apply(this,arguments);try{const t=$q('#mesaDock [data-dock="combate"]');if(t)t.classList.toggle('alert',!!camp3()?.combat?.active)}catch(e){}}}
 T3.mesaLayout=layoutMesa6;T3.mesaJoin=joinMesa6;T3.mesaLeave=leaveMesa6;
+/* chamado pelo js/06 ao abrir uma campanha */
+T3.mesaSwitch=id=>{if(M6.campId&&M6.campId!==id)leaveMesa6()};
 /* sair da campanha encerra a call, a música e os canais da mesa */
 ['backDashboard','portalLogout'].forEach(id=>$(id)?.addEventListener('click',()=>setTimeout(leaveMesa6,0)));
 /* ao abrir a campanha o jogador já fica ligado à mesa: a call, a música, o intervalo e as imagens

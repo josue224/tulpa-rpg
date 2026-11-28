@@ -65,10 +65,19 @@
    if(error)throw error;
    return profile;
  };
+ /* openDashboard e as telas que ele abre são substituídas pelos <script> que vêm depois deste.
+    Com a sessão guardada, o banco podia responder antes de eles carregarem: valia a versão local, de lista vazia.
+    Quem abre o painel sozinho espera aqui o último <script> e os inícios ligados ao DOMContentLoaded. */
+ const appReady=new Promise(done=>{
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(done,0),{once:true});
+   else done();
+ });
+ window.tulpaAppReady=appReady;
  const finishLogin=async(user)=>{
    const profile=await fetchProfile(user);
    const role=normalizeProfileRole(profile.role);
    if(!role)throw new Error('Função do perfil não reconhecida. Confira o campo profiles.role no Supabase.');
+   await appReady;
    window.tulpaCloudUser=user;
    window.tulpaCloudRole=role;
    // User UUID replaces local PIN identity. It is stable across browsers/devices.

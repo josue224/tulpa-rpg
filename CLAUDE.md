@@ -52,12 +52,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112802`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112803`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112802'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112803'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -317,6 +317,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Mão levantada** (`js/60zd` + `css/33`): cartão grande só para o Mestre, em qualquer tela (inclusive Arcade e mapa em tela cheia), fila, sino, minimizar, movimento reduzido; a lista de mãos da barra da Mesa rola em vez de cobrir botões.
   - **Decisões:** limite de **8 MB por arquivo** e **120 MB por campanha** (base64 ≈ +33%; banco gratuito de 500 MB); envio em pedaços de 768 KB; o **link direto de áudio foi mantido** (recolhido, só com extensão de áudio) porque não ocupa o banco e as playlists antigas com ele continuam valendo; repetição padrão “repetir a faixa” (como antes); a aba que herda a vez espera 1,2 s (a principal pode estar só recarregando); aba que não responde em 3,5 s cede a vez à aba visível. No iPhone o volume do `<audio>` não muda por código (o mudo funciona e a troca de faixa é direta). A vocação “Youtuber” dos dados do jogo não foi alterada.
   - Testado só no Edge headless com campanha e Supabase falsos (`validar.py` e `onda2.py` no scratchpad da sessão). **Teste manual:** (a) duas abas e dois aparelhos logados: aviso, assumir, fechar a principal, F5, com call real (ninguém se ouve de volta); (b) celular com a aba em segundo plano por vários minutos e depois outra aba aberta; (c) Mestre envia MP3/M4A/OGG reais, jogador em outra rede ouve, F5 não baixa de novo, excluir libera o banco (conferir o tamanho no painel do Supabase); (d) iPhone/Safari: liberar o som com um toque, tocar, trocar de faixa, tela bloqueada; (e) “Só áudio” com a call ligada; (f) RLS real: jogador lê a música e não consegue gravar em `campaign_blobs`; (g) mão levantada com 2 jogadores reais, F5 do Mestre e Mestre dentro do Arcade.
+
+- **Corridas de carregamento (`?v=2026112803`)**, só bugs:
+  - **Lista de campanhas vazia, causa:** com a sessão guardada, o banco podia responder antes de o `js/06` carregar; o `js/05` chamava o `openDashboard` local (`js/02`, lista vazia) e o `js/06`, vendo o usuário já definido, não abria de novo. Agora quem abre o painel sozinho espera `window.tulpaAppReady` (`js/05`: último `<script>` mais os inícios do `DOMContentLoaded`). O `js/06` também desiste se o `js/05` já abriu o painel, para um segundo `openDashboard` não tirar a pessoa da campanha. A ordem das tags não mudou.
+  - **Manual fechado na entrada, causa:** `joinMesa6` (`js/20`) rodava os ganchos de saída (`M6.hooks.leave`) antes de **toda** entrada, inclusive a primeira, que só acontece quando os personagens chegam: o Manual (e o Arcade) aberto nesse intervalo era fechado. Agora a saída só roda com uma mesa ligada; a entrada que falha na detecção do armazenamento só desliga (`unlinkMesa6`); a troca de campanha sai da anterior já no clique (`T3.mesaSwitch`, chamado por `cloudOpenCampaign`).
+  - **Regra para código novo:** `M6.hooks.leave` significa sair de uma mesa ligada; não conte com ele para inicializar um módulo.
+  - Reproduzido antes e conferido depois no Edge headless com Supabase falso (Mestre e jogador, 1440×900 e 390×844; script `corridas.py` fora do repo). **Teste manual:** (a) logado, F5 várias vezes (também no celular em rede lenta): a lista de campanhas sempre aparece; (b) abrir a campanha e tocar no Manual na hora: ele continua aberto; (c) “← Campanhas” e sair da conta continuam fechando o Manual e desligando call e música.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
