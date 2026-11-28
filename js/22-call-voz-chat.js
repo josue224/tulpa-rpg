@@ -247,7 +247,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>setTimeout(vRecover8,600));
 window.addEventListener('pageshow',()=>vRecover8());
 /* som bloqueado pelo navegador (voz ou música): aviso grande e liga no primeiro toque na tela */
-const audioNeed8=()=>!!((V8.on&&V8.blocked)||(YT6.blocked&&wantMusic6()?.playing));
+const audioNeed8=()=>!window.tulpaAbaMuda?.()&&!!((V8.on&&V8.blocked)||(MU6.blocked&&wantMusic6()?.playing));
 function unlockAudio8(){
   try{actx()}catch(e){}
   V8.peers.forEach(p=>{if(p.audio.srcObject){const r=p.audio.play();if(r&&r.catch)r.catch(()=>{V8.blocked=true;voiceBar8()})}});

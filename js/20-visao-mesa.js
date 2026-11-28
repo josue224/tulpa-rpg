@@ -3,7 +3,7 @@
    Caixa do Mestre (M), lugares dos jogadores (P) simétricos, estado
    compartilhado da mesa, entrada do jogador (personagem, foto e token),
    rolagem de atributo puro e troca de atributo, imagens pop-up e
-   Documentos, música do YouTube, playlist, intervalo, bloco de notas e
+   Documentos, música da mesa, playlist, intervalo, bloco de notas e
    comandos do Mestre para o Perseus.
    O mapa tático está em t7.js e a chamada de voz em t8.js.
    =================================================================== */
@@ -17,7 +17,7 @@ const M6={
   hooks:{state:[],cast:[],layout:[],leave:[]},
 };
 T3.mesa=M6;
-const defState6=()=>({v:1,rev:0,speaker:{mode:'narrator',charId:null},map:null,mapCfg:{},tokens:[],cam:{x:.5,y:.5,z:1},fog:{on:false,open:[]},music:null,vision:{mode:'cone',fov:200,rng:0},playlist:[],pause:{on:false,since:0},call:{on:false,id:'',whisper:null}});
+const defState6=()=>({v:1,rev:0,speaker:{mode:'narrator',charId:null},map:null,mapCfg:{},tokens:[],cam:{x:.5,y:.5,z:1},fog:{on:false,open:[]},music:null,muLoop:'one',vision:{mode:'cone',fov:200,rng:0},playlist:[],pause:{on:false,since:0},call:{on:false,id:'',whisper:null}});
 M6.state=defState6();
 const isGM6=()=>role3()==='master';
 const cloud6=()=>!!(sb()&&window.tulpaCloudUser&&camp3()&&typeof sb().from==='function');
@@ -139,7 +139,10 @@ function trackMe6(){
 function presentUids6(){return Object.keys(M6.present)}
 function readPresence6(){
   const out={};
-  try{const ps=M6.ch.presenceState();Object.values(ps).forEach(list=>(list||[]).forEach(p=>{if(p&&p.uid&&(!out[p.uid]||p.at<out[p.uid].at))out[p.uid]=p}))}catch(e){}
+  /* a mesma pessoa pode ter mais de uma aba: vale a entrada mais antiga, mas a mão levantada vem de qualquer uma delas */
+  const hands={};
+  try{const ps=M6.ch.presenceState();Object.values(ps).forEach(list=>(list||[]).forEach(p=>{if(!p||!p.uid)return;const h=Number(p.hand)||0;if(h>0&&(!hands[p.uid]||h<hands[p.uid]))hands[p.uid]=h;if(!out[p.uid]||p.at<out[p.uid].at)out[p.uid]=p}))}catch(e){}
+  Object.keys(hands).forEach(u=>{out[u]={...out[u],hand:hands[u]}});
   M6.present=out;
 }
 /* aviso leve para o indicador de sincronização (js/60l) */
@@ -762,32 +765,17 @@ function renderSheetDocs6(){
 }
 {const _rst6=T3.renderSheetTabs;T3.renderSheetTabs=function(){_rst6.apply(this,arguments);try{renderSheetDocs6()}catch(e){console.warn('[T6] documentos da ficha',e)}}}
 
-/* ---------- música (YouTube), playlist por momento e intervalo ---------- */
-const YT6={api:null,player:null,ready:null,sig:'',synth:null,blocked:false,muted:false,retried:false,alt:false,tried:{},err:null,warned:'',chain:{},audio:null,lamb:false};
-/* o vídeo não pôde tocar neste aparelho: avisa quem quer que seja (Mestre ou jogador), uma vez por vídeo */
-function ytFail6(vid,msg){
-  YT6.err={vid,msg};renderVol6();
-  const k=vid+'|'+msg;if(YT6.warned===k)return;YT6.warned=k;toast('🎵 '+msg);
-}
+/* ---------- música da mesa (arquivos de áudio e ambientes), playlist por momento e intervalo ----------
+   O motor de reprodução (dois tocadores com transição suave), o cache neste aparelho, o envio de
+   arquivos e a aba 🎵 Música moram no js/60zc-musica-arquivos.js, que preenche MU6.eng e substitui
+   renderMusic6. Aqui ficam o volume deste aparelho, o que deve estar tocando (M6.state) e os
+   comandos do Mestre. No estado da mesa vão só metadados e a posição; o áudio fica em campaign_blobs. */
+const MU6={eng:null,synth:null,blocked:false,lamb:false,err:null,load:null,duck:1};
 if(prefs.musicVol===undefined)prefs.musicVol=60;
 const MOMENTS6=['Revelação da Sala','Investigação','Combate','Chefe','Calmaria','Tensão','Intervalo'];
-function ytId6(url){
-  const s=String(url||'').trim();if(/^[\w-]{11}$/.test(s))return s;
-  const m=s.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/|\/v\/)([\w-]{11})/);return m?m[1]:null;
-}
-/* confere o vídeo antes de entrar na playlist: título e se o dono deixa tocar fora do YouTube */
-async function ytInfo6(vid){
-  try{
-    const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
-    const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid),{signal:c.signal});clearTimeout(tm);
-    if(r.ok){const j=await r.json();return{ok:true,title:String(j.title||'').slice(0,90)}}
-    if(r.status===401||r.status===403)return{ok:false,why:'embed'};
-    if(r.status===400||r.status===404)return{ok:false,why:'nf'};
-  }catch(e){}
-  return{ok:true,title:''}; /* não deu para conferir: deixa adicionar */
-}
+const LOOPS6=['one','all','off'];
 /* ===== PONTO ÚNICO do volume e do mudo da música NESTE APARELHO =====
-   Toda fonte de áudio da mesa (YouTube, <audio>, música de espera e ambientes) lê
+   Toda fonte de áudio da mesa (arquivos, música de espera e ambientes) lê
    musicVol6() (0 a 100, já considerando o mudo) e é atualizada por applyVol6().
    Trocar a fonte do áudio não muda estas funções: é só usá-las.
    O mudo (prefs.musicMuted) fica no aparelho e não mexe na música dos outros.
@@ -800,174 +788,91 @@ function muteMusic6(on){
   if(!on&&!(Number(prefs.musicVol)>0))prefs.musicVol=60;
   savePrefs();applyVol6();renderVol6();
   /* o toque no botão também serve para liberar o som que o navegador tinha bloqueado */
-  if(!on&&YT6.blocked){try{unlockMusic6()}catch(e){}}
+  if(!on&&MU6.blocked){try{unlockMusic6()}catch(e){}}
   window.dispatchEvent(new CustomEvent('tulpa:musicvol'));
   return on;
 }
-function applyVol6(){
-  const v=musicVol6();
-  try{if(YT6.audio){YT6.audio.volume=v/100;YT6.audio.muted=v<=0}T3.ambient?.vol()}catch(e){}
-  const p=YT6.player;if(!p||typeof p.setVolume!=='function')return;
-  try{p.setVolume(v);if(v<=0)p.mute();else if(!YT6.muted&&p.isMuted&&p.isMuted())p.unMute()}catch(e){}
-}
+function applyVol6(){try{MU6.eng?.vol();T3.ambient?.vol()}catch(e){console.warn('[T6] volume',e)}}
+/* abaixa a música enquanto um jogo de ritmo toca a própria trilha */
+function musicDuck6(on){MU6.duck=on?.12:1;applyVol6()}
 /* primeiro toque na tela: liga o som da música (o navegador só deixa tocar com som depois de um toque) */
 function unlockMusic6(){
   try{actx()}catch(e){}
-  YT6.muted=false;YT6.blocked=false;const p=YT6.player;
-  try{if(YT6.audio&&wantMusic6()?.url&&YT6.audio.paused)YT6.audio.play().catch(()=>{})}catch(e){}
-  if(p&&typeof p.unMute==='function'){try{p.unMute();applyVol6();if(p.getPlayerState()!==1&&wantMusic6()?.playing)p.playVideo()}catch(e){}}
+  MU6.blocked=false;try{MU6.eng?.unlock()}catch(e){console.warn('[T6] liberar música',e)}
   renderVol6();
 }
-T3._ytId=ytId6;
-function ytApi6(){
-  if(YT6.api)return YT6.api;
-  YT6.api=new Promise((ok,no)=>{
-    if(window.YT&&window.YT.Player)return ok();
-    const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}ok()};
-    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{YT6.api=null;no(new Error('não consegui falar com o YouTube'))};document.head.append(s);
-    setTimeout(()=>{if(!(window.YT&&window.YT.Player)){YT6.api=null;no(new Error('o YouTube demorou demais para responder'))}},15000);
-  });
-  return YT6.api;
-}
-function ytPlayer6(){
-  if(YT6.ready)return YT6.ready;
-  YT6.ready=ytApi6().then(()=>new Promise(ok=>{
-    let host=$('mesaYTBox');if(!host){host=document.createElement('div');host.id='mesaYTBox';host.innerHTML='<div id="mesaYT"></div>';document.body.append(host)}
-    const pv={autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,modestbranding:1};
-    /* origin + widget_referrer: sem a identificação da página o YouTube responde erro 153 */
-    if(/^https?:$/.test(location.protocol)){pv.origin=location.origin;pv.widget_referrer=location.origin+location.pathname}
-    const cfg={width:220,height:220,playerVars:pv,events:{
-      onReady:()=>{applyVol6();ok(YT6.player)},
-      onStateChange:e=>{
-        if(e.data===0){try{YT6.player.seekTo(0,true);YT6.player.playVideo()}catch(x){}} /* repete enquanto o Mestre não trocar */
-        if(e.data===1){YT6.retried=false;YT6.chain={};if(YT6.err){YT6.err=null;YT6.warned=''}try{const vd=YT6.player.getVideoData?.().video_id;if(vd)delete YT6.tried[vd]}catch(x){}if(isGM6()){const vv=wantMusic6()?.vid,pl0=M6.state.playlist||[];if(vv&&pl0.some(x=>x.vid===vv&&x.bad))setState6({playlist:pl0.map(x=>x.vid===vv?{...x,bad:false}:x)},{silent:true})}if(!YT6.muted)YT6.blocked=false;applyVol6();const t=YT6.player.getVideoData?.().title,m=M6.state.music;if(isGM6()&&t&&m&&m.vid===YT6.player.getVideoData().video_id){const pl=(M6.state.playlist||[]);const it=pl.find(x=>x.vid===m.vid&&!x.title);if(it){it.title=t;setState6({playlist:[...pl],music:{...m,title:m.title||t}},{silent:true});renderMusic6()}}renderVol6()}
-      },
-      onError:e=>{
-        const c=e&&e.data,m=wantMusic6(),vid=m&&m.vid;YT6.lastErr=c;
-        if(c===5&&!YT6.retried&&vid){YT6.retried=true;setTimeout(()=>{try{YT6.player.loadVideoById(vid)}catch(x){}},900);return} /* falha momentânea do player: tenta uma vez de novo */
-        /* recusa só neste navegador (comum com bloqueador de rastreio): tenta o OUTRO domínio do YouTube para ESTE vídeo.
-           Antes o domínio alternativo ficava preso para a sessão toda e as músicas seguintes falhavam só neste aparelho. */
-        if([101,150,153].includes(c)&&vid){
-          const tried=YT6.tried[vid]||(YT6.tried[vid]={});tried[YT6.alt?'alt':'std']=1;
-          const other=YT6.alt?'std':'alt';
-          if(!tried[other]){YT6.alt=other==='alt';YT6.ready=null;YT6.sig='';try{YT6.player.destroy()}catch(x){}YT6.player=null;const h=$('mesaYTBox');if(h)h.innerHTML='<div id="mesaYT"></div>';setTimeout(syncMusic6,200);return}
-        }
-        const why={2:'O link dessa música parece inválido.',100:'Esse vídeo foi removido ou está privado.',153:'O YouTube não reconheceu este site (erro 153). Desative o bloqueador de rastreio ou de “referer” para esta página.'}[c]||'O YouTube recusou tocar esse vídeo neste navegador (erro '+c+').'+(isGM6()?' Os jogadores podem estar ouvindo normalmente.':' Avise o Mestre.');
-        if(vid)ytFail6(vid,why);else if(isGM6())toast(why);
-        if([100,2,101,150,153].includes(c)&&vid)ytSkip6(vid);
-        if(!isGM6())return;
-        if(c===100||c===2){const pl=M6.state.playlist||[];if(vid&&pl.some(x=>x.vid===vid&&!x.bad))setState6({playlist:pl.map(x=>x.vid===vid?{...x,bad:true}:x)})}
-      }
-    }};
-    if(YT6.alt)cfg.host='https://www.youtube-nocookie.com';
-    YT6.player=new window.YT.Player('mesaYT',cfg);
-  })).catch(e=>{YT6.ready=null;throw e});
-  return YT6.ready;
+/* faixa que dá para tocar: arquivo enviado pela mesa ou link direto de áudio (as antigas, de link de vídeo, não) */
+const trackSrc6=t=>!!(t&&((t.f&&t.f.k)||(typeof t.url==='string'&&/^https?:\/\//i.test(t.url))));
+const trackVol6=t=>t&&t.vol!=null&&isFinite(t.vol)?Math.max(0,Math.min(100,Number(t.vol))):100;
+const trackName6=t=>(t&&t.title)||(t&&t.f?'Faixa sem nome':'Áudio direto');
+const loopMode6=()=>LOOPS6.includes(M6.state.muLoop)?M6.state.muLoop:'one';
+/* o que vai para o estado da mesa quando uma faixa toca: só metadados e a posição */
+function musicOf6(t){
+  const m={tid:t.id,title:trackName6(t),moment:t.moment||'',vol:trackVol6(t),playing:true,pos:0,ts:Date.now(),loop:loopMode6()};
+  if(t.f&&t.f.k)m.f=t.f;else m.url=t.url;
+  return m;
 }
 /* a música que deve estar tocando agora: no intervalo, a de espera */
 function wantMusic6(){
   const st=M6.state;
-  if(st.pause?.on){const w=(st.playlist||[]).find(x=>/intervalo|espera|pausa/.test(normTxt(x.moment||'')));return w?{vid:w.vid,title:w.title,playing:true,pos:0,ts:st.pause.since||Date.now(),wait:true}:{synth:true,playing:true,ts:st.pause.since||0,wait:true}}
-  return st.music&&(st.music.vid||st.music.url||st.music.amb)?st.music:null;
+  if(st.pause?.on){
+    const w=(st.playlist||[]).find(x=>trackSrc6(x)&&/intervalo|espera|pausa/.test(normTxt(x.moment||'')));
+    return w?{...musicOf6(w),ts:st.pause.since||0,loop:'one',wait:true}:{synth:true,playing:true,ts:st.pause.since||0,wait:true};
+  }
+  const m=st.music;
+  return m&&(m.amb||m.synth||trackSrc6(m))?m:null;
 }
-async function syncMusic6(){
-  const m=wantMusic6(),sig=m?[m.vid||m.url||m.amb||'synth',m.ts,m.playing,m.pos].join('|'):'';
-  if(sig===YT6.sig)return;YT6.sig=sig;
-  if(!m||!m.playing||!m.synth)stopWait6();
-  if(m&&m.playing)stopLocalAmb6();
-  if(!m||!m.playing||!m.amb)try{T3.ambient?.stop('state')}catch(e){}
-  if(!m||!m.playing||!m.url)audStop6();
-  if(!m||!m.playing){try{YT6.player&&YT6.player.pauseVideo()}catch(e){}renderVol6();return}
-  if(m.amb){try{YT6.player&&YT6.player.pauseVideo()}catch(e){}try{T3.ambient?.start(m.amb,'state')}catch(e){console.warn('[T6] ambiente',e)}renderVol6();return}
-  if(m.url){try{YT6.player&&YT6.player.pauseVideo()}catch(e){}audPlay6(m);renderVol6();return}
-  if(m.synth){try{YT6.player&&YT6.player.pauseVideo()}catch(e){}startWait6();renderVol6();return}
-  try{
-    if(YT6.err&&YT6.err.vid!==m.vid){YT6.err=null;YT6.warned=''}
-    const p=await ytPlayer6();if(YT6.sig!==sig)return;
-    /* sem nenhum toque na página o navegador só deixa tocar mudo: começa mudo e liga o som no primeiro toque */
-    const act=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
-    YT6.muted=!act;YT6.blocked=!act;YT6.retried=false;
-    try{if(act)p.unMute();else p.mute()}catch(e){}
-    applyVol6();p.loadVideoById({videoId:m.vid,startSeconds:Math.max(0,(Number(m.pos)||0)+(Date.now()-(m.ts||Date.now()))/1000)});
-    setTimeout(()=>ytWatch6(sig,p,act,1),3500);
-  }catch(e){console.warn('[T6] música',e);if(m&&m.vid)ytFail6(m.vid,'Música: '+(e.message||'erro')+'. Recarregue a página ou libere o YouTube no bloqueador.');else if(isGM6())toast('Música: '+(e.message||'erro')+'.')}
+function syncMusic6(){
+  const m=wantMusic6(),on=!!(m&&m.playing);
+  if(!on||!m.synth)stopWait6();
+  if(on)stopLocalAmb6();
+  if(!on||!m.amb)try{T3.ambient?.stop('state')}catch(e){}
+  if(on&&m.amb)try{T3.ambient?.start(m.amb,'state')}catch(e){console.warn('[T6] ambiente',e)}
+  if(on&&m.synth)startWait6();
+  if(!on)MU6.blocked=false;
+  else if(m.amb||m.synth){const c=A5.ctx;MU6.blocked=!!(c&&c.state!=='running')}
+  try{MU6.eng?.sync(trackSrc6(m)?m:null)}catch(e){console.warn('[T6] música',e)}
   renderVol6();
 }
-/* ---- áudio direto (.mp3/.ogg/.wav/stream) por <audio>, sincronizado pelo estado da mesa; imune aos erros 101/150/153 ---- */
-const AUDIO_EXT6=/\.(mp3|ogg|oga|opus|wav|m4a|aac|flac|weba|webm)(\?|#|$)/i;
-function isAudioUrl6(u){
-  u=String(u||'').trim();if(!/^https?:\/\/[^\s]+$/i.test(u))return false;
-  if(/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(u.replace(/^https?:\/\//i,'')))return false;
-  return true;
-}
-function audPlay6(m){
-  let a=YT6.audio;
-  if(!a){a=YT6.audio=new Audio();a.preload='auto';
-    a.addEventListener('error',()=>{const mm=wantMusic6();if(mm&&mm.url&&a.dataset.src===mm.url){YT6.err={vid:mm.url,msg:'O link de áudio não pôde ser tocado (formato, bloqueio do servidor ou link vencido).'};renderVol6();if(isGM6())toast('🎵 '+YT6.err.msg)}})}
-  const url=m.url;if(a.dataset.src!==url){a.src=url;a.dataset.src=url}
-  YT6.err=null;YT6.warned='';a.loop=m.loop!==false;a.volume=musicVol6()/100;a.muted=musicVol6()<=0;
-  const el=Math.max(0,(Number(m.pos)||0)+(Date.now()-(m.ts||Date.now()))/1000);
-  const seek=()=>{try{if(isFinite(a.duration)&&a.duration>0&&el>1)a.currentTime=a.loop?el%a.duration:Math.min(el,a.duration-.1)}catch(e){}};
-  if(a.readyState>=1)seek();else a.addEventListener('loadedmetadata',seek,{once:true});
-  const pr=a.play();if(pr&&pr.then)pr.then(()=>{YT6.blocked=false;renderVol6()}).catch(err=>{if(err&&err.name==='NotAllowedError'){YT6.blocked=true;renderVol6()}});
-}
-function audStop6(){try{YT6.audio&&!YT6.audio.paused&&YT6.audio.pause()}catch(e){}}
-/* erro 101/150/153/100/2 persistente: o Mestre pula sozinho para a próxima faixa da playlist (sem loop se todas falharem) */
-function ytSkip6(vid){
-  if(!isGM6())return false;
-  YT6.chain[vid]=1;
-  const pl=(M6.state.playlist||[]).filter(x=>x.vid||x.url);if(pl.length<2)return false;
-  const i=Math.max(0,pl.findIndex(x=>x.vid===vid)),order=pl.slice(i+1).concat(pl.slice(0,i));
-  const nx=order.find(x=>!x.bad&&!(x.vid&&YT6.chain[x.vid]));
-  if(!nx){toast('🎵 Nenhuma faixa da playlist toca neste navegador. Use “Ativar Ambiente” ou cole um link direto de áudio.');return false}
-  toast('🎵 Essa faixa não toca aqui. Pulando para: '+(nx.title||'próxima música')+'.');
-  setTimeout(()=>playTrack6(nx.id,true),400);return true;
-}
-function stopLocalAmb6(){if(YT6.lamb){YT6.lamb=false;try{T3.ambient?.stop('local')}catch(e){}renderVol6()}}
+function stopLocalAmb6(){if(MU6.lamb){MU6.lamb=false;try{T3.ambient?.stop('local')}catch(e){}renderVol6()}}
 function toggleLocalAmb6(){
-  if(YT6.lamb){stopLocalAmb6();return}
+  if(MU6.lamb){stopLocalAmb6();return}
   try{actx()}catch(e){}
-  const id=prefs.ambLast||'sanct';YT6.lamb=true;try{T3.ambient?.start(id,'local')}catch(e){YT6.lamb=false}renderVol6();
+  const id=prefs.ambLast||'sanct';MU6.lamb=true;try{T3.ambient?.start(id,'local')}catch(e){MU6.lamb=false}renderVol6();
 }
 function playAmbient6(id){
   if(!isGM6())return false;const it=(T3.ambient?.list||[]).find(x=>x[0]===id);if(!it)return false;
   try{actx()}catch(e){}prefs.ambLast=id;try{savePrefs()}catch(e){}
   setState6({music:{amb:id,title:it[1],moment:'Ambiente',playing:true,pos:0,ts:Date.now()}});return true;
 }
-/* vigia: o vídeo não começou. Com permissão de som (já houve toque na página) só insiste; o modo mudo + "Ativar som"
-   fica para quando o navegador realmente bloqueou. Antes ele silenciava o player de quem tinha permissão só porque o vídeo demorou a carregar. */
-function ytWatch6(sig,p,act,n){
-  try{
-    if(YT6.sig!==sig)return;const s=p.getPlayerState(),m=wantMusic6();
-    if([1,3].includes(s)||!m||!m.playing)return;
-    if(YT6.err&&YT6.err.vid===m.vid)return; /* erro do YouTube já avisado: não é bloqueio de som */
-    if(n<3&&act){try{p.playVideo()}catch(e){}setTimeout(()=>ytWatch6(sig,p,act,n+1),3000);return}
-    YT6.muted=true;YT6.blocked=true;p.mute();p.playVideo();renderVol6();
-  }catch(e){}
+/* a caixinha de música (a mesma da espera do Intervalo) como opção rápida da mesa */
+function playBox6(){
+  if(!isGM6())return false;try{actx()}catch(e){}
+  setState6({music:{synth:true,title:'Caixinha de música',moment:'Ambiente',playing:true,pos:0,ts:Date.now()}});return true;
 }
-onState6(()=>{syncMusic6();if(M6.tab==='musica')renderMusic6();renderPause6()});
-M6.hooks.leave.push(()=>{YT6.sig='';stopWait6();audStop6();YT6.lamb=false;try{T3.ambient?.stop()}catch(e){}try{YT6.player&&YT6.player.stopVideo()}catch(e){}$('mesaPause')?.classList.remove('show')});
+onState6((st,why)=>{try{MU6.eng?.state(why)}catch(e){console.warn('[T6] música',e)}syncMusic6();if(M6.tab==='musica')renderMusic6();renderPause6()});
+M6.hooks.leave.push(()=>{stopWait6();MU6.lamb=false;MU6.blocked=false;try{MU6.eng?.stop()}catch(e){}try{T3.ambient?.stop()}catch(e){}$('mesaPause')?.classList.remove('show')});
 /* musiquinha de espera feita na hora (caixinha de música), quando a playlist não tem uma faixa "Intervalo" */
 function startWait6(){
-  if(YT6.synth)return;const c=actx();if(!c)return;
+  if(MU6.synth)return;const c=actx();if(!c)return;
   const scale=[523.25,587.33,659.25,783.99,880,1046.5],bass=[130.81,174.61,146.83,196];let i=0;
   const tick=()=>{
-    const v=musicVol6()/100;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
+    const v=musicVol6()/100*MU6.duck;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
     if(i%8===0)o5('sine',bass[bar],t,2.4,{gain:.05*v,attack:.05,wet:.7});
     const n=scale[(i*3+bar*2+(i%3===0?2:0))%scale.length];
     if(i%2===0||Math.random()<.35){o5('triangle',n,t,.9,{gain:.035*v,wet:.8});o5('sine',n*2,t,.6,{gain:.012*v,wet:.8})}
     i++;
   };
-  YT6.synth=setInterval(tick,330);tick();
+  MU6.synth=setInterval(tick,330);tick();
 }
-function stopWait6(){if(YT6.synth){clearInterval(YT6.synth);YT6.synth=null}}
+function stopWait6(){if(MU6.synth){clearInterval(MU6.synth);MU6.synth=null}}
 function setVol6(v){prefs.musicVol=Math.max(0,Math.min(100,Number(v)||0));prefs.musicMuted=false;savePrefs();applyVol6();window.dispatchEvent(new CustomEvent('tulpa:musicvol'))}
 T3.musicOut={vol:musicVol6,muted:musicMuted6,mute:muteMusic6,set:setVol6};
 function renderVol6(){
   const b=$('mbMusic');if(!b)return;const m=wantMusic6(),on=!!(m&&m.playing);
-  const label=on?(m.synth?'Música de espera':(m.title||'Música da mesa')):'Sem música';
+  const label=on?(m.synth?(m.wait?'Música de espera':'Caixinha de música'):(m.title||'Música da mesa')):'Sem música';
   if(!b.firstChild){
-    b.innerHTML=`<button type="button" class="mb-ico" id="mbMute" aria-label="Silenciar a música"></button><input type="range" id="mbVol" min="0" max="100" step="1" aria-label="Volume da música"><span class="mb-now" id="mbNow"></span><button type="button" class="btn small primary hide" id="mbUnlock">▶ Ativar som</button><a class="btn small hide" id="mbYt" target="_blank" rel="noopener noreferrer">Abrir no YouTube ↗</a><button type="button" class="btn small hide" id="mbAmbLocal">Ativar Ambiente</button><select id="mbAmb" class="mb-amb hide" aria-label="Ambiente sintetizado para a mesa"><option value="">♬ Ambiente…</option>${(T3.ambient?.list||[]).map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}<option value="__stop">⏹ Parar ambiente</option></select>`;
+    b.innerHTML=`<button type="button" class="mb-ico" id="mbMute" aria-label="Silenciar a música"></button><input type="range" id="mbVol" min="0" max="100" step="1" aria-label="Volume da música"><span class="mb-now" id="mbNow"></span><button type="button" class="btn small primary hide" id="mbUnlock">▶ Ativar som</button><button type="button" class="btn small hide" id="mbAmbLocal">Ativar Ambiente</button><select id="mbAmb" class="mb-amb hide" aria-label="Ambiente sintetizado para a mesa"><option value="">♬ Ambiente…</option>${(T3.ambient?.list||[]).map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}<option value="__stop">⏹ Parar ambiente</option></select>`;
     $('mbAmbLocal').onclick=toggleLocalAmb6;
     $('mbAmb').onchange=e=>{const v=e.target.value;if(v==='__stop'){if(M6.state.music?.amb)stopMusic6()}else if(v)playAmbient6(v);e.target.value=''};
     $('mbVol').oninput=e=>{setVol6(e.target.value);renderVol6()};
@@ -975,58 +880,68 @@ function renderVol6(){
     $('mbUnlock').onclick=()=>unlockMusic6();
   }
   const mudo=musicMuted6();$('mbVol').value=musicVol6();$('mbMute').textContent=mudo?'🔇':'🔊';$('mbMute').title=mudo?'Desmutar a música (só neste aparelho)':'Mutar a música (só neste aparelho)';$('mbMute').setAttribute('aria-label',$('mbMute').title);$('mbMute').setAttribute('aria-pressed',String(mudo));
-  const bad=!!(on&&!m.synth&&YT6.err&&YT6.err.vid===(m.vid||m.url));
-  $('mbNow').textContent=(bad?'⚠ ':on?'♪ ':'')+label+(bad?' · não toca neste navegador':'');$('mbNow').classList.toggle('on',on&&!bad);$('mbNow').title=bad?YT6.err.msg:'';
-  $('mbUnlock').classList.toggle('hide',!(on&&YT6.blocked));
-  const yt=$('mbYt');if(yt){const sh=!!(bad&&m.vid);yt.classList.toggle('hide',!sh);if(sh)yt.href='https://www.youtube.com/watch?v='+encodeURIComponent(m.vid)}
-  const al=$('mbAmbLocal');if(al){al.classList.toggle('hide',!(bad||YT6.lamb));al.textContent=YT6.lamb?'Parar Ambiente':'Ativar Ambiente';al.setAttribute('aria-pressed',String(!!YT6.lamb))}
+  const file=!!(on&&!m.synth&&!m.amb),bad=file&&!!MU6.err&&MU6.err.tid===m.tid,load=file&&!bad&&!!MU6.load&&MU6.load.tid===m.tid;
+  const txt=bad?'⚠ '+label+' · não toca neste aparelho':load?'⬇ '+MU6.load.pct+'% · '+label:(on?'♪ ':'')+label;
+  const now=$('mbNow');if(now.textContent!==txt)now.textContent=txt;now.classList.toggle('on',on&&!bad);now.title=bad?MU6.err.msg:label;
+  $('mbUnlock').classList.toggle('hide',!(on&&MU6.blocked&&!window.tulpaAbaMuda?.()));
+  const al=$('mbAmbLocal');if(al){al.classList.toggle('hide',!(bad||MU6.lamb));al.textContent=MU6.lamb?'Parar Ambiente':'Ativar Ambiente';al.setAttribute('aria-pressed',String(!!MU6.lamb))}
   const sa=$('mbAmb');if(sa)sa.classList.toggle('hide',!isGM6());
-  const pv=$('pauseVol');if(pv)pv.value=musicVol6();
+  const pv=$('pauseVol');if(pv&&document.activeElement!==pv)pv.value=musicVol6();
 }
 /* comandos do Mestre */
-function curPos6(){try{if(YT6.audio&&!YT6.audio.paused&&wantMusic6()?.url)return YT6.audio.currentTime;return YT6.player&&YT6.player.getCurrentTime?YT6.player.getCurrentTime():0}catch(e){return 0}}
-function playTrack6(id,auto){const t=(M6.state.playlist||[]).find(x=>x.id===id);if(!t||!isGM6())return false;if(!auto)YT6.chain={};setState6({music:t.url&&!t.vid?{url:t.url,loop:true,title:t.title||'',moment:t.moment||'',playing:true,pos:0,ts:Date.now()}:{vid:t.vid,title:t.title||'',moment:t.moment||'',playing:true,pos:0,ts:Date.now()}});return true}
-function pauseMusic6(){const m=M6.state.music;if(!m||!isGM6())return;setState6({music:{...m,playing:false,pos:curPos6(),ts:Date.now()}})}
-function resumeMusic6(){const m=M6.state.music;if(!m||!isGM6())return;setState6({music:{...m,playing:true,ts:Date.now()}})}
+function curPos6(){
+  const m=M6.state.music;if(!m)return 0;
+  const p=MU6.eng?.pos(m);if(p!=null)return p;
+  let e=Math.max(0,(Number(m.pos)||0)+(m.playing?(Date.now()-(m.ts||Date.now()))/1000:0));
+  const d=Number(m.f?.d)||0;if(d)e=m.loop==='one'||m.loop===true?e%d:Math.min(e,d);
+  return e;
+}
+function playTrack6(id){
+  const t=(M6.state.playlist||[]).find(x=>x.id===id);if(!t||!isGM6())return false;
+  if(!trackSrc6(t)){toast('Essa faixa antiga (link de vídeo) não toca mais. Envie o arquivo de áudio.');return false}
+  setState6({music:musicOf6(t)});return true;
+}
+function pauseMusic6(){const m=M6.state.music;if(!m||!m.playing||!isGM6())return;setState6({music:{...m,playing:false,pos:curPos6(),ts:Date.now()}})}
+function resumeMusic6(){
+  const m=M6.state.music;if(!m||m.playing||!isGM6())return;
+  const d=Number(m.f?.d)||0,pos=d&&Number(m.pos)>=d-.5?0:Number(m.pos)||0;
+  setState6({music:{...m,playing:true,pos,ts:Date.now()}});
+}
+function seekMusic6(sec){const m=M6.state.music;if(!m||!isGM6())return;setState6({music:{...m,pos:Math.max(0,Number(sec)||0),ts:Date.now()}})}
 function stopMusic6(){if(isGM6())setState6({music:null})}
+/* faixa seguinte (dir=1) ou anterior (dir=-1) da playlist, dando a volta */
+function stepMusic6(dir){
+  if(!isGM6())return false;
+  const pl=(M6.state.playlist||[]).filter(trackSrc6);if(!pl.length)return false;
+  const i=pl.findIndex(t=>t.id===M6.state.music?.tid),n=pl.length;
+  return playTrack6(pl[i<0?(dir<0?n-1:0):(i+dir+n)%n].id);
+}
+function setLoop6(mode){
+  if(!isGM6()||!LOOPS6.includes(mode))return;
+  const m=M6.state.music,patch={muLoop:mode};
+  if(m&&(m.f||m.url))patch.music={...m,loop:mode,pos:curPos6(),ts:Date.now()};
+  setState6(patch);
+}
+/* link direto de áudio (arquivo hospedado em outro lugar: não ocupa espaço no banco da campanha) */
+const AUDIO_EXT6=/\.(mp3|ogg|oga|opus|wav|m4a|aac|flac|weba|webm)(\?|#|$)/i;
+const isAudioUrl6=u=>/^https?:\/\/[^\s]+$/i.test(String(u||'').trim())&&AUDIO_EXT6.test(String(u).trim());
 function addTrack6(url,title,moment){
-  const vid=ytId6(url);if(!vid&&!isAudioUrl6(url))return null;
-  const u=String(url).trim().slice(0,600),t={id:'t'+rid(),title:String(title||'').trim().slice(0,90),moment:String(moment||'').trim().slice(0,40)};
-  if(vid)t.vid=vid;else{t.url=u;if(!t.title){try{t.title=decodeURIComponent(new URL(u).pathname.split('/').pop()||'').replace(AUDIO_EXT6,'').slice(0,90)}catch(e){}}}
-  setState6({playlist:[...(M6.state.playlist||[]),t].slice(-80)});return t;
+  if(!isGM6()||!isAudioUrl6(url))return null;
+  const u=String(url).trim().slice(0,600),t={id:'t'+rid(),title:String(title||'').trim().slice(0,90),moment:String(moment||'').trim().slice(0,40),url:u};
+  if(!t.title){try{t.title=decodeURIComponent(new URL(u).pathname.split('/').pop()||'').replace(AUDIO_EXT6,'').slice(0,90)}catch(e){}}
+  if((M6.state.playlist||[]).length>=80){toast('A playlist chegou a 80 faixas. Exclua alguma antes de adicionar outra.');return null}
+  setState6({playlist:[...(M6.state.playlist||[]),t]});return t;
 }
 function findTrack6(q){
   const n=normTxt(q).replace(/\b(a|o|as|os|da|do|de|para|pra|musica|trilha|som|momento|tema)\b/g,' ').replace(/\s+/g,' ').trim();if(!n)return null;
-  const pl=M6.state.playlist||[],words=n.split(' ');
+  const pl=(M6.state.playlist||[]).filter(trackSrc6),words=n.split(' ');
   let best=null,bs=0;
   pl.forEach(t=>{const hay=normTxt((t.moment||'')+' '+(t.title||''));let s=0;if(normTxt(t.moment||'')===n)s+=10;if(hay.includes(n))s+=5;words.forEach(w=>{if(w.length>2&&hay.includes(w))s+=1});if(s>bs){bs=s;best=t}});
   return bs>=1?best:null;
 }
-T3.music={ambient:playAmbient6,add:addTrack6,play:playTrack6,pause:pauseMusic6,stop:stopMusic6,find:findTrack6,vol:setVol6};
-const sameTrk6=(m,t)=>!!(m&&((t.vid&&m.vid===t.vid)||(t.url&&m.url===t.url)));
-function renderMusic6(){
-  const box=$('mesaMusic');if(!box)return;const isM=isGM6(),st=M6.state,pl=st.playlist||[],m=st.music;
-  const act=document.activeElement&&box.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName);
-  if(act)return; /* não apaga o que o Mestre está digitando */
-  const groups={};pl.forEach(t=>{const k=t.moment||'Sem momento';(groups[k]=groups[k]||[]).push(t)});
-  box.innerHTML=`<div class="mu-now ${m&&m.playing?'on':''}"><div><small>${m?(m.playing?'Tocando agora':'Pausada'):'Nada tocando'}</small><b>${m?esc(m.title||(m.url?'Áudio direto':m.amb?'Ambiente':'Música do YouTube')):'Escolha uma música da playlist'}</b>${m&&m.moment?`<span class="pill">${esc(m.moment)}</span>`:''}</div>${isM&&m?`<div class="inline">${m.playing?'<button type="button" class="btn small" id="muPause">⏸ Pausar</button>':'<button type="button" class="btn small primary" id="muResume">▶ Retomar</button>'}<button type="button" class="btn small" id="muStop">⏹ Parar</button></div>`:''}</div>
-   ${isM?`<form class="mu-form" id="muForm"><div class="field"><label for="muUrl">Link do YouTube ou de áudio (.mp3, .ogg, .wav, stream)</label><input id="muUrl" placeholder="https://… (YouTube ou arquivo de áudio)" inputmode="url"></div><div class="field"><label for="muTitle">Nome (opcional)</label><input id="muTitle" maxlength="90" placeholder="Ex.: Tema do porão"></div><div class="field"><label for="muMoment">Momento</label><input id="muMoment" list="muMoments" maxlength="40" placeholder="Ex.: Revelação da Sala"><datalist id="muMoments">${MOMENTS6.map(x=>`<option value="${x}">`).join('')}</datalist></div><button class="btn primary small">＋ Adicionar à playlist</button></form><h4>Ambientes sintetizados</h4><div class="inline mu-amb">${(T3.ambient?.list||[]).map(a=>`<button type="button" class="btn small ${m&&m.amb===a[0]&&m.playing?'primary':''}" data-amb="${a[0]}">${a[1]}</button>`).join('')}</div><p class="sub">Link direto de áudio e ambientes tocam em qualquer navegador (sem YouTube, sem erro 150).</p><p class="sub">Uma música com o momento <b>Intervalo</b> vira a música de espera do botão ⏸ Intervalo. Você também pode pedir ao Perseus: “toca a música para revelação da sala”.</p>`:'<p class="sub">O Mestre escolhe a música. O volume é só seu: use o controle no topo da mesa.</p>'}
-   ${pl.length?Object.entries(groups).map(([k,list])=>`<h4>${esc(k)}</h4><ul class="mu-list">${list.map(t=>`<li class="${sameTrk6(m,t)?'cur':''}">${isM?`<button type="button" class="btn small ${sameTrk6(m,t)&&m.playing?'':'primary'}" data-mplay="${t.id}" aria-label="Tocar ${esc(t.title||'música')}">▶</button>`:''}<span class="mu-t">${t.bad?'<span title="O YouTube não deixa tocar esse vídeo aqui. Tire e procure outra versão." aria-label="Não toca aqui">⚠ </span>':''}${esc(t.title||(t.url?'Áudio direto':'Música do YouTube ('+t.vid+')'))}</span>${isM?`<button type="button" class="bn-x" data-mdel="${t.id}" title="Tirar da playlist" aria-label="Tirar da playlist">✕</button>`:''}</li>`).join('')}</ul>`).join(''):(isM?'':'<p class="sub">A playlist ainda está vazia.</p>')}`;
-  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on('muPause',pauseMusic6);on('muResume',resumeMusic6);on('muStop',stopMusic6);
-  const f=$('muForm');if(f)f.onsubmit=async e=>{e.preventDefault();
-    const url=$('muUrl').value,ttl=$('muTitle').value,mom=$('muMoment').value,vid=ytId6(url),btn=f.querySelector('button');
-    if(!vid&&isAudioUrl6(url)){const t=addTrack6(url,ttl,mom);if(t){try{f.reset()}catch(x){}fx5('confirm');toast('Áudio direto adicionado: '+(t.title||'sem nome')+'.');return}}
-    if(!vid){toast(/[?&]list=/.test(url)&&!/[?&]v=/.test(url)?'Esse é o link de uma playlist inteira. Abra um vídeo dela e copie o link do vídeo.':'Não reconheci esse link. Copie o endereço do vídeo na barra do navegador ou no botão Compartilhar do YouTube.');return}
-    if(btn)btn.disabled=true;
-    const info=await ytInfo6(vid);
-    if(!info.ok){if(btn)btn.disabled=false;toast(info.why==='embed'?'O dono desse vídeo não deixa tocar fora do YouTube. Procure outra versão da música (por exemplo, “lyric video” ou o canal “Tópico”).':'Não encontrei esse vídeo. Ele pode estar privado ou ter sido removido.');return}
-    const t=addTrack6(url,ttl||info.title,mom);if(btn)btn.disabled=false;if(!t){toast('Não reconheci esse link do YouTube.');return}
-    try{f.reset()}catch(x){}fx5('confirm');toast('Música adicionada: '+(t.title||'sem nome')+'.')};
-  $$('[data-amb]',box).forEach(b=>b.onclick=()=>playAmbient6(b.dataset.amb));
-  $$('[data-mplay]',box).forEach(b=>b.onclick=()=>{actx();playTrack6(b.dataset.mplay)});
-  $$('[data-mdel]',box).forEach(b=>b.onclick=()=>setState6({playlist:(M6.state.playlist||[]).filter(t=>t.id!==b.dataset.mdel)}));
-}
+T3.music={ambient:playAmbient6,box:playBox6,add:addTrack6,play:playTrack6,pause:pauseMusic6,resume:resumeMusic6,seek:seekMusic6,step:stepMusic6,loop:setLoop6,stop:stopMusic6,find:findTrack6,vol:setVol6};
+/* a aba 🎵 Música é desenhada pelo js/60zc-musica-arquivos.js */
+function renderMusic6(){}
 /* intervalo: pausa a mesa para todos e toca a música de espera */
 function togglePause6(on){
   if(!isGM6())return false;const cur=!!M6.state.pause?.on;on=on===undefined?!cur:!!on;if(on===cur)return on;
@@ -1082,12 +997,12 @@ async function mesaCommand6(q){
   if(wantsPause){const off=/\b(encerra|encerrar|termina|terminar|acaba|acabar|retoma|retomar|volta|voltar)\b/.test(nq);togglePause6(!off);return{html:off?'▶ Intervalo encerrado. De volta ao sofrimento.':'⏸ Intervalo no ar. Coloquei a música de espera para todo mundo.'}}
   if(stopsMusic&&!wantsMusic){if(!M6.state.music)return{html:'Não tem música tocando. Esse silêncio constrangedor é natural.'};pauseMusic6();return{html:'⏸ Música pausada para a mesa toda.'}}
   if(wantsMusic){
-    const pl=M6.state.playlist||[];if(!pl.length)return{m:'think',html:'Sua playlist está vazia. Adicione músicas na aba <b>🎵 Música</b> e diga em que momento cada uma toca.'};
+    const pl=(M6.state.playlist||[]).filter(trackSrc6);if(!pl.length)return{m:'think',html:'Sua playlist está vazia. Envie arquivos de áudio na aba <b>🎵 Música</b> e diga em que momento cada um toca.'};
     const what=nq.replace(/^.*?\b(toca|tocar|toque|solta|soltar|coloca|colocar|bota|botar|poe|inicia|iniciar|comeca)\b/,'');
     const t=findTrack6(what);
     if(!t)return{m:'think',html:`Não achei na playlist nada para <b>${esc(what.trim()||'isso')}</b>. Os momentos que eu conheço: ${[...new Set(pl.map(x=>x.moment||x.title||'sem nome'))].map(esc).join(', ')}.`};
     actx();playTrack6(t.id);
-    return{m:'hype',html:`🎵 Tocando para a mesa: <b>${esc(t.title||'música do YouTube')}</b>${t.moment?` <span class="sub">(${esc(t.moment)})</span>`:''}.`};
+    return{m:'hype',html:`🎵 Tocando para a mesa: <b>${esc(trackName6(t))}</b>${t.moment?` <span class="sub">(${esc(t.moment)})</span>`:''}.`};
   }
   if(wantsMap){
     const what=nq.replace(/^.*\bmapa\b/,'').replace(/^\s*(da mesa|ativo|atual)?\s*(para|pro|pra|por|do|da|de|:)?\s*(o |a |os |as )?/,'').trim();
@@ -1110,7 +1025,7 @@ T3.mesaCommand=mesaCommand6;
  ['mesa-layout','Lugares na Visão de Mesa',['lugar','lugares','caixa m','caixa p','mestre no topo','ordem de chegada','narrador','falando como'],'Na <b>Visão de Mesa</b>, o Mestre fica na caixa do topo e os jogadores ocupam os lados na ordem em que chegaram, sempre equilibrados (com seis, três de cada lado). Embaixo de cada foto ficam Vital, Essência, Lucidez, a DF e os estados. O botão <b>⋯</b> abre os controles. O Mestre escolhe com um clique se está <b>narrando</b> (a máscara) ou falando como um NPC ou chefe.'],
  ['mesa-mapa','Mapa tático e tokens',['mapa','token','tokens','grade','nevoa','névoa','regua','régua','camera','câmera','zoom','mover token'],'O centro da mesa é o <b>mapa</b>. O Mestre envia mapas em 🗺 <b>Mapas</b>, ajusta a grade e coloca os tokens. Cada jogador move só o <b>próprio token</b>; a câmera e o zoom são do Mestre e todo mundo acompanha. A <b>régua</b> mede em metros e a <b>névoa</b> esconde o que ainda não foi revelado.'],
  ['mesa-call','Chamada de voz',['call','chamada','voz','microfone','mutar','mudo','sussurro','falar em particular','discord'],'O Mestre clica em <b>📞 Iniciar call</b> e todos na Visão de Mesa entram na hora. Quem fala fica com o <b>contorno verde</b> na foto. Use 🎙 para mutar. No <b>🤫 Sussurro</b>, o Mestre marca um ou mais jogadores e só eles se ouvem até ele voltar ao áudio geral.'],
- ['mesa-musica','Música e intervalo',['musica','música','youtube','playlist','trilha','intervalo','pausa','volume da musica'],'Na aba <b>🎵 Música</b> o Mestre cola links do YouTube e diz o <b>momento</b> de cada música. Tocou, toca para todos; o volume é de cada um, no topo da mesa. O botão <b>⏸ Intervalo</b> pausa só a Visão de Mesa (ficha, Manual, Bancada e o resto continuam liberados) e põe a música de espera, com um botão de mudo que vale só no seu aparelho. O Mestre também pode me pedir: “toca a música para revelação da sala”.'],
+ ['mesa-musica','Música e intervalo',['musica','música','playlist','trilha','intervalo','pausa','volume da musica','mp3','audio','áudio','arquivo de musica','outra aba'],'Na aba <b>🎵 Música</b> o Mestre envia arquivos de áudio do computador (MP3, OGG, WAV, M4A ou WEBM, até 8 MB cada) e diz o <b>momento</b> de cada um. Tocou, toca para todos, com transição suave; cada aparelho baixa a faixa uma vez e guarda. Há também ambientes prontos e uma caixinha de música, que não precisam de arquivo. O volume é de cada um, no topo da mesa. Com o site em duas abas, só uma faz som. O botão <b>⏸ Intervalo</b> pausa só a Visão de Mesa (ficha, Manual, Bancada e o resto continuam liberados) e põe a música de espera, com um botão de mudo que vale só no seu aparelho. O Mestre também pode me pedir: “toca a música para revelação da sala”.'],
  ['mesa-docs','Imagens e documentos',['imagem','pop-up','popup','pista','pistas','documento','documentos','carta','enviar imagem'],'O Mestre usa <b>🖼 Enviar imagem</b> e escolhe: <b>todos</b> (fica na aba 📂 Documentos da mesa, e só ele apaga) ou <b>jogadores marcados</b> (aparece só para eles e fica na ficha, em Documentos / Pistas).'],
  ['bn','Bloco de notas (BN)',['bn','bloco de notas','anotar','anotacao','anotação','notas','minhas notas'],'Me diga <b>“adiciona no BN: a senha da porta é 1904”</b> e eu guardo. Depois pergunte <b>“o que tem no meu BN?”</b> ou <b>“busca no BN sobre a porta”</b>. Cada jogador tem o seu, guardado na própria ficha, e o Mestre tem o dele. As notas também ficam na aba 📝 Notas.'],
  ['rolar-atributo','Rolar atributo puro ou trocar o atributo',['atributo puro','rolar atributo','trocar atributo','outro atributo','rolar forca','teste de atributo'],'Na ficha, cada atributo tem um botão <b>🎲</b> para rolar o atributo puro (sem perícia, vale o maior dado). Em cada perícia há um seletor para escolher <b>com qual atributo</b> rolar aquele teste; o padrão já vem marcado. Na Visão de Mesa, o botão <b>🎲 Rolar</b> oferece as duas coisas.'],

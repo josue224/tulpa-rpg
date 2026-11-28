@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id), campaign=()=>portalStore.campaigns.find
 // Sons sintetizados, sem arquivos externos. Cada família possui identidade sonora própria.
 function fx(kind='click',element=''){
  if(window.tulpaFx5){window.tulpaFx5(kind,element);return}
+ if(window.tulpaAbaMuda&&window.tulpaAbaMuda())return;
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),t=ctx.currentTime;
  const patterns={click:[[740,0,.055,'sine']],confirm:[[520,0,.09,'sine'],[780,.08,.13,'sine']],error:[[220,0,.16,'sawtooth'],[165,.12,.18,'sawtooth']],turn:[[392,0,.13,'triangle'],[523,.12,.13,'triangle'],[659,.24,.24,'triangle']],round:[[261,0,.18,'sine'],[392,.15,.18,'sine'],[523,.3,.2,'sine'],[784,.48,.35,'sine']],activate:[[440,0,.1,'triangle'],[660,.08,.1,'triangle'],[880,.16,.24,'triangle']],learn:[[523,0,.12,'sine'],[659,.1,.12,'sine'],[784,.2,.12,'sine'],[1046,.3,.3,'sine']],cast:[[180,0,.2,'sawtooth'],[330,.12,.2,'triangle'],[520,.25,.3,'sine']]};
  let p=patterns[kind]||patterns.click;if(kind==='cast'){const sets={Natureza:[150,220,330,440],Inexistência:[90,140,210,300],Ilusão:[660,520,780,1040],Verdade:[440,660,880,990],Fé:[330,495,660,990],Sol:[330,440,495,660,990],Desrealização:[150,140,220,210,300],Pofenia:[90,520,210,780,1040],Confabulação:[660,440,780,880,1040],Metáfora:[440,330,660,495,990]};p=(sets[element]||sets.Fé).map((f,i)=>[f,i*.12,.28,i%2?'triangle':'sine'])}

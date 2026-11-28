@@ -15,7 +15,7 @@ Roda direto no GitHub Pages (`usuario.github.io/tulpa-rpg/`): sem bundler, sem b
 
 ## Cache (importante no GitHub Pages)
 
-O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112801`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
+O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112802`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
 
 ```bash
 sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
@@ -32,8 +32,8 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          → css/07 → css/08 → css/09 → css/10 (App Shell) → css/11 (Fichas) → css/12 (Manual/Alterações) → css/13 (Arcade/mapa) → css/14 (Polimento) → css/15 (Ficha: regras) → css/16 (Corpo a corpo) → css/17 (Tiroteio) → css/18 (Itens caídos) → css/19 (Manual: regras) → css/20 … css/23 → css/24 (Reconciliação do Manual)
          → js/09 → js/09b → js/10 … js/28 → js/32 → js/33 → js/35 … js/49 → js/60b (App Shell) → js/60c (Fichas) → js/60d (carregador) → js/60e (filtros Arcade)
          → js/60g (Ficha: regras) → js/60h (Corpo a corpo) → js/60i (Tiroteio) → js/60j (Itens caídos) → js/60k (Manual: regras) → js/60l (Sincronização) → js/60m (Mapa em branco) → js/60n (Ações das especializações) → js/60o (Barricadas) → js/60p (Reconciliação do Manual) → js/60q (Exportar PDF) → js/60r (Bancada & Investigação) → js/60s (Quadro de Pesquisa + motor) → js/60t (Guia do Mestre) → js/60u (Manual Grimório) → js/61   (61 = inicialização, sempre por último)
-         … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/61
-         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo))
+         … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada) → js/61
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
@@ -76,6 +76,8 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 29 | `29-cropper-npc.css` | novo | 5 KB | Recortador de imagem e NPC sem ficha. |
 | 30 | `30-ajuda.css` | novo | 8 KB | **Bloco 1 · Onda 1**: botão “?” e caixa de explicação (`#ajPop`, folha inferior no celular), títulos da Mesa e das abas do painel, chat do painel, seletor Geral/Pessoal da Bancada. |
 | 31 | `31-intervalo.css` | novo | 8 KB | **Bloco 1 · Onda 1**: tela do Intervalo dentro da Mesa (`#mesaPause`), trava visual, aviso fixo `#ivDock` (menu no PC, faixa no celular) e mudo no Arcade. |
+| 32 | `32-audio-musica.css` | novo | 6 KB | **Bloco 1 · Onda 2**: aviso `#abaAudio` (aba muda) e aba Música (`.mx-*`). Só estrutura, alvos de 44 px. |
+| 33 | `33-mao-alerta.css` | novo | 5 KB | **Bloco 1 · Onda 2**: cartão grande `#maoAlerta` (pulso, selo minimizado, movimento reduzido) e rolagem da lista de mãos na barra da Mesa. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -170,6 +172,9 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60u | `60u-manual-grimorio.js` | novo | 40 KB | **Manual Grimório (Onda 4)** (IIFE; só publica `T3.manualGrim`): apresentação paginada e 3D do Manual Vivo (clona os blocos de `#m31content`, pagina medindo alturas reais, índice com número de página, fitas, lacre, posição lembrada). Encadeia `paint31` e `go31`. Seção "Manual Grimório" abaixo. |
 | 60z | `60z-ajuda.js` | novo | 20 KB | **Bloco 1 · Onda 1** (IIFE): ajuda contextual “?”. `TOPICS` (textos) e `SPOTS` (onde entram); `refresh()` idempotente reaplica após re-renderizações. `T3.ajuda`. Ver seção abaixo. |
 | 60za | `60za-intervalo.js` | novo | 12 KB | **Bloco 1 · Onda 1** (IIFE): substitui `renderPause6`, trava só a área tática (`inert`), aviso fixo e mudo rápido; aperta `canMove7`/`keyOk10` para jogadores no Intervalo; envolve `layoutMesa6`. Ver seção abaixo. |
+| 60zb | `60zb-audio-aba.js` | novo | 14 KB | **Bloco 1 · Onda 2** (IIFE): um só dono do áudio por usuário entre abas (`navigator.locks`, `BroadcastChannel`, reserva em `localStorage`); silencia WebAudio (`A5.out`) e elementos de mídia; call acompanha o dono. `T3.abaAudio`, `window.tulpaAbaMuda()`, evento `tulpa:abaudio`. Ver seção abaixo. |
+| 60zc | `60zc-musica-arquivos.js` | novo | 40 KB | **Bloco 1 · Onda 2** (IIFE): música por arquivos (envio em pedaços para `campaign_blobs`, cache IndexedDB, dois tocadores com transição, avanço da lista, aba 🎵 Música). Preenche `MU6.eng`, substitui `renderMusic6`. `T3.musica`. Ver seção abaixo. |
+| 60zd | `60zd-mao-alerta.js` | novo | 7 KB | **Bloco 1 · Onda 2** (IIFE): aviso grande de mão levantada, só para o Mestre; envolve `handPaint13`, substitui `handNew13`. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -352,11 +357,24 @@ Entrada: `{id,line,st:'floor'|'taken',map,x,y,from,by?,as?,item,...}`. `line` li
 | Grupo | Chamada |
 |---|---|
 | Ajuda | `T3.ajuda.open(chave)` · `.close()` · `.refresh()` · `.topics` (`{t:título|fn, h:()=>html}`). Botão: `button.aj-btn[data-aj=chave]`; 28 px visíveis, 44 px de toque. Mouse/foco mostra, clique fixa, toque abre e fecha, Esc fecha sem fechar a aba por baixo |
-| Volume e mudo (ponto único, `js/20`) | `musicVol6()` (0–100 efetivo) · `musicMuted6()` · `muteMusic6(on?)` · `setVol6(v)` (desmuta) · `applyVol6()` · evento `window` `tulpa:musicvol` · `T3.musicOut={vol,muted,mute,set}` · preferências locais `prefs.musicVol`/`prefs.musicMuted` |
+| Volume e mudo (ponto único, `js/20`) | `musicVol6()` (0–100 efetivo) · `musicMuted6()` · `muteMusic6(on?)` · `setVol6(v)` (desmuta) · `applyVol6()` · `musicDuck6(on)` · evento `window` `tulpa:musicvol` · `T3.musicOut={vol,muted,mute,set}` · preferências locais `prefs.musicVol`/`prefs.musicMuted` |
 | Mudo na tela | qualquer elemento com `data-iv-mute` vira botão de mudo (o `60za` pinta ícone, texto e `aria-pressed`) |
 | Intervalo | classes no `body`: `iv-on`, `iv-lock` (jogador), `iv-gm`, `iv-min` (Mestre usando a Mesa); `#mesaPause` dentro de `#mesaCenter`; `#ivDock` no rail (PC) ou no `body` (celular, altura `--iv-h`) |
 
 **Tempo real (`js/06`).** `coalesce(job)`: o primeiro aviso roda na hora; os que chegam durante a leitura viram uma releitura em seguida (sem leituras paralelas; com a aba oculta, sem pausa entre elas). Usado em campanhas, membros, contagem, fichas e Reflexo. `campaign_rolls`, `campaign_runtime` e o `state` da mesa não passam por ele.
+
+## Áudio entre abas e música por arquivos (Bloco 1 · Onda 2)
+
+**Dono do áudio (`js/60zb`).** Estados: `off` (sem login: nada muda) · `wait` (perguntando) · `owner` · `other` (muda, com aviso) · `grace` (herdou a vez, ativa em 1,2 s). Trava `tulpa-audio:<uid>`: a nova aba pede `ifAvailable`, senão entra na fila; “assumir” pede `steal`. F5 e atualização forçada: no `pagehide` a dona anota `sessionStorage tulpa_aud_reclaim` e retoma ao voltar. Aba visível confere por `ping`/`pong` se a dona responde (3,5 s) ao abrir ou ganhar foco. Sem locks: `localStorage tulpa_aud_owner_<uid>` `{tab,term}`. Testes: `window.__semLocks`, `__semBC`.
+
+**Estado da música.** `playlist[]`: `{id,title,moment,vol?,f:{k,n,s,m,d}}` (arquivo) ou `{...,url}` (link) ou `{...,vid}` (antigo, não toca). `music`: `{tid,title,moment,vol,playing,pos,ts,loop:'one'|'all'|'off',f|url}`, `{amb}` ou `{synth:true}`. `muLoop` guarda a repetição escolhida. Arquivo no banco: `campaign_blobs` chaves `aud:<f.k>:<0..n-1>` (base64 puro de pedaços de 768 KB).
+
+| Grupo | Chamada |
+|---|---|
+| Comandos (Mestre, `js/20`) | `T3.music.{play,pause,resume,seek,step,loop,stop,ambient,box,add,find,vol}` · `wantMusic6()` · `syncMusic6()` · `curPos6()` · `trackSrc6(t)` |
+| Motor (`js/60zc`) | `MU6.eng={sync,vol,unlock,state,pos,stop}` · `T3.musica.{refresh,pick,remove,patch,upload,limits,cache,debug}` |
+| Cache | IndexedDB `tulpa-audio`, loja `f`, chave `<campanha>/<fid>`; teto de 250 MB; faixas excluídas saem sozinhas. Teste: `window.__semIDB` |
+| Envio interrompido | `localStorage tulpa_aud_pend_<campanha>`: pedaços sem faixa na playlist há mais de 30 min são apagados pelo Mestre |
 
 ## Motor gráfico do Arcade (GFX60)
 
@@ -489,7 +507,8 @@ Os 22 jogos desenham em **canvas**. Nenhum usa DOM para a cena; o DOM fica no HU
 | Óbolos | `js/41-obolos.js` |
 | Estéticas / temas | `js/38-esteticas.js` + `css/08-esteticas.css` |
 | Arcade (hub, jogos, Arcade 2.0) | `js/28` (tag no `index.html`); `js/29`–`js/31`, `js/34`, `js/50`–`js/60f` (via `60d`) |
-| Mini-games de intervalo, Levantar a Mão | `js/25`, `js/26` |
+| Mini-games de intervalo, Levantar a Mão | `js/25`, `js/26` (aviso do Mestre: `js/60zd`) |
+| Música da mesa, áudio entre abas | `js/20`, `js/60zc`, `js/60zb`, `js/60x` (ambientes) |
 
 **Nunca precisa sincronizar (assets gigantes em base64):** `js/15`, `js/36`, `js/45`, `js/47` (~770 KB somados) — a menos que seja para trocar a imagem/arte.
 

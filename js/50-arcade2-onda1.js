@@ -448,7 +448,7 @@ function rhythm38(C){
   function collapse(si){if(S.collapsed>=0)return;S.collapsed=si;GX.impact(si===ME?620:180,300,{col:'#c56bff',force:1.6});finish()}
   function finish(){
     if(S.end)return;if(S.res.length<=S.ti)trackEnd();if(S.end)return;S.end=true;clearInterval(S.timer);
-    try{if(S.yv!=null)YT6.player.setVolume(S.yv)}catch(e){}
+    musicDuck6(false)
     const me=side[ME],tot=S.res.reduce((a,r)=>({miss:a.miss+r.miss,hits:a.hits+r.perf+r.great+r.good}),{miss:0,hits:0});
     if(S.collapsed<0&&tot.miss===0&&tot.hits>0)C.achieve?.('mente');
     if(S.collapsed!==ME)C.achieve?.('ritual1');
@@ -500,7 +500,7 @@ function rhythm38(C){
       const xs=px>=W/2?LX[ME===1?1:1]:[0,1,2,3].map(i=>W*(i+.5)/4);let best=0,bd=1e9;xs.forEach((x0,i)=>{const d=Math.abs(px-x0);if(d<bd){bd=d;best=i}});S.ptr[id]=best;press(best)},
     step(dt){
       const now=Date.now(),pn=pnow38();
-      if(!S.ac&&now>=C.t0-1500){S.ac=actx();if(S.ac){S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+tm.spbAt(0)*2;S.timer=setInterval(sched,25);try{S.yv=YT6.player.getVolume();YT6.player.setVolume(Math.min(S.yv,8))}catch(e){S.yv=null}}}
+      if(!S.ac&&now>=C.t0-1500){S.ac=actx();if(S.ac){S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+tm.spbAt(0)*2;S.timer=setInterval(sched,25);musicDuck6(true)}}
       if(!S.ac||S.end){if(S.wait&&(Date.now()-S.wait>3000||S.gotFin)){S.wait=0;done()}return}
       if(S.inter){if(pn>=S.inter.until){S.inter=null;load(S.ti+1);S.start=S.ac.currentTime+tm.spbAt(0)*2}else{C.hud(GX.chips([{icon:'trofeu',value:T.wk.n},{icon:'bandeira',value:`faixa ${S.ti+1} de ${list.length} concluída`,tone:'ok'}]));return}}
       const t=songT();
@@ -528,7 +528,7 @@ function rhythm38(C){
       if(p.t==='rhfin'&&C.host){const o=side[OP];o.ess=Number(p.ess)||o.ess;o.luc=Number(p.luc);if(p.col)S.collapsed=S.collapsed<0?OP:S.collapsed;S.gotFin=true}
     },
     left(u){if(u===oppU&&!S.end){side[OP].luc=0;collapse(OP)}},
-    end(){S.end=true;clearInterval(S.timer);try{if(S.yv!=null)YT6.player.setVolume(S.yv)}catch(e){}},
+    end(){S.end=true;clearInterval(S.timer);musicDuck6(false)},
     reward(){
       const R=S.res.length?S.res:[trackRes(ME)],base={'S+':24,S:18,A:12,B:8,C:5,D:2};
       let ob=R.reduce((a,r)=>a+(r.ok||pvp?base[r.rank]||2:1),0)*gdMul38(C.gd)*(pvp?.7:1);

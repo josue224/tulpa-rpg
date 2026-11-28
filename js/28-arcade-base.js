@@ -261,7 +261,7 @@ function rhythm(C){
   function collapse(si){if(S.collapsed>=0)return;S.collapsed=si;finish()}
   function finish(){
     if(S.end)return;S.end=true;clearInterval(S.timer);
-    try{if(S.yv!=null)YT6.player.setVolume(S.yv)}catch(e){}
+    musicDuck6(false)
     const me=side[ME],op=side[OP];
     if(S.collapsed<0&&me.miss===0&&me.hits>0)C.achieve?.('mente');
     if(S.collapsed!==ME)C.achieve?.('ritual1');
@@ -293,7 +293,7 @@ function rhythm(C){
       const xs=px>=W/2?LX[1]:[0,1,2,3].map(i=>W*(i+.5)/4);let best=0,bd=1e9;xs.forEach((x,i)=>{const d=Math.abs(px-x);if(d<bd){bd=d;best=i}});press(best)},
     step(dt){
       const now=Date.now();
-      if(!S.ac&&now>=C.t0-1500){S.ac=actx();if(S.ac){S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+spb*2;S.timer=setInterval(sched,25);try{S.yv=YT6.player.getVolume();YT6.player.setVolume(Math.min(S.yv,8))}catch(e){S.yv=null}}}
+      if(!S.ac&&now>=C.t0-1500){S.ac=actx();if(S.ac){S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+spb*2;S.timer=setInterval(sched,25);musicDuck6(true)}}
       if(!S.ac||S.end){if(S.wait&&(Date.now()-S.wait>3000||S.gotFin)){S.wait=0;done()}return}
       const t=songT();
       if(!pvp)aiStep(t);
@@ -311,7 +311,7 @@ function rhythm(C){
       if(p.t==='rhfin'&&C.host&&p.from===oppU){const o=side[OP];o.ess=Number(p.ess)||o.ess;o.luc=Number(p.luc);if(p.col)S.collapsed=S.collapsed<0?OP:S.collapsed;S.gotFin=true}
     },
     left(u){if(u===oppU&&!S.end){side[OP].luc=0;collapse(OP)}},
-    end(){S.end=true;clearInterval(S.timer);try{if(S.yv!=null)YT6.player.setVolume(S.yv)}catch(e){}},
+    end(){S.end=true;clearInterval(S.timer);musicDuck6(false)},
     draw(x){
       const now=performance.now(),t=songT(),beatK=t>0?(t/spb)%1:0,pulse=Math.pow(1-beatK,3);
       const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,song.col[0]);gr.addColorStop(1,song.col[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);

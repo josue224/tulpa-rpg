@@ -48,10 +48,17 @@
       '<b>Para todos na mesa:</b> imagens que o Mestre enviou para a mesa inteira.',
       gm()?'<b>Enviadas em particular:</b> só os jogadores marcados recebem; ficam salvas na ficha deles.':'<b>Só para você:</b> pistas particulares, também guardadas na sua ficha em Documentos / Pistas.',
       'Para montar o quadro da investigação, use a <b>Bancada</b>.'])}},
-    musica:{t:'Música da mesa',h:function(){return ul([
-      gm()?'Você escolhe a faixa ou o ambiente; toca para todos.':'O Mestre escolhe a faixa ou o ambiente.',
-      'O <b>volume e o mudo são de cada aparelho</b> (na barra da Mesa, em ⋯ Mais).',
-      'Durante o Intervalo toca a música de espera, com um botão de mudo sempre à vista.'])}},
+    musica:{t:'Música da mesa',h:function(){return ul(gm()?[
+      '<b>Adicionar arquivos de áudio</b> envia músicas do seu computador (MP3, OGG, WAV, M4A ou WEBM, até 8 MB cada). Dê um <b>momento</b> a cada uma.',
+      'O ▶ toca para todos, com transição suave. Há pausar, faixa anterior e próxima, posição e <b>Repetição</b> (a faixa, a lista ou uma vez).',
+      '<b>Volume da faixa</b> vale para a mesa toda; <b>Seu volume</b> e o mudo, só neste aparelho.',
+      'Ambientes e a caixinha de música não precisam de arquivo. A faixa com o momento <b>Intervalo</b> toca durante a pausa.',
+      'Com o site em duas abas, só uma faz som; a outra mostra um aviso para assumir.']:[
+      'O Mestre escolhe a faixa ou o ambiente.',
+      'Cada faixa é baixada uma vez e fica guardada neste aparelho.',
+      'O <b>volume e o mudo são de cada aparelho</b> (aqui e na barra da Mesa).',
+      'Se o navegador bloquear o som, toque em <b>Ativar som</b>.',
+      'Com o site em duas abas, só uma faz som; a outra mostra um aviso para assumir.'])}},
     notas:{t:'Notas (bloco de notas)',h:function(){return ul(gm()?[
       '<b>Pessoal:</b> este é o bloco do Mestre. Os jogadores não veem.']:[
       '<b>Pessoal:</b> os outros jogadores não veem.',

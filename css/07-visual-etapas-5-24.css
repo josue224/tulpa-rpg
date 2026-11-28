@@ -393,7 +393,6 @@ body.t3-dark .doc-card{background:#1c2430;color:#eef2f7;border-color:#6d5a3a}
 .pause-vol input{accent-color:#e9b949}
 .pause-act{justify-content:center;margin-top:6px}
 .pause-act .btn.small{background:#3a2c22;border-color:#6b5a44;color:#f4ead6}
-#mesaYTBox{position:fixed;left:-400px;bottom:0;width:220px;height:220px;opacity:.01;pointer-events:none}
 
 /* rolagem: atributo puro e troca de atributo */
 .rp6-h{margin:10px 0 2px;font-size:1.1rem}

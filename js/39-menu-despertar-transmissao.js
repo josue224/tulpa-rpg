@@ -243,19 +243,23 @@ async function scStart28(audioOnly){
   if(!scOk28()){toast('Transmitir a tela não funciona neste navegador (celulares não permitem). Use um computador. Assistir funciona normalmente.');return}
   if(!camp3()){toast('Entre numa mesa para transmitir.');return}
   if(!isGM6()&&!SC28.granted){scAsk28();return}
-  let st;try{st=await navigator.mediaDevices.getDisplayMedia(audioOnly?{video:true,audio:true,systemAudio:'include'}:{video:{cursor:'always'},audio:true})}catch(e){toast('Transmissão cancelada.');SC28.granted=false;scBar28();return}
+  /* a própria aba do site fica fora da lista: capturá-la devolveria as vozes da call para quem fala (eco) */
+  const au={suppressLocalAudioPlayback:false,restrictOwnAudio:true,echoCancellation:false,noiseSuppression:false,autoGainControl:false},own={selfBrowserSurface:'exclude'}; /* som compartilhado vai sem filtros de voz: é música */
+  let st;try{st=await navigator.mediaDevices.getDisplayMedia(audioOnly?{video:true,audio:au,systemAudio:'include',...own}:{video:{cursor:'always'},audio:au,...own})}catch(e){toast('Transmissão cancelada.');SC28.granted=false;scBar28();return}
+  /* áudio do computador inteiro durante a call inclui as vozes: avisa quem está transmitindo */
+  if(V8.on&&st.getAudioTracks().length&&st.getVideoTracks()[0]?.getSettings?.().displaySurface==='monitor')toast('⚠ Você compartilhou o áudio do computador inteiro: as vozes da call podem voltar com eco. Prefira compartilhar só a aba da música.');
   let out=st;
   if(audioOnly){
     /* só o som: a imagem capturada não é enviada a ninguém (o navegador exige escolher uma janela/aba para liberar o áudio) */
     const at=st.getAudioTracks();
-    if(!at.length){st.getTracks().forEach(t=>{try{t.stop()}catch(e){}});toast('Nenhum áudio foi compartilhado. Escolha a ABA do YouTube e marque “Compartilhar áudio da aba” (no Chrome/Edge do computador).');scBar28();return}
+    if(!at.length){st.getTracks().forEach(t=>{try{t.stop()}catch(e){}});toast('Nenhum áudio foi compartilhado. Escolha a ABA onde o som está tocando e marque “Compartilhar áudio da aba” (no Chrome/Edge do computador).');scBar28();return}
     out=new MediaStream(at);
   }
   if(SC28.sharer&&SC28.sharer!==uid3())scViewClose28();
-  scStop28(true);SC28.stream=out;SC28.src=audioOnly?st:null;SC28.audio=!!audioOnly;SC28.sharer=uid3();SC28.sharerName=scName28(uid3());
+  scStop28(true);SC28.stream=out;SC28.src=audioOnly?st:null;SC28.audio=!!audioOnly;SC28.sharer=uid3();SC28.sharerName=scName28(uid3());SC28.since=Date.now();
   const keep=audioOnly?st.getTracks():out.getVideoTracks();
   keep.forEach(t=>{t.onended=()=>{if(SC28.stream===out)scStop28()}});
-  scSend28({k:'start',name:SC28.sharerName,audio:audioOnly?1:0});SC28.lastStart=Date.now();
+  scSend28({k:'start',name:SC28.sharerName,audio:audioOnly?1:0,since:SC28.since});SC28.lastStart=Date.now();
   toast(audioOnly?'🎧 O áudio da janela está sendo transmitido para a mesa.':'🖥️ Sua tela está sendo transmitida para a mesa.');scBar28();
 }
 function scStop28(silent){
@@ -330,8 +334,10 @@ function scMsg28(m){
   const me=uid3(),from=m.from;if(!from)return;
   if(m.to&&m.to!==me)return;if(m.ts&&m.ts!==SC28.sid)return;if(m.fs===SC28.sid)return;
   switch(m.k){
-    case'who':if(SC28.stream&&SC28.sharer===me)scSend28({k:'start',name:SC28.sharerName,audio:SC28.audio?1:0,ts:m.fs});break;
+    case'who':if(SC28.stream&&SC28.sharer===me)scSend28({k:'start',name:SC28.sharerName,audio:SC28.audio?1:0,since:SC28.since,ts:m.fs});break;
     case'start':
+      /* a transmissão é de outra aba minha: assistir aqui devolveria o meu próprio áudio. Se esta também transmite, vale a mais nova */
+      if(from===me){if(SC28.stream&&SC28.sharer===me&&(m.since||0)>(SC28.since||0)){scStop28(true);SC28.sharer=null;toast('A transmissão passou para outra aba sua.')}break}
       if(SC28.stream&&SC28.sharer===me){scStop28(true);toast('Outra pessoa começou a transmitir. A sua tela parou.')}
       SC28.sharer=from;SC28.sharerName=m.name||scName28(from);SC28.sharerAudio=!!m.audio;
       if(!SC28.view||SC28.view.fs!==m.fs){scViewClose28();SC28.sharer=from;SC28.sharerSid=m.fs;scSend28({k:'want',ts:m.fs})}
@@ -361,7 +367,7 @@ function scBar28(){
   if(mine)h=`<button type="button" class="btn small sc28-on" id="scBtn28">⏹ ${SC28.audio?'Parar áudio':'Parar transmissão'}</button>`;
   else if(isM||SC28.granted)h=`<button type="button" class="btn small ${SC28.granted?'primary':''}" id="scBtn28">🖥️ ${SC28.granted?'Começar transmissão':'Transmitir Tela'}</button>`;
   else h=`<button type="button" class="btn small" id="scBtn28" ${SC28.asking?'disabled':''}>🖥️ ${SC28.asking?'Esperando o Mestre…':'Transmitir Tela'}</button>`;
-  if(!mine&&(isM||SC28.granted)&&scOk28())h+=`<button type="button" class="btn small" id="scAud28" title="Transmite só o som de uma aba ou janela (ex.: o YouTube) para a mesa ouvir">🎧 Só áudio</button>`;
+  if(!mine&&(isM||SC28.granted)&&scOk28())h+=`<button type="button" class="btn small" id="scAud28" title="Transmite só o som de uma aba ou janela para a mesa ouvir">🎧 Só áudio</button>`;
   if(SC28.sharer&&!mine&&hid)h+=`<button type="button" class="btn small" id="scShow28">👁 ${SC28.sharerAudio?'Ver controle do áudio de':'Ver tela de'} ${esc(SC28.sharerName||'alguém')}</button>`;
   g.innerHTML=h;
   $('scBtn28').onclick=()=>mine?scStop28():scStart28();
@@ -373,7 +379,7 @@ setInterval(()=>{
     if(camp3())scJoin28();else if(SC28.ch)scLeave28();
     scBar28();
     /* quem transmite se anuncia de tempos em tempos (para quem chegou depois) */
-    if(SC28.stream&&SC28.sharer===uid3()&&Date.now()-SC28.lastStart>6000){SC28.lastStart=Date.now();scSend28({k:'start',name:SC28.sharerName,audio:SC28.audio?1:0})}
+    if(SC28.stream&&SC28.sharer===uid3()&&Date.now()-SC28.lastStart>6000){SC28.lastStart=Date.now();scSend28({k:'start',name:SC28.sharerName,audio:SC28.audio?1:0,since:SC28.since})}
   }catch(e){}
 },1500);
 try{M6.hooks.leave.push(()=>scLeave28())}catch(e){}
