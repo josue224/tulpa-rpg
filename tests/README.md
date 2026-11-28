@@ -18,7 +18,7 @@ python tests/validar.py
 | `onda2.py` | Uma aba dona do áudio, música por arquivos (envio, playlist, sincronização, cache) e aviso de mão levantada. Leva alguns minutos. `--so abas\|musica\|mao\|visual` roda uma parte. |
 | `profundo.py` | Aba em segundo plano (simulada), rede lenta, barra lateral lembrada e larguras intermediárias. |
 | `teclado.py` | Ajuda `?` só pelo teclado e com o mouse. |
-| `contraste.py` | Contraste dos elementos de ajuda, Intervalo e navegação em todas as estéticas. A medição aproxima degradês e ignora imagens de fundo: confira visualmente o que ela apontar. Em 28/11/2026 aponta 6 itens (Cybercore, Cyberpunk, Seapunk e Webcore) e por isso sai com erro. |
+| `contraste.py` | Contraste (≥ 4,5:1) dos elementos de ajuda, Intervalo e navegação em todas as estéticas. Uma triagem rápida estima o fundo; o que ela aponta é fotografado e medido no fundo real sob cada letra, e só essa segunda medida faz o script falhar. `--autoteste` confere que a medição reprova texto ilegível. |
 
 `tulpa_cdp.py` é a base comum (servidor local e controle do Edge).
 
