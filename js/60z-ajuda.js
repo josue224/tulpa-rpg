@@ -25,7 +25,8 @@
       '<b>Em cima:</b> chamada de voz, levantar a mão e o menu <b>⋯ Mais</b> (música, Arcade, Perseus e transmissão).',
       gm()?'Quando um jogador levanta a mão, um <b>aviso grande</b> aparece em qualquer tela. <b>Atender / Baixar Mão</b> baixa a mão dele; o botão <b>–</b> recolhe o aviso.':'<b>Levantar a Mão</b> avisa o Mestre sem interromper a cena; toque de novo para abaixar.',
       '<b>Jogadores:</b> cartões com Vitalidade, Essência, Lucidez e estados.',
-      '<b>No centro:</b> o narrador ou NPC que está falando e o mapa.',
+      '<b>No centro:</b> o mapa. Quando alguém está falando na cena, o retrato aparece sobre ele'+(gm()?'; troque em <b>Quem fala</b>.':'.'),
+      '<b>No canto do mapa:</b> <b>Rolagens</b> abre os dados e o histórico; <b>Recursos</b> mostra ou esconde Vital, Essência e Lucidez na sua tela (em combate eles aparecem para todos).',
       '<b>Painel:</b> Combate, Rolagens, Chat, Documentos, Música e Notas.',
       gm()?'<b>Intervalo</b> (em ⋯ Mais) pausa a Mesa dos jogadores; o resto do site continua liberado para eles.':'No <b>Intervalo</b> só a Mesa pausa: Ficha, Manual, Bancada e Perseus continuam liberados.'])}},
     mapa:{t:'Mapa tático',h:function(){return ul([

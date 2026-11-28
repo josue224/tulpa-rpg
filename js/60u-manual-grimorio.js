@@ -341,7 +341,7 @@
 
   /* limpa o clone: sem controles do Mestre, avisos, ids duplicados nem estados de busca */
   function clean(root){
-    qa('.m31-gm,.gm29,.gm29-b,.m31-addrow,.m31-edit,.m31-gone,[class*="rec-"],textarea,input,select,script,style',root).forEach(function(e){e.remove()});
+    qa('.m31-gm,.gm29,.gm29-b,.m31-addrow,.m31-edit,.m31-gone,.bt-meta,[class*="rec-"],textarea,input,select,script,style',root).forEach(function(e){e.remove()});
     qa('svg',root).forEach(ownIds);
     qa('[id]',root).forEach(function(e){if(!e.closest('svg'))e.removeAttribute('id')});
     qa('.m31-hid',root).forEach(function(e){e.classList.remove('m31-hid')});

@@ -290,9 +290,12 @@
      });
      if(sheetError)throw sheetError;
      await loadCampaignCharacters(c.id);
-     if(ownerId!==uid()&&role()==='master'){say('Personagem criado para '+ownerLabel+'.');return}
+     /* open:false = criar sem sair da tela (invocar criatura no mapa); devolve o id da ficha */
+     if(opts.open===false)return row.id;
+     if(ownerId!==uid()&&role()==='master'){say('Personagem criado para '+ownerLabel+'.');return row.id}
      loadCharacter(row.id);
      say('Personagem criado e salvo na nuvem!');
+     return row.id;
    }catch(e){fail('criar personagem',e)}
    finally{if(button)button.disabled=false}
  }

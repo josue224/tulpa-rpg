@@ -35,7 +35,7 @@
   /* ---------- trava dos controles táticos (mapa, combate, rolagens, cartões) ---------- */
   function tactical(){
     return [
-      document.getElementById('mapStage'),document.getElementById('mesaM'),document.getElementById('cbBar'),
+      document.getElementById('mapStage'),document.getElementById('cbBar'),
       document.getElementById('cbHud'),document.getElementById('tableCharacters'),
       document.querySelector('#mesaDock [data-pane="combate"]'),document.querySelector('#mesaDock [data-pane="rolagens"]')
     ];

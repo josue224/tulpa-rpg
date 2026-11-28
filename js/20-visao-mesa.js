@@ -1,23 +1,22 @@
 /* ===================================================================
    TULPA · ETAPA 6 — nova Visão de Mesa
-   Caixa do Mestre (M), lugares dos jogadores (P) simétricos, estado
-   compartilhado da mesa, entrada do jogador (personagem, foto e token),
+   Lugares dos jogadores, estado compartilhado da mesa (quem está falando
+   é desenhado pelo palco do mapa, js/60ze), entrada do jogador (personagem, foto e token),
    rolagem de atributo puro e troca de atributo, imagens pop-up e
    Documentos, música da mesa, playlist, intervalo, bloco de notas e
    comandos do Mestre para o Perseus.
    O mapa tático está em t7.js e a chamada de voz em t8.js.
    =================================================================== */
 const NARR_IMG='data:image/jpeg;base64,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';
-const NARRADOR={name:'Narrador',avatar:NARR_IMG,stage:1,vital:999,statuses:[]};
 const M6={
   state:null,campId:null,backend:'',ch:null,dbch:null,live:false,
   present:{},joinedAt:0,myChar:null,
-  assetCache:{},maps:[],docs:[],gmNotes:[],
+  assetCache:{},maps:[],docs:[],gmNotes:[],loaded:false,
   openSeats:new Set(),tab:'',seenDocs:null,saveTimer:null,saving:Promise.resolve(),
   hooks:{state:[],cast:[],layout:[],leave:[]},
 };
 T3.mesa=M6;
-const defState6=()=>({v:1,rev:0,speaker:{mode:'narrator',charId:null},map:null,mapCfg:{},tokens:[],cam:{x:.5,y:.5,z:1},fog:{on:false,open:[]},music:null,muLoop:'one',vision:{mode:'cone',fov:200,rng:0},playlist:[],pause:{on:false,since:0},call:{on:false,id:'',whisper:null}});
+const defState6=()=>({v:1,rev:0,speaker:{mode:'none',charId:null},map:null,mapCfg:{},tokens:[],cam:{x:.5,y:.5,z:1},fog:{on:false,open:[]},music:null,muLoop:'one',vision:{mode:'cone',fov:200,rng:0},playlist:[],pause:{on:false,since:0},call:{on:false,id:'',whisper:null}});
 M6.state=defState6();
 const isGM6=()=>role3()==='master';
 const cloud6=()=>!!(sb()&&window.tulpaCloudUser&&camp3()&&typeof sb().from==='function');
@@ -193,7 +192,7 @@ async function joinMesa6(){
   if(M6.joinFailAt&&Date.now()-M6.joinFailAt<3000)return;
   /* a saída só roda quando há uma mesa ligada: numa primeira entrada ela fechava o Manual e o Arcade abertos enquanto a campanha carregava */
   if(M6.campId)leaveMesa6();
-  M6.campId=c.id;M6.backend='';M6.state=defState6();M6.present={};M6.myChar=null;M6.maps=[];M6.docs=[];M6.live=false;
+  M6.campId=c.id;M6.backend='';M6.state=defState6();M6.present={};M6.myChar=null;M6.maps=[];M6.docs=[];M6.live=false;M6.loaded=false;
   const jk='tulpa_join_'+c.id;let at=0;try{at=Number(sessionStorage.getItem(jk))||0}catch(e){}
   if(!at){at=Date.now();try{sessionStorage.setItem(jk,String(at))}catch(e){}}
   M6.joinedAt=at;
@@ -209,7 +208,8 @@ async function joinMesa6(){
   if(cloud6()&&typeof sb().channel==='function'){
     try{subMesaCh6(id);subDb6(id)}catch(e){console.warn('[T6] canal da mesa',e)}
   }
-  try{const st=await stGet6('state');if(M6.campId!==id)return;if(st)acceptState6(st,'carga');else applyState6('carga')}catch(e){console.warn('[T6] carregar mesa',e);applyState6('carga')}
+  /* `loaded` só vira verdadeiro com o estado lido: quem grava de fora da Mesa (invocar criatura) espera por ele para não sobrescrever a mesa com o padrão */
+  try{const st=await stGet6('state');if(M6.campId!==id)return;M6.loaded=true;if(st)acceptState6(st,'carga');else applyState6('carga')}catch(e){console.warn('[T6] carregar mesa',e);applyState6('carga')}
   if(isGM6()&&M6.backend==='store'){try{const v=await stGet6('gmnotes:'+uid3());if(v&&Array.isArray(v.list)&&v.list.length>=M6.gmNotes.length){M6.gmNotes=v.list;lsSet6('tulpa_bn_gm_'+id,M6.gmNotes)}}catch(e){}}
   refreshDocs6();T3.mapRefreshList?.();
 }
@@ -287,8 +287,7 @@ function ensureMesaDom6(){
   bar.innerHTML=`<div class="mb-group" id="mbCall"></div><div class="mb-group mb-right"><div class="mb-vol" id="mbMusic"></div><span id="mbGm"></span></div>`;
   w=document.createElement('div');w.id='mesaWrap';
   const center=document.createElement('div');center.id='mesaCenter';
-  center.innerHTML=`<section id="mesaM" class="mesa-m" aria-label="Mestre"></section>
-   <section id="mapStage" class="map-stage" aria-label="Mesa: mapa tático"><div class="map-empty"><b>MESA</b><span>O mapa aparece aqui.</span></div></section>
+  center.innerHTML=`<section id="mapStage" class="map-stage" aria-label="Mesa: mapa tático"><div class="map-empty"><b>MESA</b><span>O mapa aparece aqui.</span></div></section>
    <section id="mesaDock" class="mesa-dock"><div class="dock-tabs" role="tablist">${[['combate','⚔ Combate'],['rolagens','🎲 Rolagens'],['chat','💬 Chat'],['docs','📂 Documentos'],['musica','🎵 Música'],['notas','📝 Notas']].map(([id,l])=>`<button type="button" role="tab" data-dock="${id}">${l}</button>`).join('')}</div>${['combate','rolagens','chat','docs','musica','notas'].map(id=>`<div class="dock-pane" data-pane="${id}" hidden></div>`).join('')}</section>`;
   tp.insertBefore(bar,box);tp.insertBefore(w,box);w.append(center,box);
   const gate=document.createElement('div');gate.id='mesaGate';gate.hidden=true;w.append(gate);
@@ -319,7 +318,7 @@ function layoutMesa6(){
   const pc=paneEl6('combate'),pr=paneEl6('rolagens');
   ['sceneTools','combatPanel','roundPanel','t3Combat'].forEach(id=>{const e=$(id);if(e&&e.parentNode!==pc)pc.append(e)});
   {const h=$('rollHistoryPanel');if(h&&h.parentNode!==pr)pr.append(h)}
-  const {players,gm}=seats6(),isM=isGM6();
+  const {players}=seats6(),isM=isGM6();
   const cards=new Map($$('#tableCharacters .table-char').map(c=>[c.dataset.cid,c]));
   const seated=new Set();let L=0,R=0,n=0;
   players.forEach(s=>{
@@ -334,7 +333,7 @@ function layoutMesa6(){
   const rows=Math.max(L,R,1);
   w.style.setProperty('--tpl',`repeat(${rows},auto) 1fr`);w.style.setProperty('--rows',rows+1);
   w.classList.toggle('no-seats',n===0);
-  renderM6(gm);renderBar6();
+  renderBar6();
   /* combate ativo abre a aba Combate (a não ser que a pessoa acabou de escolher outra) */
   const act=!!camp3()?.combat?.active;
   if(act&&!M6.wasCombat&&Date.now()-(M6.tabUser||0)>4000)setDock6('combate');
@@ -366,39 +365,6 @@ function seatCard6(card,s){
   }
 }
 
-/* ---------- caixa "M": Mestre, narrador e NPCs ---------- */
-function speaker6(){
-  const sp=M6.state.speaker||{},ch=sp.mode==='char'?charById(sp.charId):null;
-  return ch&&gmChar6(ch)?{mode:'char',ch}:{mode:'narrator',ch:null};
-}
-function renderM6(gm){
-  const box=$('mesaM');if(!box)return;
-  gm=gm||seats6().gm;const isM=isGM6(),sp=speaker6();
-  const vis=gm.filter(ch=>isM||inScene(ch));
-  const d=sp.ch?dOf6(sp.ch):NARRADOR;
-  const hiddenStats=ch=>!!ch.data?.hideStats&&!isM;
-  const mini=ch=>{const x=dOf6(ch),mx=dmax(x);if(hiddenStats(ch))return '<span class="sub">🔒 status ocultos</span>';return [['VT','vital',mx.vt,'vt'],['ES','essence',mx.es,'es'],['LU','lucidity',mx.luc,'luc']].map(([l,k,m,c])=>{const v=Math.max(0,Math.min(m,Number(x[k])||0));return `<div class="m-res" data-k="${l}"><span>${l}</span><div class="resource-bar ${c}"><span style="width:${m?v/m*100:0}%"></span></div><b>${v}/${m}</b>${isM?`<span class="m-pm"><button type="button" data-mres="${ch.id}|${k}|-5">−5</button><button type="button" data-mres="${ch.id}|${k}|-1">−</button><button type="button" data-mres="${ch.id}|${k}|1">+</button><button type="button" data-mres="${ch.id}|${k}|5">+5</button></span>`:''}</div>`}).join('')};
-  const sig=JSON.stringify([isM,sp.mode,sp.ch?.id,sp.ch?[nm(sp.ch),d.vital,d.essence,d.lucidity,d.stage,stIds(d),d.hideStats,inScene(sp.ch)]:0,vis.map(c=>[c.id,nm(c),inScene(c)])]);
-  if(box.dataset.sig!==sig){
-    box.dataset.sig=sig;
-    box.innerHTML=`<div class="m-main"><div class="m-av" id="mAv"></div><div class="m-id"><small>${sp.ch?'Mestre · falando como':'Mestre · narrando'}</small><b>${esc(sp.ch?nm(sp.ch):'Narrador')}</b>${sp.ch?`<div class="m-chips">${statusChips(d)||''}${hiddenStats(sp.ch)?'':`${defChips12(E.defenseInfo(d))}`}</div>`:''}</div></div>
-    ${sp.ch?`<div class="m-bars">${mini(sp.ch)}</div>`:''}
-    ${isM&&sp.ch?`<div class="m-act"><button type="button" class="btn small primary" data-mact="roll">🎲 Rolar</button><button type="button" class="btn small" data-mact="sheet">Abrir ficha</button><button type="button" class="btn small" data-mact="st">☠ Estados</button><button type="button" class="btn small" data-mact="hide">${sp.ch.data?.hideStats?'👁 Mostrar status':'🙈 Ocultar status'}</button><button type="button" class="btn small" data-mact="scene">${inScene(sp.ch)?'◉ Na cena':'◌ Fora da cena'}</button></div>`:''}
-    ${isM?`<div class="m-cast" role="group" aria-label="Quem está falando"><button type="button" class="m-chip ${sp.mode==='narrator'?'on':''}" data-speak=""><span class="m-chip-av" data-av="narr"></span>Narrador</button>${vis.map(ch=>`<button type="button" class="m-chip ${sp.ch?.id===ch.id?'on':''} ${inScene(ch)?'':'out'}" data-speak="${ch.id}" title="Falar como ${esc(nm(ch))}"><span class="m-chip-av" data-av="${ch.id}"></span>${esc(nm(ch))}</button>`).join('')}${vis.length?'':'<span class="sub">Crie NPCs e chefes em Personagens para falar por eles.</span>'}</div>`
-      :vis.length?`<div class="m-cast">${vis.map(ch=>`<span class="m-chip ro ${sp.ch?.id===ch.id?'on':''}"><span class="m-chip-av" data-av="${ch.id}"></span>${esc(nm(ch))}</span>`).join('')}</div>`:''}`;
-    $$('[data-speak]',box).forEach(b=>b.onclick=()=>{const id=b.dataset.speak;setState6({speaker:id?{mode:'char',charId:id}:{mode:'narrator',charId:null}});fx5('click')});
-    $$('[data-mres]',box).forEach(b=>b.onclick=()=>{const [id,k,dl]=b.dataset.mres.split('|');const real=$q(`#tableCharacters .table-char[data-cid="${id}"] [data-res="${id}|${k}|${dl}"]`);if(real)real.click();else mutateChar(charById(id),x=>{const mx=dmax(x),m={vital:mx.vt,essence:mx.es,lucidity:mx.luc}[k];if(k==='lucidity'&&Number(dl)<0){E.applyLucidityDamage(x,-Number(dl));return}x[k]=Math.max(0,Math.min(m,(Number(x[k])||0)+Number(dl)))})});
-    $$('[data-mact]',box).forEach(b=>b.onclick=()=>{const ch=speaker6().ch;if(!ch)return;const a=b.dataset.mact;
-      if(a==='roll')openRollPicker6(ch);else if(a==='sheet')loadCharacter(ch.id);else if(a==='st')masterStatuses(ch);else if(a==='hide')toggleHideStats(ch);
-      else if(a==='scene'){const eye=$q(`#tableCharacters .table-char[data-cid="${ch.id}"] .scene-eye`);if(eye&&!eye.disabled)eye.click();else toast('A cena fica travada durante o combate.')}});
-  }
-  /* as fotos são nós guardados: não piscam quando a caixa é redesenhada */
-  const av=$('mAv');if(av){const n=sp.ch?avNode('m:'+sp.ch.id,d,'xl'):avNode('m:narr',NARRADOR,'xl narr');if(av.firstElementChild!==n)av.replaceChildren(n)}
-  $$('.m-chip-av',box).forEach(h=>{const id=h.dataset.av,n=id==='narr'?avNode('mc:narr',NARRADOR,'sm narr'):avNode('mc:'+id,dOf6(charById(id)),'sm');if(h.firstElementChild!==n)h.replaceChildren(n)});
-  T3.voicePaint?.();
-}
-onState6(()=>{if(tableOpen6()){renderM6();renderBar6()}});
-
 /* ---------- barra de ferramentas da mesa ---------- */
 function renderBar6(){
   const g=$('mbGm');if(!g)return;
@@ -411,6 +377,7 @@ function renderBar6(){
   }
   renderVol6();T3.voiceBar?.();
 }
+onState6(()=>{if(tableOpen6())renderBar6()});
 
 /* ---------- entrada do jogador: personagem, foto e token ---------- */
 const tokOk6=d=>avOk(d?.tokenAvatar);
@@ -1028,7 +995,7 @@ T3.mesaCommand=mesaCommand6;
 
 /* o Perseus sabe explicar as novidades */
 [
- ['mesa-layout','Lugares na Visão de Mesa',['lugar','lugares','caixa m','caixa p','mestre no topo','ordem de chegada','narrador','falando como'],'Na <b>Visão de Mesa</b>, o Mestre fica na caixa do topo e os jogadores ocupam os lados na ordem em que chegaram, sempre equilibrados (com seis, três de cada lado). Embaixo de cada foto ficam Vital, Essência, Lucidez, a DF e os estados. O botão <b>⋯</b> abre os controles. O Mestre escolhe com um clique se está <b>narrando</b> (a máscara) ou falando como um NPC ou chefe.'],
+ ['mesa-layout','Lugares, quem está falando e botões da Mesa',['lugar','lugares','ordem de chegada','narrador','quem esta falando','quem está falando','falando como','palco','retrato','recursos na mesa','esconder vida','mostrar vida','botao de rolagens'],'Na <b>Visão de Mesa</b> o mapa é o centro e os jogadores aparecem nos cartões do lado, na ordem em que chegaram. Quando o Mestre põe alguém para falar, um <b>retrato grande</b> com o nome aparece sobre o mapa (quem preferir pode reduzir o retrato na própria tela). O Mestre troca em <b>Quem fala</b>: personagens, NPCs, criaturas do Bestiário, Narrador ou Ninguém. No canto do mapa, <b>Rolagens</b> abre os dados sem sair da Mesa e <b>Recursos</b> mostra ou esconde Vital, Essência e Lucidez. Quando um combate começa, os recursos aparecem sozinhos; quando termina, volta a sua escolha de antes.'],
  ['mesa-mapa','Mapa tático e tokens',['mapa','token','tokens','grade','nevoa','névoa','regua','régua','camera','câmera','zoom','mover token'],'O centro da mesa é o <b>mapa</b>. O Mestre envia mapas em 🗺 <b>Mapas</b>, ajusta a grade e coloca os tokens. Cada jogador move só o <b>próprio token</b>; a câmera e o zoom são do Mestre e todo mundo acompanha. A <b>régua</b> mede em metros e a <b>névoa</b> esconde o que ainda não foi revelado.'],
  ['mesa-call','Chamada de voz',['call','chamada','voz','microfone','mutar','mudo','sussurro','falar em particular','discord'],'O Mestre clica em <b>📞 Iniciar call</b> e todos na Visão de Mesa entram na hora. Quem fala fica com o <b>contorno verde</b> na foto. Use 🎙 para mutar. No <b>🤫 Sussurro</b>, o Mestre marca um ou mais jogadores e só eles se ouvem até ele voltar ao áudio geral.'],
  ['mesa-musica','Música e intervalo',['musica','música','playlist','trilha','intervalo','pausa','volume da musica','mp3','audio','áudio','arquivo de musica','outra aba'],'Na aba <b>🎵 Música</b> o Mestre envia arquivos de áudio do computador (MP3, OGG, WAV, M4A ou WEBM, até 8 MB cada) e diz o <b>momento</b> de cada um. Tocou, toca para todos, com transição suave; cada aparelho baixa a faixa uma vez e guarda. Há também ambientes prontos e uma caixinha de música, que não precisam de arquivo. O volume é de cada um, no topo da mesa. Com o site em duas abas, só uma faz som. O botão <b>⏸ Intervalo</b> pausa só a Visão de Mesa (ficha, Manual, Bancada e o resto continuam liberados) e põe a música de espera, com um botão de mudo que vale só no seu aparelho. O Mestre também pode me pedir: “toca a música para revelação da sala”.'],

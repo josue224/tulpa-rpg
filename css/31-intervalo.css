@@ -124,7 +124,7 @@ body.iv-on.mesa-view:not(.doc-open):not(.iv-min) #ivDock{display:none}
 
   /* no celular a tela do Intervalo toma o lugar do mapa; chat e jogadores ficam abaixo */
   body.mesa-view #mesaCenter>#mesaPause{order:-1;width:100%}
-  body.iv-on.mesa-view:not(.iv-min) #mesaCenter>:is(#mesaM,#cbBar,#mapStage,#cbHud){display:none!important}
+  body.iv-on.mesa-view:not(.iv-min) #mesaCenter>:is(#cbBar,#mapStage,#cbHud){display:none!important}
 }
 
 #mgRoot #ivMgMute{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-height:var(--touch,44px);min-width:var(--touch,44px)}

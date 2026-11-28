@@ -127,7 +127,7 @@ kb('olhinho','O olhinho (cena)',['olhinho','olho','olho desativado','visivel','i
  'O <b>olhinho</b> (Mestre) liga e desliga a presença do personagem na cena: com o olho <b>desativado</b> ele some para os jogadores, não entra na ordem de combate, não pode ser alvo nem rolar nada. Você ainda pode <b>criar o personagem já com o olho desativado</b> na hora de criar.',
  {rel:['ocultar-status','criar-oculto']});
 kb('ocultar-status','Ocultar status (inimigos e chefes)',['ocultar status','esconder vida','esconder vital','boss','chefe','esconder status','status oculto','mostrar status'],
- 'Mestre: em cada cartão da <b>Visão de Mesa</b> há o botão <b>🙈 Ocultar status</b>. Os jogadores deixam de ver Vital, Lucidez, Essência (e a Defesa) daquele personagem, mas você continua vendo tudo. Ideal para Boss.',
+ 'Mestre: use <b>🙈 Ocultar status</b> no cartão do personagem na <b>Visão de Mesa</b>; para as suas fichas, no menu do token no mapa ou em <b>Quem fala</b>. Os jogadores deixam de ver Vital, Lucidez, Essência (e a Defesa) daquele personagem, mas você continua vendo tudo. Ideal para Boss.',
  {rel:['olhinho','criar-oculto']});
 kb('criar-oculto','Criar personagem já oculto',['criar oculto','criar npc','criar inimigo','novo npc','criar boss','personagem do mestre','esconder inimigo','esconder inimigo dos jogadores'],
  'Mestre: ao criar um personagem aparecem duas caixas: <b>criar com o olho desativado</b> e <b>ocultar Vital/Lucidez/Essência</b>. Já vêm marcadas quando o dono é você (NPC) e desmarcadas quando é um jogador. Depois liga o olhinho quando quiser revelar.',
@@ -136,8 +136,14 @@ kb('campanha','Entrar e criar campanhas',['campanha','entrar na campanha','codig
  'Na tela inicial escolha <b>Entrar como Player</b> (seu PIN de 4 dígitos) ou <b>Entrar como Mestre</b>. O Mestre cria a campanha; o jogador entra com o <b>código</b> que o Mestre passar. Depois: <b>Personagens</b> para criar/abrir fichas e <b>Visão de Mesa</b> para jogar junto.',
  {go:[{view:'home'}],rel:['visao-mesa']});
 kb('visao-mesa','Visão de Mesa',['visao de mesa','mesa','tabela da mesa','recursos de todos','historico da mesa','mesa de jogo'],
- 'A <b>Visão de Mesa</b> mostra Vital, Lucidez e Essência de todo mundo em tempo real, o <b>histórico de rolagens</b> e, em combate, o painel de ação. Jogadores mexem só nos próprios recursos; o Mestre, em qualquer um.',
+ 'A <b>Visão de Mesa</b> tem o mapa no centro, o <b>retrato de quem está falando</b>, o <b>histórico de rolagens</b> e, em combate, o painel de ação. O botão <b>Recursos</b>, no canto do mapa, mostra ou esconde Vital, Lucidez e Essência na sua tela; em combate eles aparecem para todos. <b>Rolagens</b> rola dados sem sair da Mesa. Jogadores mexem só nos próprios recursos; o Mestre, em qualquer um.',
  {go:[{view:'hub:table'}],rel:['historico','turno-combate']});
+kb('palco','Quem está falando (retrato na Mesa)',['quem esta falando','quem está falando','falando como','retrato na mesa','palco','narrador na mesa','falar como npc','esconder retrato','reduzir retrato'],
+ 'O retrato grande sobre o mapa mostra quem está falando na cena. O Mestre escolhe em <b>Quem fala</b>: personagens, NPCs rápidos, criaturas do Bestiário, <b>Narrador</b> ou <b>Ninguém</b>. Os jogadores veem só o retrato e o nome, e podem reduzir o retrato com o botão <b>−</b>.',
+ {go:[{view:'hub:table'}],rel:['visao-mesa','npc-rapido']});
+kb('npc-rapido','NPC rápido e criaturas no mapa',['npc rapido','npc rápido','token de npc','token npc','criar token','invocar criatura','invocar monstro','adicionar monstro no mapa','criatura no mapa','token do bestiario','token do bestiário'],
+ 'Mestre: <b>＋ Novo Token NPC</b> cria um personagem só de interpretação (nome, foto ou ícone, papel, tamanho e notas), sem Vital, Defesa nem combate. Para um inimigo que luta, use <b>＋ Adicionar como Token no Mapa</b> no Bestiário do Manual ou em <b>♟ Tokens</b>: a ficha, o retrato e o tamanho vêm da criatura.',
+ {go:[{view:'hub:table'}],rel:['palco','criar-oculto']});
 kb('historico','Histórico e rolagens na tela',['historico','rolagens','rolagem compartilhada','mostrar rolagem','popup de rolagem','ver dados'],
  'Rolagens da <b>mesa</b> e do <b>combate</b> aparecem na tela de todos e no histórico (com os dados de ataque, defesa e dano). As feitas dentro da ficha são <b>privadas</b> por padrão: dá para mostrar na mesa em <b>⚙ Aparência › Rolagens da ficha</b>.',
  {go:[{settings:true}],rel:['visao-mesa']});

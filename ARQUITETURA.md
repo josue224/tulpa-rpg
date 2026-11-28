@@ -15,7 +15,7 @@ Roda direto no GitHub Pages (`usuario.github.io/tulpa-rpg/`): sem bundler, sem b
 
 ## Cache (importante no GitHub Pages)
 
-O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112803`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
+O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112806`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
 
 ```bash
 sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
@@ -32,8 +32,9 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          → css/07 → css/08 → css/09 → css/10 (App Shell) → css/11 (Fichas) → css/12 (Manual/Alterações) → css/13 (Arcade/mapa) → css/14 (Polimento) → css/15 (Ficha: regras) → css/16 (Corpo a corpo) → css/17 (Tiroteio) → css/18 (Itens caídos) → css/19 (Manual: regras) → css/20 … css/23 → css/24 (Reconciliação do Manual)
          → js/09 → js/09b → js/10 … js/28 → js/32 → js/33 → js/35 … js/49 → js/60b (App Shell) → js/60c (Fichas) → js/60d (carregador) → js/60e (filtros Arcade)
          → js/60g (Ficha: regras) → js/60h (Corpo a corpo) → js/60i (Tiroteio) → js/60j (Itens caídos) → js/60k (Manual: regras) → js/60l (Sincronização) → js/60m (Mapa em branco) → js/60n (Ações das especializações) → js/60o (Barricadas) → js/60p (Reconciliação do Manual) → js/60q (Exportar PDF) → js/60r (Bancada & Investigação) → js/60s (Quadro de Pesquisa + motor) → js/60t (Guia do Mestre) → js/60u (Manual Grimório) → js/61   (61 = inicialização, sempre por último)
-         … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada) → js/61
-         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada))
+         … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
+         → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa) → js/61
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
@@ -79,6 +80,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 32 | `32-audio-musica.css` | novo | 6 KB | **Bloco 1 · Onda 2**: aviso `#abaAudio` (aba muda) e aba Música (`.mx-*`). Só estrutura, alvos de 44 px. |
 | 33 | `33-mao-alerta.css` | novo | 5 KB | **Bloco 1 · Onda 2**: cartão grande `#maoAlerta` (pulso, selo minimizado, movimento reduzido) e rolagem da lista de mãos na barra da Mesa. |
 | 34 | `34-defesa-aprimoramentos.css` | novo | 2 KB | **Ciclo 28/11 · Onda 3**: os dois números de defesa (`.def-duo`, `.def-chip`), janela Aprimorar (`.wm35-*`) e quebra de linha dos botões da defesa contra tiros. |
+| 35 | `35-palco-mesa.css` | novo | 13 KB | **Ciclo 28/11 · Onda 4**: retrato de quem fala (`.palco`), seletor e painel de Rolagens (`.mesa-pop`), botões e quadro de Recursos (`.mesa-hud`, `.mesa-res`, `body.mesa-res-off`), ações no menu do token e Bestiário no mapa. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -110,7 +112,7 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 17 | `17-regras-etapa4.js` | 6102–6270 | 17 KB | Etapa 4 · regras do Manual V1.2: Sonolento, reações, invocações, perícias, Modo Criação Livre, Arsenal Mental, botão do Mestre. |
 | 18 | `18-perseus-ia.js` | 6271–6478 | 27 KB | Perseus · IA: Provedores de IA (Pollinations, Gemini, Groq) + base local; conhecimento das novidades. |
 | 19 | `19-som-foto-narrador.js` | 6479–6773 | 24 KB | Etapa 5 · som, foto e narrador: Motor de som, foto de perfil, efeitos de rolagem, Perseus narrador. |
-| 20 | `20-visao-mesa.js` | 6774–7753 | 88 KB | Etapa 6 · Visão de Mesa: Armazenamento da mesa, canal ao vivo/presença, lugares, caixa do Mestre, rolagens, notas, documentos, música, comandos do Mestre. |
+| 20 | `20-visao-mesa.js` | 6774–7753 | 88 KB | Etapa 6 · Visão de Mesa: Armazenamento da mesa, canal ao vivo/presença, lugares, rolagens, notas, documentos, música, comandos do Mestre. |
 | 21 | `21-mapa-tatico-base.js` | 7754–8140 | 34 KB | Etapa 7 · mapa tático (base): Montagem do mapa, câmera, ponteiro, menu do token, desenho, mapas guardados. |
 | 22 | `22-call-voz-chat.js` | 8141–8715 | 43 KB | Etapas 8–9 · call de voz e chat: Chamada de voz estilo Discord (entrar/sair, segundo plano, recuperação de voz) e chat da mesa. |
 | 23 | `23-mapa-motor-tatico.js` | 8716–9603 | 63 KB | Etapa 10 · motor tático: Geometria, colisão, campo de visão, névoa, editor do Mestre, portas, luz, movimento, rede. |
@@ -176,6 +178,9 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60zb | `60zb-audio-aba.js` | novo | 14 KB | **Bloco 1 · Onda 2** (IIFE): um só dono do áudio por usuário entre abas (`navigator.locks`, `BroadcastChannel`, reserva em `localStorage`); silencia WebAudio (`A5.out`) e elementos de mídia; call acompanha o dono. `T3.abaAudio`, `window.tulpaAbaMuda()`, evento `tulpa:abaudio`. Ver seção abaixo. |
 | 60zc | `60zc-musica-arquivos.js` | novo | 40 KB | **Bloco 1 · Onda 2** (IIFE): música por arquivos (envio em pedaços para `campaign_blobs`, cache IndexedDB, dois tocadores com transição, avanço da lista, aba 🎵 Música). Preenche `MU6.eng`, substitui `renderMusic6`. `T3.musica`. Ver seção abaixo. |
 | 60zd | `60zd-mao-alerta.js` | novo | 7 KB | **Bloco 1 · Onda 2** (IIFE): aviso grande de mão levantada, só para o Mestre; envolve `handPaint13`, substitui `handNew13`. |
+| 60ze | `60ze-palco-mesa.js` | novo | 17 KB | **Ciclo 28/11 · Onda 4** (IIFE): quem está falando (`T3.palco`), seletor do Mestre; envolve `layoutMesa6` e `keyOk10`. |
+| 60zf | `60zf-mesa-hud.js` | novo | 14 KB | **Onda 4** (IIFE): Rolagens e Recursos sobre o mapa (`T3.mesaHud`, `T3.resShown`), ações da ficha no menu do token; envolve `layoutMesa6`, `renderCombatUI`, `mapMenu7`. |
+| 60zg | `60zg-bestiario-token.js` | novo | 11 KB | **Onda 4** (IIFE): criatura do Bestiário como token em um toque (`T3.bestia`), retrato e tamanho; envolve `mapTokensModal7`. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -341,6 +346,29 @@ Entrada: `{id,line,st:'floor'|'taken',map,x,y,from,by?,as?,item,...}`. `line` li
 | `E.wmodConflict(ids,antes)` | janela Aprimorar (grupos) |
 
 Outros pontos: `E.itemCarga` (Carga), `E.shotNoise` (barulho), `E.blockPlan` (`blockDice`), `E.resolveManeuver({defBonus})` (`js/60h`), `hasLight10` (`js/23`). A linha `atk` do combate leva `weapon.mods` e `weapon.spec`.
+
+## Mesa limpa, palco de quem fala e Bestiário no mapa (ciclo 28/11, Onda 4)
+
+A caixa do topo (`#mesaM`, `renderM6`, `speaker6`) saiu do `js/20`. A grade `#mesaCenter` tem só a ordem de combate, o mapa, o HUD e o dock. Tudo que é novo vive **dentro de `#mapStage`** (acompanha a tela cheia e o `inert` do Intervalo).
+
+**Falante (`state.speaker`).** `{mode:'none'|'narrator'|'char'|'npc'|'beast', id, charId, name, role, c, g, el, img, v, at}`. Só referência: nunca base64. `{mode:'narrator'}` sem `at` é o padrão antigo e vale como "ninguém". Só o Mestre grava (`setState6`).
+
+| Tipo | De onde vem o retrato | Quem pode ler |
+|---|---|---|
+| ficha (`char`) | cópia publicada em `campaign_blobs` `spk:char:<id>` quando o Mestre a escolhe (`img`, `v` = hash) | todos (`audience` nula) |
+| NPC rápido (`npc`) | o próprio `npcimg:<id>`; sem foto, ícone gerado com `c`/`g` | todos |
+| criatura (`beast`) com foto | `beastimg:<id>` (**só o Mestre**) copiada para `spk:beast:<id>` ao falar | todos, só a escolhida |
+| criatura sem foto | ícone desenhado em cada aparelho (`T3.bestia.icon`) | — |
+
+O jogador usa o arquivo publicado (funciona mesmo que a ficha esteja oculta e não chegue a ele) e vê só retrato e nome. A reserva `campaign_items` e o modo local funcionam pelo mesmo `blobPut6`/`blobGet6`. Sem SQL.
+
+**`T3.palco`.** `select(tipo,id,{quiet})`, `open()`, `close()`, `changed(tipo,id)` (a fonte mudou: publica de novo; o nome e a foto de ficha são acompanhados sozinhos), `dropped(tipo,id)` (excluído: sai do palco), `current()`, `view()`, `paint()`. Local: `tulpa_palco_mini`, `tulpa_palco_rec_<camp>`.
+
+**Recursos.** `T3.resShown()` decide cartões (`body.mesa-res-off`), quadro `#mesaRes` e barras do token (`js/32`). Preferência por aparelho `tulpa_res_<uid>` (padrão: Mestre ligado, jogador recolhido). Combate ativo liga para todos; a escolha feita durante o combate vale só até ele acabar. O quadro lista só os personagens dos lugares (nunca criaturas do Mestre) e respeita `hideStats`.
+
+**NPC rápido (`js/60w`).** Sem Vital, Defesa, Reflexo nem iniciativa. `vt/vm/df/rf` antigos continuam nos tokens e na biblioteca (editar mistura sobre o registro). O personagem virtual (`T3.npcLiteChar`) permanece para `canMove7` e combates já salvos; `pickAllowed14`, `evalAtk14`, área de arremesso, IA (`isTarget22`) e o HUD do token ignoram `ch.npcLite`. API: `T3.npc.list()`, `photo(id)`, `avatar({n,c,g})`; evento `tulpa:npclib`.
+
+**Bestiário no mapa (`js/60zg`).** `T3.bestia.invoke(id,{hidden})`: `T3.npcData(b)` → `tulpaInsertChar(..., {open:false})` (agora devolve o id e não abre a ficha) → token no quadrado livre mais perto da câmera. Nome com número quando repete; tamanho `b.size` ou pelo tipo (Chefe e Entidade 2, demais 1); "entrar oculto" em `tulpa_tok36_hid`. A criatura da central ganhou `size` e `im` (versão da foto) na chave `rules`. Botões `[data-tok36]` no Manual (Rolagem e Grimório) e na janela Tokens.
 
 ## Manual Grimório (Bancada, Onda 4)
 
@@ -524,6 +552,8 @@ Os 22 jogos desenham em **canvas**. Nenhum usa DOM para a cena; o DOM fica no HU
 | Habilidades, rituais, efeitos e combate da ficha | `js/13-combate-habilidades.js` |
 | Perseus (conhecimento, motor, IA, animações, visita) | `js/14`, `js/16`, `js/18`, `js/37`, `js/33` |
 | Visão de Mesa, presença, música, documentos | `js/20-visao-mesa.js`, `js/19-som-foto-narrador.js` |
+| Quem está falando, Rolagens e Recursos no mapa | `js/60ze`, `js/60zf`, `css/35` |
+| NPC rápido e criaturas como token | `js/60w`, `js/60zg` |
 | Mapa tático (base, motor, HUD/seleção, combate no mapa) | `js/21`, `js/23`, `js/32`, `js/27`, `js/35` |
 | Chamada de voz e chat | `js/22-call-voz-chat.js` |
 | Manual Vivo e tabelas editáveis | `js/42`, `js/43`, `js/44` (+ símbolos `js/46`, ciclo `js/48`, sub-elementos `js/49`) |

@@ -896,9 +896,9 @@ window.renderTable=function(){
       const ch=charById(card.dataset.cid);if(!ch||card.querySelector('.t3-chips'))return;
       const d=ch.data||{},hid=!!d.hideStats,isM=role3()==='master',seeAll=isM||ch.ownerId===uid3();
       const box=document.createElement('div');box.className='t3-chips inline';
-      box.innerHTML=`${statusChips(d)||'<span class="sub">Sem estados</span>'}${(seeAll||!hid)?`${defChips12(E.defenseInfo(ch.id===activeCharacterId?data:d))}`:''}${(seeAll||!hid)&&Number(d.vitalTemp??d.temp)?`<span class="pill">+${Number(d.vitalTemp??d.temp)} VT temp.</span>`:''}${hid&&isM?'<span class="pill">🔒 status ocultos aos jogadores</span>':''}`;
+      box.innerHTML=`${statusChips(d)||'<span class="sub">Sem estados</span>'}${(seeAll||!hid)?`${defChips12(E.defenseInfo(ch.id===activeCharacterId?data:d))}`:''}${(seeAll||!hid)&&Number(d.vitalTemp??d.temp)?`<span class="pill t3-temp">+${Number(d.vitalTemp??d.temp)} VT temp.</span>`:''}${hid&&isM?'<span class="pill">🔒 status ocultos aos jogadores</span>':''}`;
       card.querySelector('.owner')?.after(box);
-      if(hid&&!seeAll){card.querySelectorAll('.resource-row').forEach(n=>n.remove());const n=document.createElement('div');n.className='notice';n.textContent='🔒 Vital, Lucidez e Essência ocultos pelo Mestre.';box.after(n)}
+      if(hid&&!seeAll){card.querySelectorAll('.resource-row').forEach(n=>n.remove());const n=document.createElement('div');n.className='notice t3-hidres';n.textContent='🔒 Vital, Lucidez e Essência ocultos pelo Mestre.';box.after(n)}
       if(isM){const row=document.createElement('div');row.className='inline';row.style.marginTop='8px';
         row.innerHTML=`<button class="btn small" data-mst>☠ Estados</button><button class="btn small" data-hide>${hid?'👁 Mostrar status':'🙈 Ocultar status'}</button>`;card.appendChild(row);
         row.querySelector('[data-mst]').onclick=()=>masterStatuses(ch);row.querySelector('[data-hide]').onclick=()=>toggleHideStats(ch)}

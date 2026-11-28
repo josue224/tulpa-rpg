@@ -464,12 +464,13 @@ body.doc-open .shell{display:none!important}
     #man31 .m31-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3)}
     #man31 .m31-tools{display:contents}
     #man31 .m31-tocbtn{order:1}
-    #man31 .m31-ttl{order:2;flex:1 1 150px;min-width:0}
-    #man31 .m31-ttl{padding-right:76px}
+    /* o título ocupa a 1ª linha junto do Fechar, que entra no fluxo: sem o botão Sumário
+       (Modo Grimório) a busca subia para essa linha e cobria o Fechar */
+    #man31 .m31-ttl{order:2;flex:1 1 calc(100% - 170px);min-width:0}
     #man31 .m31-hits{order:7;flex:none}
     #man31 .m31-ttl h1{font-size:var(--fs-md,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
     #man31 .m31-ttl .sub{display:none}
-    #man31 #m31x{order:3;flex:none}
+    #man31 #m31x{order:3;flex:none;position:static;margin-left:auto}
     #man31 .m31-search{order:4;flex:1 1 120px;min-width:0}
     #man31 .m31-search input{width:100%}
     #man31 .m31-pvsw{order:5;flex:none;font-size:0;gap:6px;padding:0 var(--sp-2)}

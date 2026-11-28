@@ -155,6 +155,7 @@ function evalAtk14(a,t){
   const at=tok14(a.ch.id);if(!at)return{ok:false,why:'Seu token não está no mapa.'};
   const tc=charById(t.charId);if(!tc)return{ok:false,why:'Token sem personagem.'};
   if(tc.id===a.ch.id)return{ok:false,why:'Escolha outro token.'};
+  if(tc.npcLite)return{ok:false,why:nm(tc)+' é um NPC de interpretação, sem status de combate.'};
   if(isDeadCh(tc))return{ok:false,why:nm(tc)+' já está morto.'};
   const s=shot14(at,t),reach=a.range+(((at.s||1)+(t.s||1))/2-1)*mpc14();
   if(a.melee&&s.dist>reach+.01)return{ok:false,why:`Fora de alcance: corpo a corpo só em quem está ao lado (${fmtM14(s.dist)} m).`,s};
@@ -224,7 +225,7 @@ function aimPoint14(a){
   return[px,py,ax,ay];
 }
 const tokAtPt14=(wx,wy)=>mapHit7(wx,wy);
-function pickAllowed14(a,ch){const o=a.opts||{};if(!ch)return false;if((o.exclude||[]).includes(ch.id))return false;if(o.onlyScene!==false&&!inScene(ch))return false;if(o.only&&!o.only.includes(ch.id))return false;if(o.skipDead&&isDeadCh(ch))return false;return true}
+function pickAllowed14(a,ch){const o=a.opts||{};if(!ch||ch.npcLite)return false; /* NPC de interpretação não tem status de combate */if((o.exclude||[]).includes(ch.id))return false;if(o.onlyScene!==false&&!inScene(ch))return false;if(o.only&&!o.only.includes(ch.id))return false;if(o.skipDead&&isDeadCh(ch))return false;return true}
 T3.cbDown=(e,p)=>{
   const a=CB14.aim;if(!a)return false;
   CB14.hover={wx:p.wx,wy:p.wy};
@@ -328,7 +329,7 @@ async function throw14(ch,w,pt){
   const ok=r.total>=DT;let ip=[pt[0],pt[1]],sc=0;
   if(!ok&&!tp.exact){sc=clamp14(1.5+(DT-r.total)*.5,1.5,9);const ang=E.rng()*TAU10,ux=Math.cos(ang),uy=Math.sin(ang),tt=castRay10(pt[0],pt[1],ux,uy,blockers10(),m2px14(sc));ip=[pt[0]+ux*Math.max(0,tt-4),pt[1]+uy*Math.max(0,tt-4)];sc=px2m14(Math.max(0,tt-4))}
   const R=m2px14(aoeR14(w));
-  const hits=(M6.state.tokens||[]).filter(t=>{const c=charById(t.charId);if(!c||!inScene(c)||isDeadCh(c))return false;const [x,y]=tokCenter10(t);return hyp10(x-ip[0],y-ip[1])<=R+tokR10(t)*.6&&los14(ip[0],ip[1],x,y)});
+  const hits=(M6.state.tokens||[]).filter(t=>{const c=charById(t.charId);if(!c||c.npcLite||!inScene(c)||isDeadCh(c))return false;const [x,y]=tokCenter10(t);return hyp10(x-ip[0],y-ip[1])<=R+tokR10(t)*.6&&los14(ip[0],ip[1],x,y)});
   const crit=r.best>=w.critMin,dm=E.rollDamage(w,{extraDice:cal.mods.dmgDice,flat:cal.mods.dmg+E.damageBonus(d,w).bonus}),n=crit?dm.critTotal:dm.total;
   const molotov=/molotov/i.test(w.name||''),st=(w.effects||[]).filter(e=>e.when==='hit'||(e.when==='crit'&&crit)).map(e=>e.status);
   showRollPopup({eyebrow:'ARREMESSO',title:`${nm(ch)} · ${w.name}`,sub:`${fmtM14(dist)} m → DT ${DT}`,sets:[{label:`${w.skill} ${r.n}d20`,dice:r.dice,bonus:r.bonus,total:r.total,hi:'max'},{label:`Dano ${w.dado}`,dice:crit?[...dm.normal,...dm.crit]:dm.normal,bonus:dm.mod+(dm.flat||0),total:n,note:crit?'CRÍTICO!':''}],big:r.total,tone:ok?'hit':'',detail:(tp.notes.length?tp.notes.map(esc).join(' · ')+'. ':'')+(ok||tp.exact?`Caiu no ponto certo. ${hits.length?'Atingidos: '+hits.map(t=>nm(charById(t.charId))).join(', '):'Ninguém na área.'}`:`Errou a DT: desviou ${fmtM14(sc)} m. ${hits.length?'Atingidos: '+hits.map(t=>nm(charById(t.charId))).join(', '):'Ninguém na área.'}`)});

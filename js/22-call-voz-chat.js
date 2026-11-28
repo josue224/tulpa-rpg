@@ -431,8 +431,8 @@ function voicePaint8(){
     card.classList.toggle('out-call',!!out);
     card.classList.toggle('in-call',!!s.inCall);card.classList.toggle('whisper',!!(w&&w.has(u)&&(isGM6()||w.has(me))));
   });
-  const mav=$q('#mAv .av');if(mav){const s=st(gm);mav.classList.toggle('speaking',!!(s.inCall&&s.speaking&&vAllowed8(gm)));mav.classList.toggle('muted',!!(s.inCall&&s.muted))}
-  $('mesaM')?.classList.toggle('in-call',!!st(gm).inCall);
+  /* retrato do palco (js/60ze): contorno quando o Mestre está falando na call */
+  const face=$q('#mesaPalco .palco-face');if(face){const s=st(gm);face.classList.toggle('speaking',!!(s.inCall&&s.speaking&&vAllowed8(gm)))}
 }
 /* versão nova no ar: força a atualização (o navegador pode guardar a página antiga por alguns minutos).
    A versão = texto do <meta tulpa-build> + o token ?v= do js/61-init.js; qualquer mudança dispara. */

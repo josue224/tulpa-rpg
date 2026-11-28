@@ -257,34 +257,6 @@ body.t3-dark .seat.in-call .tc-head::after{background:#171d26}
 .av.speaking{box-shadow:0 0 0 2px #fbf4e4,0 0 0 5px var(--ok),0 0 22px 4px #35c26baa!important}
 body.t3-dark .av.speaking{box-shadow:0 0 0 2px #171d26,0 0 0 5px var(--ok),0 0 22px 4px #35c26baa!important}
 
-/* caixa do Mestre */
-.mesa-m{align-self:center;width:min(100%,640px);padding:14px 16px;border-radius:18px;border:1px solid var(--brass);background:linear-gradient(160deg,#2b2019,#18110d);color:#f4ead6;box-shadow:0 1px 0 #ffffff14 inset,0 18px 34px -18px #000c;display:flex;flex-direction:column;gap:10px}
-.m-main{display:flex;align-items:center;gap:16px;justify-content:center}
-.m-av .av{--s:92px;border-radius:22%}
-.m-av .av.narr{box-shadow:0 0 0 2px #18110d,0 0 0 3.5px #e9e2d0,0 10px 22px -8px #000}
-.m-id{min-width:0}
-.m-id small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c9b995}
-.m-id b{display:block;font-family:var(--f-display);font-size:1.9rem;line-height:1.05;overflow-wrap:anywhere}
-.m-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.m-bars{display:grid;gap:5px}
-.m-res{display:grid;grid-template-columns:24px minmax(0,1fr) 64px auto;gap:8px;align-items:center;font-size:12px}
-.m-res>span:first-child{font-weight:700;letter-spacing:.06em;font-size:10.5px}
-.m-res b{font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
-.m-res .resource-bar{height:9px;background:#ffffff1f}
-.m-pm{display:inline-flex;gap:4px}
-.m-pm button{min-width:30px;height:26px;border-radius:7px;border:1px solid #6b5a44;background:#3a2c22;color:#f4ead6;font-weight:700;cursor:pointer}
-.m-pm button:hover{background:#4a382b}
-.m-act,.m-cast{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.mesa-m .btn.small{background:#3a2c22;border-color:#6b5a44;color:#f4ead6}
-.mesa-m .btn.small.primary{background:#8e3e34;border-color:#a95845}
-.m-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;border:1px solid #6b5a44;background:#2f241c;color:#f4ead6;font:600 12.5px var(--f-ui);cursor:pointer;max-width:100%}
-.m-chip.ro{cursor:default}
-.m-chip.on{background:#f4ead6;color:#2b2019;border-color:#f4ead6}
-.m-chip.out{opacity:.6}
-.m-chip .av{--s:26px;box-shadow:none;border-radius:50%}
-.m-chip-av{display:inline-flex}
-.mesa-m.in-call .m-id small::after{content:" · 🎙 na call"}
-
 /* palco do mapa */
 .map-stage{position:relative;width:100%;aspect-ratio:16 / 10;min-height:300px;max-height:74vh;border-radius:16px;overflow:hidden;background:var(--felt);border:1px solid var(--brass);box-shadow:0 0 0 4px #00000022 inset,0 20px 40px -22px #000c;touch-action:none}
 .map-stage:fullscreen{max-height:none;border-radius:0;aspect-ratio:auto}
@@ -420,8 +392,6 @@ body.t3-dark .t3-bubold{background:#1f2733e6;color:#eef2f7;border-color:#e59a8c8
   #mesaWrap .table-char.seat{grid-column:calc((var(--col) + 1) / 2);grid-row:calc(var(--row) + 1);padding:10px 9px 9px}
   .seat .tc-head .av{--s:58px}.seat.in-call .tc-head::after{top:44px}
   .map-stage{aspect-ratio:4 / 3;min-height:260px}
-  .mesa-m{padding:12px}.m-av .av{--s:68px}.m-id b{font-size:1.45rem}
-  .m-res{grid-template-columns:22px minmax(0,1fr) 54px}.m-res .m-pm{grid-column:1 / -1;justify-content:center}
   .mesa-bar{padding:8px 10px}.mb-right{margin-left:0}
   .mb-vol input[type=range]{width:84px}
   .rp6-attrs{grid-template-columns:repeat(2,minmax(0,1fr))}.rp6-row{grid-template-columns:1fr}
@@ -871,7 +841,7 @@ html body.t3-pal #rollPopup,html body.t3-pal #t3Roll{background:linear-gradient(
 html body.t3-pal #t3Roll .rp-eyebrow{color:color-mix(in oklab,var(--text) 31%,var(--accent))}
 html body.t3-pal #t3Roll .bigresult{color:color-mix(in oklab,var(--text) 38%,var(--gold))!important}
 html body.t3-pal .mesa-skill{background:color-mix(in oklab,var(--text) 5%,var(--panel))!important;border-color:color-mix(in oklab,var(--text) 7%,var(--line))!important;color:var(--text)!important}
-html body.t3-pal .mesa-skill small{color:color-mix(in oklab,var(--text) 72%,var(--panel))!important}
+html body.t3-pal .mesa-skill small{color:color-mix(in oklab,var(--text) 82%,var(--panel))!important}
 html body.t3-pal .t3-st,html body.t3-pal .t3-item,html body.t3-pal .t3-pickrow,html body.t3-pal .t3-weapon,html body.t3-pal .t3-pend,html body.t3-pal .t3-logline{background:color-mix(in oklab,var(--text) 5%,var(--panel))!important;border-color:color-mix(in oklab,var(--text) 7%,var(--line))!important;color:var(--text)!important}
 html body.t3-pal .t3-st.on{background:color-mix(in oklab,var(--text) 7%,var(--panel))!important;border-color:color-mix(in oklab,var(--accent) 90%,var(--accent2))!important}
 html body.t3-pal .t3-weapon:hover{background:color-mix(in oklab,var(--text) 11%,var(--panel))!important}

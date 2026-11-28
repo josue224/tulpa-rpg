@@ -119,7 +119,7 @@
     var t=document.createElement('template');
     t.innerHTML=html;
     var f=t.content;
-    f.querySelectorAll('button:not(.m31-ref),textarea,input,select,script,style,svg.rsym,.m31-gm,.m31-addrow,.gm29,.m31-st,.m31-pop,.m31-edit').forEach(function(e){e.remove()});
+    f.querySelectorAll('button:not(.m31-ref),textarea,input,select,script,style,svg.rsym,.m31-gm,.m31-addrow,.gm29,.bt-meta,.m31-st,.m31-pop,.m31-edit').forEach(function(e){e.remove()});
     f.querySelectorAll('button.m31-ref').forEach(function(b){b.replaceWith(document.createTextNode(b.textContent))});
     f.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});
     f.querySelectorAll('[tabindex],[contenteditable]').forEach(function(e){e.removeAttribute('tabindex');e.removeAttribute('contenteditable')});

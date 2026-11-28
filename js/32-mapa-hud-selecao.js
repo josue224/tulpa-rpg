@@ -24,7 +24,8 @@ const HUD19={on:lsGet6('tulpa_tok_hud',true)!==false};
 T3.tokHud=function(x,t,ch,d,cx,cy,r,sz){
   /* seleção múltipla: anel tracejado dourado */
   if(SEL19.set.has(t.id)&&SEL19.set.size>1){x.beginPath();x.arc(cx,cy,r+4,0,Math.PI*2);x.setLineDash([6,4]);x.lineWidth=2.5;x.strokeStyle='#ffd36b';x.stroke();x.setLineDash([])}
-  if(!HUD19.on||!ch||!d)return;
+  if(!HUD19.on||!ch||!d||ch.npcLite)return;  /* NPC rápido não tem status */
+  if(T3.resShown&&!T3.resShown())return;     /* "Recursos" desligado nesta tela (js/60zf) */
   /* mapa limpo: barras e números só no token em foco (selecionado, sob o cursor ou na vez) */
   if(T3.tokFocus&&!T3.tokFocus(t,ch)&&!SEL19.set.has(t.id))return;
   const isM=isGM6(),own=ch.ownerId&&ch.ownerId===uid3(),npc=gmChar6(ch);

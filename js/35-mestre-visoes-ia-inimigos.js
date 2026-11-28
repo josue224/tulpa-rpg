@@ -37,7 +37,8 @@ const alive22=ch=>{if(!ch)return false;const st=stIds(dOf6(ch));return!st.includ
 const hostTok22=()=>(M6.state.tokens||[]).filter(t=>{const c=aiOf22(t.charId);return c&&c.st!=='surr'&&alive22(charById(t.charId))});
 /* alvos dos hostis: jogadores e também NPCs neutros/aliados do Mestre (não hostis) */
 const isFoe22=ch=>!!ch&&(!ch.ownerId||gmChar6(ch))&&!!aiOf22(ch.id);
-const isTarget22=ch=>!!ch&&inScene(ch)&&alive22(ch)&&!isFoe22(ch);
+/* NPC de interpretação (sem ficha) não é alvo da IA: ele não tem como lutar */
+const isTarget22=ch=>!!ch&&!ch.npcLite&&inScene(ch)&&alive22(ch)&&!isFoe22(ch);
 const playerTok22=()=>(M6.state.tokens||[]).filter(t=>isTarget22(charById(t.charId)));
 const cbOrder22=()=>{const cm=camp3()?.combat;return cm?.active&&cm.phase==='active'?(cm.order||[]).map(o=>o.characterId):[]};
 

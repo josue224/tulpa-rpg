@@ -212,7 +212,7 @@ body.m31-on #t3Cat,body.m31-on .t3-cat,body.m31-on #t3CatBubble{visibility:hidde
 .m31-blk li{margin:5px 0}
 .m31-added{border-left:3px solid color-mix(in srgb,var(--accent,#7ab) 55%,transparent);padding-left:10px}
 .m31-gone{opacity:.7;padding:6px 0}
-.m31-f{white-space:pre-wrap;font:600 .9rem/1.6 ui-monospace,Consolas,monospace;background:var(--bg,rgba(0,0,0,.25));border:1px solid var(--line,rgba(255,255,255,.12));border-left:4px solid var(--gold,var(--accent,#b98));border-radius:10px;padding:12px 14px;margin:8px 0 14px;overflow-x:auto}
+.m31-f{white-space:pre-wrap;font:400 .9rem/1.6 ui-monospace,Consolas,monospace;background:var(--bg,rgba(0,0,0,.25));border:1px solid var(--line,rgba(255,255,255,.12));border-left:4px solid var(--gold,var(--accent,#b98));border-radius:10px;padding:12px 14px;margin:8px 0 14px;overflow-x:auto}
 .m31-aside{border:1px solid var(--line,rgba(255,255,255,.15));background:color-mix(in srgb,var(--gold,#b98) 9%,transparent);border-radius:12px;padding:12px 14px;margin:10px 0 16px;position:relative}
 .m31-aside h5{margin:0 0 6px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold,var(--accent,#b98))}
 .m31-glitch{margin:12px 0 18px;padding:14px 16px;border-radius:10px;background:#0c0c10;color:#c9ffd9;font:600 .82rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em;text-shadow:1px 0 rgba(255,0,80,.55),-1px 0 rgba(0,220,255,.45);position:relative}

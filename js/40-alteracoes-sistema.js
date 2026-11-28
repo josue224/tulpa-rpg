@@ -519,7 +519,7 @@ function edit29(sec,key){
     f=fI29('e29n','Nome',s.name)+fT29('e29d','Regra (o que aparece na ficha)',s.text,2)+fT29('e29nr','Narração',s.narr,2)+`<div class="sys29-3">${fI29('e29dot','Dano por turno (PV)',s.dot?.fixed??0,'number','min="0" max="50"')}${fI29('e29def','Defesa (− penalidade)',s.defense??0,'number','min="-20" max="20"')}${fI29('e29ph','Dados em testes físicos',s.physDice??0,'number','min="-5" max="5"')}</div>`
      +fC29('e29mv','Não pode se mover',(s.flags||[]).includes('semMover'))+fC29('e29atk','Desvantagem em ataques',(s.disadv||[]).includes('ataque'))+fC29('e29act','Perde a próxima ação',(s.flags||[]).includes('perdeAcao'))}
   if(sec==='trauma'){const t=c||{name:'',grp:'Mente',text:''};f=fI29('e29n','Nome',t.name)+fI29('e29g','Grupo',t.grp)+fT29('e29d','Efeito',t.text)}
-  if(sec==='beast'){const b=c||cur29('beast',null);f=fI29('e29n','Nome',b.name)+fS29('e29tier','Tipo',b.tier||'Inimigo',['Capanga','Inimigo','Elite','Chefe','Entidade'])+`<div class="sys29-3">${fS29('e29bel','Elemento',b.el||'',['','Natureza','Inexistência','Ilusão','Verdade','Fé','Sol','Desrealização','Pofenia','Confabulação','Metáfora'])}${fS29('e29ai','Comportamento (IA)',b.ai||'agressivo',['agressivo','cacador','covarde','protetor','conjurador','emboscador','chefe'])}</div>`+`<div class="sys29-3">${fI29('e29vt','Vitalidade',b.vital,'number','min="1" max="999"')}${fI29('e29def','Defesa',b.def,'number','min="0" max="40"')}${fI29('e29atk','Ataque (bônus)',b.atk)}</div>`+fI29('e29dano','Dano',b.dano)+fT29('e29sk','Perícias e poderes',b.skills,2)+fT29('e29nt','Notas e comportamento',b.notes,3)}
+  if(sec==='beast'){const b=c||cur29('beast',null);f=fI29('e29n','Nome',b.name)+fS29('e29tier','Tipo',b.tier||'Inimigo',['Capanga','Inimigo','Elite','Chefe','Entidade'])+`<div class="sys29-3">${fS29('e29bel','Elemento',b.el||'',['','Natureza','Inexistência','Ilusão','Verdade','Fé','Sol','Desrealização','Pofenia','Confabulação','Metáfora'])}${fS29('e29ai','Comportamento (IA)',b.ai||'agressivo',['agressivo','cacador','covarde','protetor','conjurador','emboscador','chefe'])}</div>`+`<div class="sys29-3">${fI29('e29vt','Vitalidade',b.vital,'number','min="1" max="999"')}${fI29('e29def','Defesa',b.def,'number','min="0" max="40"')}${fI29('e29atk','Ataque (bônus)',b.atk)}</div>`+fI29('e29dano','Dano',b.dano)+fT29('e29sk','Perícias e poderes',b.skills,2)+fT29('e29nt','Notas e comportamento',b.notes,3)+(T3.bestia?T3.bestia.formHtml(b):'')}
   if(sec==='attr'){f=`<p class="sub full">Hoje: ${esc(E.attrBenefits(c.name).join(' '))}</p>`+fT29('e29d','Resumo do atributo (aparece no Manual)',c.desc,2)+group29(c.name).map(r=>numField29(r,c.num[r.id])).join('')}
   if(sec==='num'){f=(c.name==='Defesa e Coberturas'?`<p class="sub">A <b>Defesa Base é sempre ${E.DB}</b> e não é editável. Aqui ficam os bônus que entram na Defesa durante o confronto.</p>`:'')+group29(c.name).map(r=>numField29(r,c.num[r.id])).join('')}
   if(sec==='pericia'){const x=c||{name:'',desc:'',skills:[]};f=fI29('e29n','Nome da perícia',x.name)+fT29('e29d','Descrição',x.desc,3)+`<p class="sub full">Perícia(s) da ficha ligadas: <b>${esc((x.skills||[]).join(', '))}</b>.</p>`}
@@ -531,6 +531,7 @@ function edit29(sec,key){
   const kSync=()=>{const k=isNew&&sec==='item'?gv29('e29k'):c?.kind;$$('[data-k29]',m).forEach(d=>d.classList.toggle('hide',d.dataset.k29!==k))};
   if(sec==='item'){kSync();$('e29k')&&($('e29k').onchange=kSync)}
   if(sec==='vert')bindVert29(m);
+  if(sec==='beast')T3.bestia?.formBind(m,c);
   $('e29back').onclick=$('e29cancel').onclick=()=>{R29.edit=null;paint29()};
   $('e29f').onsubmit=async ev=>{ev.preventDefault();const ok=await submit29(sec,key,c);if(ok){R29.edit=null;paint29()}};
   setTimeout(()=>($('e29n')||$q('#e29f input,#e29f textarea'))?.focus(),30);
@@ -667,7 +668,9 @@ async function submit29(sec,key,c){
   if(sec==='beast'||sec==='subel'){
     const arr=R[sec];k=isNew?'gm-'+rid().slice(0,8):key;const off29=sec==='subel'&&c&&c.off;
     o=sec==='beast'?{...(c&&String(k).startsWith('bb-')?cl29(c):{}),id:k,name,tier:gv29('e29tier'),el:gv29('e29bel')||'',ai:gv29('e29ai')||'agressivo',vital:Number(gv29('e29vt'))||1,def:Number(gv29('e29def'))||0,atk:gv29('e29atk'),dano:gv29('e29dano'),skills:gv29('e29sk'),notes:gv29('e29nt')}:off29?{id:k,name:c.name,element:c.element,desc:gv29('e29d').trim()||c.desc,off:1}:{id:k,name,element:gv29('e29el'),desc:gv29('e29d')};
-    const i=arr.findIndex(x=>x.id===k);changes=diff29(c,o,sec==='beast'?[['name','Nome'],['vital','Vitalidade'],['def','Defesa'],['atk','Ataque'],['dano','Dano']]:[['name','Nome'],['element','Elemento'],['desc','Descrição']]);
+    /* tamanho e foto do token (js/60zg): a imagem vai para campaign_blobs, na regra fica só a versão */
+    let tk29=[];if(sec==='beast'&&T3.bestia){tk29=await T3.bestia.formApply(k,o,c);if(tk29===false)return false}
+    const i=arr.findIndex(x=>x.id===k);changes=diff29(c,o,sec==='beast'?[['name','Nome'],['vital','Vitalidade'],['def','Defesa'],['atk','Ataque'],['dano','Dano']]:[['name','Nome'],['element','Elemento'],['desc','Descrição']]).concat(tk29);
     if(i>=0)arr[i]=o;else arr.push(o);
   }
   if(!isNew&&!changes.length){toast('Nada mudou.');return true}
@@ -678,9 +681,10 @@ async function submit29(sec,key,c){
 async function del29(sec,key){
   const R=rules29(),row=list29(sec).find(r=>r.key===key);if(!row)return;
   if(FIXED29.includes(sec)){toast('Aqui dá para editar e voltar ao padrão, mas não excluir.');return}
-  if(sec==='beast'&&String(key).startsWith('bb-')){if(!(R.beast||[]).some(x=>x.id===key)){toast('Criatura do bestiário oficial: dá para editar, mas não excluir.');return}if(!confirm(`Voltar “${row.name}” ao bestiário oficial?`))return;R.beast=R.beast.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Criatura','editada','oficial']]});paint29();return}
+  if(sec==='beast'&&String(key).startsWith('bb-')){if(!(R.beast||[]).some(x=>x.id===key)){toast('Criatura do bestiário oficial: dá para editar, mas não excluir.');return}if(!confirm(`Voltar “${row.name}” ao bestiário oficial?`))return;T3.bestia?.drop(key);R.beast=R.beast.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Criatura','editada','oficial']]});paint29();return}
   if(sec==='subel'&&String(key).startsWith('sub-')){if(!(R.subel||[]).some(x=>x.id===key)){toast('Sub-elemento oficial: dá para editar o conceito, mas não excluir.');return}if(!confirm(`Voltar o conceito de “${row.name}” ao texto oficial?`))return;R.subel=R.subel.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Conceito','editado','oficial']]});paint29();return}
   if(!confirm(`Excluir “${row.name}” de ${KIND29[sec]}? ${isNative29(sec,key)?'É conteúdo do manual: dá para restaurar depois.':'Não dá para desfazer.'}`))return;
+  if(sec==='beast')T3.bestia?.drop(key);
   if(sec==='beast'||sec==='subel')R[sec]=R[sec].filter(x=>x.id!==key);
   else if(isNative29(sec,key))R[sec][key]={...(R[sec][key]||{}),del:1};
   else{if(R[sec][key])R[sec][key].del=1}
