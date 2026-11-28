@@ -277,7 +277,7 @@ const GUIDE11=[
    <li><b>Atacar</b>: escolha a arma e <b>clique no token</b> do alvo. Corpo a corpo só em quem está ao lado; à distância, a parede bloqueia e a quina dá <b>cobertura</b> (+4 na defesa).</li>
    <li><b>💣 Arremessar</b>: mire o explosivo no mapa. A DT do Arremesso sobe com a distância; se falhar, desvia. Todos no raio levam o dano (Resistência DT 12 reduz à metade).</li><li>Quando a Ação Padrão acaba, a vez <b>passa sozinha</b> (1,5 s, ou 6 s se ainda dá para andar). <b>Segurar a vez</b> cancela.</li><li>O <b>Acerto Violento</b> dá +1 ação só uma vez por turno, e a <b>Retaliação</b> acontece uma vez por turno (contra-ataque não gera outro).</li><li>Com o mapa em <b>⛶ tela cheia</b>, a barra de ações aparece por cima dele na sua vez, junto com as janelas de arma, defesa e rolagem.</li></ul>`},
   {t:'✋ Levantar a mão, dificuldade do Perseus e tela cheia',w:'a',b:`<ul>
-   <li><b>✋ Levantar a Mão</b> ${TP}: botão na barra da mesa, ao lado da call. O card ganha um ✋ dourado que todos veem e o Mestre ouve um aviso discreto.</li>
+   <li><b>✋ Levantar a Mão</b> ${TP}: botão na barra da mesa, ao lado da call. O card ganha um ✋ dourado que todos veem e o Mestre recebe um aviso grande, com sino.</li>
    <li><b>✓ Baixar Mão</b> ${TM}: clique no nome na barra (ou no ✋ do card) quando der a palavra. Com várias mãos, use <b>Baixar Todas as Mãos</b>. A lista segue a ordem em que levantaram.</li>
    <li><b>Dificuldade do Perseus</b> no Tulpa Volley e no Jogo da Velha: 🌱 Fácil, ⚖️ Médio, 🔥 Difícil e 💀 Pesadelo. No Pesadelo do Jogo da Velha, o melhor resultado possível é empatar.</li>
    <li><b>⛶ Tela Cheia</b> nos jogos. No celular deitado, o jogo ocupa a tela toda e os botões ficam translúcidos por cima.</li>

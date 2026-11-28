@@ -241,6 +241,7 @@ def t_abas(url):
         b.call('Page.bringToFront')
         clicar(b, '#abaAudioBtn')
         m.wait(b, A + "==='owner'&&!document.getElementById('abaAudio')", 'clique no banner assume o áudio')
+        m.wait(b, "/som agora toca nesta aba/i.test(document.getElementById('toast').textContent)", 'quem assume recebe a confirmação', 4)
         m.wait(a, A + "==='other'&&document.getElementById('abaAudio')", 'a antiga fica muda e ganha o banner')
         m.wait(b, "V8.on&&V8.stream&&!V8.joining", 'a call passa para a aba nova', 12)
         m.wait(b, "V8.muted===true", 'quem estava mudo continua mudo na transferência')
@@ -339,6 +340,71 @@ def snapshot(pg):
 
 
 D = "T3.musica.debug()"
+LIVRE = "!T3.musica.upload().busy"
+AVISO = "/%s/i.test(document.getElementById('toast').textContent)"
+SEM_GRAVAR = "window.__sp=stPut6;stPut6=(k,...r)=>k==='state'?Promise.reject(new Error('rede de teste')):__sp(k,...r);true"
+SOLTAR = """((sel)=>{const dt=new DataTransfer();dt.items.add(new File(['x'],'solto.txt'));const t=document.querySelector(sel);
+  const o=new DragEvent('dragover',{dataTransfer:dt,bubbles:true,cancelable:true});t.dispatchEvent(o);
+  const d=new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true});t.dispatchEvent(d);return [o.defaultPrevented,d.defaultPrevented]})"""
+
+
+def enviar(m, a, paths, nome):
+    arquivos(a, '#mxFile', paths)
+    m.wait(a, "document.querySelector('#modalWrap.open .mx-files input[data-i]')", nome, 10)
+    a.eval("document.getElementById('modalConfirm').click()")
+
+
+def t_musica_lacunas(m, a, p, f):
+    mesa(m, a, 'musica'); mesa(m, p, 'musica')
+    m.wait(a, LIVRE, 'livre', quiet=True)
+    # mais de 20 arquivos de uma vez: avisa quantos ficaram de fora
+    t = a.eval("T3.musica.pick(Array.from({length:22},(_,i)=>new File(['x'],'n'+i+'.txt'))).then(()=>document.getElementById('modalBody').innerText)")
+    check('2 ficaram de fora' in t and t.count('Não será enviado') == 20, 'mais de 20 arquivos: avisa o que ficou de fora', t[:300])
+    a.eval("closeModal()")
+    # soltar arquivo em qualquer ponto da aba: não navega para o arquivo
+    r = a.eval(SOLTAR + "('#mesaMusic .mx-now')")
+    m.wait(a, "document.querySelector('#modalWrap.open')&&/solto\\.txt/.test(document.getElementById('modalBody').innerText)", 'arquivo solto fora da área de envio é aceito')
+    check(r == [True, True], 'soltar fora da área não abre o arquivo no navegador', str(r))
+    a.eval("closeModal()")
+    r = p.eval(SOLTAR + "('#mesaMusic .mx-now')")
+    m.espera(.5)
+    check(r[0] and r[1] and p.eval("!document.querySelector('#modalWrap.open')"), 'jogador soltando arquivo: nada acontece', str(r))
+    # erro de envio pode ser dispensado
+    a.eval("__fake.failBlob=9")
+    enviar(m, a, [f['curta']], 'confirmar envio que vai falhar')
+    m.wait(a, "document.querySelector('#mesaMusic [data-a=dismiss]')", 'erro de envio com "Dispensar"', 25)
+    a.eval("__fake.failBlob=0;document.querySelector('[data-a=dismiss]').click()")
+    m.wait(a, "!document.querySelector('#mesaMusic .mx-upst')&&document.activeElement.dataset.a==='add'", 'dispensar limpa o erro e devolve o foco')
+    # cancelar depois de uma faixa pronta: o aviso diz o que ficou
+    n = a.eval("M6.state.playlist.length")
+    a.eval("__fake.latency=700")
+    enviar(m, a, [f['curta'], f['iv']], 'confirmar envio que será cancelado')
+    m.wait(a, "M6.state.playlist.length===%d&&document.querySelector('#mesaMusic [data-a=cancel]')" % (n + 1), 'primeira faixa pronta', 20)
+    a.eval("document.querySelector('#mesaMusic [data-a=cancel]').click()")
+    m.wait(a, LIVRE + "&&" + AVISO % 'cancelado.*já enviada continua', 'cancelar avisa que a faixa pronta continua', 15)
+    a.eval("__fake.latency=4")
+    check(a.eval("M6.state.playlist.length") == n + 1, 'a segunda não entrou', a.eval("M6.state.playlist.length"))
+    # a mesa não grava: o envio não finge que deu certo
+    a.eval(SEM_GRAVAR)
+    enviar(m, a, [f['curta']], 'confirmar envio sem gravação da mesa')
+    m.wait(a, LIVRE + "&&" + AVISO % 'não consegui confirmar', 'envio sem gravação da playlist é avisado', 20)
+    anotado = "(()=>{const f=M6.state.playlist.filter(t=>t.f).pop().f.k;return JSON.parse(localStorage.getItem('tulpa_aud_pend_camp-1')||'[]').some(x=>x.k===f)})()"
+    check(a.eval(anotado), 'o arquivo fica anotado para conferência', a.eval("localStorage.getItem('tulpa_aud_pend_camp-1')"))
+    a.eval("stPut6=__sp;T3.music.loop('one');true")
+    m.espera(1)
+    # excluir sem conseguir gravar a mesa: o arquivo não é apagado antes da hora
+    alvo = a.eval("(()=>{const t=M6.state.playlist.filter(t=>t.f).pop();return {id:t.id,k:t.f.k}})()")
+    tem = "__fake.db.campaign_blobs.some(b=>b.key.includes('%s'))" % alvo['k']
+    check(a.eval(tem), 'faixa de teste está no banco')
+    a.eval(SEM_GRAVAR)
+    a.eval("T3.musica.remove('%s')" % alvo['id'])
+    m.espera(1.5)
+    check(a.eval(tem), 'mesa não gravada: o arquivo continua no banco')
+    check(a.eval("JSON.parse(localStorage.getItem('tulpa_aud_pend_camp-1')||'[]').some(x=>x.k==='%s')" % alvo['k']), 'exclusão pendente anotada')
+    a.eval("stPut6=__sp;T3.music.play(M6.state.playlist.find(t=>t.f).id);true")
+    m.wait(a, "!" + tem, 'gravou de novo: o arquivo pendente é apagado', 12)
+    a.eval("T3.music.stop()")
+    m.wait(p, "M6.state.music===null", 'parada', quiet=True)
 
 
 def t_musica(url, f):
@@ -360,6 +426,7 @@ def t_musica(url, f):
         m.wait(a, "document.querySelector('#mesaMusic .mx-old')", 'faixas antigas aparecem separadas para o Mestre')
         d0 = a.eval("({n:M6.state.playlist.length,m:!!M6.state.music,w:wantMusic6()===null,t:document.getElementById('mesaMusic').textContent,p:!document.querySelector('#mesaMusic [data-a=play]')})")
         check(d0['n'] == 2 and d0['m'] and d0['w'] and 'Nada tocando' in d0['t'] and d0['p'], 'dados antigos preservados, sem tocar', str(d0))
+        check('Guardadas: 0 KB de' in d0['t'], 'sem arquivos: 0 KB guardados', d0['t'][:600])
         check(not p.eval("!!document.querySelector('#mesaMusic .mx-old,#mesaMusic [data-a=add],#mesaMusic #mxUrl')"), 'jogador não vê envio, link nem faixas antigas')
         a.eval("togglePause6(true)")
         m.wait(p, "M6.state.pause.on&&MU6.synth", 'Intervalo com faixa antiga cai na caixinha de música')
@@ -553,6 +620,8 @@ def t_musica(url, f):
         a.eval("document.getElementById('modalConfirm').click()")
         m.wait(a, "!T3.musica.upload().busy&&M6.state.playlist.some(t=>t.title==='gravado'&&t.f.d>1)", '.webm: duração descoberta', 15)
 
+        t_musica_lacunas(m, a, p, f)
+
         # celular
         c = abrir(m, br_p, url, 'player', 390, 844, True, limpa=False, seed=snapshot(a))
         c.call('Page.bringToFront'); mesa(m, c, 'musica')
@@ -667,6 +736,23 @@ def t_mao(url):
         check(a.eval("HAND13.beeps>=1"), 'mão nova toca')
         clicar(p, '#handBtn')
         m.wait(a, "![...document.querySelectorAll('#maoAlerta .ma-item b')].some(b=>/Helena/.test(b.textContent))", 'jogador abaixa: some do aviso')
+
+        # sem conexão: ninguém recebe aviso de sucesso falso
+        p.eval("M6.live=false")
+        clicar(p, '#handBtn')
+        m.wait(p, "/Sem conexão/.test(document.getElementById('toast').textContent)", 'jogador sem conexão é avisado de que o Mestre ainda não recebeu', 4)
+        check(p.eval("!/foi avisado/.test(document.getElementById('toast').textContent)&&M6.myHand>0"), 'a mão fica levantada para quando reconectar')
+        p.eval("M6.live=true;trackMe6();cast6({t:'hand',on:true,at:M6.myHand})")
+        m.wait(a, "[...document.querySelectorAll('#maoAlerta .ma-item b')].some(b=>/Helena/.test(b.textContent))", 'reconectou: o Mestre recebe')
+        a.eval("M6.live=false")
+        a.eval("(()=>{const i=[...document.querySelectorAll('#maoAlerta .ma-item')].find(i=>/Helena/.test(i.textContent));i.querySelector('.ma-ok').click()})()")
+        m.espera(.4)
+        check(a.eval("/Sem conexão/.test(document.getElementById('toast').textContent)&&[...document.querySelectorAll('#maoAlerta .ma-item b')].some(b=>/Helena/.test(b.textContent))") and p.eval("M6.myHand>0"),
+              'Mestre sem conexão: o aviso continua e explica o motivo', a.eval("document.getElementById('toast').textContent"))
+        a.eval("M6.live=true")
+        clicar(p, '#handBtn')
+        m.wait(a, "![...document.querySelectorAll('#maoAlerta .ma-item b')].some(b=>/Helena/.test(b.textContent))", 'baixa depois de reconectar', quiet=True)
+        check(a.eval("/aviso grande/.test(T3.ajuda.topics.mesa.h())") and p.eval("!/aviso grande/.test(T3.ajuda.topics.mesa.h())"), 'ajuda da Mesa explica o aviso só para o Mestre')
 
         # aba muda do Mestre: vê, mas não toca
         b2 = abrir(m, br_m, url, 'master', limpa=False)

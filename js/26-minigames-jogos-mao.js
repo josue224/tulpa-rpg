@@ -612,12 +612,14 @@ function handSet13(on,quiet){
   M6.myHand=at;HAND13.hands[uid3()]=at;HAND13.castAt[uid3()]=Date.now();
   try{sessionStorage.setItem(handKey13(),String(at))}catch(e){}
   trackMe6();cast6({t:'hand',on:!!on,at});
-  if(!quiet){fx5('click');toast(on?'✋ Mão levantada. O Mestre foi avisado.':'Mão abaixada.')}
+  if(!quiet){fx5('click');toast(!on?'Mão abaixada.':M6.live?'✋ Mão levantada. O Mestre foi avisado.':'✋ Mão levantada. Sem conexão agora: o Mestre recebe quando a mesa reconectar.')}
   handPaint13();
 }
 T3.handSet=handSet13;
 function handDown13(u){
   if(!isGM6())return;
+  /* sem o canal, o jogador não recebe e a mão voltaria sozinha: melhor dizer */
+  if(!M6.live){fx5('error');toast('Sem conexão com a mesa agora. Baixe a mão de novo quando reconectar.');return}
   const all=u==='*',list=all?handList13():[u];
   list.forEach(x=>{HAND13.hands[x]=0;HAND13.castAt[x]=Date.now()});
   cast6({t:'hand-down',u});fx5('confirm');handPaint13();

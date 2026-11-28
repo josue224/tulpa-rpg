@@ -52,12 +52,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112803`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112804`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112803'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112804'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -158,11 +158,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Sem YouTube e sem sites de vídeo.** Fontes: arquivo enviado pelo Mestre (`.mp3 .ogg .wav .m4a .webm`, ≤ 8 MB cada, 120 MB por campanha), link direto de arquivo de áudio (avançado), ambientes WebAudio (`js/60x`) e a caixinha de música.
 - O arquivo vai para `campaign_blobs` em pedaços (`aud:<fid>:<n>`, 768 KB, `audience` nula, só o Mestre grava). No `state` (`playlist`, `music`, `muLoop`) **só metadados e posição**; nunca binário. Sem `campaign_store` (reserva `campaign_items`) não há envio.
 - Cada aparelho guarda no IndexedDB `tulpa-audio` (memória como reserva). Só a aba dona do áudio baixa e toca. Dois tocadores com transição de 2,4 s; o aparelho do Mestre avança a lista. Só o Mestre comanda.
+- **Nunca apague pedaços de áudio só pelo estado local:** envio, exclusão e limpeza de órfãos conferem o `state` **salvo** no banco (`savedFiles`, `js/60zc`), porque `flushState6` não falha quando a gravação falha. Em dúvida, o arquivo fica anotado em `tulpa_aud_pend_*` para depois.
 - Volume: `musicVol6()` (aparelho) × `vol` da faixa (Mestre) × `MU6.duck` (jogos de ritmo: `musicDuck6`).
 - Itens antigos com `vid` (link de vídeo) são mantidos nos dados, não tocam e aparecem só para o Mestre excluir. **Nunca apague em massa.**
 
 ### Mão levantada (`js/26`, `js/60zd`)
-- O estado vem da presença e do canal da mesa (`HAND13`); com várias abas do jogador vale a mão de qualquer uma. Só o **Mestre da campanha** vê o cartão grande (`#maoAlerta`, qualquer tela, não modal); o sino toca uma vez por `uid:horário` (`localStorage tulpa_mao_ok_*`) e só na aba dona do áudio. Jogadores seguem com o ✋ discreto.
+- O estado vem da presença e do canal da mesa (`HAND13`); com várias abas do jogador vale a mão de qualquer uma. Só o **Mestre da campanha** vê o cartão grande (`#maoAlerta`, qualquer tela, não modal); o sino toca uma vez por `uid:horário` (`localStorage tulpa_mao_ok_*`) e só na aba dona do áudio. Jogadores seguem com o ✋ discreto. Sem canal ao vivo (`M6.live` falso), nada finge sucesso: o jogador é avisado de que o Mestre recebe ao reconectar, e o Mestre não consegue baixar a mão (o cartão continua).
 
 ### Modo Intervalo e música de espera (`js/20`, `js/60za`)
 - O Intervalo (`state.pause`, só o Mestre grava) trava **só a Visão de Mesa**: mapa, faixa do Mestre, combate, rolagens e cartões ficam `inert` para jogadores. Ficha, Manual, Bancada, Perseus, Arcade, chat, call e a barra da Mesa seguem livres. **Nunca volte a cobrir a página inteira.**
@@ -325,6 +326,11 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Regra para código novo:** `M6.hooks.leave` significa sair de uma mesa ligada; não conte com ele para inicializar um módulo.
   - Reproduzido antes e conferido depois no Edge headless com Supabase falso (Mestre e jogador, 1440×900 e 390×844; script `corridas.py` fora do repo). **Teste manual:** (a) logado, F5 várias vezes (também no celular em rede lenta): a lista de campanhas sempre aparece; (b) abrir a campanha e tocar no Manual na hora: ele continua aberto; (c) “← Campanhas” e sair da conta continuam fechando o Manual.
   - **Conhecido, anterior a esta correção e não alterado:** poucos segundos depois de “← Campanhas”, o `js/60l` religa a mesa da campanha deixada (visto no teste com Supabase falso).
+
+- **Novo ciclo · Onda 2 · Revisão de áudio sem retorno, música por arquivos e mão levantada (`?v=2026112804`)**: o pedido foi conferido item por item e já estava atendido pelo Bloco 1 · Onda 2; entraram só lacunas e correções:
+  - **Música (`js/60zc`), bugs:** excluir uma faixa quando a gravação da mesa falhava podia apagar do banco um arquivo que o estado salvo ainda usava (agora só apaga depois de conferir o estado salvo, e a limpeza de órfãos faz o mesmo); o envio dizia “faixa adicionada” sem a playlist salva (agora avisa); com mais de 20 arquivos o excedente sumia calado (agora diz quantos ficaram); arquivo solto na aba fora da área de envio abria no navegador e tirava o Mestre da mesa (a aba inteira aceita; para o jogador, nada acontece); “0 KB” em vez de “1 KB” sem músicas guardadas.
+  - **Textos e microinterações:** botão **Dispensar** no erro de envio; cancelar diz quantas faixas já enviadas continuam; “O som agora toca nesta aba.” ao assumir o áudio; mão sem conexão não anuncia “O Mestre foi avisado” nem some do aviso do Mestre ao atender; ajuda “?” da Mesa explica a mão levantada (texto próprio para Mestre e jogador); guia corrigido.
+  - Sem SQL. `tests/onda2.py` ganhou verificações desses casos. **Teste manual:** (a) Mestre desliga a rede, exclui uma faixa, religa: a faixa e o arquivo continuam coerentes depois do F5 (o arquivo sai do banco na próxima mudança da música depois que a mesa salvar); (b) arrastar arquivos reais para dentro e fora da área de envio na aba Música; (c) jogador em modo avião levanta a mão e religa: o aviso chega ao Mestre; (d) os itens (a) a (g) do “Bloco 1 · Onda 2”, que continuam valendo.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

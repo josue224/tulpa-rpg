@@ -36,7 +36,7 @@
   function campId(){var c=camp3();return c?c.id:''}
   function isLoop(m){return !!m&&(m.loop==='one'||m.loop===true)}
   function srcKey(m){return m?(m.f&&m.f.k?'f:'+m.f.k:'u:'+m.url):''}
-  function fmtSize(b){return b>=MB?(b/MB).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+  function fmtSize(b){return b>=MB?(b/MB).toFixed(1).replace('.',',')+' MB':b>0?Math.max(1,Math.round(b/1024))+' KB':'0 KB'}
   function fmtTime(s){s=Math.max(0,Math.floor(Number(s)||0));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')}
   function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 
@@ -403,15 +403,15 @@
   }
   function pick(files){
     if(!isGM6())return Promise.resolve();
-    var list=Array.prototype.slice.call(files||[],0,20);
+    var all=Array.prototype.slice.call(files||[]),list=all.slice(0,20),extra=all.length-list.length;
     if(!list.length)return Promise.resolve();
     if(UP.busy){toast('Espere o envio atual terminar.');return Promise.resolve()}
     return stDetect6().then(function(b){
       if(b==='items'){openModal('MÚSICA','Envio de arquivos indisponível','<p>Para guardar áudio, a campanha precisa das tabelas <b>campaign_store</b> e <b>campaign_blobs</b> (arquivo <code>supabase/migrations/tulpa-mesa.sql</code>).</p><p class="sub">Enquanto isso, use os ambientes, a caixinha de música ou um link direto de áudio.</p>','Entendi',closeModal);return}
-      return Promise.all(list.map(check)).then(function(items){confirmUp(items,b)});
+      return Promise.all(list.map(check)).then(function(items){confirmUp(items,b,extra)});
     }).catch(function(e){toast('Não consegui preparar o envio: '+(e.message||'erro')+'.')});
   }
-  function confirmUp(items,backend){
+  function confirmUp(items,backend,extra){
     var used=usedBytes(),sum=0,count=(M6.state.playlist||[]).length;
     items.forEach(function(r){
       if(r.err)return;
@@ -421,7 +421,8 @@
     });
     var ok=items.filter(function(r){return !r.err});
     var big=ok.some(function(r){return r.size>WARNF});
-    var body='<ul class="mx-files">'+items.map(function(r,i){
+    var cut=extra?'<div class="notice">Cada envio leva até 20 arquivos: '+(extra===1?'1 ficou':extra+' ficaram')+' de fora. Envie o restante depois.</div>':'';
+    var body=cut+'<ul class="mx-files">'+items.map(function(r,i){
       return r.err?'<li class="bad"><b>'+esc(r.file.name)+'</b><span>Não será enviado: '+esc(r.err)+'.</span></li>'
         :'<li><label for="mxT'+i+'">Nome da faixa</label><input id="mxT'+i+'" data-i="'+i+'" maxlength="90" value="'+esc(r.title)+'"><span>'+esc(r.file.name)+' · '+(r.dur?fmtTime(r.dur)+' · ':'')+fmtSize(r.size)+(r.size>WARNF?' · <b>arquivo grande</b>':'')+'</span></li>';
     }).join('')+'</ul>';
@@ -445,6 +446,14 @@
   function pendSave(l){try{localStorage.setItem(pendKey(),JSON.stringify(l.slice(-60)))}catch(e){}}
   function pendSet(k,n,at){var l=pendList().filter(function(x){return x.k!==k});l.push({k:k,n:n,at:at});pendSave(l)}
   function pendDrop(k){pendSave(pendList().filter(function(x){return x.k!==k}))}
+  /* arquivos que a mesa SALVA no banco usa (o estado deste aparelho pode estar à frente de uma gravação que falhou) */
+  function savedFiles(){
+    return stGet6('state').then(function(s){
+      var k={};((s&&s.playlist)||[]).forEach(function(t){if(t.f)k[t.f.k]=1});
+      if(s&&s.music&&s.music.f)k[s.music.f.k]=1;
+      return k;
+    });
+  }
   function delParts(k,n){
     if(M6.backend!=='store')return Promise.resolve();
     var keys=[];for(var i=0;i<n;i++)keys.push('aud:'+k+':'+i);
@@ -457,10 +466,16 @@
     var old=pendList().filter(function(x){return Date.now()-x.at>30*60000});
     if(!old.length)return;
     cleaning=true;
-    old.reduce(function(p,x){return p.then(function(){
-      if(used[x.k]){pendDrop(x.k);return}
-      return delParts(x.k,x.n).then(function(){pendDrop(x.k)}).catch(function(){});
-    })},Promise.resolve()).then(function(){cleaning=false},function(){cleaning=false});
+    var cid=campId();
+    savedFiles().then(function(saved){
+      return old.reduce(function(p,x){return p.then(function(){
+        if(campId()!==cid)return;
+        /* enquanto o banco e este aparelho discordarem, nada é apagado nem esquecido */
+        if(used[x.k]){if(saved[x.k])pendDrop(x.k);return}
+        if(saved[x.k])return;
+        return delParts(x.k,x.n).then(function(){pendDrop(x.k)}).catch(function(){});
+      })},Promise.resolve());
+    }).then(function(){cleaning=false},function(){cleaning=false});
   }
   function readB64(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result);ok(s.slice(s.indexOf(',')+1))};r.onerror=function(){no(new Error('não consegui ler o arquivo'))};r.readAsDataURL(blob)})}
   function upError(e){
@@ -474,7 +489,7 @@
   function upload(items,moment){
     var cid=campId();
     UP.busy=true;UP.cancel=false;UP.err='';UP.retry=null;UP.n=items.length;UP.i=0;
-    var queue=items.slice(),sent=0;
+    var queue=items.slice(),sent=0,unsaved=0;
     function stop(){if(UP.cancel)throw new Error('cancelado');if(campId()!==cid)throw new Error('a campanha foi trocada')}
     function one(r){
       var fid='a'+rid()+Math.random().toString(36).slice(2,6),n=Math.ceil(r.size/PART),mime=MIME[r.ext],cloud=M6.backend==='store';
@@ -499,8 +514,8 @@
         var t={id:'t'+rid(),title:r.title,moment:moment,vol:100,f:{k:fid,n:cloud?n:0,s:r.size,m:mime,d:r.dur||0}};
         setState6({playlist:(M6.state.playlist||[]).concat(t)});
         /* a partir daqui a faixa já está na playlist: uma falha na conferência não pode apagar o arquivo */
-        return flushState6().then(function(){return cloud?stGet6('state').catch(function(){return null}):null}).then(function(saved){
-          if(!cloud||(saved&&(saved.playlist||[]).some(function(x){return x.id===t.id})))pendDrop(fid);
+        return flushState6().then(function(){return cloud&&campId()===cid?savedFiles().catch(function(){return null}):null}).then(function(saved){
+          if(!cloud||(saved&&saved[fid]))pendDrop(fid);else unsaved++;
           sent++;
         });
       }).catch(function(e){
@@ -514,10 +529,12 @@
     }
     paintUp(true);
     return next().then(function(){
-      UP.busy=false;fx5('confirm');toast(sent===1?'🎵 Faixa adicionada à playlist.':'🎵 '+sent+' faixas adicionadas à playlist.');paintUp(true);
+      UP.busy=false;fx5(unsaved?'error':'confirm');
+      toast(unsaved?'🎵 Envio feito, mas não consegui confirmar que a playlist foi salva. Confira a conexão: a próxima mudança na música grava de novo.'
+        :sent===1?'🎵 Faixa adicionada à playlist.':'🎵 '+sent+' faixas adicionadas à playlist.');paintUp(true);
     }).catch(function(e){
       UP.busy=false;
-      if(e&&e.message==='cancelado'){UP.err='';toast('Envio cancelado.')}
+      if(e&&e.message==='cancelado'){UP.err='';toast(!sent?'Envio cancelado.':'Envio cancelado. '+(sent===1?'A faixa já enviada continua':'As '+sent+' faixas já enviadas continuam')+' na playlist.')}
       else{
         UP.err='Falha ao enviar "'+UP.name+'": '+upError(e)+'. Nada ficou pela metade.';
         var rest=queue.slice();UP.retry=function(){UP.err='';upload(rest,moment)};
@@ -535,12 +552,19 @@
     var orphan=t.f&&!rest.some(function(x){return x.f&&x.f.k===t.f.k});
     var patch={playlist:rest};if(m&&m.tid===id)patch.music=null;
     setState6(patch);
-    var cid=campId();
+    if(!orphan)return flushState6();
+    var cid=campId(),fid=t.f.k,n=t.f.n||0,cloud=M6.backend==='store';
+    /* anotado antes: se algo falhar no meio (rede, aba fechada), o arquivo é apagado depois */
+    if(cloud)pendSet(fid,n,0);
     return flushState6().then(function(){
-      if(!orphan)return;
-      cacheDel(ck(t.f.k,cid));
-      return delParts(t.f.k,t.f.n||0).catch(function(e){
-        pendSet(t.f.k,t.f.n||0,0);console.warn('[música] excluir',e);toast('Tirei a faixa da playlist, mas o arquivo ainda não saiu do banco. Tento de novo depois.');
+      if(campId()!==cid)return;
+      if(!cloud){cacheDel(ck(fid,cid));return}
+      return savedFiles().then(function(saved){
+        if(saved[fid])throw new Error('a mesa ainda não foi salva sem a faixa');
+        cacheDel(ck(fid,cid));
+        return delParts(fid,n).then(function(){pendDrop(fid)});
+      }).catch(function(e){
+        console.warn('[música] excluir',e);toast('Tirei a faixa da playlist, mas o arquivo ainda não saiu do banco. Tento de novo depois.');
       });
     });
   }
@@ -641,7 +665,7 @@
       h+='<section class="mx-sec mx-up" data-drop><h4>Músicas do seu computador</h4><div class="inline"><button type="button" class="btn primary" data-a="add" data-k="add"'+(UP.busy?' disabled':'')+'>'+ico('up')+' Adicionar arquivos de áudio</button><input type="file" id="mxFile" accept=".mp3,.ogg,.wav,.m4a,.webm,audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/webm" multiple hidden></div>';
       h+='<p class="sub">MP3, OGG, WAV, M4A ou WEBM, até '+fmtSize(MAXF)+' cada. Guardadas: '+fmtSize(usedBytes())+' de '+fmtSize(MAXT)+'. Também dá para arrastar os arquivos para cá.</p>';
       if(UP.busy)h+='<div class="mx-upst" role="status"><span data-mx="up">'+esc(upText())+'</span><progress max="100" value="'+UP.pct+'" aria-label="Andamento do envio"></progress><button type="button" class="btn small" data-a="cancel" data-k="cancel">Cancelar envio</button></div>';
-      else if(UP.err)h+='<div class="mx-upst err" role="alert"><span>'+esc(UP.err)+'</span><button type="button" class="btn small primary" data-a="again" data-k="again">Tentar enviar de novo</button></div>';
+      else if(UP.err)h+='<div class="mx-upst err" role="alert"><span>'+esc(UP.err)+'</span><div class="inline"><button type="button" class="btn small primary" data-a="again" data-k="again">Tentar enviar de novo</button><button type="button" class="btn small" data-a="dismiss" data-k="dismiss">Dispensar</button></div></div>';
       h+='</section>';
     }
     /* playlist */
@@ -683,6 +707,13 @@
     ['dragleave','drop'].forEach(function(ev){z.addEventListener(ev,function(e){e.preventDefault();if(ev==='drop'||!z.contains(e.relatedTarget))z.classList.remove('over')})});
     z.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)pick(e.dataTransfer.files)});
   }
+  /* arquivo solto fora da área de envio, mas dentro da aba: o navegador abriria o áudio e sairia da mesa */
+  ['dragover','drop'].forEach(function(ev){document.addEventListener(ev,function(e){
+    var types=e.dataTransfer&&e.dataTransfer.types;
+    if(!types||Array.prototype.indexOf.call(types,'Files')<0||!(e.target.closest&&e.target.closest('#mesaMusic'))||e.target.closest('[data-drop]'))return;
+    e.preventDefault();
+    if(ev==='drop')pick(e.dataTransfer.files);
+  })});
   /* um só ouvinte por tipo de evento (a aba é redesenhada, os ouvintes não) */
   function target(e){var t=e.target.closest&&e.target.closest('#mesaMusic [data-a]');return t||null}
   document.addEventListener('click',function(e){
@@ -698,6 +729,7 @@
     else if(a==='add')document.getElementById('mxFile').click();
     else if(a==='cancel'){UP.cancel=true;b.disabled=true}
     else if(a==='again'){if(UP.retry)UP.retry()}
+    else if(a==='dismiss'){UP.err='';UP.retry=null;viewSig='';renderMusic6();var ad=document.querySelector('#mesaMusic [data-a="add"]');if(ad)ad.focus({preventScroll:true})}
     else if(a==='edit')askEdit(id);else if(a==='del')askRemove(id);
     else if(a==='amb'){var cm=M6.state.music;if(cm&&cm.amb===id&&cm.playing)stopMusic6();else playAmbient6(id)}
     else if(a==='box'){var bm=M6.state.music;if(bm&&bm.synth&&bm.playing)stopMusic6();else playBox6()}

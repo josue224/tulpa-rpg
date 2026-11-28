@@ -374,7 +374,9 @@ Entrada: `{id,line,st:'floor'|'taken',map,x,y,from,by?,as?,item,...}`. `line` li
 | Comandos (Mestre, `js/20`) | `T3.music.{play,pause,resume,seek,step,loop,stop,ambient,box,add,find,vol}` · `wantMusic6()` · `syncMusic6()` · `curPos6()` · `trackSrc6(t)` |
 | Motor (`js/60zc`) | `MU6.eng={sync,vol,unlock,state,pos,stop}` · `T3.musica.{refresh,pick,remove,patch,upload,limits,cache,debug}` |
 | Cache | IndexedDB `tulpa-audio`, loja `f`, chave `<campanha>/<fid>`; teto de 250 MB; faixas excluídas saem sozinhas. Teste: `window.__semIDB` |
-| Envio interrompido | `localStorage tulpa_aud_pend_<campanha>`: pedaços sem faixa na playlist há mais de 30 min são apagados pelo Mestre |
+| Envio interrompido | `localStorage tulpa_aud_pend_<campanha>`: pedaços sem faixa na playlist há mais de 30 min são apagados pelo Mestre. A exclusão anota a pendência com `at:0` (elegível na hora) antes de gravar a mesa |
+| Segurança de apagar | `savedFiles()` lê o `state` **salvo**; `removeTrack` e `cleanPending` só apagam pedaços que ele não usa (e `cleanPending` só esquece a pendência de um arquivo em uso quando o salvo confirma). `flushState6` resolve mesmo quando a gravação falha |
+| Soltar arquivos | ouvintes de `dragover`/`drop` no `document` cobrem a aba `#mesaMusic` fora de `[data-drop]`; `pick()` aceita só para o Mestre |
 
 ## Motor gráfico do Arcade (GFX60)
 

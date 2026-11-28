@@ -226,7 +226,7 @@
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/></svg><span>Áudio ativo em outra aba — <b>clique para assumir aqui</b></span>';
       b.onclick=function(){
         if(banner.classList.contains('mini')){fold(false);return}   /* recolhido: o primeiro toque só mostra o texto */
-        takeover();
+        A.asked=1;takeover();
         /* o clique também libera o som que o navegador exige tocar depois de um gesto */
         try{actx()}catch(e){}
         setTimeout(function(){try{if(!isMuted())unlockAudio8()}catch(e){}},60);
@@ -286,7 +286,7 @@
     var gm=isGM6(),sig='aba|'+gm;
     if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML='<span class="sub vc-off">📞 A call está na outra aba</span><button type="button" class="btn small" id="vcHere">Trazer para cá</button>'+(gm?'<button type="button" class="btn small danger" id="vcEnd">Encerrar call</button>':'');
-    document.getElementById('vcHere').onclick=function(){keep({left:false});V8.leftId='';takeover()};
+    document.getElementById('vcHere').onclick=function(){keep({left:false});V8.leftId='';A.asked=1;takeover()};
     var end=document.getElementById('vcEnd');if(end)end.onclick=function(){if(confirm('Encerrar a call para todos?'))voiceEnd8()};
   };
   T3.voiceJoin=voiceJoin8;T3.voiceMute=voiceMute8;T3.voiceQuit=voiceQuit8;T3.voiceReenter=voiceReenter8;T3.voiceStart=voiceStart8;T3.voiceBar=voiceBar8;
@@ -308,6 +308,8 @@
       }
       voiceBar8();voicePaint8();renderVol6();audioGateTick8();
       try{T3.musica&&T3.musica.refresh()}catch(e){console.warn('[áudio] música',e)}
+      /* confirma só quando a pessoa pediu (quando a aba herda a vez sozinha, o aviso apenas some) */
+      if(!isMuted()&&A.asked){A.asked=0;toast('O som agora toca nesta aba.')}
     }catch(e){console.warn('[áudio] troca de aba',e)}
   });
 
