@@ -278,7 +278,7 @@ function mgLobby(){
    <ul class="mg-players">${r.players.map(p=>`<li><span class="mg-dot" style="background:${mgCol(p.c)}"></span><b>${esc(p.n)}</b><span class="sub">${mgColName(p.c)}${p.u===r.host?' · anfitrião':''}${p.u===uid3()?' · você':''}</span></li>`).join('')}${Array.from({length:Math.max(0,(r.max||MG_MAX)-r.players.length)},()=>'<li class="empty">vaga livre</li>').join('')}</ul>
    <p class="sub mg-rule">${g.rule||''}</p>
    ${host?`<p class="mgb-h">Dificuldade do jogo</p>${gdChips(r.gd||'medio','data-lgd')}`:`<p class="sub">Dificuldade do jogo: ${DIFF12[r.gd||'medio'].ico} ${DIFF12[r.gd||'medio'].n}</p>`}
-   ${r.g==='volley'?(host?`<p class="mgb-h">Dificuldade do Perseus quando ele completar um time</p>${diffChips(r.diff||'medio','data-ldiff').replace('mg-diff','mg-diff mini')}`:`<p class="sub">Perseus, se entrar: ${DIFF12[r.diff||'medio'].ico} ${DIFF12[r.diff||'medio'].n}</p>`):''}
+   ${r.g==='volley'&&r.bots!==false?(host?`<p class="mgb-h">Dificuldade do Perseus quando ele completar um time</p>${diffChips(r.diff||'medio','data-ldiff').replace('mg-diff','mg-diff mini')}`:`<p class="sub">Perseus, se entrar: ${DIFF12[r.diff||'medio'].ico} ${DIFF12[r.diff||'medio'].n}</p>`):''}
    <div class="mg-lbtn">${host?`<button type="button" class="btn" id="mgInvite">✉ Convidar Jogadores</button><button type="button" class="btn primary" id="mgStart" ${r.players.length<2?'disabled':''}>▶ Começar</button>`:''}<button type="button" class="btn small" id="mgLeave">Sair da sala</button></div>
    ${host&&r.players.length<2?'<p class="sub">Precisa de pelo menos 2 jogadores na sala. Sozinho, use o modo solo ou contra o Perseus.</p>':''}<div id="mgInvBox"></div></div>`;
   $$('[data-lgd]',m).forEach(b=>b.onclick=()=>{gdSet(b.dataset.lgd);MG.room.gd=b.dataset.lgd;mgPublish();mgLobby()});
@@ -436,11 +436,13 @@ const MG_BLOCK=['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
 window.addEventListener('keydown',e=>{
   if(!MG.open)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
   if(e.code==='Escape'){e.preventDefault();e.stopPropagation();mgBack();return}
+  /* painel de som, barra de inclinação e barra de quem assiste: Espaço e Enter acionam o botão em foco */
+  if(tg?.closest?.('#ostPop,#giro60,#spec60')&&(e.code==='Space'||e.code==='Enter'))return;
   if(MG.view!=='game')return;
   if(MG_BLOCK.includes(e.code)||/^Key[WASD]$/.test(e.code)){e.preventDefault()}
   e.stopPropagation();if(!e.repeat)MG.g?.key?.(e.code,true);
 },true);
-window.addEventListener('keyup',e=>{if(!MG.open||MG.view!=='game')return;e.stopPropagation();MG.g?.key?.(e.code,false)},true);
+window.addEventListener('keyup',e=>{if(!MG.open||MG.view!=='game')return;if(e.code==='Space'&&e.target?.closest?.('#ostPop,#giro60,#spec60'))return;e.stopPropagation();MG.g?.key?.(e.code,false)},true);
 window.addEventListener('blur',()=>{if(MG.g)['KeyA','KeyD','Space','ArrowLeft','ArrowRight','ArrowUp','KeyW'].forEach(k=>MG.g.key?.(k,false))});
 
 /* ---------- ligação com o intervalo ---------- */

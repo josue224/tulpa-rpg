@@ -19,7 +19,13 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🎭 Mapa limpo, retrato de quem fala, NPC rápido e criaturas no mapa',w:'a',open:1,b:`<ul>
+  {t:'🕹 Arcade: trilha em todos os jogos, salas sem bots, Modo Espectador e inclinação',w:'a',open:1,b:`<ul>
+<li><b>🎼 Trilha própria.</b> Cada um dos 22 jogos tem um tema, e o Ritual Rhythm e a Fuga ganharam banda completa no tempo das notas. O botão <b>♪</b> no topo liga, desliga e ajusta o volume. Enquanto o Arcade está aberto, a música da mesa fica em silêncio só no seu aparelho; a call continua.</li>
+<li><b>👥 Sem bots, se quiser.</b> Nas salas de UNO e Volley o anfitrião escolhe em <b>Preencher vagas com Bots</b>. Desligado, só jogam pessoas. Os outros jogos nunca usam bots nas salas.</li>
+<li><b>👁 Modo Espectador.</b> Caiu ou terminou antes? Você passa a assistir quem ainda joga e troca de jogador pelos nomes ou pelas setas (Voo, Salto, Corredor, Fuga, Salto Vazio, Corrida, Coleta, Eco e Abismo).</li>
+<li><b>📱 Controles de portátil.</b> Um grupo de botões para cada polegar, em pé ou deitado, sem cobrir o jogo.</li>
+<li><b>Inclinar para jogar.</b> No Salto Astral, na Corrida e na Coleta, toque em <b>Jogar inclinando</b>. Dá para centralizar e ajustar a sensibilidade; o toque continua valendo.</li></ul>`},
+  {t:'🎭 Mapa limpo, retrato de quem fala, NPC rápido e criaturas no mapa',w:'a',b:`<ul>
 <li><b>Mapa em destaque.</b> A faixa de personagens do topo saiu. Quem está falando aparece num <b>retrato grande</b> sobre o mapa. 👑 O Mestre troca em <b>Quem fala</b> (personagens, NPCs, criaturas, Narrador ou Ninguém).</li>
 <li><b>Rolagens e Recursos no mapa.</b> Role sem sair da Mesa e mostre ou esconda Vital, Essência e Lucidez na sua tela. Em combate eles aparecem para todos.</li>
 <li><b>NPC rápido é só interpretação.</b> 👑 Sem Vital, Defesa nem iniciativa. O que já estava salvo continua guardado.</li>

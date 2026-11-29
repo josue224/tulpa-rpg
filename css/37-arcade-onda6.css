@@ -1,0 +1,103 @@
+/* ===================================================================
+   Onda 6 · Arcade: som, bots, Modo Espectador e inclinação
+   (os botões de toque ficam no css/13)
+   =================================================================== */
+
+/* ---------- botão e painel de som ---------- */
+#mgRoot #mgOst{display:inline-grid;place-items:center;flex:none}
+#mgRoot #mgOst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mgRoot .ost60{
+  position:absolute;z-index:8;right:var(--sp-2,8px);top:calc(env(safe-area-inset-top,0px) + 60px);
+  width:min(320px,calc(100% - var(--sp-4,16px)));max-height:calc(100% - 76px);overflow:auto;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:var(--sp-2,8px);padding:var(--sp-3,12px);
+  background:#1b1424;color:#f4ead6;border:1px solid #9b5cff;border-radius:14px;box-shadow:0 18px 40px -14px #000;text-align:left;
+}
+#mgRoot .ost60 :is(span,p,label){color:#f4ead6}
+#mgRoot .ost60 .ost-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3,12px);min-height:var(--touch,44px);margin:0}
+#mgRoot .ost60 .ost-col{flex-direction:column;align-items:stretch;gap:var(--sp-1,4px)}
+#mgRoot .ost60 input[type="range"]{width:100%;min-height:var(--touch,44px);margin:0;accent-color:#ffd36b}
+#mgRoot .ost60 .ost-note{margin:0;font-size:var(--fs-sm,13px);font-weight:700}
+#mgRoot .ost60 .ost-sub{margin:0;font-size:var(--fs-xs,12px);line-height:1.4;color:#d3c8b6}
+#mgRoot .ost60 .btn{min-height:var(--touch,44px)}
+#mgRoot .ost60 .btn[hidden]{display:none}
+#mgRoot .ost-sw{
+  flex:none;min-width:96px;min-height:var(--touch,44px);padding:0 var(--sp-3,12px);border-radius:999px;cursor:pointer;
+  font:inherit;font-size:var(--fs-sm,13px);font-weight:800;background:#2a2036;color:#f4ead6;border:2px solid #b9a6d6;
+}
+#mgRoot .ost-sw[aria-checked="true"]{background:#ffd36b;color:#1b1000;border-color:#ffd36b}
+#mgRoot :is(.ost-sw,.spec-nav,.spec-chip,.giro-b):focus-visible,#mgRoot :is(.ost60,.giro60) input:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+
+/* ---------- bots na sala (segue a estética, como o resto da sala) ---------- */
+#mgRoot .bots60{
+  display:flex;flex-direction:column;gap:var(--sp-1,4px);margin:var(--sp-2,8px) 0;padding:var(--sp-2,8px) var(--sp-3,12px);
+  border:1px solid #ffffff33;border-radius:12px;background:#ffffff0d;text-align:left;
+}
+#mgRoot .bots60.sem{border-style:dashed}
+#mgRoot .bots60 p{margin:0}
+#mgRoot .bots60-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2,8px) var(--sp-3,12px);min-height:var(--touch,44px);font-weight:700}
+
+/* a sala é sempre escura: o texto de apoio não segue o tom do tema (ficava ilegível nos temas claros) */
+html body[class] #mgRoot .mg-lobby :is(.sub,.mg-players li.empty){color:#d3c8b6!important;opacity:1}
+
+/* ---------- Modo Espectador ---------- */
+#mgRoot .spec60{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1,4px) var(--sp-2,8px);flex:none;min-width:0;
+  padding:var(--sp-1,4px) var(--sp-2,8px);border:1px solid #ffd36b8c;border-radius:14px;background:#1b1424f0;color:#f4ead6;
+}
+#mgRoot .spec60 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#mgRoot .spec-tag{display:inline-flex;align-items:center;gap:var(--sp-1,4px);font-size:var(--fs-xs,12px);font-weight:800;color:#ffd36b;white-space:nowrap}
+#mgRoot .spec-nav{
+  display:grid;place-items:center;flex:none;width:var(--touch,44px);height:var(--touch,44px);padding:0;border-radius:50%;
+  background:#2a2036;color:#f4ead6;border:1px solid #ffffff59;cursor:pointer;
+}
+#mgRoot .spec-nav:disabled{opacity:.45;cursor:default}
+#mgRoot .spec-chips{display:flex;gap:var(--sp-1,4px);flex:1 1 120px;min-width:0;overflow-x:auto;scrollbar-width:thin}
+#mgRoot .spec-chip{
+  display:inline-flex;align-items:center;gap:6px;flex:none;max-width:180px;min-height:var(--touch,44px);padding:0 var(--sp-3,12px);
+  border-radius:999px;cursor:pointer;font:inherit;font-size:var(--fs-sm,13px);font-weight:700;
+  background:#2a2036;color:#f4ead6;border:2px solid #ffffff3d;
+}
+#mgRoot .spec-chip i{width:10px;height:10px;flex:none;border-radius:50%}
+#mgRoot .spec-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mgRoot .spec-chip[aria-pressed="true"]{background:#ffd36b;color:#1b1000;border-color:#ffd36b}
+#mgRoot .spec-now{flex:1 0 100%;margin:0;text-align:center;font-size:var(--fs-xs,12px);color:#f4ead6;overflow-wrap:anywhere}
+
+/* ---------- inclinação ---------- */
+#mgRoot .mg-game.spec-on .giro60{display:none}
+#mgRoot .giro60{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-1,4px) var(--sp-2,8px);flex:none;min-width:0;color:#f4ead6}
+#mgRoot .giro-b{
+  display:inline-flex;align-items:center;gap:6px;min-height:var(--touch,44px);padding:0 var(--sp-3,12px);border-radius:999px;cursor:pointer;
+  font:inherit;font-size:var(--fs-sm,13px);font-weight:700;background:#2a2036;color:#f4ead6;border:1px solid #ffffff66;
+}
+#mgRoot .giro-b[hidden],#mgRoot .giro-s[hidden]{display:none}
+#mgRoot .giro-b svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#mgRoot .giro-b[aria-pressed="true"]{background:#ffd36b;color:#1b1000;border-color:#ffd36b}
+#mgRoot .giro-s{display:inline-flex;align-items:center;gap:var(--sp-2,8px);margin:0;font-size:var(--fs-xs,12px);font-weight:700}
+#mgRoot .giro-s span{color:#f4ead6}
+#mgRoot .giro-s input{width:110px;min-height:var(--touch,44px);margin:0;accent-color:#ffd36b}
+#mgRoot .giro-n{flex:1 0 100%;margin:0;text-align:center;font-size:var(--fs-xs,12px);color:#ffe3a3}
+#mgRoot .giro-n:empty{display:none}
+
+/* tela cheia e deitado sem botões de toque: a barra desce para não ficar sob os botões do topo */
+body.mg-ov #mgRoot .mg-game.spec-on:not(.hand60){padding-top:52px;box-sizing:border-box;gap:var(--sp-1,4px)}
+
+@media (max-width:860px){
+  #mgRoot .spec-tag span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #mgRoot .giro-s span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:420px){
+  #mgRoot .mg-top{gap:var(--sp-1,4px)}
+  #mgRoot .giro-s input{width:84px}
+}
+/* deitado, a inclinação fica no alto da coluna direita: o jogo não perde altura */
+@media (orientation:landscape){
+  body.mg-ov #mgRoot .mg-game.hand60>.giro60{grid-area:pr;align-self:start;justify-self:end;flex-direction:column;align-items:flex-end;gap:var(--sp-1,4px);max-width:132px}
+  body.mg-ov #mgRoot .mg-game.hand60>.giro60 #giroOn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  body.mg-ov #mgRoot .mg-game.hand60>.giro60 #giroOn{width:48px;height:48px;justify-content:center;padding:0}
+  body.mg-ov #mgRoot .mg-game.hand60>.giro60 .giro-s input{width:112px}
+  body.mg-ov #mgRoot .mg-game.hand60>.giro60 .giro-n{flex:none;text-align:right;font-size:var(--fs-2xs,11px);max-height:48px;overflow:auto}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #mgRoot .spec-now{flex:1 0 100%;font-size:var(--fs-2xs,11px)}
+  #mgRoot .spec60{padding:2px var(--sp-2,8px);gap:2px var(--sp-1,4px)}
+}

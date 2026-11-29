@@ -199,6 +199,8 @@ function salto56(C){
       S.mg=Math.max(0,S.mg-dt);S.wing=Math.max(0,S.wing-dt);if(S.jt>0){S.jt=Math.max(0,S.jt-dt);S.vy=Math.max(S.vy,1100);if(Math.random()<.6)C.fx?.burst(S.x,sy0(S.y)+20,{n:2,col:['#ffd36b','#ff7a3a'],sp:120,life:.4,size:3,grav:300,ang:Math.PI/2,spread:.7})}
       if(WIND){S.windT-=dt;if(S.windT<=0){S.windT=3+Math.random()*3;S.windTo=(Math.random()-.5)*(esc?180:Math.min(180,S.maxY/40))}S.wind+=((S.windTo||0)-S.wind)*dt}
       let want=(S.inr-S.inl)*HS;if(S.tx!=null){const d=S.tx-S.x;want=Math.abs(d)<8?0:Math.sign(d)*HS}
+      /* inclinação do celular: só vale sem botão apertado e sem dedo na tela (o toque sempre ganha) */
+      else if(!S.inl&&!S.inr){const gy=T3.giro?.value();if(gy!=null)want=gy*HS}
       if(ICE)S.vx+=(want-S.vx)*Math.min(1,dt*2.2);else S.vx=want;
       S.x+=(S.vx+S.wind)*dt;if(S.x<-R)S.x=W+R;if(S.x>W+R)S.x=-R;S.f=S.vx?Math.sign(S.vx):S.f||1;
       const prevY=S.y;S.vy-=G*(S.wing>0&&S.vy<0?.25:1)*dt;if(S.wing>0&&S.vy<-160)S.vy=-160;S.y+=S.vy*dt;
@@ -281,7 +283,7 @@ function salto56(C){
         if(VOID&&S.voidY>0){const vy=at(S.voidY/10);x.fillStyle='#b14bff';rr21(x,X-3,vy,6,Math.max(2,Y1-vy),3);x.fill();x.fillRect(X-9,vy-1,18,2)}
         GX.icon(x,'bandeira',X,Y0-18,17,'#ffd36b');GX.glow(x,X,py,13,acc,.8);GX.draw(x,art.orb(),X-1,py,{w:15})}
       GX.hud.frame(x,W,H,{acc,a:.55});
-      if(S.dead&&!MG.over)GX.hud.banner(x,W,H,`Você caiu com ${S.score} pontos`,{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.46})}
+      if(S.dead&&!MG.over&&!MG.spec)GX.hud.banner(x,W,H,`Você caiu com ${S.score} pontos`,{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.46})}
   };
 }
 Object.assign(ACH,{
@@ -534,7 +536,9 @@ function coleta57(C){
     step(dt){
       const now=Date.now();if(now<C.t0)return;
       S.dashCd=Math.max(0,S.dashCd-dt);
-      if(me&&!me.out&&!(C.host?me.frz>S.t:me.frzOn)){let v=(S.kr-S.kl)*440;if(S.dash>0){S.dash-=dt;v=S.dir*1100}me.x=clamp12(me.x+v*dt,20,W-20);me.dx=me.x}
+      if(me&&!me.out&&!(C.host?me.frz>S.t:me.frzOn)){let v=(S.kr-S.kl)*440;
+        if(!S.kl&&!S.kr&&!S.drag){const gy=T3.giro?.value();if(gy!=null){v=gy*440;if(Math.abs(gy)>.08)S.dir=Math.sign(gy)}}
+        if(S.dash>0){S.dash-=dt;v=S.dir*1100}me.x=clamp12(me.x+v*dt,20,W-20);me.dx=me.x}
       if(C.host){if(!S.end){hostStep(dt);const ev=S.ev.splice(0);feel(ev);if(C.net){S.evq=(S.evq||[]).concat(ev);/* eventos saem junto, mas no máximo ~30 snapshots/s (antes era um por quadro) */if(now-S.snapAt>66||(S.evq.length&&now-S.snapAt>33)){S.snapAt=now;C.send('snap',{...pack(),ev:S.evq});S.evq=[]}}}}
       else{S.items.forEach(i=>{i.y+=i.v*(S.sl?.5:1)*dt});const k=Math.min(1,dt*12);ps.forEach(p=>{if(p!==me)p.dx+=(p.x-p.dx)*k});
         if(me&&Math.abs(me.x-S.lastX)>1&&now-S.inAt>50){S.inAt=now;S.lastX=me.x;C.send('in',{x:Math.round(me.x)})}}
@@ -612,7 +616,7 @@ function coleta57(C){
         GX.icon(x,'raio',24,H-14.5,17,ready?'#ffd36b':'#8a7a66');if(ready)GX.glow(x,24,H-14.5,15,'#ffd36b',.45);
         GX.hud.bar(x,38,H-18,74,7,1-S.dashCd/1.1,{col:ready?'#ffd36b':'#b89a60'})}
       GX.hud.frame(x,W,H,{acc:'#9affc0',a:.5});
-      if(C.net&&me&&me.out&&!MG.over&&Date.now()>=C.t0)GX.hud.banner(x,W,H,'Você caiu',{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.46})
+      if(C.net&&me&&me.out&&!MG.over&&!MG.spec&&Date.now()>=C.t0)GX.hud.banner(x,W,H,'Você caiu',{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.46})
     }
   };
 }

@@ -289,6 +289,8 @@ function corrida42(C){
       S.t+=dt;const k=S.keys,has=a=>a.some(c=>k[c]),me=S.me;
       const opt={t:S.t,final:S.final,laps:LAPS,bot:BOT};
       const inp=window.__ktAuto?ktBot42(S.K,me,{drift:true,cuts:true,cutP:1}):{up:has(K_UP),dn:has(K_DN),l:has(K_L),r:has(K_R),drift:has(K_DR)};
+      /* inclinação do celular vira o volante quando nenhum botão de direção está apertado */
+      if(!inp.l&&!inp.r){const gy=T3.giro?.value();if(gy!=null){inp.l=gy<-.28;inp.r=gy>.28}}
       if(window.__ktAuto&&me.item&&Math.random()<.02)S.itemQ=true;
       if(S.itemQ){S.itemQ=false;useItem(me)}
       ktDrive42(S.K,me,inp,dt,opt);
@@ -535,7 +537,19 @@ function uno43(C){
     let t;do{t=S.deck.pop();if(t.e<0||isNaN(+t.v))S.deck.unshift(t)}while(t.e<0||isNaN(+t.v));
     S.top=t;S.col=t.e;S.stack=null;S.reveal=null;S.rover=false;S.dir=1;say(`Rodada ${S.round} · primeira carta: ${UNO_EL[t.e].n} ${t.v}`);setTurn(Math.floor(rnd()*S.seats.length));
   }
-  function hostInit(){S.seats=bots17(C,Math.max(4,Math.min(6,C.players.length))).map(p=>({...p,hand:[],luc:10,wins:0,score:0}));deal()}
+  /* sala sem bots: só as pessoas sentam à mesa */
+  const noBots=()=>!!C.net&&C.room.bots===false;
+  function hostInit(){S.seats=bots17(C,noBots()?C.players.length:Math.max(4,Math.min(6,C.players.length))).map(p=>({...p,hand:[],luc:10,wins:0,score:0}));deal()}
+  /* sem bots, quem sai leva a cadeira embora: as cartas voltam ao fundo do monte e os índices se ajustam */
+  function dropSeat(i){
+    const[s]=S.seats.splice(i,1),len=S.seats.length,fix=k=>k>i?k-1:k,passa=S.dir>0?i%len:(i-1+len)%len;
+    S.deck.unshift(...s.hand);S.pick=null;
+    if(S.stack)S.stack.from=S.stack.from===i?(S.dir>0?(i-1+len)%len:i%len):fix(S.stack.from);
+    if(S.reveal)S.reveal=S.reveal.by===i||S.reveal.to===i?null:{...S.reveal,by:fix(S.reveal.by),to:fix(S.reveal.to)};
+    say(`🚪 ${s.n} saiu da mesa`);
+    if(len<2){S.turn=0;S.stack=null;S.over=true;S.v++;pub();finishMatch(S.seats[0]);return}
+    if(S.turn===i){if(S.rover){S.turn=passa;S.v++;pub()}else setTurn(passa)}
+    else{S.turn=fix(S.turn);S.v++;pub()}}
   function damage(v,n){if(v.imm>0){v.imm=0;say(`🌿 ${v.n} anulou a compra com a Cura`);return false}
     for(let k=0;k<n;k++)draw1(v);v.luc-=n;let t=`${v.n} compra ${n} e perde ${n} de Lucidez`;
     if(v.luc<=0){for(let k=0;k<3;k++)draw1(v);v.luc=10;t+=` · 💥 COLAPSO! compra mais 3 e a Lucidez volta cheia`}say(t);return true}
@@ -635,10 +649,12 @@ function uno43(C){
   return{st:()=>S,
     g60intro:{title:'UNO Teosófico',sub:UNOMODE43[mode].n,acc:'#ffd36b'},
     msg(p){
-      if(!C.host&&p.t==='us'&&p.st&&p.from===C.room.host){const st=p.st;S.seats=st.seats.map(s=>({...s,oneAt:s.oneAt?Date.now()-s.oneAt:0}));S.top=st.top;S.col=st.col;if(S.turn!==st.turn)S.anim=1;Object.assign(S,{turn:st.turn,dir:st.dir,drew:st.drew,rover:st.rover,over:st.over,log:st.log,hist:st.hist||[],stack:st.stack,reveal:st.reveal,turnN:st.turnN,round:st.round,myLog:(st.myLog||[]).map(r=>({...r,me:r.w===me16(C).n})),v:st.v});S.deadline=Date.now()+st.left}
+      if(!C.host&&p.t==='us'&&p.st&&p.from===C.room.host){const st=p.st;if(st.seats.length!==S.seats.length)S.pick=null;S.seats=st.seats.map(s=>({...s,oneAt:s.oneAt?Date.now()-s.oneAt:0}));S.top=st.top;S.col=st.col;if(S.turn!==st.turn)S.anim=1;Object.assign(S,{turn:st.turn,dir:st.dir,drew:st.drew,rover:st.rover,over:st.over,log:st.log,hist:st.hist||[],stack:st.stack,reveal:st.reveal,turnN:st.turnN,round:st.round,myLog:(st.myLog||[]).map(r=>({...r,me:r.w===me16(C).n})),v:st.v});S.deadline=Date.now()+st.left}
       if(C.host&&['um','ud','up','uu','uc'].includes(p.t)){const si=S.seats.findIndex(s=>s.u===p.from);if(si<0)return;if(p.t==='um')play(si,p.i|0,p.e|0,p.tg|0);if(p.t==='ud')drawTurn(si);if(p.t==='up')pass(si);if(p.t==='uu')tulpa(si);if(p.t==='uc')catchIt(si,p.i|0)}
     },
-    left(u){if(!C.host)return;const s=S.seats.find(q=>q.u===u);if(!s)return;s.bot=true;s.n+=' (Perseus)';if(S.seats[S.turn]===s)S.botAt=Date.now()+500},
+    left(u){if(!C.host)return;const s=S.seats.find(q=>q.u===u);if(!s)return;
+      if(noBots()){if(!S.over)dropSeat(S.seats.indexOf(s));return}
+      s.bot=true;s.n+=' (Perseus)';if(S.seats[S.turn]===s)S.botAt=Date.now()+500},
     reward(){const si=meIdx(),s=S.seats[si];if(!s)return null;const won=S.over&&S.seats.reduce((a,q)=>!a||(mode==='pts'?q.score>a.score:q.wins>a.wins)?q:a,null)===s;
       const ob=Math.round(((s.wins||0)*8+(won?20:0)+S.stats.caught*2+S.stats.escudo*2)*gdMul38(C.diff));return{ob,xp:Math.round(ob*.6),why:[`${s.wins||0} rodada${s.wins===1?'':'s'} vencida${s.wins===1?'':'s'}`,S.stats.caught?`${S.stats.caught} delação`:'',won?'partida vencida':''].filter(Boolean).join(' · ')}},
     key(code,down){if(!down)return;if(code==='Space')act(S.drew?'pass':'draw');if(code==='KeyT')act('tulpa')},
@@ -762,7 +778,7 @@ Object.assign(ACH,{
 });
 ['uu','uc'].forEach(t=>MG_MUST.add(t));
 const unoSetup43={
-  intro:o=>o._m==='mesa'?'Faltando gente, Perseus completam a mesa. 25 s por vez.':'Contra 3 Perseus com a dificuldade escolhida.',
+  intro:o=>o._m==='mesa'?(MG.room?.bots===false?'Sem bots: jogam só as pessoas da sala. 25 s por vez.':'Faltando gente, Perseus completam a mesa. 25 s por vez.'):'Contra 3 Perseus com a dificuldade escolhida.',
   def:()=>({m:'bo3'}),
   fields:()=>[{k:'m',l:'Formato',opts:Object.entries(UNOMODE43).map(([v,m])=>({v,n:m.n,ico:m.ico,d:m.d}))}],
   fix:o=>{if(!UNOMODE43[o.m])o.m='bo3'},
@@ -770,7 +786,7 @@ const unoSetup43={
 };
 defineArcadeGame('uno',{...GAMES12.uno,make:uno43,setup:unoSetup43,top3:true,modes:['ai','mesa'],
   desc:'5 Cartas de Poder elementais, pilha de +2/+4, Colapso de Lucidez, botão TULPA! com delação e partidas em Melhor de 3 ou por Pontos.',
-  rule:'Faltando gente, Perseus completam a mesa. Na aposta com 3 ou mais, o pote vai para o pódio.',
+  rule:'Com bots ligados, Perseus completam a mesa até 4. Na aposta com 3 ou mais, o pote vai para o pódio.',
   keys:'Clique na carta · Espaço compra/passa · T grita TULPA!',touch:'Toque na carta · toque no monte para comprar · TULPA! no canto'});
 console.info('[Tulpa] Etapa 43 carregada (UNO Teosófico 2.0)');
 

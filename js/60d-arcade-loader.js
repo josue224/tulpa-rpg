@@ -10,7 +10,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026112807';
+  var VER='2026112808';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -37,7 +37,11 @@
     'js/57-arcade2-onda8.js',
     'js/58-arcade2-onda9.js',
     'js/59-arcade2-onda10.js',
-    'js/60-arcade2-onda11.js'
+    'js/60-arcade2-onda11.js',
+    /* Onda 6: trilha sonora, salas sem bots + espectador, inclinação. Sempre depois dos jogos. */
+    'js/60zh-arcade-ost.js',
+    'js/60zi-arcade-sala.js',
+    'js/60zj-arcade-controles.js'
   ];
 
   var loaded=false;

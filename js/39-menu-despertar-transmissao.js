@@ -297,13 +297,20 @@ function scView28(from,name,fs){
       if(v.audio){
         /* só som: tenta tocar com volume; se o navegador exigir um toque, deixa mudo e avisa */
         const sb=pn.querySelector('[data-sca="snd"]'),vol=pn.querySelector('.sc28-vol');
-        vid.muted=!!prefs.musicMuted;vid.volume=Math.max(0,Math.min(1,(prefs.musicVol==null?60:prefs.musicVol)/100));if(vol)vol.value=Math.round(vid.volume*100);
+        vid.muted=!!prefs.musicMuted||MU6.hold;if(MU6.hold)vid.dataset.arcHold=prefs.musicMuted?'1':'0';vid.volume=Math.max(0,Math.min(1,(prefs.musicVol==null?60:prefs.musicVol)/100));if(vol)vol.value=Math.round(vid.volume*100);
         const set=()=>{sb.textContent=vid.muted?'🔇':'🔊';sb.setAttribute('aria-pressed',String(!vid.muted))};
         const pr=vid.play?.();if(pr&&pr.catch)pr.catch(()=>{vid.muted=true;set();vid.play?.().catch(()=>{});toast('🎧 Toque em 🔇 para ouvir o áudio transmitido.')});set();
       }else vid.play?.().catch(()=>{})};
     pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))scViewClose28()};
   }
   return v;
+}
+/* Arcade aberto: o "Só áudio" (som transmitido) cala junto com a música da mesa e volta como estava */
+function scHold28(on){
+  const p=$('sc28');if(!p||!p.classList.contains('aud'))return;const v=p.querySelector('video');if(!v)return;
+  if(on){if(v.dataset.arcHold===undefined){v.dataset.arcHold=v.muted?'1':'0';v.muted=true}}
+  else if(v.dataset.arcHold!==undefined){v.muted=v.dataset.arcHold==='1'||!!prefs.musicMuted;delete v.dataset.arcHold}
+  const s=p.querySelector('[data-sca="snd"]');if(s){s.textContent=v.muted?'🔇':'🔊';s.setAttribute('aria-pressed',String(!v.muted))}
 }
 function scPanel28(from,name,audio){
   let p=$('sc28');

@@ -34,10 +34,11 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          → js/60g (Ficha: regras) → js/60h (Corpo a corpo) → js/60i (Tiroteio) → js/60j (Itens caídos) → js/60k (Manual: regras) → js/60l (Sincronização) → js/60m (Mapa em branco) → js/60n (Ações das especializações) → js/60o (Barricadas) → js/60p (Reconciliação do Manual) → js/60q (Exportar PDF) → js/60r (Bancada & Investigação) → js/60s (Quadro de Pesquisa + motor) → js/60t (Guia do Mestre) → js/60u (Manual Grimório) → js/61   (61 = inicialização, sempre por último)
          … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
          → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa) → js/61
-         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa))
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
+         → js/60zh (trilha) → js/60zi (salas e espectador) → js/60zj (inclinação e vibração)
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -82,6 +83,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 34 | `34-defesa-aprimoramentos.css` | novo | 2 KB | **Ciclo 28/11 · Onda 3**: os dois números de defesa (`.def-duo`, `.def-chip`), janela Aprimorar (`.wm35-*`) e quebra de linha dos botões da defesa contra tiros. |
 | 35 | `35-palco-mesa.css` | novo | 13 KB | **Ciclo 28/11 · Onda 4**: retrato de quem fala (`.palco`), seletor e painel de Rolagens (`.mesa-pop`), botões e quadro de Recursos (`.mesa-hud`, `.mesa-res`, `body.mesa-res-off`), ações no menu do token e Bestiário no mapa. |
 | 36 | `36-mapa-grupo.css` | novo | 4 KB | **Ciclo 28/11 · Onda 5**: barra da seleção de tokens (`.sel-bar`, `.map-stage.sel-on`) e foco do mapa pelo teclado. Só estrutura. |
+| 37 | `37-arcade-onda6.css` | novo | 7 KB | **Ciclo 28/11 · Onda 6**: botão e painel de som (`#mgOst`, `.ost60`), interruptor de bots (`.bots60`), barra do espectador (`.spec60`), inclinação (`.giro60`) e o contraste do texto de apoio da sala. Os botões de toque ficam no `css/13`. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -89,7 +91,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 
 Arquivos `01`–`08` são os scripts que já eram separados no original (cada um com seu próprio isolamento de erro). Arquivos `09`–`61` são as fatias do antigo closure.
 
-**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`.
+**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`.
 
 | Ordem | Arquivo | Linhas orig. | Tamanho | Conteúdo |
 |---|---|---|---|---|
@@ -182,6 +184,9 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60ze | `60ze-palco-mesa.js` | novo | 17 KB | **Ciclo 28/11 · Onda 4** (IIFE): quem está falando (`T3.palco`), seletor do Mestre; envolve `layoutMesa6` e `keyOk10`. |
 | 60zf | `60zf-mesa-hud.js` | novo | 14 KB | **Onda 4** (IIFE): Rolagens e Recursos sobre o mapa (`T3.mesaHud`, `T3.resShown`), ações da ficha no menu do token; envolve `layoutMesa6`, `renderCombatUI`, `mapMenu7`. |
 | 60zg | `60zg-bestiario-token.js` | novo | 11 KB | **Onda 4** (IIFE): criatura do Bestiário como token em um toque (`T3.bestia`), retrato e tamanho; envolve `mapTokensModal7`. |
+| 60zh | `60zh-arcade-ost.js` | novo | 37 KB | **Onda 6** (IIFE, fila do `60d`): trilha do Arcade, instrumentos WebAudio, música do Rhythm e da Fuga, botão de som e pausa local da música da mesa (`T3.ost`). |
+| 60zi | `60zi-arcade-sala.js` | novo | 19 KB | **Onda 6** (IIFE, fila do `60d`): “Preencher vagas com Bots” e Modo Espectador (`T3.arcSpec`). |
+| 60zj | `60zj-arcade-controles.js` | novo | 7 KB | **Onda 6** (IIFE, fila do `60d`): inclinação do celular (`T3.giro`) e vibração dos botões. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -465,7 +470,7 @@ O jogador usa o arquivo publicado (funciona mesmo que a ficha esteja oculta e n�
 | Hit-stop | `hitstop(ms,{zoom})` (16 a 140 ms, só a imagem) · `frozen()` · `impact(x,y,{col,force})` = hit-stop + tremor + faíscas |
 | HUD no canvas | `hud.text(x,txt,X,Y,{size,col,al,bl,w,stroke,min,max})` · `hud.panel(x,X,Y,w,h,{r,acc,a})` · `hud.bar(x,X,Y,w,h,v,{col,bg,ghost,segs,label,val})` · `hud.chip(x,X,Y,{icon,text,col,size,al})` · `hud.pips(x,X,Y,n,max,{icon,size,col})` · `hud.frame(x,W,H,{acc,a})` · `hud.banner(x,W,H,titulo,{sub,k,acc,y})` |
 | Ícones | `icon(x,nome,cx,cy,tam,cor)` · `svg(nome)`. Nomes: `coracao estrela moeda raio escudo caveira relogio olho chama alvo coroa gota trofeu bandeira nota chave cadeado folha nuvem sol espiral seta lua brilho mais ima ampulheta caldeirao ondas`. `sigils` = ícone de cada Elemento na ordem do `EL12` |
-| Botões de toque | `dressPad()` roda dentro do `padBind`: troca emoji por SVG, dá nome acessível e monta os grupos `.pad60` (`css/13`). Botão novo em um pad: acrescente o `data-k` ao mapa `PADS` do `60f`. O motor também reajusta o canvas quando o palco muda de tamanho |
+| Botões de toque | `dressPad()` roda dentro do `padBind`: troca emoji por SVG, dá nome acessível e redistribui os mesmos botões em dois grupos de polegar (`.pad-l`/`.pad-r`, mapa `HAND`; blocos `cross lanes big row grid sel`), estilos no `css/13`. Botão novo em um pad: acrescente o `data-k` aos mapas `PADS` e `HAND` do `60f`. O motor também reajusta o canvas quando o palco muda de tamanho |
 | HUD em HTML | `skin({acc})` (chame no `make`) · `C.hud(GFX60.chips([{icon,label,value,tone}]))`, `tone`: `ok`, `warn`, `bad` |
 | Texto legível | `fs(tamanho,minPx=11)` e `cssScale()` (num celular de 390 px, 1 unidade ≈ 0,45 px) |
 | Assets (opcional) | `assets.add({nome:'arquivo.webp'})` · `assets.load()` · `art(nome,reservaProcedural)`. O manifesto começa vazio: nada é requisitado |
@@ -544,6 +549,20 @@ Os 22 jogos desenham em **canvas**. Nenhum usa DOM para a cena; o DOM fica no HU
 | 7 | Eco (`eco`) | `js/60` · `eco58().draw` (111) | 480×560 |
 | 7 | Velha (`velha`) | `js/60` · `velha59().draw` (248) | 480×600 |
 
+## Arcade: som, salas, espectador e controles (ciclo 28/11, Onda 6)
+
+Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções do Arcade (`mgStartLocal`, `mgShowOver`, `mgOnMsg`, `mgLobby`, `mgCreate`, `mgTitle`, `mgStop`, `mgBack`).
+
+**Trilha (`js/60zh`, `T3.ost`).** `THEMES[id]`: `{n,bpm,raiz,modo,prog[4],swing?,cut,vol?,bat,bat2?,baixo:[ins,16],acomp:[ins,16],sino,a[4],b[4]}`; forma A A B A (16 compassos). Cadeia: tema → filtro e eco → compressor → volume → limitador (não passa de 0,95) → `A5.out`. O agendador acorda a cada 40 ms e agenda 0,22 s à frente (1,5 s com a aba oculta); o instante de cada passo é `início + passo × duração`. `wanted()` decide o tema pela tela (`eco` baixa durante a sequência; Rhythm e Fuga ficam sem tema na partida). `stage()` devolve `{rhythm(T,tm,k,t,spb), note(T,n,t,dur,mine), fuga(si,stg,k,t,spb,{ship,fast})}` com `k` em semicolcheias. Testes: `schedule(ctx,dest,id,seg,de)`, `scheduleStage`, `chain(ctx,dest,vol)`, `trace(true)`/`traced()`. Preferências: `localStorage tulpa_arc_som` `{on,vol,vib}`.
+
+**Música da mesa.** `musicHold6(on)` (`js/20`) → `MU6.hold`, lido pelo `60zc` (mudo dos tocadores), `60x` (ambientes), caixinha de espera e `scHold28` (`js/39`, “Só áudio”).
+
+**Salas (`js/60zi`).** `room.bots` vai junto na sala e no `start`. Preferência: `localStorage tulpa_arc_bots`.
+
+**Espectador (`T3.arcSpec`).** Mensagens no canal da sala: `spw {to}` (a cada 1,4 s por quem assiste) e `spf {d}` (retrato do acompanhado, ~8/s, só enquanto pedido; vale 4 s). Adaptadores em `SOLO` (`done, gone, frame, ghost, draw, lerp`) e `SHARED` (`done, alive, info, mark`). `draw` troca os campos do estado com `swap()` e os devolve no `finally`. Sem retrato por 1,2 s (versão antiga do outro lado), usa a posição que o jogo já transmitia. `MG.spec` avisa o jogo para esconder o aviso central.
+
+**Inclinação (`js/60zj`, `T3.giro`).** `value()` usa `gamma` em pé e `beta` deitado (sinal pelo `screen.orientation.angle`), zona morta de 2,5°, curso de 20° ÷ sensibilidade; `null` sem sinal há 1 s. Ouvinte só durante a partida compatível (`mgStop`/`mgShowOver` removem). Preferência: `localStorage tulpa_giro` `{on,sens}`.
+
 ## Checklist de validação (usado nas Ondas 1–5)
 
 - Rodar a Mesa, a ficha, o Manual, as Alterações e o Arcade em desktop (1440×900) e celular (390×844), com várias estéticas (`prefs.theme='ae:<id>'`), e confirmar: sem rolagem horizontal, sem erro no console, contraste ≥ 4,5:1 no texto da navegação e do cabeçalho, foco de teclado visível.
@@ -574,6 +593,7 @@ Os 22 jogos desenham em **canvas**. Nenhum usa DOM para a cena; o DOM fica no HU
 | Arcade (hub, jogos, Arcade 2.0) | `js/28` (tag no `index.html`); `js/29`–`js/31`, `js/34`, `js/50`–`js/60f` (via `60d`) |
 | Mini-games de intervalo, Levantar a Mão | `js/25`, `js/26` (aviso do Mestre: `js/60zd`) |
 | Música da mesa, áudio entre abas | `js/20`, `js/60zc`, `js/60zb`, `js/60x` (ambientes) |
+| Trilha, bots, espectador, inclinação e botões do Arcade | `js/60zh`, `js/60zi`, `js/60zj`, `js/60f` (`dressPad`), `css/37`, `css/13` |
 
 **Nunca precisa sincronizar (assets gigantes em base64):** `js/15`, `js/36`, `js/45`, `js/47` (~770 KB somados) — a menos que seja para trocar a imagem/arte.
 

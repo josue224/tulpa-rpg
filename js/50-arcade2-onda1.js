@@ -403,29 +403,16 @@ function rhythm38(C){
     if(di>=2&&ph===ME&&side[OP].ess>SABCOST38*1.5&&pnow38()>S.aiSabCd&&rng()<[0,0,.006,.012][di]){
       const k=SABK38[Math.floor(rng()*3)];side[OP].ess-=SABCOST38;S.aiSabCd=pnow38()+9000;getSab(k,oppInfo.n);C.say?.(['Um pouco de neblina não faz mal a ninguém.','Vamos ver você ler essas setas agora.','Trema, humano.'][Math.floor(rng()*3)],false)}
   }
-  /* ---------- música ---------- */
+  /* ---------- música ----------
+     A banda (bateria, baixo, acordes, gancho e a voz de cada nota) vem da trilha do Arcade (T3.ost, js/60zh).
+     Aqui só se decide QUANDO: cada passo usa o mesmo mapa de tempo das notas (tm.at) no relógio do áudio. */
   function sched(){
-    const ac=S.ac;if(!ac||S.end||S.inter)return;const now=ac.currentTime,ahead=now+.14,bars=tm.bars;
-    for(;;){const k=S.sched,beat=k/2,t=S.start+tm.at(beat);if(t>=ahead||beat>=bars*4+2)break;S.sched++;
+    const ac=S.ac;if(!ac||S.end||S.inter)return;const now=ac.currentTime,ahead=now+(document.hidden?1.3:.18),bars=tm.bars,band=T3.ost?.stage();
+    for(;;){const k=S.sched,beat=k/4,t=S.start+tm.at(beat);if(t>=ahead||beat>=bars*4+2)break;S.sched++;
       if(t<now-.02||beat>=bars*4)continue;
-      const bar=Math.floor(beat/4),inBar=beat%4,spb=tm.spbAt(bar),chord=T.root+T.prog[bar%T.prog.length],climax=bar>=tm.b2,chorus=bar>=tm.b1;
-      if(k%2===0){
-        if(inBar===0||inBar===2||(climax&&inBar===3)){o5('sine',140,t,.16,{to:42,gain:.2,attack:.002,wet:.05});n5(t,.03,{freq:180,type:'lowpass',gain:.25,wet:.02})}
-        else{n5(t,.12,{freq:1900,q:.8,gain:.16,wet:.25});o5('triangle',220,t,.06,{to:160,gain:.05,wet:.1})}
-        o5('triangle',midi15(chord-24),t,spb*.85,{gain:.07,attack:.01,wet:.1});
-      }
-      n5(t,.025,{freq:8000,type:'highpass',gain:.05,wet:.05});if(climax)n5(t+spb/4,.02,{freq:9000,type:'highpass',gain:.035,wet:.05});
-      if(inBar===0&&k%2===0){
-        if(T.ins==='organ')[0,4,7].forEach(iv=>o5('sine',midi15(chord+iv),t,spb*3.6,{gain:.022,attack:.08,wet:.6}));
-        else if(T.ins==='pluck')[0,4,7,12].forEach((iv,i)=>o5('triangle',midi15(chord+12+iv),t+i*spb/2,spb*.4,{gain:.025,wet:.4}));
-        else if(T.ins==='saw')[0,3,7].forEach(iv=>o5('sawtooth',midi15(chord+iv),t,spb*3.4,{gain:.01,attack:.1,wet:.6,detune:iv?8:-8}));
-        else if(T.ins==='bell')[0,7].forEach((iv,i)=>o5('sine',midi15(chord+24+iv),t+i*spb,spb*1.2,{gain:.02,wet:.7}));
-        else{o5('sine',midi15(chord-12),t,spb*4,{gain:.04,attack:.2,wet:.5});n5(t,spb*2,{freq:400,type:'lowpass',gain:.04,wet:.6})}
-        if(chorus)o5('triangle',midi15(chord+19),t,spb*.5,{gain:.018,wet:.5});
-      }
-    }
+      band?.rhythm(T,tm,k,t,tm.spbAt(Math.floor(beat/4)))}
     for(const n of notes){if(n.played||n.k==='x')continue;const t=S.start+n.t;if(t<ahead&&t>=now-.05){n.played=true;
-      o5(n.owner===0?'square':'sawtooth',midi15(T.root+12+T.scale[n.deg%T.scale.length]+(n.lane>1?12:0)+(n.k==='g'?12:0)),t,n.len?n.len:tm.spbAt(Math.floor(n.b/4))*.42,{gain:n.owner===ME?.035:.028,attack:.004,wet:.35,detune:n.owner===0?-6:6})}}
+      band?.note(T,n,t,n.len?n.len:tm.spbAt(Math.floor(n.b/4))*.42,n.owner===ME)}}
   }
   /* ---------- fim de faixa / fim de jogo ---------- */
   function trackRes(si){const sd=side[si],acc=accOf(sd);return{n:T.n,id:T.id,rank:rhRank38(acc,sd.miss),acc:Math.round(acc*10)/10,ess:sd.ess-sd.ess0,max:sd.max,perf:sd.perf,great:sd.great,good:sd.good,miss:sd.miss,hOk:sd.hOk,hDrop:sd.hDrop,xHit:sd.xHit,xDodge:sd.xDodge,gold:sd.gold,dspN:sd.dspN,ok:S.collapsed<0}}
@@ -903,17 +890,10 @@ function fuga38(C){
   if(prac)setTimeout(()=>$$('#mgPad .fu38-pr').forEach(e=>e.classList.add('on')),60);
   /* música da fase */
   function mStop(){clearInterval(G.mTimer);G.mTimer=0}
-  function mStart(t0){mStop();const ac=actx();if(!ac)return;G.ac=ac;G.mT=ac.currentTime+.05-t0;G.mK=Math.max(0,Math.ceil(t0/spb*2));G.mTimer=setInterval(msched,25)}
-  function msched(){const ac=G.ac;if(!ac||G.fin||G.S.dead){mStop();return}const ahead=ac.currentTime+.15;
-    while(G.mT+G.mK*spb/2<ahead){const k=G.mK++,t=G.mT+k*spb/2,beat=k/2,bar=Math.floor(beat/4),inBar=beat%4;if(t<ac.currentTime-.02)continue;
-      const fast=G.S.sp>=2,root=stg.root+[0,5,7,3][bar%4];
-      if(k%2===0){if(inBar%2===0)o5('sine',120,t,.14,{to:45,gain:.16,attack:.002,wet:.03});else n5(t,.1,{freq:1800,q:.8,gain:.11,wet:.25});
-        o5('triangle',midi15(root-24),t,spb*.8,{gain:.07,attack:.01,wet:.1})}
-      n5(t,.02,{freq:8000,type:'highpass',gain:.04,wet:.05});if(fast)n5(t+spb/4,.02,{freq:9000,type:'highpass',gain:.03,wet:.05});
-      if(G.S.m==='s'||fast)o5('square',midi15(root+12+stg.sc[k%stg.sc.length]),t,spb*.2,{gain:.018,wet:.4});
-      else if(k%2===1)o5('triangle',midi15(root+12+stg.sc[(k>>1)%stg.sc.length]),t,spb*.3,{gain:.02,wet:.4});
-      if(inBar===0&&k%2===0)[0,4,7].forEach(iv=>o5('sine',midi15(root+iv),t,spb*3.5,{gain:.016,attack:.1,wet:.6}));
-    }}
+  function mStart(t0){mStop();const ac=actx();if(!ac)return;G.ac=ac;G.mT=ac.currentTime+.05-t0;G.mK=Math.max(0,Math.ceil(t0/spb*4));G.mTimer=setInterval(msched,25)}
+  function msched(){const ac=G.ac;if(!ac||G.fin||G.S.dead){mStop();return}const ahead=ac.currentTime+(document.hidden?1.3:.18),band=T3.ost?.stage();
+    while(G.mT+G.mK*spb/4<ahead){const k=G.mK++,t=G.mT+k*spb/4;if(t<ac.currentTime-.02)continue;
+      band?.fuga(si,stg,k,t,spb,{ship:G.S.m==='s',fast:G.S.sp>=2})}}
   function die(){
     G.deaths++;G.deadT=.75;mStop();fx5('fumble');C.fx?.shake(7,.3);GX.hitstop(90);GX.emit('explosao',P.PX,G.S.y,{col:stg.a});
     for(let i=0;i<18;i++)G.parts.push({x:P.PX,y:G.S.y,vx:(Math.random()-.5)*520,vy:(Math.random()-.5)*520,t:0,c:i%2?stg.a:'#fff'});
@@ -1029,7 +1009,7 @@ function fuga38(C){
       GX.hud.text(x,stg.n+(prac?' · prática':''),W-14,50,{size:12,min:9,w:700,al:'right',col:'#e9e1ff',max:300});
       if(mesa)GX.hud.chip(x,W-10,20,{icon:'relogio',text:`${Math.max(0,Math.ceil(G.limit-G.time))} s`,col:stg.a,size:13,min:9,al:'right'});
       const at=pn-G.attT;if(at<1200&&G.started)GX.hud.banner(x,W,H,`Tentativa ${G.att}`,{k:Math.min(1,(1200-at)/350),acc:stg.a,y:H/2-40});
-      if(G.fin&&mesa&&!MG.over)GX.hud.banner(x,W,H,'Aguardando os outros…',{acc:stg.a,y:H/2});
+      if(G.fin&&mesa&&!MG.over&&!MG.spec)GX.hud.banner(x,W,H,'Aguardando os outros…',{acc:stg.a,y:H/2});
       GX.hud.frame(x,W,H,{acc:stg.a,a:.6});
     }
   };

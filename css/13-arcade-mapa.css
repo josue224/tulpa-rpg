@@ -445,48 +445,78 @@ html body.t3-pal[data-ae-glass="1"] #mgRoot .mg-top{
 }
 
 /* ---------- Botões de toque do Arcade (.pad60, vestidos por js/60f) ----------
-   Cada grupo quebra a própria linha; nenhum botão fica menor que 44px. */
-#mgRoot .mg-pad.pad60{flex:none;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--sp-2,8px);min-width:0}
-#mgRoot .mg-pad.pad60>div{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2,8px);
-  flex:var(--n,1) 1 calc(var(--n,1) * 44px + (var(--n,1) - 1) * 8px);
-  width:auto;min-width:0;max-width:100%;margin:0;
+   Layout de portátil: um agrupamento para cada polegar (.pad-l e .pad-r).
+   Em pé, os dois ficam embaixo do jogo; deitado, nas laterais. Os botões
+   nunca ficam por cima da área de jogo e nenhum tem menos de 48 px. */
+#mgRoot .mg-pad.pad60{
+  --pb:54px;position:static;flex:none;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-end;
+  gap:var(--sp-2,8px);min-width:0;pointer-events:auto;
+  padding:var(--sp-1,4px) env(safe-area-inset-right,0px) var(--sp-1,4px) env(safe-area-inset-left,0px);
 }
-#mgRoot .mg-pad.pad60>.fu38-pr:not(.on){display:none}
-#mgRoot .mg-pad.pad60>.mg-rh4{flex-basis:100%}
+#mgRoot .pad60 .pad-side{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:var(--sp-2,8px);min-width:0;margin:0;pointer-events:auto}
+#mgRoot .pad60 .pad-r{align-items:flex-end;margin-left:auto}
+#mgRoot .pad60 .pad-blk{display:flex;gap:var(--sp-2,8px);margin:0;width:auto;pointer-events:auto}
+#mgRoot .pad60 .fu38-pr:not(.on){display:none}
+#mgRoot .pad60 .pad-blk.cross{display:grid;grid-template-columns:repeat(3,var(--pb));grid-template-rows:repeat(3,var(--pb));gap:var(--sp-1,4px)}
+#mgRoot .pad60 .pad-blk.cross [data-pos="u"]{grid-area:1/2}
+#mgRoot .pad60 .pad-blk.cross [data-pos="l"]{grid-area:2/1}
+#mgRoot .pad60 .pad-blk.cross [data-pos="d"]{grid-area:3/2}
+#mgRoot .pad60 .pad-blk.cross [data-pos="r"]{grid-area:2/3}
+#mgRoot .pad60 .pad-blk.grid{display:grid;grid-template-columns:repeat(3,var(--pb));gap:var(--sp-1,4px);direction:rtl}
+#mgRoot .pad60 .pad-blk.grid>*{direction:ltr}
 #mgRoot .mg-pad.pad60 .mg-pb{
-  display:flex;align-items:center;justify-content:center;gap:var(--sp-1,4px);
-  flex:1 1 44px;width:auto;min-width:44px;height:56px;padding:0 var(--sp-1,4px);
-  color:#fff;font-size:13px;font-weight:700;line-height:1.2;
-  background:linear-gradient(180deg,#34274e,#171022);border:1px solid #ffffff59;border-radius:14px;
-  box-shadow:inset 0 1px 0 #ffffff24,0 3px 0 #0009;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  flex:none;width:var(--pb);height:var(--pb);min-width:48px;min-height:48px;padding:0 2px;
+  color:#fff;font-size:11px;font-weight:700;line-height:1.2;opacity:1;
+  background:radial-gradient(circle at 35% 28%,#4a3a68,#1a1226 72%);border:1px solid #ffffff66;border-radius:50%;
+  box-shadow:inset 0 1px 0 #ffffff2e,0 4px 0 #0009,0 8px 14px -8px #000;touch-action:none;
 }
-#mgRoot .mg-pad.pad60 .mg-pb.wide{flex:2 1 96px}
-#mgRoot .mg-pad.pad60 .mg-pb.rot{flex-direction:column;gap:0;font-size:11px}
-#mgRoot .mg-pad.pad60 .mg-pb.mira{border-color:#ffd36bb3;color:#ffe3a3}
+#mgRoot .mg-pad.pad60 .pad-blk.cross .mg-pb{border-radius:14px}
+#mgRoot .mg-pad.pad60 .pad-blk.lanes .mg-pb{width:calc(var(--pb) * 1.32);height:calc(var(--pb) * 1.28);border-radius:22px}
+#mgRoot .mg-pad.pad60 .pad-blk.big .mg-pb{width:calc(var(--pb) * 1.62);height:calc(var(--pb) * 1.34);border-radius:999px;border-color:#e2d2ffb3}
+#mgRoot .mg-pad.pad60 .mg-pb.mira{border-color:#ffd36bcc;color:#ffe3a3}
 #mgRoot .mg-pad.pad60 .mg-pb[hidden]{display:none}
 #mgRoot .mg-pad.pad60 .mg-pb svg{width:24px;height:24px;flex:none;fill:currentColor;pointer-events:none;filter:drop-shadow(0 1px 1px #000a)}
-#mgRoot .mg-pad.pad60 .mg-pb.rot svg{width:20px;height:20px}
-#mgRoot .mg-pad.pad60 .mg-pb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
-#mgRoot .mg-pad.pad60 .mg-pb.on{color:#fff;background:linear-gradient(180deg,#8a55e0,#4d2a94);border-color:#e2d2ff;box-shadow:inset 0 2px 4px #0006;transform:translateY(2px)}
-#mgRoot .mg-pad.pad60-denso .mg-pb{height:48px}
+#mgRoot .mg-pad.pad60 .mg-pb[data-l="1"] svg{width:20px;height:20px}
+#mgRoot .mg-pad.pad60 .pad-blk.big .mg-pb svg{width:28px;height:28px}
+#mgRoot .mg-pad.pad60 .mg-pb span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+/* o toque aparece: o botão afunda, acende e ganha um anel */
+#mgRoot .mg-pad.pad60 .mg-pb.on{
+  color:#fff;background:radial-gradient(circle at 50% 55%,#8a55e0,#4d2a94 75%);border-color:#f1e8ff;
+  box-shadow:inset 0 2px 5px #0007,0 0 0 4px #a977ff59,0 1px 0 #0009;transform:translateY(3px) scale(.96);
+}
+#mgRoot .mg-pad.pad60 .mg-pb:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+@media (max-width:380px){#mgRoot .mg-pad.pad60{--pb:48px;gap:var(--sp-1,4px)}#mgRoot .pad60 .pad-blk{gap:var(--sp-1,4px)}}
 
-/* tela cheia e paisagem: os grupos ficam nos cantos, por cima do jogo */
-body.mg-ov #mgRoot .mg-pad.pad60{--pb:64px;pointer-events:none}
-body.mg-ov #mgRoot .mg-pad.pad60-denso{--pb:52px}
-body.mg-ov #mgRoot .mg-pad.pad60>div{flex:0 1 auto;justify-content:flex-start;pointer-events:auto}
-body.mg-ov #mgRoot .mg-pad.pad60>div:only-child{flex:1 1 100%;justify-content:space-between;pointer-events:none}
-body.mg-ov #mgRoot .mg-pad.pad60 .mg-pb{
-  flex:none;width:var(--pb);height:var(--pb);min-width:44px;border-radius:50%;pointer-events:auto;
-  opacity:.74;background:rgba(14,9,22,.46);border-color:#ffffff8c;box-shadow:none;
+/* tela cheia em pé: o jogo encolhe e os botões continuam embaixo */
+body.mg-ov #mgRoot .mg-game.hand60{padding:52px var(--sp-2,8px) max(var(--sp-2,8px),env(safe-area-inset-bottom,0px));gap:var(--sp-1,4px)}
+body.mg-ov #mgRoot .mg-game.hand60 .mg-hud{position:static}
+body.mg-ov #mgRoot .mg-game.hand60 .mg-stage{height:auto;flex:1 1 0}
+
+/* deitado: três colunas, com o jogo no meio e um polegar de cada lado */
+@media (orientation:landscape){
+  body.mg-ov #mgRoot .mg-game.hand60{
+    display:grid;height:100%;box-sizing:border-box;
+    grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"hud hud hud" "pl bar pr" "pl palco pr";gap:var(--sp-1,4px) var(--sp-2,8px);
+    padding:var(--sp-1,4px) max(var(--sp-2,8px),env(safe-area-inset-right,0px)) max(var(--sp-2,8px),env(safe-area-inset-bottom,0px)) max(var(--sp-2,8px),env(safe-area-inset-left,0px));
+  }
+  body.mg-ov #mgRoot .mg-game.hand60 .mg-hud{grid-area:hud;min-height:44px;padding:0 156px 0 52px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  body.mg-ov #mgRoot .mg-game.hand60 .mg-stage{grid-area:palco;min-width:0;min-height:0;height:100%}
+  body.mg-ov #mgRoot .mg-game.hand60>:is(.spec60,.giro60){grid-area:bar;min-width:0}
+  body.mg-ov #mgRoot .mg-game.hand60 .mg-pad.pad60{display:contents}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-side{--pb:50px;align-self:end;gap:var(--sp-1,4px);margin:0}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-l{grid-area:pl}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-r{grid-area:pr}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-blk{gap:var(--sp-1,4px)}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .mg-pb{width:var(--pb);height:var(--pb)}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-blk.lanes .mg-pb{width:calc(var(--pb) * 1.2);height:calc(var(--pb) * 1.2)}
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-blk.big .mg-pb{width:calc(var(--pb) * 1.5);height:calc(var(--pb) * 1.2)}
 }
-body.mg-ov #mgRoot .mg-pad.pad60 .mg-pb.wide{width:calc(var(--pb) * 1.7);border-radius:999px}
-body.mg-ov #mgRoot .mg-pad.pad60 .mg-pb.on{opacity:.94;background:rgba(130,80,220,.7);border-color:#e2d2ff}
-body.mg-ov #mgRoot .mg-pad.pad60.mg-pad-fu38{justify-content:flex-end}
-body.mg-ov #mgRoot .mg-pad.pad60.mg-pad-rh38>.mg-rh4{flex:0 1 auto;margin-left:auto}
-body.mg-ov #mgRoot .mg-pad.pad60.mg-pad-rh38>.mg-rhx{order:-1}
-@media (max-width:420px){
-  body.mg-ov #mgRoot .mg-pad.pad60-denso{--pb:46px}
-  body.mg-ov #mgRoot .mg-pad.pad60-denso>div{gap:6px}
+@media (orientation:landscape) and (max-height:360px){
+  body.mg-ov #mgRoot .mg-game.hand60 .pad60 .pad-side{--pb:48px}
 }
+/* assistindo, os botões do jogo saem da frente */
+#mgRoot .mg-game.spec-on .mg-pad,#mgRoot .mg-game.spec-on .mg-pad .pad-side,#mgRoot .mg-game.spec-on .mg-keys,
+body.mg-ov #mgRoot .mg-game.hand60.spec-on .mg-pad.pad60,body.mg-ov #mgRoot .mg-game.hand60.spec-on .pad60 .pad-side{display:none}
 @media (prefers-reduced-motion:reduce){#mgRoot .mg-pad.pad60 .mg-pb.on{transform:none}}

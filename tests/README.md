@@ -19,6 +19,7 @@ python tests/validar.py
 | `onda3.py` | Defesa Base fixa, aprimoramentos de armas (catálogo, motor, janela, ataque real) e Grimório (páginas sem corte, texto completo, tela cheia). `--so motor\|ficha\|combate\|grimorio`, `--capturas`. |
 | `onda4.py` | Mesa com o mapa limpo, retrato de quem fala (Mestre e jogador), botões Rolagens e Recursos (combate liga e desliga), NPC rápido sem status, Bestiário como token (foto e tamanho) e botão Fechar do Manual. `--so mestre\|jogador\|npc\|bestiario\|manual`, `--capturas`. |
 | `onda5.py` | Menu do token só com dois cliques (mouse, toque e teclado), seleção e movimento em grupo (paredes, portas, borda, trava de turno), copiar/colar/duplicar (jogador nunca; criatura com ficha própria; foto reaproveitada) e visão por sala com a porta aberta, fechada e barricada. `--so menu\|grupo\|combate\|copiar\|visao\|jogador`, `--capturas`. |
+| `onda6.py` | Arcade: os 22 jogos abrem e encerram, trilha (medida, não ouvida), sincronia do Rhythm, pausa da música da mesa, salas sem bots, Modo Espectador (Mestre e jogadora em duas páginas), inclinação simulada e botões de toque em pé e deitado. `--so jogos\|som\|ritmo\|mesa\|bots\|espectador\|giro\|controles`, `--capturas`. |
 | `profundo.py` | Aba em segundo plano (simulada), rede lenta, barra lateral lembrada e larguras intermediárias. |
 | `teclado.py` | Ajuda `?` só pelo teclado e com o mouse. |
 | `contraste.py` | Contraste (≥ 4,5:1) dos elementos de ajuda, Intervalo e navegação em todas as estéticas. Uma triagem rápida estima o fundo; o que ela aponta é fotografado e medido no fundo real sob cada letra, e só essa segunda medida faz o script falhar. `--autoteste` confere que a medição reprova texto ilegível. |
@@ -39,7 +40,7 @@ Capturas e áudios gerados vão para `tests/_saida/`, que fica fora do git.
 
 ## O que estes testes não cobrem
 
-Supabase real e suas políticas (RLS), vários aparelhos, call e eco de verdade, captura de tela real, som ouvido, celular físico, iOS, Firefox e partidas do Arcade. Esses continuam sendo testes manuais (Seção 4 do `CLAUDE.md`).
+Supabase real e suas políticas (RLS), vários aparelhos, call e eco de verdade, captura de tela real, som ouvido, celular físico (sensor de inclinação de verdade), iOS, Firefox e partidas do Arcade jogadas até o fim por pessoas. Esses continuam sendo testes manuais (Seção 4 do `CLAUDE.md`).
 
 ## Ao mudar o site
 

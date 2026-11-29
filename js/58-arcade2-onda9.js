@@ -113,7 +113,7 @@ function volley54(C){
   const G=1600*(ar==='lua'?.8:1),GB=gdPick(C.gd,[440,520,600,690])*gk,SP=310,JV=-640*(ar==='lua'?.92:1),HIT=gdPick(C.gd,[440,480,530,590])*(ar==='pesada'?.95:1),VMAX=gdPick(C.gd,[500,540,590,650]);
   const ps=C.players.map((p,i)=>({...p,team:multi?(i%2):0,ai:false,el:multi?VBELK54[((p.c|0)%5+5)%5]:(o.el||'fe')}));
   if(!multi)ps.push({u:'~ai',n:cup?cup.n:'Perseus',c:-1,team:1,ai:true,el:cup?cup.el:VBELK54[Math.floor(Math.random()*5)]});
-  else{const a=ps.filter(p=>p.team===0).length,b=ps.length-a;if(a!==b)ps.push({u:'~ai',n:'Perseus',c:-1,team:a<b?0:1,ai:true,el:'fe'})}
+  else if(C.room.bots!==false){const a=ps.filter(p=>p.team===0).length,b=ps.length-a;if(a!==b)ps.push({u:'~ai',n:'Perseus',c:-1,team:a<b?0:1,ai:true,el:'fe'})}
   const place=()=>ps.forEach(p=>{const m=ps.filter(q=>q.team===p.team),k=m.indexOf(p),n=m.length;p.x=p.team?NX+(W-NX)*(k+1)/(n+1):NX*(k+1)/(n+1);p.y=GY-R;p.vx=0;p.vy=0;p.in=p.in||{l:0,r:0,j:0,a:0,p:0};p.dx=p.x;p.dy=p.y;p.f=p.team?-1:1;p.en=p.en||0;p.dive=0;p.spk=0;p.blk=0;p.tp=(p.tp|0)+1});
   place();
   const S={b:{x:200,y:120,vx:0,vy:0},sc:[0,0],sets:[0,0],setN:1,wait:1.2,acc:0,snapAt:0,hits:0,shown:0,end:false,touch:{t:-1,n:0},rally:0,maxRally:0,wind:0,windT:0,
@@ -263,13 +263,18 @@ function volley54(C){
     msg(p){if(C.host&&p.t==='in'){const q=ps.find(x=>x.u===p.from);if(q){q.in={l:p.l?1:0,r:p.r?1:0,j:p.j?1:0,a:p.a?1:0,p:p.p?1:0};
         /* posição calculada pelo convidado (só vale se ele já recebeu o último reposicionamento: saque de set, teleporte) */
         if(isFinite(p.x)&&isFinite(p.y)&&(p.tp|0)===(q.tp|0)){q.x=clamp12(Number(p.x),q.team?NX+6+R:R,q.team?W-R:NX-6-R);q.y=Math.min(GY-R,Number(p.y));if(isFinite(p.vy))q.vy=Number(p.vy)}}}
-      if(!C.host&&p.t==='snap'){const[x,y,vx,vy]=p.b;S.tb=[x,y];S.b.vx=vx;S.b.vy=vy;if(Math.hypot(S.b.x-x,S.b.y-y)>90){S.b.x=x;S.b.y=y}
+      if(!C.host&&p.t==='snap'){const[x,y,vx,vy]=p.b;
+        /* sala sem bots: quem saiu some da quadra também no convidado */
+        if(C.room.bots===false&&Array.isArray(p.p))for(let i=ps.length-1;i>=0;i--)if(ps[i]!==me&&!p.p.some(a=>a[0]===ps[i].u))ps.splice(i,1);S.tb=[x,y];S.b.vx=vx;S.b.vy=vy;if(Math.hypot(S.b.x-x,S.b.y-y)>90){S.b.x=x;S.b.y=y}
         if(p.sc&&(p.sc[0]!==S.sc[0]||p.sc[1]!==S.sc[1])){C.fx?.shake(6,.3);C.fx?.float(S.b.x,GY-70,'PONTO!',{col:'#ffd36b',size:28})}S.sc=p.sc;S.sets=p.ss||S.sets;S.w=p.w;S.hits=Math.max(S.hits,p.h|0);S.touch={t:p.tt,n:p.tn};S.rootsV=p.r;S.ghost=p.g?1:0;S.fire=p.fi>=0?{t:p.fi}:null;S.wind=p.wd||0;
         (p.p||[]).forEach(([u,x2,y2,f,en,dv,tp])=>{const q=ps.find(z=>z.u===u);if(!q)return;q.en=en;
           /* o próprio boneco é previsto aqui: só aceita a posição do anfitrião quando ele reposicionou (tp mudou) ou se a diferença ficou absurda */
           if(q===me){const far=Math.hypot((q.x||0)-x2,(q.y||0)-y2)>160;if((tp!=null&&(tp|0)!==(q.tp|0))||far){q.x=q.dx=x2;q.y=q.dy=y2;q.vy=0;q.dive=0;if(tp!=null)q.tp=tp|0}return}
           q.tx=x2;q.ty=y2;q.f=f;q.dive=dv?.1:0})}},
-    left(u){const q=ps.find(p=>p.u===u);if(q){q.ai=true;q.n='Perseus';q.c=-1;q.u='~ai'+u}},
+    left(u){const q=ps.find(p=>p.u===u);if(!q)return;
+      if(C.room.bots!==false){q.ai=true;q.n='Perseus';q.c=-1;q.u='~ai'+u;return}
+      /* sem bots: ninguém entra no lugar; time vazio entrega a partida */
+      ps.splice(ps.indexOf(q),1);if(C.host&&!S.end&&!ps.some(p=>p.team===q.team)){S.end=true;finish(1-q.team)}},
     draw(x){
       const now=performance.now(),still=GX.reduced(),t=still?0:now/1000,TH=art.TH;watch(now);
       GX.draw(x,art.bg(),W/2,GY/2,{w:W,h:GY});
@@ -563,7 +568,7 @@ function voo55(C){
       {let X=10;[[S.sh>0,'sh',1],[S.slow>0,'sl',S.slow/4],[S.mag>0,'mag',S.mag/8],[S.mini>0,'mini',S.mini/8],[S.turbo>0,'tur',S.turbo/2.2]].forEach(([on,k,v])=>{if(!on)return;GX.draw(x,art.power(k),X+14,FLOOR-34,{w:28,h:28});if(k!=='sh')GX.hud.bar(x,X+2,FLOOR-15,24,4,v,{col:art.PWC[k]});X+=34})}
       if(S.gdir<0){x.save();x.translate(24,70);x.rotate(0);GX.icon(x,'seta',0,0,22,'#e4f0ff');x.restore()}
       GX.hud.frame(x,W,H,{acc:TH.acc,a:.55});
-      if(S.dead&&!MG.over){GX.hud.panel(x,20,H/2-24,W-40,48,{acc:'#ffd1d1',a:.9});T(x,`Você parou com ${S.score} colunas. Assistindo os outros…`,W/2,H/2+1,{size:15,col:'#ffd1d1',min:9,max:W-60})}
+      if(S.dead&&!MG.over&&!MG.spec){GX.hud.panel(x,20,H/2-24,W-40,48,{acc:'#ffd1d1',a:.9});T(x,`Você parou com ${S.score} colunas. Assistindo os outros…`,W/2,H/2+1,{size:15,col:'#ffd1d1',min:9,max:W-60})}
     }
   };
 }

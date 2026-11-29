@@ -45,7 +45,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Carregamento sob demanda do Arcade (`js/60d-arcade-loader.js`)
 
-- Os arquivos `js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60` e `js/60f` (motor gráfico) **não têm `<script>` no `index.html`**. O `60d` os injeta, na ordem exata, na primeira abertura do Arcade.
+- Os arquivos `js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f` (motor gráfico) e `js/60zh`–`js/60zj` (trilha, salas/espectador, inclinação) **não têm `<script>` no `index.html`**. O `60d` os injeta, na ordem exata, na primeira abertura do Arcade.
   - Ele faz isso envolvendo `mgOpen`, `T3.mgOpen` e `T3.arcGo`, e expõe `T3.ensureArcadeLoaded()`.
 - Jogo novo do Arcade: crie o arquivo e **acrescente-o à `QUEUE` do `60d`**, não ao `index.html`.
 - Enquanto o Arcade não abrir, nada desses arquivos existe (jogos, `prog38`, conquistas do Arcade 2.0).
@@ -53,12 +53,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112807`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112808`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112807'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112808'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -177,6 +177,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - Cada aparelho guarda no IndexedDB `tulpa-audio` (memória como reserva). Só a aba dona do áudio baixa e toca. Dois tocadores com transição de 2,4 s; o aparelho do Mestre avança a lista. Só o Mestre comanda.
 - **Nunca apague pedaços de áudio só pelo estado local:** envio, exclusão e limpeza de órfãos conferem o `state` **salvo** no banco (`savedFiles`, `js/60zc`), porque `flushState6` não falha quando a gravação falha. Em dúvida, o arquivo fica anotado em `tulpa_aud_pend_*` para depois.
 - Volume: `musicVol6()` (aparelho) × `vol` da faixa (Mestre) × `MU6.duck` (jogos de ritmo: `musicDuck6`).
+- **Arcade aberto = música da mesa em silêncio só neste aparelho** (`musicHold6`/`MU6.hold`, `js/20`; chamado pelo `js/60zh`, que olha a classe do `#mgRoot`, então vale também no fechamento forçado). A posição continua andando, nada é gravado na mesa, o mudo do usuário não muda e a call não é tocada. **Fonte de áudio da mesa nova precisa respeitar `MU6.hold`** (o “Só áudio” cala por `scHold28`).
 - Itens antigos com `vid` (link de vídeo) são mantidos nos dados, não tocam e aparecem só para o Mestre excluir. **Nunca apague em massa.**
 
 ### Mão levantada (`js/26`, `js/60zd`)
@@ -246,6 +247,11 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - `make(C)` devolve `st, step, draw, key, ptr, msg, left, reward, next`.
   - `C` traz `room.opt, gd, diff, seed, t0, me, host, net, players, send, say, hud, finish, achieve, fx`.
 - **Rede:** o host é autoritativo. **Só o host chama `C.finish`**: o `mgFinish` transmite "over" e os convidados nunca chamam `finish`.
+- **Bots nas salas** (`js/60zi`): só UNO e Volley usam. `room.bots` (ausente = ligado, como nas salas antigas) vem do interruptor “Preencher vagas com Bots” do anfitrião; o jogo lê `C.room.bots`. Desligado, nenhum Perseus entra, nem no lugar de quem sai (UNO remove a cadeira; no Volley, time vazio perde). Jogo novo com bots: entra em `BOTG` e respeita `C.room.bots`.
+- **Modo Espectador** (`js/60zi`): quem sai da disputa assiste (corridas/sobrevivência: Voo, Salto, Corredor, Fuga, Salto Vazio, Corrida; arena compartilhada: Coleta, Eco, Abismo). **Só observa**: o retrato (`spw`/`spf`, canal da sala) é aplicado apenas durante o `draw` e desfeito; comandos não chegam ao jogo; nada muda pontuação, física, RNG, aposta ou resultado. **Nunca ponha informação oculta num retrato** (cartas, energia do Arquiteto…). Campo novo que o `draw` lê precisa entrar na lista `KEYS_*` do jogo.
+- **Trilha** (`js/60zh`): um tema por jogo em `THEMES` (dados); Rhythm e Fuga tocam a própria música com `T3.ost.stage()` no relógio das notas. Tudo agendado por `AudioContext.currentTime` e saindo por `A5.out`; volume = trilha × `musicVol6()` × sons do site; aba muda não agenda. Jogo novo: acrescente o tema.
+- **Botões de toque:** layout em dois polegares (`HAND` no `dressPad` do `js/60f` + `css/13`), alvos ≥ 48 px, nunca sobre o jogo. Botão novo: ponha o `data-k` em `PADS` e em `HAND`.
+- **Inclinação** (`js/60zj`): `T3.giro.value()` (−1 a 1 ou `null`) em Salto, Corrida e Coleta; botão apertado e dedo na tela sempre ganham; permissão só dentro de um toque.
 - Toda partida precisa **terminar com `C.finish({title, rows:[{u,n,c,s,w}], unit, html})`**. Apostas e missões dependem disso.
 - **Progresso do Arcade 2.0:** `prog38()`/`progPut38(fn)` em `localStorage tulpa_arc2_<uid>`. Multiplicador de dificuldade: `gdMul38(gd)`. Salas `ai` abrem antes o seletor de dificuldade.
 - **Conquistas:** 125 no total, 27 secretas. Atualize a contagem ao criar novas.
@@ -346,6 +352,16 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Decisões (confirmar com o Mestre):** parede/porta/borda param o grupo todo, mas a trava de turno deixa só os travados parados; fora do combate o grupo respeita paredes mesmo o Mestre podendo atravessá-las arrastando um token sozinho (para teletransportar o grupo, Ctrl+X e Ctrl+V); jogador não tem seleção múltipla (move um token seu por vez); a cópia de criatura nasce com o Vital cheio do Bestiário e a de outra ficha do Mestre copia os dados atuais; a configuração de IA hostil vai junto; desfazer uma cópia tira o token, mas **a ficha criada continua** na campanha; quem salvou "Só a sala inteira" passa a ter a espiada pela porta; token fora de cômodos continua visível como antes.
   - **Não alterado:** em ♟ Tokens, "Mudar de lugar" e "Tirar/Adicionar" continuam permitindo ao Mestre reposicionar durante o combate.
   - Sem SQL. Testado só no Edge headless com campanha e Supabase falsos (`tests/onda5.py`, mouse e toque simulados). **Teste manual:** (a) celular real: toque duplo, toque único, arrastar, pinça e o botão ▣; (b) Mestre e jogador em aparelhos separados: mover um grupo (o jogador vê ao vivo), em combate e pela porta; (c) duplicar criatura do Bestiário e ferir só uma, NPC com foto (a cópia mostra a foto no jogador) e Ctrl+Z; (d) mapa com paredes e duas salas: o jogador olha pela porta, atravessa, olha de volta, fecha e barrica a porta.
+
+- **Ciclo 28/11 · Onda 6 · Arcade: sem bots, espectador, controles, inclinação e trilha (`?v=2026112808`)**:
+  - **Bots (`js/60zi`):** só **UNO** e **Volley** completavam salas com Perseus; agora têm o interruptor **Preencher vagas com Bots** (padrão ligado, lembrado no aparelho do anfitrião). Os demais já eram só de pessoas nas salas (a sala diz isso). Modos solo e “Contra o Perseus” não mudaram.
+  - **Modo Espectador:** Voo, Salto, Corredor, Fuga, Salto Vazio e Corrida mostram a visão de quem se acompanha; Coleta, Eco e Abismo marcam o jogador na tela compartilhada. Barra com ◀ nomes ▶ e setas do teclado. Sem espectador: Rhythm, Rinha, Julgamento e Poço (duelos que acabam para os dois), UNO (ninguém é eliminado), Velha (fila vendo o mesmo tabuleiro), Volley (sem eliminação) e os 6 solo.
+  - **Controles:** os 12 jogos com botões ganharam um grupo por polegar; deitado, ficam nas laterais e o jogo no meio (antes ficavam translúcidos por cima do jogo). Vibração curta onde o aparelho permite.
+  - **Inclinação (`js/60zj`):** Salto, Coleta (proporcional) e Corrida (volante liga/desliga): ativar, **Centralizar**, sensibilidade, retrato e deitado; sem sinal, avisa e fica no toque. O Voo não tem movimento lateral.
+  - **Trilha (`js/60zh` + `css/37`):** 22 temas e o da vitrine, sintetizados; Rhythm com banda (bateria, baixo, acordes, gancho, filtro por seção) e Fuga com um arranjo por fase, no mesmo mapa de tempo das notas; janelas, pontuação, semente e rede iguais. Botão ♪ (ligar, volume, vibração). A música da mesa fica em silêncio local no Arcade.
+  - **De quebra:** o texto de apoio da sala ficava ilegível nos temas claros; Espaço/Enter agora acionam os botões dos painéis durante a partida.
+  - **Decisões (confirmar com o Mestre):** a vitrine e o quarto do Perseus também seguram a música da mesa; o “Só áudio” transmitido cala junto; o mudo da música também cala a trilha e a música do Rhythm/Fuga (antes ela só obedecia aos sons do site); no Volley sem bots, times podem ficar desiguais.
+  - Sem SQL. Testado só no Edge headless com Supabase falso (`tests/onda6.py`): o som foi **medido** (sem clipar, sem deriva), **não ouvido**; sensor de inclinação simulado. **Teste manual:** (a) ouvir os temas, o Rhythm e a Fuga num celular (volume, gosto, travadas, atraso do fone Bluetooth); (b) iPhone e Android: permitir o sensor, centralizar, virar para os dois lados, conferir se a esquerda é a esquerda; (c) dois ou três aparelhos: espectador nos jogos de corrida em rede real (fluidez), sala de UNO e Volley sem bots com alguém saindo no meio; (d) botões em pé e deitado no celular, com o polegar; (e) com a música da mesa tocando e a call ligada no Intervalo: entrar e sair do Arcade.
 
 **Bloco A (visual do Arcade, Ondas 1–7) e Bloco B (regras novas, Ondas 8–13) concluídos. Ciclo de revisão Ondas 1–5 (layout, vertentes em ação, Perseus dinâmico, Manual reconciliado e PDF) concluído. Ciclo Bancada: as 4 ondas (Bancada, Quadro, Guia e Grimório) estão concluídas; falta só a validação manual pós-login.** Testado só no Edge headless com campanha e Supabase falsos.
 

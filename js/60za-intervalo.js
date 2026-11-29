@@ -81,7 +81,7 @@
     try{
       if(typeof SC28==='undefined'||!SC28.view||!SC28.view.audio)return;
       var p=document.getElementById('sc28'),v=p&&p.querySelector('video');if(!v)return;
-      var m=!!prefs.musicMuted;
+      var m=!!prefs.musicMuted||MU6.hold;
       if(m&&!v.muted){v.muted=true;v.setAttribute('data-iv-muted','1')}
       else if(!m&&(v.hasAttribute('data-iv-muted')||v.muted)){v.muted=false;v.removeAttribute('data-iv-muted')}
       var s=p.querySelector('[data-sca="snd"]');if(s){s.textContent=v.muted?'🔇':'🔊';s.setAttribute('aria-pressed',String(!v.muted))}

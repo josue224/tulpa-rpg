@@ -589,6 +589,45 @@
     co57:{...mv,ShiftLeft:['raio','Impulso','Impulso']},
   };
   const AIM={ArrowLeft:1,ArrowUp:1,ArrowDown:1,ArrowRight:1};
+  /* Layout de portátil: o que cada polegar alcança. l = canto esquerdo, r = canto direito; cada lado é uma
+     pilha de blocos, de cima para baixo (o último fica junto ao polegar):
+     cross = direcional [cima, esquerda, baixo, direita] · lanes = botões grandes lado a lado ·
+     big = ação principal · row = linha comum · grid = grade de 3 colunas · sel = grupo que o jogo mostra e esconde */
+  const HAND={
+    rn40:{l:[['lanes',['ArrowDown']]],r:[['row',['KeyE']],['big',['Space']]]},
+    rh38:{l:[['row',['Digit1','Digit2','Digit3']],['lanes',['ArrowLeft','ArrowDown']]],r:[['row',['Space']],['lanes',['ArrowUp','ArrowRight']]]},
+    fu38:{l:[['row',['KeyQ']],['sel','.fu38-pr']],r:[['big',['Space']]]},
+    sv41:{l:[['cross',['KeyW','KeyA','KeyS','KeyD']]],r:[['row',['KeyR','KeyJ']],['big',['Space']]]},
+    kt42:{l:[['lanes',['KeyA','KeyD']]],r:[['row',['KeyK','KeyE']],['row',['KeyS','KeyW']]]},
+    dm48:{l:[['row',['KeyQ','KeyM']],['cross',['KeyW','KeyA','KeyS','KeyD']]],r:[['row',['KeyE']],['row',['ArrowLeft','ArrowRight']],['big',['Space']]]},
+    ju49:{l:[['cross',['KeyW','KeyA','KeyS','KeyD']]],r:[['row',['KeyX']],['big',['KeyZ']]]},
+    ri50:{l:[['cross',['KeyW','KeyA','KeyS','KeyD']]],r:[['grid',['KeyI','KeyU','KeyL','KeyH','KeyK','KeyJ','Space']]]},
+    ab51:{l:[['row',['KeyE','KeyF']],['cross',['KeyW','KeyA','KeyS','KeyD']]],r:[['row',['Space','ShiftLeft']],['cross',['ArrowUp','ArrowLeft','ArrowDown','ArrowRight']]]},
+    vb54:{l:[['lanes',['KeyA','KeyD']]],r:[['row',['KeyE','KeyS']],['big',['Space']]]},
+    sa56:{l:[['lanes',['KeyA','KeyD']]],r:[['big',['Space']]]},
+    co57:{l:[['lanes',['KeyA','KeyD']]],r:[['big',['ShiftLeft']]]}
+  };
+  const CROSS=['u','l','d','r'];
+  /* só muda os botões de lugar: os elementos (e o data-k) são os mesmos, antes de o padBind ligar os toques */
+  function handLayout(pad,id){
+    const plan=HAND[id];if(!plan)return false;
+    const btn={};pad.querySelectorAll('[data-k]').forEach(b=>btn[b.dataset.k]=b);
+    const old=[...pad.children],used=new Set(),cols=[];
+    for(const side of ['l','r']){
+      const col=document.createElement('div');col.className='pad-side pad-'+side;
+      plan[side].forEach(([kind,keys])=>{
+        if(kind==='sel'){const g=pad.querySelector(keys);if(g){g.classList.add('pad-blk','row');g.querySelectorAll('[data-k]').forEach(b=>used.add(b.dataset.k));col.append(g)}return}
+        const blk=document.createElement('div');blk.className='pad-blk '+kind;
+        keys.forEach((k,i)=>{const b=btn[k];if(!b)return;used.add(k);if(kind==='cross')b.dataset.pos=CROSS[i];blk.append(b)});
+        if(blk.children.length)col.append(blk)});
+      cols.push(col);
+    }
+    /* botão que o plano não conhece continua acessível, no lado direito */
+    const extra=Object.keys(btn).filter(k=>!used.has(k));
+    if(extra.length){const blk=document.createElement('div');blk.className='pad-blk row';extra.forEach(k=>blk.append(btn[k]));cols[1].prepend(blk)}
+    old.forEach(g=>{if(g.parentElement===pad)g.remove()});pad.append(...cols);
+    return true;
+  }
   const padSvg=n=>{const d=PI[n]||ICONS[n];return d?`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="${d}"/></svg>`:''};
   function dressPad(){
     const pad=document.getElementById('mgPad');if(!pad||pad.classList.contains('pad60'))return;
@@ -596,11 +635,11 @@
     for(const group of pad.children){let n=0;
       group.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,m=map[k],wide=b.classList.contains('wide');n+=wide?2:1;total++;
         if(!m)return;const svg=padSvg(m[0]);if(!svg)return;
-        b.innerHTML=svg+(m[2]?`<span>${m[2]}</span>`:'');b.setAttribute('aria-label',m[1]);b.title=m[1];
-        if(m[2]&&!wide)b.classList.add('rot');
+        b.innerHTML=svg+(m[2]?`<span>${m[2]}</span>`:'');if(m[2])b.dataset.l='1';b.setAttribute('aria-label',m[1]);b.title=m[1];
         if(id==='ab51'&&AIM[k])b.classList.add('mira')});
       group.style.setProperty('--n',n||1)}
-    pad.classList.add('pad60');if(total>7)pad.classList.add('pad60-denso');
+    pad.classList.add('pad60');
+    if(handLayout(pad,id))pad.closest('.mg-game')?.classList.add('hand60');
   }
   G.dressPad=dressPad;
   if(typeof padBind==='function'){const _bind=padBind;padBind=function(){try{dressPad()}catch(e){console.warn('[GFX60] pad',e)}return _bind.apply(this,arguments)}}

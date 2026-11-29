@@ -430,7 +430,7 @@ function runner40(C){
         G.hud.bar(x,W/2-120,by,240,9*u,left,{col:BB.c,segs:9});G.hud.text(x,`Fuja de ${BB.n}`,W/2,by-G.fs(12)*.75,{size:12,al:'center',w:800,max:W-40})}
       G.hud.frame(x,W,H,{acc:A.acc,a:.55});
       if(S.runT-S.bioT<2.2)G.hud.banner(x,W,H,B.n,{sub:`Mini-chefe: ${B.boss.n}`,k:Math.min(1,(2.2-(S.runT-S.bioT))/.5),acc:A.acc,y:H*.46});
-      if(S.dead&&!MG.over)G.hud.banner(x,W,H,`Você parou em ${meters()} m`,{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.44});
+      if(S.dead&&!MG.over&&!MG.spec)G.hud.banner(x,W,H,`Você parou em ${meters()} m`,{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.44});
     }
   };
 }
@@ -758,7 +758,7 @@ function vazio41(C){
       GX.hud.text(x,`${G.lt.toFixed(2)} s`,W-40,8+fs*.95,{size:14,min:11,w:900,al:'right',col:m?SVMED41[m]:'#c9b8ff'});if(m)art.medal(x,m,W-23,6+fs*1.1,fs*.46);
       ['ouro','prata','bronze'].forEach((k,i)=>{const X=W-pw+8+i*(pw-14)/3,Y=6+fs*2.4;art.medal(x,k,X,Y,fs*.34);GX.hud.text(x,L.medals[i].toFixed(1),X+fs*.65,Y+1,{size:10,min:8,w:700,col:'#e9e1ff'})});
       const sh=pn-G.shown;if(sh<1500&&Date.now()>=C.t0)GX.hud.banner(x,W,H,`${G.i+1}. ${L.n}`,{sub:ch.n,k:Math.min(1,(1500-sh)/400),acc:art.acc,y:Math.max(96,fs*3.15+GX.fs(30,18)+26)});
-      if(G.fin&&mesa&&!MG.over)GX.hud.banner(x,W,H,'Aguardando os outros…',{acc:art.acc,y:H/2});
+      if(G.fin&&mesa&&!MG.over&&!MG.spec)GX.hud.banner(x,W,H,'Aguardando os outros…',{acc:art.acc,y:H/2});
       GX.hud.frame(x,W,H,{acc:art.acc,a:.6});
     }
   };

@@ -743,7 +743,7 @@ function renderSheetDocs6(){
    arquivos e a aba 🎵 Música moram no js/60zc-musica-arquivos.js, que preenche MU6.eng e substitui
    renderMusic6. Aqui ficam o volume deste aparelho, o que deve estar tocando (M6.state) e os
    comandos do Mestre. No estado da mesa vão só metadados e a posição; o áudio fica em campaign_blobs. */
-const MU6={eng:null,synth:null,blocked:false,lamb:false,err:null,load:null,duck:1};
+const MU6={eng:null,synth:null,blocked:false,lamb:false,err:null,load:null,duck:1,hold:false};
 if(prefs.musicVol===undefined)prefs.musicVol=60;
 const MOMENTS6=['Revelação da Sala','Investigação','Combate','Chefe','Calmaria','Tensão','Intervalo'];
 const LOOPS6=['one','all','off'];
@@ -768,6 +768,10 @@ function muteMusic6(on){
 function applyVol6(){try{MU6.eng?.vol();T3.ambient?.vol()}catch(e){console.warn('[T6] volume',e)}}
 /* abaixa a música enquanto um jogo de ritmo toca a própria trilha */
 function musicDuck6(on){MU6.duck=on?.12:1;applyVol6()}
+/* Arcade aberto: a música DA MESA fica em silêncio só neste aparelho (a posição continua andando,
+   então volta no ponto certo). Não grava nada na mesa, não muda o mudo do usuário e não toca na call.
+   Quem chama é o js/60zh, ao abrir e fechar o Arcade (inclusive no fechamento forçado). */
+function musicHold6(on){on=!!on;if(MU6.hold===on)return;MU6.hold=on;applyVol6();try{scHold28(on)}catch(e){console.warn('[T6] áudio transmitido',e)}}
 /* primeiro toque na tela: liga o som da música (o navegador só deixa tocar com som depois de um toque) */
 function unlockMusic6(){
   try{actx()}catch(e){}
@@ -830,7 +834,7 @@ function startWait6(){
   if(MU6.synth)return;const c=actx();if(!c)return;
   const scale=[523.25,587.33,659.25,783.99,880,1046.5],bass=[130.81,174.61,146.83,196];let i=0;
   const tick=()=>{
-    const v=musicVol6()/100*MU6.duck;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
+    const v=MU6.hold?0:musicVol6()/100*MU6.duck;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
     if(i%8===0)o5('sine',bass[bar],t,2.4,{gain:.05*v,attack:.05,wet:.7});
     const n=scale[(i*3+bar*2+(i%3===0?2:0))%scale.length];
     if(i%2===0||Math.random()<.35){o5('triangle',n,t,.9,{gain:.035*v,wet:.8});o5('sine',n*2,t,.6,{gain:.012*v,wet:.8})}
@@ -840,7 +844,7 @@ function startWait6(){
 }
 function stopWait6(){if(MU6.synth){clearInterval(MU6.synth);MU6.synth=null}}
 function setVol6(v){prefs.musicVol=Math.max(0,Math.min(100,Number(v)||0));prefs.musicMuted=false;savePrefs();applyVol6();window.dispatchEvent(new CustomEvent('tulpa:musicvol'))}
-T3.musicOut={vol:musicVol6,muted:musicMuted6,mute:muteMusic6,set:setVol6};
+T3.musicOut={vol:musicVol6,muted:musicMuted6,mute:muteMusic6,set:setVol6,hold:musicHold6,held:()=>MU6.hold};
 function renderVol6(){
   const b=$('mbMusic');if(!b)return;const m=wantMusic6(),on=!!(m&&m.playing);
   const label=on?(m.synth?(m.wait?'Música de espera':'Caixinha de música'):(m.title||'Música da mesa')):'Sem música';
