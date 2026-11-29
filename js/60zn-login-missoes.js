@@ -59,6 +59,8 @@
    M('play_vazio','Jogue o Salto Vazio uma vez','vazio','play',1,25),
    M('play_bj','Sente-se numa mesa de Blackjack Ritual','blackjack','play',1,25),
    M('play_stop','Jogue uma partida de Stop! do Véu','stop','play',1,25),
+   M('play_cdn','Decifre uma partida de Código do Véu','codenames','play',1,25),
+   M('play_gartic','Desenhe numa partida de Esboço Oculto','gartic','play',1,25),
    M('dist3','Jogue 3 jogos diferentes','*','distinct',3,40),
    M('sell3','Venda 3 figurinhas','pet','sell',3,20),
    M('flaw','Vença sem errar nem apanhar: Sudoku sem erro, Julgamento sem levar golpe ou receita da Coleta com 3 vidas','*','flaw',1,60),
@@ -227,7 +229,8 @@
     sudoku:['✒️','Calígrafo de Selos','Sudoku Teosófico'],runner:['👟','Maratonista do Vazio','Corredor do Vazio'],blast:['🏗️','Arquiteto de Blocos','Block Blast Astral'],santuario:['🧹','Zelador do Santuário','Defesa do Santuário'],
     volley:['🏖️','Areia nas Patas','Tulpa Volley'],voo:['🪶','Plano de Voo','Voo Além do Véu'],salto:['🌀','Mola Astral','Salto Astral'],coleta:['⚗️','Alquimista de Plantão','Coleta de Essência'],
     eco:['👂','Ouvido Absoluto','Eco da Memória'],velha:['❌','Riscador de Mesas','Jogo da Velha Teosófico'],
-    blackjack:['🎴','Frequentador do Feltro','Blackjack Ritual'],stop:['✍️','Caneta Veloz','Stop! do Véu']};
+    blackjack:['🎴','Frequentador do Feltro','Blackjack Ritual'],stop:['✍️','Caneta Veloz','Stop! do Véu'],
+    codenames:['🗝️','Arquivista de Códigos','Código do Véu'],gartic:['🖼️','Caderno de Esboços','Esboço Oculto']};
   const x0=()=>(PET&&PET.x30)||{},num=v=>Number(v)||0;
   const owned=()=>T3.col?T3.col.distinct(x30()):0;
   const maxAf=()=>Math.max(0,...Object.values(x0().af||{}).map(num));

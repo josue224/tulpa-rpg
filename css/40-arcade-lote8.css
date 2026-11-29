@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Arcade · Lote 8 — Código do Véu e Esboço Oculto (js/60r-arcade-lote8.js)
+   Os controles são HTML (.mg-ui.l8-panel), fora do canvas: nunca ficam sobre
+   o jogo. Só variáveis do tema (as cores de tinta e das equipes são do
+   próprio jogo); escala 4/8 px; alvos >= 48 px.
+   ========================================================================== */
+#mgRoot .mg-game.l8{height:auto;min-height:100%}
+#mgRoot .mg-game.l8 .mg-stage{min-height:0;overflow:hidden}
+#mgRoot .l8-panel{
+  flex:none;display:flex;flex-direction:column;gap:var(--sp-2,8px);box-sizing:border-box;
+  width:100%;max-width:880px;margin:0 auto;padding:var(--sp-2,8px) var(--sp-3,12px);
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid var(--line,#3b3048);border-radius:var(--surface-r,12px);text-align:center;
+}
+html body[class] #mgRoot .l8-panel :is(p,span,b,em,li,label,summary,small){color:var(--text,#f4ead6)}
+#mgRoot .l8-panel p{margin:0}
+#mgRoot .l8-panel [hidden]{display:none!important}
+#mgRoot .l8-msg{font-size:var(--fs-md,14.5px);font-weight:700;line-height:var(--lh-tight,1.22);overflow-wrap:anywhere}
+#mgRoot .l8-role{font-size:var(--fs-xs,12px);line-height:var(--lh-tight,1.22)}
+#mgRoot .l8-note{font-size:var(--fs-xs,12px);line-height:var(--lh-body,1.5)}
+#mgRoot .l8-note:empty{display:none}
+#mgRoot .l8-row{display:grid;gap:var(--sp-2,8px);width:100%;grid-template-columns:minmax(0,320px);justify-content:center}
+#mgRoot .l8-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mgRoot .l8-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mgRoot .l8-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--sp-1,4px);
+  min-width:48px;min-height:48px;padding:var(--sp-1,4px) var(--sp-2,8px);box-sizing:border-box;cursor:pointer;
+  font:inherit;font-size:var(--fs-sm,13px);font-weight:700;line-height:var(--lh-tight,1.22);overflow-wrap:anywhere;
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid color-mix(in srgb,var(--accent,#ffd36b) 55%,var(--line,#3b3048));border-radius:var(--shell-r,10px);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+html body[class] #mgRoot .l8-btn span{font-size:inherit}
+#mgRoot .l8-btn.primary{background:color-mix(in srgb,var(--accent,#ffd36b) 18%,var(--panel,#1d1628));border:2px solid var(--accent,#ffd36b)}
+#mgRoot .l8-btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#ffd36b) 24%,var(--panel,#1d1628))}
+#mgRoot .l8-btn:active:not(:disabled){transform:translateY(1px)}
+#mgRoot .l8-btn:disabled{opacity:.45;cursor:default;border-style:dashed}
+#mgRoot .l8-panel :is(button,input,select,summary):focus-visible{outline:3px solid var(--accent,#ffd36b);outline-offset:2px}
+#mgRoot .l8-btn svg{width:22px;height:22px;flex:none;fill:currentColor}
+#mgRoot .l8-field{display:flex;flex-direction:column;gap:var(--sp-1,4px);min-width:0;margin:0;text-align:left}
+#mgRoot .l8-field.grow{flex:1 1 auto}
+#mgRoot .l8-field span{font-size:var(--fs-xs,12px);font-weight:700;line-height:var(--lh-tight,1.22)}
+html body[class] #mgRoot .l8-field :is(input,select){
+  width:100%;min-width:0;height:48px;min-height:48px;box-sizing:border-box;margin:0;padding:0 var(--sp-2,8px);
+  font:inherit;font-size:16px;background:var(--panel2,var(--panel,#1d1628));color:var(--text,#f4ead6);
+  border:2px solid var(--line,#3b3048);border-radius:var(--shell-r,10px);scroll-margin:var(--sp-7,48px);
+}
+html body[class] #mgRoot .l8-field input:disabled{opacity:.65}
+#mgRoot .l8-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;margin-right:var(--sp-1,4px);vertical-align:-1px;border:1px solid var(--text,#f4ead6)}
+#mgRoot .l8-dot.t0{background:#e0455a}
+#mgRoot .l8-dot.t1{background:#4f93e8}
+
+/* ---------- Código do Véu ---------- */
+#mgRoot .mg-game.l8-cdn .mg-stage{flex:1 0 auto;height:clamp(300px,52vh,460px)}
+#mgRoot .l8-cdn .l8-panel{min-height:136px}
+#mgRoot .l8-clue{display:grid;grid-template-columns:minmax(0,1fr) 88px auto;gap:var(--sp-2,8px);align-items:end}
+#mgRoot .l8-warn{font-size:var(--fs-sm,13px);font-weight:700;padding:var(--sp-1,4px) var(--sp-2,8px);border:2px dashed #e0455a;border-radius:var(--shell-r,10px)}
+#mgRoot .l8-act{display:flex;flex-direction:column;gap:var(--sp-1,4px)}
+#mgRoot .l8-act:empty{display:none}
+#mgRoot .l8-log{text-align:left;border-top:1px solid var(--line,#3b3048)}
+#mgRoot .l8-log summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:var(--fs-sm,13px);font-weight:700}
+#mgRoot .l8-log ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-1,4px)}
+#mgRoot .l8-log li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:var(--sp-1,4px) var(--sp-2,8px);align-items:baseline;font-size:var(--fs-xs,12px);overflow-wrap:anywhere}
+
+/* ---------- Esboço Oculto ---------- */
+#mgRoot .mg-game.l8-gt .mg-stage{flex:none;width:100%;height:auto;aspect-ratio:4/3;max-height:56vh}
+#mgRoot .mg-game.l8-gt .mg-stage,#mgRoot .mg-game.l8-gt .mg-stage canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mgRoot .mg-game.l8-gt .mg-stage canvas{cursor:crosshair}
+#mgRoot .mg-game.l8-gt[data-view="vote"] .mg-stage{max-height:24vh}
+#mgRoot .mg-game.l8-gt .l8-panel{padding-left:var(--sp-1,4px);padding-right:var(--sp-1,4px)}
+#mgRoot .l8-tools{display:flex;flex-direction:column;gap:var(--sp-2,8px)}
+#mgRoot .l8-pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-1,4px)}
+#mgRoot .l8-ink{
+  min-width:0;min-height:48px;box-sizing:border-box;cursor:pointer;background:var(--ink);padding:0;
+  border:1px solid var(--text,#f4ead6);border-radius:var(--shell-r,10px);touch-action:manipulation;
+}
+#mgRoot .l8-ink[aria-pressed="true"]{border:3px solid var(--accent,#ffd36b);box-shadow:inset 0 0 0 3px var(--panel,#1d1628)}
+#mgRoot .l8-ink:disabled{opacity:.4;cursor:default}
+#mgRoot .l8-kit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-1,4px)}
+#mgRoot .l8-btn.ico{padding:0;min-width:0}
+#mgRoot .l8-btn.ico[aria-pressed="true"]{background:color-mix(in srgb,var(--accent,#ffd36b) 34%,var(--panel,#1d1628));border:3px solid var(--accent,#ffd36b)}
+#mgRoot .l8-btn.armed{font-size:var(--fs-2xs,11px);border:3px dashed #e0455a}
+#mgRoot .l8-sz{display:block;width:var(--sz);height:var(--sz);border-radius:50%;background:currentColor}
+#mgRoot .l8-guess{display:flex;gap:var(--sp-2,8px);align-items:flex-end}
+#mgRoot .l8-pattern{font-size:var(--fs-lg,17px);font-weight:800;letter-spacing:.08em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#mgRoot .l8-chat{list-style:none;margin:0;padding:0;max-height:112px;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:var(--sp-1,4px)}
+#mgRoot .l8-chat:empty,#mgRoot .l8-score-box:empty{display:none}
+#mgRoot .l8-chat li{font-size:var(--fs-sm,13px);line-height:var(--lh-tight,1.22);overflow-wrap:anywhere}
+#mgRoot .l8-chat li.ok,#mgRoot .l8-chat li.near{padding:var(--sp-1,4px) var(--sp-2,8px);border:1px solid var(--accent,#ffd36b);border-radius:var(--shell-r,10px)}
+#mgRoot .l8-chat li.near{border-style:dashed}
+#mgRoot .l8-people,#mgRoot .l8-score{list-style:none;margin:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:var(--sp-1,4px)}
+#mgRoot .l8-people li{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(32px,auto);gap:var(--sp-2,8px);align-items:center;font-size:var(--fs-sm,13px);border-top:1px solid var(--line,#3b3048);padding-top:var(--sp-1,4px)}
+#mgRoot .l8-people li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mgRoot .l8-people li em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#mgRoot .l8-score li{display:flex;justify-content:space-between;gap:var(--sp-3,12px);font-size:var(--fs-sm,13px);border-top:1px solid var(--line,#3b3048);padding-top:var(--sp-1,4px)}
+#mgRoot .l8-page{font-size:var(--fs-md,14.5px);line-height:var(--lh-body,1.5);overflow-wrap:anywhere}
+#mgRoot .l8-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:var(--sp-2,8px)}
+#mgRoot .l8-scene{
+  display:flex;flex-direction:column;gap:var(--sp-1,4px);align-items:center;min-height:48px;padding:var(--sp-1,4px);cursor:pointer;
+  font:inherit;font-size:var(--fs-xs,12px);font-weight:700;background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:2px solid var(--line,#3b3048);border-radius:var(--shell-r,10px);overflow-wrap:anywhere;
+}
+#mgRoot .l8-scene img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:var(--sp-1,4px);background:#fff}
+#mgRoot .l8-scene[aria-pressed="true"]{border:3px solid var(--accent,#ffd36b);background:color-mix(in srgb,var(--accent,#ffd36b) 24%,var(--panel,#1d1628))}
+#mgRoot .l8-scene:disabled{cursor:default;border-style:dashed}
+#mgRoot .l8-scene:disabled:not([aria-pressed="true"]) img{opacity:.6}
+#mgRoot .l8-load{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3}
+#mgRoot .l8-mini{display:block;width:80px;height:60px;margin:0 auto;border-radius:var(--sp-1,4px);background:#fff}
+#mgRoot .l8-chains{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2,8px);text-align:left}
+#mgRoot .l8-chains li{display:flex;flex-direction:column;gap:var(--sp-1,4px);padding-top:var(--sp-2,8px);border-top:1px solid var(--line,#3b3048);overflow-wrap:anywhere}
+
+/* ---------- sala ---------- */
+#mgRoot .l8-seats ul{list-style:none;margin:0 0 var(--sp-2,8px);padding:0;display:flex;flex-direction:column;gap:var(--sp-2,8px);text-align:left}
+#mgRoot .l8-seats li{display:flex;flex-direction:column;gap:var(--sp-1,4px)}
+#mgRoot .l8-segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:var(--sp-1,4px)}
+#mgRoot .l8-seg{min-height:48px;justify-content:center;text-align:center;font-size:var(--fs-xs,12px);font-weight:700}
+#mgRoot .l8-seats [data-seat="auto"]{min-height:48px}
+#mgRoot .l8-tel{font-size:var(--fs-sm,13px);font-weight:700;padding:var(--sp-2,8px) var(--sp-3,12px);border:1px solid var(--line,#3b3048);border-radius:var(--shell-r,10px)}
+#mgRoot .l8-tel.few{border:2px dashed #e0455a}
+
+/* telas largas: duas colunas (jogo à esquerda, controles à direita) */
+@media (min-width:1000px){
+  #mgRoot .mg-game.l8{display:grid;height:100%;min-height:0;grid-template-columns:minmax(0,1fr) minmax(360px,420px);grid-template-rows:auto minmax(0,1fr);gap:var(--sp-2,8px) var(--sp-4,16px)}
+  #mgRoot .mg-game.l8 .mg-hud{grid-column:1/-1}
+  #mgRoot .mg-game.l8 .mg-stage{height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+  #mgRoot .mg-game.l8 .l8-panel{align-self:start;max-height:100%;overflow:auto;min-height:0}
+  #mgRoot .mg-game.l8-gt[data-view="vote"]{grid-template-columns:minmax(0,1fr) minmax(480px,1.4fr)}
+  #mgRoot .mg-game.l8-gt[data-view="vote"] .mg-stage{max-height:none}
+}
+
+/* celular deitado (tela cheia do Arcade): jogo de um lado, controles do outro */
+@media (orientation:landscape){
+  body.mg-ov #mgRoot .mg-game.l8{
+    display:grid;height:100%;min-height:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(280px,44%);grid-template-rows:auto minmax(0,1fr);
+    gap:var(--sp-1,4px) var(--sp-2,8px);padding:var(--sp-1,4px) max(var(--sp-2,8px),env(safe-area-inset-right,0px)) var(--sp-1,4px) max(var(--sp-2,8px),env(safe-area-inset-left,0px));
+  }
+  body.mg-ov #mgRoot .mg-game.l8 .mg-hud{position:static;grid-column:1/-1;min-height:44px;padding:0 156px 0 52px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  body.mg-ov #mgRoot .mg-game.l8 .mg-stage{height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+  body.mg-ov #mgRoot .mg-game.l8 .l8-panel{min-height:0;max-height:100%;overflow:auto;align-self:stretch;justify-content:flex-start}
+  /* 6 cores de 48 px por fileira, com folga para a barra de rolagem */
+  body.mg-ov #mgRoot .mg-game.l8-gt{grid-template-columns:minmax(0,1fr) minmax(336px,46%)}
+}
+/* celular em pé em tela cheia: o HUD não pode ficar por cima do jogo */
+@media (orientation:portrait){
+  body.mg-ov #mgRoot .mg-game.l8{padding:52px var(--sp-2,8px) var(--sp-2,8px);box-sizing:border-box;gap:var(--sp-1,4px)}
+  body.mg-ov #mgRoot .mg-game.l8 .mg-hud{position:static}
+}
+
+/* fim de partida: o resultado ocupa o lugar dos controles */
+#mgRoot .mg-game.l8.l8-over .l8-panel{display:none}
+#mgRoot .mg-game.l8.l8-over .mg-stage{flex:1 1 0;height:auto;min-height:360px;max-height:none;aspect-ratio:auto}
+@media (min-width:1000px){#mgRoot .mg-game.l8.l8-over .mg-stage{grid-column:1/-1;height:100%;min-height:0}}
+body.mg-ov #mgRoot .mg-game.l8.l8-over .mg-stage{grid-column:1/-1;min-height:0}
+
+@media (prefers-reduced-motion:reduce){#mgRoot .l8-btn:active:not(:disabled){transform:none}}

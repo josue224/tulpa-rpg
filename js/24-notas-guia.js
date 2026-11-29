@@ -19,7 +19,17 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🕹 Arcade: Blackjack Ritual e Stop! do Véu',w:'a',open:1,b:`<ul>
+  {t:'🕹 Arcade: Código do Véu e Esboço Oculto',w:'a',open:1,b:`<ul>
+<li><b>🕵️ Código do Véu.</b> 25 palavras na mesa. O <b>Mestre Espião</b> vê as cores e dá uma <b>dica de uma palavra com um número</b>; os <b>Agentes</b> tocam na carta, confirmam e podem abrir até um a mais que o número (com 0 ou ∞, à vontade). Carmesim tem 9 palavras e começa, Safira tem 8, há 7 Civis e <b>1 Entidade</b>: quem a revela perde na hora.</li>
+<li><b>Como jogar.</b> Sozinho, escolha ser Agente ou Mestre Espião: o Perseus completa a sua equipe e joga pela outra. Na mesa, o anfitrião escolhe equipe e papel de cada um (papel vazio é do Perseus, se os bots estiverem ligados), ou jogue o <b>Cooperativo Dupla</b> contra o relógio.</li>
+<li><b>Dica do Perseus.</b> Ele entende assuntos, cores, materiais e palavras do próprio jogo. Se não conhecer a sua dica, avisa antes de gastar a vez.</li>
+<li><b>🖍️ Esboço Oculto: Gartic Clássico.</b> Um desenha a palavra secreta e a mesa chuta. Quanto antes, mais pontos. Quem chega perto vê <b>“Está perto!”</b> sem entregar nada aos outros. Dicas de letras são opcionais.</li>
+<li><b>Telefone Sem Fio (3 a 6 pessoas).</b> Todos escrevem uma frase, o próximo desenha, o próximo descreve… No fim, o <b>álbum</b> mostra cada corrente e a mesa vota na melhor cena.</li>
+<li><b>Rascunho Rápido (solo).</b> Desenhe temas contra o relógio. A nota mede cobertura, traço e cores: o jogo não reconhece o desenho.</li>
+<li><b>Lousa:</b> 12 cores, 4 espessuras, borracha, balde, desfazer (${KB11('Ctrl','Z')}) e limpar em dois toques. Funciona com o dedo, sem a página rolar.</li>
+<li><b>Mais:</b> 16 conquistas novas (e uma de 10 partidas para cada jogo), agora 219 no total; trilha própria, missões do dia e aposta amistosa nas salas.</li>
+<li>👑 <b>Mestre:</b> os dois jogos abrem no Arcade como os outros; nada mudou nas regras do RPG e não há SQL para rodar.</li></ul>`},
+  {t:'🕹 Arcade: Blackjack Ritual e Stop! do Véu',w:'a',b:`<ul>
 <li><b>🎴 Blackjack Ritual.</b> O 21 numa mesa de veludo, com o Perseus de dealer e os 5 Elementos como naipes. <b>Pedir carta, Parar, Dobrar, Dividir</b> um par (uma vez por rodada) e <b>Seguro</b> contra o Ás. Blackjack paga 3:2, o seguro 2:1 e a casa para em qualquer 17. Jogue sozinho ou com a mesa (todos ao mesmo tempo, contra a casa). As fichas são de brinquedo: começam em 200 e não mexem nos seus Óbolos.</li>
 <li><b>Modo Ritual.</b> <b>Espiar</b> a próxima carta (só você vê, e ela fica guardada para você), <b>Trocar a mão</b> ou fazer um <b>Pacto</b> (dobrar a qualquer momento da sua vez). Um ritual por rodada.</li>
 <li><b>✋ Stop! do Véu.</b> Sorteia a letra (nunca K, W ou Y) e vale preencher 6 categorias. Completou, grite <b>STOP!</b>: todos têm 3 segundos. Resposta única vale 10, repetida 5, inválida ou vazia 0. Há o modo <b>Investigação Oculta</b>, com suspeito, cena, pista e motivo.</li>

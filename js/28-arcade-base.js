@@ -519,6 +519,8 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['abismo','O Labirinto do Abismo','🗝','Twin-stick em salas procedurais com mutações teosóficas.',['solo','pvp']],
   ['blackjack','Blackjack Ritual','🎴','O 21 do Véu contra o Perseus, com o Modo Ritual.',['solo','mesa']],
   ['stop','Stop! do Véu','✋','Adedonha com letra sorteada, seis categorias e o grito de STOP!.',['ai','mesa']],
+  ['codenames','Código do Véu','🕵️','Palavras-código: o Mestre Espião dá a dica, os Agentes revelam. Cuidado com a Entidade.',['ai','mesa']],
+  ['gartic','Esboço Oculto','🖍️','Desenhe e adivinhe: Gartic Clássico, Telefone Sem Fio e Rascunho Rápido.',['solo','mesa']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

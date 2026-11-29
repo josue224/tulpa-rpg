@@ -10,7 +10,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026112903';
+  var VER='2026112904';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -43,7 +43,9 @@
     'js/60zi-arcade-sala.js',
     'js/60zj-arcade-controles.js',
     /* Lotes novos de jogos: sempre no fim. Eles só usam o que já está carregado. */
-    'js/60q-arcade-lote7.js'
+    'js/60q-arcade-lote7.js',
+    /* depois do lote 7: usa a caixa cifrada dele */
+    'js/60r-arcade-lote8.js'
   ];
 
   var loaded=false;

@@ -35,12 +35,13 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
          → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa)
          → js/60zk (Quarto do Perseus) → js/60zl (Colecionáveis) → js/60zm (Visitas, recados, fotos e trocas) → js/60zn (Login, missões e conquistas) → js/61
-         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário) → css/39 (Arcade: Blackjack e Stop!))
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário) → css/39 (Arcade: Blackjack e Stop!) → css/40 (Arcade: Código do Véu e Esboço Oculto))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
          → js/60zh (trilha) → js/60zi (salas e espectador) → js/60zj (inclinação e vibração)
          → js/60q-arcade-lote7 (Blackjack Ritual e Stop! do Véu)
+         → js/60r-arcade-lote8 (Código do Véu e Esboço Oculto)
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -87,6 +88,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 36 | `36-mapa-grupo.css` | novo | 4 KB | **Ciclo 28/11 · Onda 5**: barra da seleção de tokens (`.sel-bar`, `.map-stage.sel-on`) e foco do mapa pelo teclado. Só estrutura. |
 | 37 | `37-arcade-onda6.css` | novo | 7 KB | **Ciclo 28/11 · Onda 6**: botão e painel de som (`#mgOst`, `.ost60`), interruptor de bots (`.bots60`), barra do espectador (`.spec60`), inclinação (`.giro60`) e o contraste do texto de apoio da sala. Os botões de toque ficam no `css/13`. |
 | 39 | `39-arcade-lote7.css` | novo | 9 KB | **Expansão do Arcade, Onda 1**: painel HTML (`.mg-ui.l7-panel`) do Blackjack e do Stop!, folha, votação, placar, duas colunas em tela larga e celular deitado. Só variáveis do tema. |
+| 40 | `40-arcade-lote8.css` | novo | 11 KB | **Expansão do Arcade, Onda 2**: painel HTML (`.mg-ui.l8-panel`) do Código do Véu e do Esboço Oculto, ferramentas da lousa, chat, álbum e galeria, escolha de papéis na sala, duas colunas em tela larga e celular deitado. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -94,7 +96,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 
 Arquivos `01`–`08` são os scripts que já eram separados no original (cada um com seu próprio isolamento de erro). Arquivos `09`–`61` são as fatias do antigo closure.
 
-**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`, `60q-arcade-lote7`.
+**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`, `60q-arcade-lote7`, `60r-arcade-lote8`.
 
 | Ordem | Arquivo | Linhas orig. | Tamanho | Conteúdo |
 |---|---|---|---|---|
@@ -195,6 +197,7 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60zi | `60zi-arcade-sala.js` | novo | 19 KB | **Onda 6** (IIFE, fila do `60d`): “Preencher vagas com Bots” e Modo Espectador (`T3.arcSpec`). |
 | 60zj | `60zj-arcade-controles.js` | novo | 7 KB | **Onda 6** (IIFE, fila do `60d`): inclinação do celular (`T3.giro`) e vibração dos botões. |
 | 60q | `60q-arcade-lote7.js` | novo | 81 KB | **Expansão do Arcade, Onda 1** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60q-manual-pdf.js`): `blackjack` e `stop`, com o banco de palavras do Stop! e 13 conquistas. Publica `T3.lote7`. Veja a seção abaixo. |
+| 60r | `60r-arcade-lote8.js` | novo | 135 KB | **Expansão do Arcade, Onda 2** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60r-bancada-investigacao.js`): `codenames` e `gartic`, com o banco de palavras e a rede de associações, a lousa e 16 conquistas. Publica `T3.lote8`. Veja a seção abaixo. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -603,6 +606,20 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 
 **Ganchos de teste:** `window.__bjShoe` (próximas cartas, na ordem de distribuição), `__stpLetter`, `__stpNoBotStop`, `__l7Fast` (animações e sorteio curtos).
 
+## Arcade: lote 8, Código do Véu e Esboço Oculto (`js/60r-arcade-lote8.js`)
+
+**Estrutura.** Igual à do lote 7, com `mount()` criando `.mg-ui.l8-panel` (classes `l8`, `l8-cdn`, `l8-gt`, `l8-over`; no Esboço, `data-view` no `.mg-game` diz a tela). A instância expõe `l8` (id do jogo), `gid()`, `st()`, `view()`, `local()` e, no Esboço, `mode`, `board()` e `kit`. Envolve `mgOnMsg` (monta a partida pelo retrato), `mgShowOver`, `mgStartHost` (mínimo do Telefone; papéis sem bots) e `mgLobby` (`.l8-seats`, `.l8-tel`). A escolha de papéis fica em `room.opt.seats = {uid:'cs'|'ca'|'ss'|'sa'}`.
+
+**Rede** (todos em `MG_FAST`). Código do Véu: `cdns` (retrato) e `cdna` (comando: `key`, `clue`, `pick`, `pass`, com a versão `tv`). Esboço: `gts` (retrato), `gtq` (comando: `key`, `pick`, `guess`, `need`, `vote`, `miss`), `gtk` (lote de traços de quem desenha: `{turn,n,d}`, a cada 60 ms ou mais, até 120 pontos), `gtl` (reenvio de lotes pelo anfitrião) e `gtd` (pedaços: `{x,i,z,d,h?,to?}`, 4.800 caracteres, um a cada 90 ms). Quem detecta lacuna pede (`need`); quem desenha reenvia o que o anfitrião não confirmou em `dn`.
+
+**Segredos.** `seats[i].box` leva o mapa cifrado só a espiões; `sec` leva as três palavras só a quem desenha; chutes sobem cifrados para a chave do anfitrião; `courier`/`mailbox` cifram cada transferência com uma chave AES embrulhada por `T3.lote7.box` (o álbum, já público, vai em claro).
+
+**Código do Véu.** `THEMES[id] = [dicas, sinônimos, palavras]` (temas de assunto e de qualidade: cor, material, tamanho…), `REL` (vizinhos). Fases `clue → guess → end → over`. Puro em `T3.lote8.cdn`: `check`, `senses`, `rank`, `agent`, `clue`, `assign`, `deal` (tabuleiro em 7 famílias de 3 e 4 soltas; cores sorteadas à parte). Palavra nova: até 10 letras e em algum tema.
+
+**Esboço.** `makeBoard()` = buffer 640×480 com cápsulas suavizadas, balde por varredura de linhas (tolerância 64, borda de 1 px) e desfazer com cópias a cada 25 operações. Operações: `['s',id,cor,tam,[x,y,…]]`, `['f',cor,x,y]`, `['u']`, `['c']`; limites `MAXOPS` 700 e `MAXPTS` 12.000. `packOps`/`unpackOps` (diferenças, validadas). `drawKit` cuida de toque, ferramentas e atalhos. Três fábricas: `gtRascunho` (`draw → score`), `gtClassico` (`pick → draw → reveal`) e `gtTelefone` (`step` 0…N−1 → `album` → `vote`; corrente `c` no passo `k` é de `ordem[(c+k)%N]`). Puro em `T3.lote8.gt`.
+
+**Ganchos de teste:** `window.__l8Fast`, `__cdnDeal={words,map}`, `__gtWord`, `__gtChoices`.
+
 ## Checklist de validação (usado nas Ondas 1–5)
 
 - Rodar a Mesa, a ficha, o Manual, as Alterações e o Arcade em desktop (1440×900) e celular (390×844), com várias estéticas (`prefs.theme='ae:<id>'`), e confirmar: sem rolagem horizontal, sem erro no console, contraste ≥ 4,5:1 no texto da navegação e do cabeçalho, foco de teclado visível.
@@ -636,6 +653,7 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 | Música da mesa, áudio entre abas | `js/20`, `js/60zc`, `js/60zb`, `js/60x` (ambientes) |
 | Trilha, bots, espectador, inclinação e botões do Arcade | `js/60zh`, `js/60zi`, `js/60zj`, `js/60f` (`dressPad`), `css/37`, `css/13` |
 | Blackjack Ritual e Stop! do Véu | `js/60q-arcade-lote7.js`, `css/39` |
+| Código do Véu e Esboço Oculto | `js/60r-arcade-lote8.js`, `css/40` |
 
 **Nunca precisa sincronizar (assets gigantes em base64):** `js/15`, `js/36`, `js/45`, `js/47` (~770 KB somados) — a menos que seja para trocar a imagem/arte.
 
