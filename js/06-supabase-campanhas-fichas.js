@@ -286,7 +286,7 @@
      }).select('id,campaign_id,owner_id,owner_label,public_data,in_scene').single();
      if(error)throw error;
      const {error:sheetError}=await sb.from('character_sheets').insert({
-       character_id:row.id,sheet_data:initial,vocations,tracks,updated_by:uid()
+       character_id:row.id,sheet_data:initial,vocations:opts.vocations||vocations,tracks:opts.tracks||tracks,updated_by:uid()
      });
      if(sheetError)throw sheetError;
      await loadCampaignCharacters(c.id);

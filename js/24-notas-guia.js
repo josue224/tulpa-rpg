@@ -245,8 +245,9 @@ const GUIDE11=[
   </ul>`},
   {t:'🗺 Mapa: HUD nos tokens, Ctrl+C / Ctrl+V e vários mapas',w:'a',b:`<ul>
    <li><b>HUD nos tokens:</b> acima de cada token aparecem a barra de Vital e os números ❤ Vital, 🧠 Lucidez e 🌀 Essência. O <b>Vital Temporário</b> aparece em azul-claro listrado no fim da barra (ex.: ❤ 20+6). Os jogadores não veem os números dos inimigos do Mestre nem das fichas escondidas.</li>
-   <li><b>Selecionar vários (Mestre):</b> ${KB11('Ctrl')} + clique nos tokens, ou arraste no fundo do mapa para desenhar uma caixa. Arrastar um token do grupo move todos juntos. ${KB11('Ctrl')}+${KB11('A')} seleciona todos.</li>
-   <li><b>Copiar, recortar e colar:</b> ${KB11('Ctrl')}+${KB11('C')} copia, ${KB11('Ctrl')}+${KB11('X')} recorta (o token sai do mapa). ${KB11('Ctrl')}+${KB11('V')} mostra o grupo em transparência: clique no destino e ele aparece na mesma formação. ${KB11('Esc')} cancela. Os atalhos valem com o ponteiro sobre o mapa.</li>
+   <li><b>Selecionar vários (Mestre):</b> ${KB11('Shift')} ou ${KB11('Ctrl')} + clique nos tokens, uma caixa arrastada no fundo do mapa ou o botão <b>▣</b> (bom no celular). Arrastar um token do grupo move todos juntos, mantendo a formação: parede, porta fechada ou borda param o grupo inteiro. Em combate só o token da vez anda. ${KB11('Ctrl')}+${KB11('A')} seleciona todos.</li>
+   <li><b>Duplicar:</b> ${KB11('Ctrl')}+${KB11('C')} e ${KB11('Ctrl')}+${KB11('V')}, ou <b>Duplicar Token</b> no menu de dois cliques: a cópia nasce ao lado. Criatura do Bestiário ganha ficha e Vital próprios. <b>Token de jogador nunca é duplicado.</b> ${KB11('Ctrl')}+${KB11('Z')} desfaz.</li>
+   <li><b>Recortar e colar:</b> ${KB11('Ctrl')}+${KB11('X')} tira o token do mapa; ${KB11('Ctrl')}+${KB11('V')} mostra o grupo em transparência: clique no destino e ele aparece na mesma formação. ${KB11('Esc')} cancela. Os atalhos valem com o ponteiro sobre o mapa.</li>
    <li><b>Vários mapas:</b> ao trocar de mapa, os tokens <b>não vão junto</b>. Eles ficam guardados no mapa antigo, com a névoa, e voltam quando você retorna. Para levar o grupo: ${KB11('Ctrl')}+${KB11('X')} no mapa antigo, troque de mapa e ${KB11('Ctrl')}+${KB11('V')} no novo. A lista de 🗺 Mapas mostra quantos tokens ficaram em cada um.</li>
    <li><b>Modo Espectador:</b> se o personagem de um jogador ficou em outro mapa, a tela dele escurece, com o aviso de onde ele está e o botão para jogar no 🕹 Tulpa Arcade enquanto espera. No painel, o assento dele ganha um olho riscado. Ele volta a jogar quando o Mestre retorna àquele mapa ou cola o token dele no mapa atual.</li>
    <li>Para mover o mapa no computador, segure o botão direito e arraste (o arrasto com o esquerdo no fundo agora seleciona). No celular, arrastar com o dedo continua movendo o mapa.</li></ul>`},
@@ -270,7 +271,7 @@ const GUIDE11=[
    <li><b>🏆 Conquistas</b>: 13 no total, 4 delas secretas. Ao desbloquear uma, aparece um banner dourado. Elas ficam guardadas na sua ficha e aparecem como broches em volta do seu avatar na mesa.</li>
 </ul>`},
   {t:'🔧 Ajustes: menu do token, turno automático, retaliação e mini-games',w:'a',b:`<ul>
-   <li><b>Menu do token só com dois cliques</b> (ou toque duplo). Um clique só seleciona ou move. O ✕ fecha o menu.</li>
+   <li><b>Menu do token só com dois cliques</b> (ou toque duplo), também para NPCs. Um clique só seleciona ou move. O ✕ ou ${KB11('Esc')} fecham o menu. Pelo teclado: vírgula e ponto trocam de token, ${KB11('Enter')} ou ${KB11('M')} abrem o menu.</li>
    <li><b>No celular</b>, a barra de ações fica fina no rodapé (no máximo 20% da tela). O <b>▾</b> recolhe a barra para uma linha só.</li>
    <li><b>Depois de atacar, o movimento trava</b> (🔒). Sem ações sobrando, a vez passa sozinha assim que o ataque se resolve. O aparelho do Mestre avança a ordem sem clique.</li>
    <li><b>Retaliação</b>: a ordem pausa, quem ganhou a retaliação recebe na hora a escolha da arma (ou <b>Abrir mão</b>) e depois tudo volta de onde parou.</li>

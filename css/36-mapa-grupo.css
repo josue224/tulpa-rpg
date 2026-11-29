@@ -1,0 +1,56 @@
+/* ==========================================================================
+   TULPA RPG — Onda 5 (28/11) · Seleção de vários tokens no mapa (js/32)
+   Barra da seleção sobre o mapa e foco do mapa pelo teclado. Só estrutura:
+   cor, fonte e raio vêm das variáveis das estéticas.
+   ========================================================================== */
+#mapCanvas:focus{outline:none}
+#mapCanvas:focus-visible{outline:2px solid var(--accent,#f0c85a);outline-offset:-2px}
+
+#mapStage>.sel-bar{
+  position:absolute;z-index:8;left:50%;bottom:calc(var(--sp-3) + var(--touch) + var(--sp-3));transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);box-sizing:border-box;
+  /* deixa livres os cantos ("Novo Token NPC", "Visão"): em mapa estreito os botões quebram em duas linhas */
+  width:max-content;max-width:max(280px,min(560px,calc(100% - 336px)));max-height:calc(100% - 2*var(--sp-7));overflow:auto;overscroll-behavior:contain;
+  padding:var(--sp-2);touch-action:auto;
+  background:var(--panel,#171e28);color:var(--text,#edf2f7);border:1px solid var(--accent,#f0c85a);border-radius:var(--ae-rad,12px);
+  box-shadow:0 16px 34px -14px rgba(0,0,0,.7);font-family:var(--f-ui,inherit);line-height:var(--lh-tight);text-align:center;
+}
+#mapStage>.sel-bar[hidden]{display:none}
+.sel-bar .sel-txt{margin:0;font-size:var(--fs-xs);color:var(--text,#edf2f7)}
+.sel-bar .sel-txt b{font-size:var(--fs-sm);margin-right:var(--sp-1)}
+.sel-bar .sel-act{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-1)}
+html body #mapStage .sel-bar .sel-btn{
+  min-height:var(--touch);min-width:var(--touch);margin:0;padding:0 var(--sp-3);cursor:pointer;box-shadow:none;
+  background:var(--panel2,#222b38);color:var(--text,#edf2f7);border:1px solid var(--line,#2c3645);border-radius:var(--ae-brad,10px);
+  font:600 var(--fs-xs)/var(--lh-tight) var(--f-ui,inherit);white-space:nowrap;text-transform:none;letter-spacing:normal;
+}
+html body #mapStage .sel-bar .sel-btn:hover:not(:disabled){border-color:var(--accent,#f0c85a)}
+html body #mapStage .sel-bar .sel-btn:focus-visible{outline:2px solid var(--accent,#f0c85a);outline-offset:2px}
+/* desligado: sem opacidade, para o texto continuar legível; a borda tracejada marca o estado */
+html body #mapStage .sel-bar .sel-btn:disabled{cursor:default;background:transparent;border-style:dashed;color:var(--ink-dim,var(--text,#edf2f7))}
+/* com a barra aberta, a dica e a legenda do mapa não disputam o mesmo lugar */
+#mapStage.sel-on>.tac-hint{display:none}
+
+@media (prefers-reduced-motion:no-preference){
+  #mapStage>.sel-bar:not([hidden]){animation:sel-sobe var(--mo-med,220ms) var(--mo-ease,ease-out) backwards}
+}
+@keyframes sel-sobe{from{opacity:0;transform:translate(-50%,8px)}}
+
+/* em combate o botão de destravar fica embaixo: a barra sobe para não cobri-lo */
+@media (min-width:861px) and (max-width:1100px){
+  #mapStage.sel-on:has(>.cb-unlock26)>.sel-bar{bottom:calc(var(--sp-3) + 56px + var(--touch) + var(--sp-3))}
+}
+
+@media (max-width:860px){
+  /* o aviso curto fica acima de "Novo Token NPC"; a barra completa toma o lugar dele, logo acima das visões do mapa */
+  #mapStage>.sel-bar{left:var(--sp-2);right:var(--sp-2);bottom:calc(2*var(--touch) + var(--sp-5));transform:none;width:auto;max-width:none}
+  #mapStage.sel-on>.sel-bar{bottom:calc(var(--touch) + var(--sp-5))}
+  body.mesa-view #mapStage.sel-on>.npc-fab{display:none}
+  /* em combate o "Destravar" vai para o alto, entre o retrato e os atalhos, e não disputa o rodapé com a barra */
+  body.mesa-view #mapStage.sel-on .cb-unlock26{top:calc(var(--sp-2) + var(--touch) + var(--sp-4));bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:136px;white-space:normal;text-align:center}
+  .sel-bar .sel-act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  html body #mapStage .sel-bar .sel-act .sel-btn:only-child{grid-column:1 / -1}
+  .sel-bar .sel-txt span{display:none}
+  @media (prefers-reduced-motion:no-preference){#mapStage>.sel-bar:not([hidden]){animation-name:sel-sobe-m}}
+}
+@keyframes sel-sobe-m{from{opacity:0;transform:translateY(8px)}}

@@ -24,13 +24,15 @@ const s2w7=(v,sx,sy)=>[(sx-v.tx)/v.s,(sy-v.ty)/v.s];
 const gmUid7=()=>camp3()?.createdBy||null;
 function canMove7(tok){const ch=charById(tok.charId);return isGM6()||(!!ch&&!!uid3()&&ch.ownerId===uid3())}
 function tokPos7(t){return pos10(t)}
+/* este token está sendo arrastado neste aparelho (sozinho ou em grupo)? */
+function dragHas7(id){const d=MAP7.drag;return!!d&&(d.id===id||!!d.ids?.includes(id))}
 
 /* ---------- montagem ---------- */
 function mapMount7(){
   const st=$('mapStage');if(!st)return false;
   if(MAP7.stage===st&&MAP7.cv)return true;
   MAP7.stage=st;
-  st.innerHTML=`<canvas id="mapCanvas" aria-label="Mapa tático da mesa"></canvas><div class="map-tools" id="mapTools" role="toolbar" aria-label="Ferramentas do mapa"></div><div class="map-info" id="mapInfo" aria-live="polite"></div><div class="map-menu" id="mapMenu" hidden></div>`;
+  st.innerHTML=`<canvas id="mapCanvas" tabindex="0" role="application" aria-label="Mapa tático da mesa. Teclado: vírgula e ponto trocam de token, Enter ou M abrem o menu dele, setas ou WASD andam."></canvas><div class="map-tools" id="mapTools" role="toolbar" aria-label="Ferramentas do mapa"></div><div class="map-info" id="mapInfo" aria-live="polite"></div><div class="map-menu" id="mapMenu" hidden></div>`;
   const cv=MAP7.cv=$('mapCanvas');MAP7.x=cv.getContext('2d');
   try{new ResizeObserver(()=>mapSize7()).observe(st)}catch(e){window.addEventListener('resize',mapSize7)}
   cv.addEventListener('pointerdown',mapDown7);cv.addEventListener('pointermove',mapMove7);
@@ -38,6 +40,8 @@ function mapMount7(){
   cv.addEventListener('wheel',mapWheel7,{passive:false});
   cv.addEventListener('dblclick',e=>{if(Date.now()-(MAP7.menuAt||0)<600)return;{const v0=mapView7(),r0=cv.getBoundingClientRect(),[hx,hy]=s2w7(v0,e.clientX-r0.left,e.clientY-r0.top);if(mapHit7(hx,hy))return}if(isGM6()&&MAP7.tool==='edit'){if(TAC10.edit==='room')polyClose10();else chainEnd10();return}if(MAP7.tool!=='move')return;const v=mapView7(),r=cv.getBoundingClientRect(),[wx,wy]=s2w7(v,e.clientX-r.left,e.clientY-r.top);mapCam7({x:wx/v.W,y:wy/v.H,z:MAP7.cam.z})});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
+  guardGhost7($('mapMenu'));
+  $('mapMenu').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();mapMenu7(null);cv.focus({preventScroll:true})}});
   cv.addEventListener('pointerleave',()=>{TAC10.hover=null;if(TAC10.placing||MAP7.tool==='edit')mapDraw7()});
   mountUi10(st);mapTools7();mapSize7();actButton10();
   return true;
@@ -55,9 +59,10 @@ function mapTools7(){
   const box=$('mapTools');if(!box)return;const isM=isGM6(),t=MAP7.tool,fog=M6.state.fog||{};
   const b=(id,ico,label,on)=>`<button type="button" class="mt-btn ${on?'on':''}" data-mt="${id}" title="${label}" aria-label="${label}" aria-pressed="${on?'true':'false'}">${ico}</button>`;
   const ex=tacTools10(isM,b);
-  const sig=[isM,t,fog.on,MAP7.brush,!!M6.state.map,ex.sig].join();
+  const multi=!!T3.selMulti?.();
+  const sig=[isM,t,fog.on,MAP7.brush,!!M6.state.map,ex.sig,multi].join();
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=`<div class="mt-row">${b('move','✥',isM?'Mover tokens e a sua câmera':'Mover o seu token e a sua câmera',t==='move')}${b('ruler','📏','Régua: arraste para medir em metros',t==='ruler')}${ex.main}${isM?b('fog','▦','Névoa por quadrado (pincel)',t==='reveal'||t==='hide'):''}<span class="mt-sep"></span>${isM?`${b('tokens','♟','Adicionar ou tirar tokens')}${b('maps','🗺','Mapas')}${b('grid','#','Ajustar a grade')}<span class="mt-sep"></span>`:''}${b('zout','−','Afastar (só na sua tela)')}${b('zin','＋','Aproximar (só na sua tela)')}${b('fit','⤢','Enquadrar o mapa inteiro')}${ex.view}${b('full','⛶','Tela cheia')}</div>
+  box.innerHTML=`<div class="mt-row">${b('move','✥',isM?'Mover tokens e a sua câmera':'Mover o seu token e a sua câmera',t==='move')}${isM?b('multi','▣','Selecionar vários tokens para mover juntos',multi):''}${b('ruler','📏','Régua: arraste para medir em metros',t==='ruler')}${ex.main}${isM?b('fog','▦','Névoa por quadrado (pincel)',t==='reveal'||t==='hide'):''}<span class="mt-sep"></span>${isM?`${b('tokens','♟','Adicionar ou tirar tokens')}${b('maps','🗺','Mapas')}${b('grid','#','Ajustar a grade')}<span class="mt-sep"></span>`:''}${b('zout','−','Afastar (só na sua tela)')}${b('zin','＋','Aproximar (só na sua tela)')}${b('fit','⤢','Enquadrar o mapa inteiro')}${ex.view}${b('full','⛶','Tela cheia')}</div>
    ${isM&&(t==='reveal'||t==='hide')?`<div class="mt-row mt-fog"><button type="button" class="mt-chip ${t==='reveal'?'on':''}" data-mt="reveal">Revelar</button><button type="button" class="mt-chip ${t==='hide'?'on':''}" data-mt="hide">Cobrir</button><label class="mt-chip">Pincel <select id="mtBrush" aria-label="Tamanho do pincel">${[1,3,5].map(n=>`<option value="${n}" ${MAP7.brush===n?'selected':''}>${n}×${n}</option>`).join('')}</select></label><button type="button" class="mt-chip" data-mt="fogall">Cobrir tudo</button><button type="button" class="mt-chip" data-mt="fognone">${fog.on?'Desligar névoa':'Névoa desligada'}</button></div>`:''}${ex.row}`;
   $$('[data-mt]',box).forEach(x=>x.onclick=()=>mapTool7(x.dataset.mt));
   const br=$('mtBrush');if(br)br.onchange=()=>{MAP7.brush=Number(br.value)||1};
@@ -65,6 +70,7 @@ function mapTools7(){
 function mapTool7(id){
   const isM=isGM6();
   if(tacTool10(id)){}
+  else if(id==='multi'&&isM){MAP7.tool='move';TAC10.placing=null;MAP7.ruler=null;T3.selMultiSet?.(!T3.selMulti?.())}
   else if(id==='move'||id==='ruler'){MAP7.tool=id;TAC10.placing=null;if(id!=='ruler')MAP7.ruler=null}
   else if(id==='fog'&&isM){MAP7.tool=MAP7.tool==='reveal'||MAP7.tool==='hide'?'move':'reveal';if(MAP7.tool==='reveal'&&!M6.state.fog?.on)setState6({fog:{on:true,open:[]}})}
   else if((id==='reveal'||id==='hide')&&isM){MAP7.tool=id;if(!M6.state.fog?.on)setState6({fog:{on:true,open:[]}})}
@@ -107,7 +113,7 @@ function mapDown7(e){
   const p=mapPt7(e),isM=isGM6();MAP7.ptrs.set(e.pointerId,{sx:p.sx,sy:p.sy});
   try{MAP7.cv.setPointerCapture(e.pointerId)}catch(x){}
   mapMenu7(null);
-  if(MAP7.ptrs.size===2){const [a,b]=[...MAP7.ptrs.values()];MAP7.drag={kind:'pinch',d0:Math.hypot(a.sx-b.sx,a.sy-b.sy),z0:MAP7.cam.z};return}
+  if(MAP7.ptrs.size===2){dragCancel7();MAP7.lastTap=null;const [a,b]=[...MAP7.ptrs.values()];MAP7.drag={kind:'pinch',d0:Math.hypot(a.sx-b.sx,a.sy-b.sy),z0:MAP7.cam.z};return}
   if(T3.cbDown&&T3.cbDown(e,p))return;
   /* botão direito segurado = mover o mapa em qualquer ferramenta; o esquerdo fica livre para editar */
   if((e.button===2||e.button===1)&&e.pointerType==='mouse'){if(e.button===1)e.preventDefault();MAP7.drag={kind:'pan',sx:p.sx,sy:p.sy,cam:{...MAP7.cam}};return}
@@ -118,7 +124,7 @@ function mapDown7(e){
   const t=mapHit7(p.wx,p.wy);
   if(t&&canMove7(t)){moveCancel10(t.id);const g=mapCfg7(),q=tokPos7(t);MAP7.sel=t.id;actButton10();MAP7.drag={kind:'tok',id:t.id,ox:p.wx-(g.ox+q.x*g.cell),oy:p.wy-(g.oy+q.y*g.cell),from:{x:q.x,y:q.y},moved:false,sx:p.sx,sy:p.sy};mapDraw7();return}
   if(t){MAP7.sel=t.id;actButton10();mapDraw7();tapTok7(t,e);return}
-  MAP7.sel=null;MAP7.ring=null;
+  MAP7.sel=null;MAP7.ring=null;MAP7.lastTap=null;
   MAP7.drag={kind:'pan',sx:p.sx,sy:p.sy,cam:{...MAP7.cam}};
   actButton10();mapDraw7();
 }
@@ -132,7 +138,7 @@ function mapMove7(e){
   if(d.kind==='ruler'){MAP7.ruler.b={x:p.wx,y:p.wy};mapDraw7();return}
   if(d.kind==='fog'){mapFogPaint7(p);return}
   if(d.kind==='tok'){
-    if(!d.moved&&Math.hypot(p.sx-d.sx,p.sy-d.sy)<5)return;d.moved=true;
+    if(!d.moved&&Math.hypot(p.sx-d.sx,p.sy-d.sy)<(e.pointerType==='touch'?9:5))return;d.moved=true;MAP7.lastTap=null;
     const g=mapCfg7(),t=(M6.state.tokens||[]).find(q=>q.id===d.id);let x=(p.wx-d.ox-g.ox)/g.cell,y=(p.wy-d.oy-g.oy)/g.cell;
     const prev=MAP7.live[d.id]||tokPos7(t||{x,y}),a=prev.a!=null?prev.a:t?.a;
     if(t&&(!isGM6()||(inCb14()&&!T3.cbFree?.()&&T3.cbNoSnap?.(t)))){/* o jogador (e o Mestre com o token da vez) arrasta com colisão e gasta metros */
@@ -162,10 +168,26 @@ function mapUp7(e){
   }
   mapDraw7();
 }
-/* menu do token só com duplo clique / toque duplo; um toque apenas seleciona */
+/* um segundo dedo começou a pinça no meio de um arrasto: o arrasto é desfeito (em combate o token da vez
+   fica onde chegou, porque os metros já foram gastos) */
+function dragCancel7(){
+  const d=MAP7.drag;if(!d)return;MAP7.drag=null;
+  if(d.ext){d.ext.cancel?.();return}
+  if(d.kind!=='tok'||!d.moved)return;
+  const t=(M6.state.tokens||[]).find(q=>q.id===d.id),l=MAP7.live[d.id];if(!t)return;
+  if(l&&T3.cbNoSnap?.(t)&&!T3.cbFree?.()){mapCommitMove7(t.id,l.x,l.y,l.a);return}
+  delete MAP7.live[d.id];cast6({t:'tok',id:t.id,x:t.x,y:t.y,a:t.a});
+}
+/* no toque duplo o menu aparece debaixo do dedo, e o navegador ainda solta o "clique" do segundo toque: ele só
+   vale num menu se o dedo (ou o mouse) tiver sido apertado dentro dele. Teclado (detail 0) passa sempre. */
+function guardGhost7(el){
+  el.addEventListener('pointerdown',()=>{el.dataset.press='1'},true);
+  el.addEventListener('click',e=>{if(e.detail&&el.dataset.press!=='1'){e.preventDefault();e.stopPropagation()}},true);
+}
+/* menu do token só com duplo clique / toque duplo; um clique apenas seleciona (ou arrasta) */
 function tapTok7(t,e){
   const now=Date.now(),l=MAP7.lastTap;
-  if(l&&l.id===t.id&&now-l.at<420){MAP7.lastTap=null;MAP7.menuAt=now;mapMenu7(t,e);return}
+  if(l&&l.id===t.id&&now-l.at<450){MAP7.lastTap=null;MAP7.menuAt=now;mapMenu7(t,e);return}
   MAP7.lastTap={id:t.id,at:now};
 }
 function mapFogPaint7(p){
@@ -190,6 +212,8 @@ async function mapCommitMove7(id,x,y,a){
   try{const {error}=await sb().rpc('move_campaign_token',{p_campaign_id:camp3().id,p_token_id:id,p_x:Math.round(x),p_y:Math.round(y)});if(error&&!noStore6(error))console.warn('[T7] mover token',error)}catch(e){console.warn('[T7] mover token',e)}
 }
 onCast6(p=>{
+  /* o Mestre movendo um grupo: um aviso só, com todos */
+  if(p.t==='toks'&&Array.isArray(p.list)&&p.from===gmUid7()&&p.from!==uid3()){p.list.slice(0,80).forEach(i=>{if(!Array.isArray(i)||!i[0])return;MAP7.live[String(i[0])]={x:Number(i[1])||0,y:Number(i[2])||0,a:i[3]!=null&&isFinite(i[3])?Number(i[3]):undefined,until:Date.now()+3000}});mapDraw7()}
   if(p.t==='tok'&&p.id){if(MOV10.id===p.id&&p.from===uid3())return;MAP7.live[p.id]={x:Number(p.x)||0,y:Number(p.y)||0,a:p.a!=null&&isFinite(p.a)?Number(p.a):undefined,until:Date.now()+3000};mapDraw7()}
   if(p.t==='req'&&p.kind==='move'&&isGM6()){
     const t=(M6.state.tokens||[]).find(q=>q.id===p.id),ch=t&&charById(t.charId);
@@ -205,6 +229,8 @@ function mapMenu7(t,e){
   const m=$('mapMenu');if(!m)return;
   if(!t){m.hidden=true;return}
   const ch=charById(t.charId),isM=isGM6(),g=mapCfg7();
+  if(m.hidden)delete m.dataset.press;
+  m.setAttribute('role','dialog');m.setAttribute('aria-label','Menu do token '+nm(ch));
   m.innerHTML=`<div class="mm-head"><b>${esc(nm(ch))}</b><button type="button" class="mm-x" aria-label="Fechar o menu" title="Fechar">✕</button></div><div class="mm-row"><span class="sub">Alcance</span>${[3,6,9,15].map(n=>`<button type="button" class="mt-chip ${MAP7.ring&&MAP7.ring.id===t.id&&MAP7.ring.m===n?'on':''}" data-ring="${n}">${n} m</button>`).join('')}</div>${isM?`<div class="mm-row"><span class="sub">Tamanho</span>${[1,2,3].map(n=>`<button type="button" class="mt-chip ${(t.s||1)===n?'on':''}" data-size="${n}">${n}×</button>`).join('')}</div><div class="mm-row"><button type="button" class="mt-chip danger" data-rm>✕ Tirar do mapa</button></div>`:''}<div class="mm-row"><button type="button" class="mt-chip" data-focus>🎯 Centralizar na minha tela</button></div>`;
   const v=mapView7(),p=tokPos7(t),[sx,sy]=w2s7(v,g.ox+(p.x+(t.s||1))*g.cell,g.oy+p.y*g.cell);
   {const x=m.querySelector('.mm-x');if(x)x.onclick=e=>{e.stopPropagation();mapMenu7(null)}}

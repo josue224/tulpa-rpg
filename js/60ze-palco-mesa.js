@@ -116,7 +116,7 @@
     if(KINDS[r.mode])sourcePhoto(r).then(function(p){
       if(!p||!avOk(p))return;
       /* NPC: a foto já está em campaign_blobs (npcimg:<id>); ficha e criatura ganham uma cópia só do retrato */
-      var key=r.mode==='npc'?'npcimg:'+r.id:'spk:'+r.mode+':'+r.id,v=hash(p);
+      var key=r.mode==='npc'?'npcimg:'+(T3.npc&&T3.npc.photoKey?T3.npc.photoKey(r.id):r.id):'spk:'+r.mode+':'+r.id,v=hash(p);
       CHK[r.mode+r.id]=tail(p);
       var up=r.mode==='npc'||PUB[key]===v?Promise.resolve():blobPut6(key,p,null).then(function(){PUB[key]=v});
       return up.then(function(){

@@ -122,6 +122,24 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-tok36-hid]'),function(o){o.checked=i.checked});
   });
 
+  /* ---------- ficha própria para a cópia de um token (js/32, "Duplicar Token" e Ctrl+V) ----------
+     Criatura do Bestiário nasce de novo pela ficha do Bestiário (Vital cheio, independente do original);
+     outra ficha do Mestre é copiada como está. Retrato e visibilidade vêm do original. Devolve o id ou null. */
+  function cloneSheet(charId){
+    var nada=Promise.resolve(null),src=charById(charId),c=camp3();
+    if(!isGM6()||!src||src.npcLite||(src.ownerId&&!gmChar6(src)))return nada; /* ficha de jogador nunca é copiada */
+    if(!c||typeof window.tulpaInsertChar!=='function'||!cloud6()){toast('Entre numa campanha na nuvem para duplicar fichas.');return nada}
+    if(!src._sheetAvailable&&charId!==activeCharacterId){toast('A ficha de '+nm(src)+' ainda não foi carregada. Tente de novo.');return nada}
+    var d0=dOf6(src),b=d0.beastId?beast(d0.beastId):null,d,nome=nomeLivre(String(nm(src)).replace(/\s+\d+$/,''));
+    if(b){d=T3.npcData(b);d.avatar=d0.avatar||d0.tokenAvatar||icon(b);d.tokenAvatar=d0.tokenAvatar||d.avatar}
+    else{d=JSON.parse(JSON.stringify(d0));delete d.dropsIn}
+    d.name=nome;PEND[nome]=1;
+    var opts={hidden:!inScene(src),boss:!!d0.hideStats,data:d,open:false};
+    if(!b){opts.vocations=src.vocations;opts.tracks=src.tracks}
+    return Promise.resolve(window.tulpaInsertChar('Mestre',opts)).catch(function(e){console.warn('[bestiário] duplicar',e);return null})
+      .then(function(id){delete PEND[nome];return id||null});
+  }
+
   /* ---------- janela Tokens: criaturas prontas para invocar ---------- */
   var _tm=mapTokensModal7;
   mapTokensModal7=function(){
@@ -179,5 +197,5 @@
   function drop(key){var b=beast(key);if(b&&b.im)blobDel6('beastimg:'+key)}
 
   M6.hooks.leave.push(function(){FOTO={};LENDO={};PEND={};ED=null});
-  T3.bestia={invoke:invoke,sizeOf:sizeOf,icon:icon,photo:photo,cached:cached,hiddenPref:prefOculto,formHtml:formHtml,formBind:formBind,formApply:formApply,drop:drop};
+  T3.bestia={invoke:invoke,cloneSheet:cloneSheet,sizeOf:sizeOf,icon:icon,photo:photo,cached:cached,hiddenPref:prefOculto,formHtml:formHtml,formBind:formBind,formApply:formApply,drop:drop};
 })();

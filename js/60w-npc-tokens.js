@@ -6,7 +6,8 @@
    "npc:<id>" e um objeto leve `npc` (sem imagem). A foto 256×256 vai para campaign_blobs ("npcimg:<id>"); a nota secreta fica num registro
    `npcsec` do campaign_store com audience = [uid do Mestre] (sem a tabela nova, só neste aparelho).
    `charById` (js/13) devolve um personagem virtual (T3.npcLiteChar), então trava de turno, névoa, tempo real e um
-   combate salvo que ainda o tenha na ordem continuam funcionando sem mexer nas regras. */
+   combate salvo que ainda o tenha na ordem continuam funcionando sem mexer nas regras.
+   Cópias (duplicar) reaproveitam o mesmo arquivo de foto pelo campo `ph`; ele só é apagado quando ninguém mais usa. */
 (function(){
   'use strict';
   var ROLES={
@@ -17,7 +18,7 @@
     informant:{l:'Informante',c:'#4aa3d6',i:'🗣'}
   };
   var COLORS=['#7a4fa3','#2f7d8c','#a8553a','#4f7a3f','#8a6d2f','#3b5b9a','#9a3b5b','#555b66'];
-  var IMG={},GEN={},PEND={},CH={},SEC={},LIB={},secLoaded='',card=null,cardId=null,secT=0,libT=0;
+  var IMG={},IMGK={},GEN={},PEND={},CH={},SEC={},LIB={},secLoaded='',card=null,cardId=null,secT=0,libT=0;
   function $(s,r){return (r||document).querySelector(s)}
   function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function toks(){return (M6.state&&M6.state.tokens)||[]}
@@ -38,19 +39,29 @@
     x.fillStyle=lumOf(col)>.55?'#111':'#fff';x.font='700 44px "Cormorant Garamond",Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,48,52);
     return GEN[key]=c.toDataURL('image/jpeg',.8);
   }
+  /* arquivo da foto: o do próprio NPC, ou o do original quando é uma cópia */
+  function photoKey(nid,n){return (n&&n.ph)||nid}
   function imgFor(nid,n){
-    if(IMG[nid])return IMG[nid];
+    var k=photoKey(nid,n);
+    if(IMGK[nid]&&IMGK[nid]!==k){delete IMG[nid];delete PEND[nid];delete IMGK[nid]}
+    if(n.im&&IMG[nid])return IMG[nid];
     if(n.im&&!PEND[nid]){
-      PEND[nid]={tries:0};
+      var p=PEND[nid]={tries:0};IMGK[nid]=k;
       (function get(){
-        PEND[nid].tries++;
-        Promise.resolve(assetData6('npcimg:'+nid)).then(function(v){
+        if(PEND[nid]!==p)return;p.tries++;
+        Promise.resolve(assetData6('npcimg:'+k)).then(function(v){
+          if(PEND[nid]!==p)return;
           if(v&&avOk(v)){IMG[nid]=v;delete CH['npc:'+nid];try{mapDraw7()}catch(e){}if(card)renderCard();libEvent()}
-          else if(PEND[nid]&&PEND[nid].tries<6)setTimeout(get,2500*PEND[nid].tries);
-        }).catch(function(){if(PEND[nid]&&PEND[nid].tries<6)setTimeout(get,2500*PEND[nid].tries)});
+          else if(p.tries<6)setTimeout(get,2500*p.tries);
+        }).catch(function(){if(p.tries<6)setTimeout(get,2500*p.tries)});
       })();
     }
     return genAvatar(n);
+  }
+  /* algum outro NPC (biblioteca, mapa atual ou guardados) usa este arquivo de foto? */
+  function photoShared(key,except){
+    var uses=function(id,n){return id!==except&&!!n&&!!n.im&&photoKey(id,n)===key};
+    return Object.keys(LIB).some(function(id){return uses(id,LIB[id])})||toks().concat(parked()).some(function(t){return isNpc(t)&&uses(nidOf(t.charId),t.npc)});
   }
 
   /* ---------- personagem virtual (charById) ---------- */
@@ -59,7 +70,7 @@
     var t=null,a=toks();for(var i=0;i<a.length;i++)if(a[i].charId===id){t=a[i];break}
     if(!t||!t.npc){delete CH[id];return undefined}
     var n=t.npc,av=imgFor(nidOf(id),n);
-    var sig=[n.n,n.rf,n.r,n.hid,n.im,n.c,n.g,av.length,IMG[nidOf(id)]?1:0].join('|'),c=CH[id];
+    var sig=[n.n,n.rf,n.r,n.hid,n.im,n.ph,n.c,n.g,av.length,IMG[nidOf(id)]?1:0].join('|'),c=CH[id];
     if(c&&c.sig===sig)return c.ch;
     var role=ROLES[n.r]||ROLES.neutral;
     /* números fixos só para o motor não tratar o token como ferido: nada disso é mostrado nem usado em ataques */
@@ -151,9 +162,14 @@
         pub:$('#npPub',wrap).value.trim().slice(0,400),hid:(wrap.querySelector('input[name=npVis]:checked')||{}).value==='1',im:f.photo?1:0};
       var secret=$('#npSec',wrap).value.trim().slice(0,800);
       var btn=$('#npOk',wrap);btn.disabled=true;
-      var pr=Promise.resolve();
-      if(f.photo&&(f.photoChanged||!edit)){IMG[nid]=f.photo;pr=blobPut6('npcimg:'+nid,f.photo)}
-      else if(!f.photo&&edit&&f.photoChanged){delete IMG[nid];delete PEND[nid];pr=blobDel6('npcimg:'+nid)}
+      var pr=Promise.resolve(),old=Object.assign({},LIB[nid],edit?edit.npc:null),key=photoKey(nid,old),shared=!!old.im&&photoShared(key,nid);
+      npc.ph=old.ph||'';
+      if(f.photo&&(f.photoChanged||!edit)){
+        /* se uma cópia usa o arquivo atual, a foto nova vai para um arquivo novo e a cópia fica como estava */
+        if(shared)key='p'+rid();
+        npc.ph=key===nid?'':key;IMG[nid]=f.photo;IMGK[nid]=key;delete PEND[nid];M6.assetCache['npcimg:'+key]=f.photo;pr=blobPut6('npcimg:'+key,f.photo)
+      }
+      else if(!f.photo&&edit&&f.photoChanged){delete IMG[nid];delete PEND[nid];delete IMGK[nid];npc.ph='';if(!shared){delete M6.assetCache['npcimg:'+key];pr=blobDel6('npcimg:'+key)}}
       pr.then(function(){
         if(secret)SEC[nid]=secret;else delete SEC[nid];saveSec();
         delete CH['npc:'+nid];
@@ -190,15 +206,45 @@
     setState6({tokens:toks().concat([{id:'k'+rid(),charId:'npc:'+nid,x:c.x,y:c.y,s:e.s||1,a:Math.PI/2,npc:npc}])});delete CH['npc:'+nid];
     toast(e.n+' entrou no mapa.');refreshLib();try{mapDraw7()}catch(x){}
   }
-  function dupLib(nid){
-    var e=LIB[nid];if(!e)return;var id2='n'+rid();LIB[id2]=Object.assign({},e,{n:(e.n+' (cópia)').slice(0,40)});
-    if(SEC[nid])SEC[id2]=SEC[nid];if(IMG[nid]&&e.im)IMG[id2]=IMG[nid],blobPut6('npcimg:'+id2,IMG[nid]).catch(function(){});
+  /* "Guarda", "Guarda 2", "Guarda 3"… */
+  function freeName(base){
+    var used={};Object.keys(LIB).forEach(function(k){used[String(LIB[k].n).toLowerCase()]=1});
+    toks().concat(parked()).forEach(function(t){if(isNpc(t))used[String(t.npc.n).toLowerCase()]=1});
+    var raiz=String(base||'NPC').replace(/\s+\d+$/,''),i=2,n;
+    do{var suf=' '+(i++);n=raiz.slice(0,40-suf.length)+suf}while(used[n.toLowerCase()]);
+    return n;
+  }
+  /* cópia de um registro: identidade nova, mesma foto (sem gravar o arquivo de novo) e a mesma nota secreta */
+  function cloneEntry(nid,e){
+    var id2='n'+rid(),n=Object.assign({},e,{n:freeName(e.n)});
+    if(e.im){n.ph=photoKey(nid,e);if(IMG[nid]){IMG[id2]=IMG[nid];IMGK[id2]=n.ph}}else delete n.ph;
+    if(SEC[nid])SEC[id2]=SEC[nid];
+    LIB[id2]=n;saveLib();saveSec();
+    return{id:id2,n:n};
+  }
+  /* usado pelo "Duplicar Token" e pelo Ctrl+V (js/32): devolve o charId e o objeto leve do novo token */
+  function clone(t){
+    if(!isGM6()||!isNpc(t))return null;loadSec();
+    var nid=nidOf(t.charId),k=cloneEntry(nid,Object.assign({},LIB[nid],t.npc,{s:t.s||1})),npc=Object.assign({},k.n);delete npc.s;
+    setTimeout(refreshLib,0);
+    return{charId:'npc:'+k.id,npc:npc};
+  }
+  /* desfazer uma cópia: some também da biblioteca; a foto fica enquanto o original usar */
+  function forget(nid){
+    var e=LIB[nid];if(!isGM6()||!e)return;var key=photoKey(nid,e);
+    delete LIB[nid];delete SEC[nid];delete IMG[nid];delete IMGK[nid];delete PEND[nid];delete CH['npc:'+nid];
+    if(e.im&&!photoShared(key,nid))blobDel6('npcimg:'+key);
     saveLib();saveSec();refreshLib();
   }
+  function dupLib(nid){var e=LIB[nid];if(!e)return;cloneEntry(nid,e);refreshLib()}
   function deleteNpc(nid){
-    var tk=toks().find(function(t){return t.charId==='npc:'+nid});if(tk)removeTok(tk);
-    try{T3.palco&&T3.palco.dropped('npc',nid)}catch(e){}
-    delete LIB[nid];delete SEC[nid];delete IMG[nid];delete PEND[nid];delete CH['npc:'+nid];blobDel6('npcimg:'+nid);saveLib();saveSec();refreshLib();
+    var tk=toks().find(function(t){return t.charId==='npc:'+nid});
+    var e=Object.assign({},LIB[nid],tk&&tk.npc),key=photoKey(nid,e);
+    if(tk)removeTok(tk);
+    try{T3.palco&&T3.palco.dropped('npc',nid)}catch(x){}
+    delete LIB[nid];delete SEC[nid];delete IMG[nid];delete IMGK[nid];delete PEND[nid];delete CH['npc:'+nid];
+    if(!photoShared(key,nid)){delete M6.assetCache['npcimg:'+key];blobDel6('npcimg:'+key)}
+    saveLib();saveSec();refreshLib();
   }
   function refreshLib(){
     libEvent();
@@ -225,7 +271,7 @@
 
   /* ---------- card flutuante ---------- */
   function closeCard(){if(card){card.remove();card=null}cardId=null}
-  function openCard(t){cardId=t.id;try{if(isGM6()&&!LIB[nidOf(t.charId)]){loadSec();LIB[nidOf(t.charId)]=Object.assign({},t.npc,{s:t.s||1});saveLib()}}catch(e){}renderCard()}
+  function openCard(t){cardId=t.id;if(card)delete card.dataset.press;try{if(isGM6()&&!LIB[nidOf(t.charId)]){loadSec();LIB[nidOf(t.charId)]=Object.assign({},t.npc,{s:t.s||1});saveLib()}}catch(e){}renderCard()}
   function renderCard(){
     var t=toks().find(function(q){return q.id===cardId});
     if(!t||!isNpc(t)||!MAP7.stage||(t.npc.hid&&!isGM6())){closeCard();return}
@@ -233,7 +279,9 @@
     if(gm)loadSec();
     var keepSec=card&&card.querySelector('#npcSec')===document.activeElement;
     if(keepSec)return; /* não apaga o que o Mestre está digitando */
-    if(!card||!card.isConnected){card=document.createElement('div');card.className='npc-card';card.setAttribute('role','dialog');MAP7.stage.appendChild(card)}
+    if(!card||!card.isConnected){card=document.createElement('div');card.className='npc-card';card.setAttribute('role','dialog');MAP7.stage.appendChild(card);
+      guardGhost7(card);
+      card.addEventListener('keydown',function(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();closeCard();try{MAP7.cv.focus({preventScroll:true})}catch(x){}})}
     card.setAttribute('aria-label','Token '+n.n);
     var noPalco=false;try{var sp=T3.palco.current();noPalco=sp.mode==='npc'&&sp.id===nid}catch(e){}
     card.innerHTML='<button type="button" class="npc-x" aria-label="Fechar">✕</button>'+
@@ -241,6 +289,7 @@
       (n.pub?'<p class="npc-note">'+esc2(n.pub)+'</p>':(gm?'':'<p class="npc-note sub">Sem anotações públicas.</p>'))+
       (gm?'<div class="npc-sec"><label for="npcSec" class="sub">Nota secreta (só você vê)</label><textarea id="npcSec" maxlength="800">'+esc2(SEC[nid]||'')+'</textarea></div>'+
         '<div class="npc-act"><button type="button" class="btn small primary" data-act="palco">'+(noPalco?'🎭 Tirar do palco':'🎭 Pôr para falar')+'</button>'+
+        '<button type="button" class="btn small" data-act="dup">⧉ Duplicar</button>'+
         '<button type="button" class="btn small" data-act="vis">'+(n.hid?'👁 Revelar no mapa':'🙈 Ocultar dos players')+'</button>'+
         '<button type="button" class="btn small" data-act="edit">✎ Editar</button><button type="button" class="btn small danger" data-act="rm">Remover do Mapa</button></div>':'');
     $('.npc-x',card).onclick=function(){closeCard();MAP7.sel=null;mapDraw7()};
@@ -251,6 +300,7 @@
         var a=b.dataset.act;
         if(a==='vis')patchNpc(t,{hid:!n.hid});
         else if(a==='palco'){if(T3.palco){T3.palco.select(noPalco?'none':'npc',noPalco?'':nid);renderCard()}}
+        else if(a==='dup'){closeCard();T3.sel.duplicate([t.id])}
         else if(a==='edit'){closeCard();openForm(t)}
         else if(a==='rm'){if(!armed){armed=true;b.textContent='Toque de novo para remover';setTimeout(function(){armed=false;if(rm&&rm.isConnected)rm.textContent='Remover do Mapa'},3000)}else removeTok(t)}
       }});
@@ -261,24 +311,24 @@
       card.style.left=Math.max(8,Math.min(sw-card.offsetWidth-8,pt[0]+8))+'px';card.style.top=Math.max(8,Math.min(sh-card.offsetHeight-8,pt[1]))+'px';
     }catch(e){}
   }
-  /* clique curto no token abre o card; clicar fora (ou o início de um arrasto) fecha */
+  /* um clique fora do token do card fecha o card (quem abre é o duplo clique ou toque duplo, como nos outros tokens) */
   var dn=null;
   document.addEventListener('pointerdown',function(e){
     if(e.target&&e.target.id==='mapCanvas')dn={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId};else dn=null;
   },true);
   document.addEventListener('pointerup',function(e){
     if(!dn||!e.target||e.target.id!=='mapCanvas'||e.pointerId!==dn.id)return;
-    var d=dn;dn=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6||Date.now()-d.t>600)return;
-    try{var p=mapPt7(e),t=mapHit7(p.wx,p.wy);if(t&&MAP7.tool==='move'){MAP7.menuAt=Date.now();mapMenu7(t,e)}else if(card&&(!t||!isNpc(t)))closeCard()}catch(x){}
+    var d=dn;dn=null;if(!card||Math.hypot(e.clientX-d.x,e.clientY-d.y)>9||Date.now()-d.t>600)return;
+    try{var p=mapPt7(e),t=mapHit7(p.wx,p.wy);if(!t||t.id!==cardId)closeCard()}catch(x){}
   },true);
-  /* o menu antigo (toque duplo) abre o card no lugar */
+  /* o menu do token (duplo clique) abre o card no lugar */
   var _menu=mapMenu7;
   mapMenu7=function(t,e){
     if(t&&isNpc(t)){var m=$('#mapMenu');if(m)m.hidden=true;openCard(t);return}
     return _menu.apply(this,arguments);
   };
   onState6(function(){if(card)renderCard()});
-  M6.hooks.leave.push(function(){closeCard();CH={};secLoaded=''});
+  M6.hooks.leave.push(function(){closeCard();CH={};IMGK={};secLoaded=''});
 
   /* ---------- botões: mapa e barra da Visão de Mesa ---------- */
   function ensureUi(){
@@ -314,8 +364,8 @@
   }
   function photo(nid){
     if(IMG[nid])return Promise.resolve(IMG[nid]);var n=entry(nid);if(!n||!n.im)return Promise.resolve(null);
-    return Promise.resolve(assetData6('npcimg:'+nid)).then(function(v){if(v&&avOk(v)){IMG[nid]=v;return v}return null});
+    return Promise.resolve(assetData6('npcimg:'+photoKey(nid,n))).then(function(v){if(v&&avOk(v)){IMG[nid]=v;IMGK[nid]=photoKey(nid,n);return v}return null});
   }
   onState6(function(){libEvent()});
-  T3.npc={create:openForm,roles:ROLES,isNpc:isNpc,list:list,photo:photo,avatar:genAvatar,openCard:function(id){var t=toks().find(function(q){return q.id===id});if(t)openCard(t)}};
+  T3.npc={create:openForm,roles:ROLES,isNpc:isNpc,list:list,photo:photo,avatar:genAvatar,clone:clone,forget:forget,photoKey:function(nid){return photoKey(nid,entry(nid))},openCard:function(id){var t=toks().find(function(q){return q.id===id});if(t)openCard(t)}};
 })();

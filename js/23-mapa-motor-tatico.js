@@ -19,7 +19,7 @@ T3.tac=TAC10;
 const TAU10=Math.PI*2;
 const FOV10=Math.PI*200/180;      /* visão humana realista: ~200° (todos os tokens; a lanterna continua em 60°) */
 const FOV_PL10=FOV10;
-/* visão dos jogadores, ajustável pelo Mestre (M6.state.vision: modo 'cone' ou 'room', abertura em graus, alcance em m; 0 = ilimitado) */
+/* visão dos jogadores, ajustável pelo Mestre (M6.state.vision: modo 'cone' ou 'room' = sala inteira + o cone pelas portas; abertura em graus, alcance do cone em m; 0 = ilimitado) */
 const visCfg10=()=>{const v=(M6.state&&M6.state.vision)||{};return{mode:v.mode==='room'?'room':'cone',fov:Math.max(30,Math.min(360,Number(v.fov)||200)),rng:Math.max(0,Number(v.rng)||0)}};
 const isPlTok10=t=>{try{const ch=charById(t.charId);return !!(ch&&ch.ownerId&&!gmChar6(ch))}catch(e){return false}};
 const fovOf10=t=>isPlTok10(t)?visCfg10().fov*Math.PI/180:FOV10;
@@ -129,7 +129,7 @@ T3.torchOn=torchOn10;T3.lampOn=lampOn10;
 /* ---------- posição exibida: suaviza (lerp) o que chega pela rede ---------- */
 function pos10(t){
   const now=Date.now(),l=MAP7.live[t.id],fresh=l&&l.until>now;
-  if(fresh&&MAP7.drag&&MAP7.drag.id===t.id)return{x:l.x,y:l.y,a:l.a!=null?l.a:t.a};
+  if(fresh&&dragHas7(t.id))return{x:l.x,y:l.y,a:l.a!=null?l.a:t.a};
   if(MOV10.id===t.id&&MOV10.st){const st=MOV10.st;TAC10.disp[t.id]={x:st.x,y:st.y,a:st.a,tx:st.x,ty:st.y,ta:st.a};return st}
   const tx=fresh?l.x:t.x,ty=fresh?l.y:t.y,ta=fresh&&l.a!=null?l.a:(t.a!=null?t.a:Math.PI/2);
   let d=TAC10.disp[t.id];
@@ -193,19 +193,24 @@ function visPoly10(ox,oy,a,fov,range){
 T3.visPoly=visPoly10;T3.inPoly=inPoly10;
 /* frente do token: ponto fixo na borda, de onde saem o cone, a lanterna e a interação */
 function front10(t,p){const [cx,cy]=tokCenter10(t,p),a=tokAng10(t,p),r=tokR10(t)*.85;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,a,cx,cy]}
+/* de onde o token olha: a frente dele; se ela ficou do outro lado de uma parede ou porta fechada (token
+   encostado ou posto em cima dela pelo Mestre), olha do centro, para não enxergar através */
+function eye10(cx,cy,fx,fy){const d=hyp10(fx-cx,fy-cy);return d>1&&castRay10(cx,cy,(fx-cx)/d,(fy-cy)/d,blockers10(),d)<d-1e-6?[cx,cy]:[fx,fy]}
 /* o que um token enxerga agora (cone no claro; luz no escuro) */
 function tokView10(t,geo){
-  const ch=charById(t.charId),[fx,fy,a,cx,cy]=front10(t),g=mapCfg7(),R=tokR10(t);
+  const [f0,f1,a,cx,cy]=front10(t),[fx,fy]=eye10(cx,cy,f0,f1),g=mapCfg7(),R=tokR10(t);
   if(geo.dark){
     const polys=[{poly:visPoly10(cx,cy,0,TAU10,R*2.4),ox:cx,oy:cy,r:R*2.4,soft:true}];
     if(torchOn10(t))polys.push({poly:visPoly10(fx,fy,a,LAMP_FOV10,LAMP_RANGE10*g.cell),ox:fx,oy:fy,r:LAMP_RANGE10*g.cell,lamp:true});
     return polys;
   }
   if(isPlTok10(t)&&visCfg10().mode==='room'){
-    /* só a sala inteira em que o jogador está (sem espiar por portas); fora de cômodos, volta ao redor todo */
+    /* sala inteira + porta: o cômodo em que o jogador está aparece todo; além dele, só o que o cone alcança
+       pelas aberturas (portas abertas). Parede e porta fechada (inclusive barricada) cortam o cone.
+       Fora de cômodos, enxerga ao redor todo. */
     const rs=roomAt10(geo.rooms,cx,cy);
-    if(rs.length)return rs.map(r=>({poly:r.pts,ox:fx,oy:fy,r:0,cone:true}));
-    return[{poly:visPoly10(cx,cy,0,TAU10,rngOf10(t)),ox:cx,oy:cy,r:0,cone:true}];
+    if(!rs.length)return[{poly:visPoly10(cx,cy,0,TAU10,rngOf10(t)),ox:cx,oy:cy,r:0,cone:true}];
+    return[...rs.map(r=>({poly:r.pts,ox:fx,oy:fy,r:0,cone:true,room:true})),{poly:visPoly10(fx,fy,a,fovOf10(t),rngOf10(t)),ox:fx,oy:fy,r:0,cone:true}];
   }
   return[{poly:visPoly10(fx,fy,a,fovOf10(t),rngOf10(t)),ox:fx,oy:fy,r:0,cone:true}];
 }
@@ -885,7 +890,7 @@ onState6(()=>{
   /* posição gravada mudou (alguém confirmou ou o Mestre reposicionou): o aviso ao vivo antigo deixa de valer */
   const prev=TAC10.lastToks||{},next={};
   (M6.state.tokens||[]).forEach(t=>{const k=t.x+','+t.y+','+t.a;next[t.id]=k;
-    if(prev[t.id]!==undefined&&prev[t.id]!==k&&!(MAP7.drag&&MAP7.drag.id===t.id)&&!(MOV10.id===t.id&&(MOV10.dirty||moveWanted10()))){
+    if(prev[t.id]!==undefined&&prev[t.id]!==k&&!dragHas7(t.id)&&!(MOV10.id===t.id&&(MOV10.dirty||moveWanted10()))){
       const l=MAP7.live[t.id];if(l&&(Math.abs(l.x-t.x)>.02||Math.abs(l.y-t.y)>.02))delete MAP7.live[t.id];
       if(MOV10.id===t.id){MOV10.id=null;MOV10.st=null}}});
   TAC10.lastToks=next;TAC10.vs=null;

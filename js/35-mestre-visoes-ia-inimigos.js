@@ -282,7 +282,7 @@ function aiTick22(){
   const order=cbOrder22(),players=playerTok22(),seenBy=[];
   hs.forEach(t=>{
     const c=aiCfg22(aiOf22(t.charId)),R=aiState22(t);
-    if((MAP7.drag&&MAP7.drag.id===t.id)||MOV10.id===t.id){const l=MAP7.live[t.id],q=l&&l.until>Date.now()?l:t;R.x=q.x;R.y=q.y;R.a=q.a!=null?q.a:R.a;R.home={x:R.x,y:R.y,a:R.a};return}
+    if(dragHas7(t.id)||MOV10.id===t.id){const l=MAP7.live[t.id],q=l&&l.until>Date.now()?l:t;R.x=q.x;R.y=q.y;R.a=q.a!=null?q.a:R.a;R.home={x:R.x,y:R.y,a:R.a};return}
     /* o Mestre reposicionou o token por fora (menu, arrasto confirmado, troca de mapa): a IA parte da nova posição */
     {const k=tk22(t.x,t.y,t.a);if(R.ts!==k){if(R.pc===k)R.ts=k;else{R.x=t.x;R.y=t.y;if(t.a!=null)R.a=t.a;R.home={x:R.x,y:R.y,a:R.a};R.inv=null;R.tgt=null;R.wp=-1;R.ts=k;delete MAP7.live[t.id]}}}
     const inCb=order.includes(t.charId);

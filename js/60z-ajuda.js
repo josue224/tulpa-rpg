@@ -32,9 +32,13 @@
     mapa:{t:'Mapa tático',h:function(){return ul([
       gm()?'Você envia e troca mapas, coloca tokens e edita paredes, portas, luz e névoa.':'Você move <b>só o token do seu personagem</b>. Mapas, névoa e paredes são do Mestre.',
       'A <b>câmera e o zoom são só seus</b>: mexer neles não muda a tela de ninguém.',
+      'Um clique no token <b>seleciona ou arrasta</b>; <b>dois cliques</b> (ou toque duplo) abrem o menu dele.',
+      gm()?'<b>Vários de uma vez:</b> arraste uma caixa no fundo, use <b>Shift + clique</b> ou o botão <b>▣</b>. Arrastar um deles move o grupo; parede e porta fechada param o grupo inteiro; em combate só o token da vez anda.':'',
+      gm()?'<b>Duplicar:</b> Ctrl+C e Ctrl+V, ou <b>Duplicar Token</b> no menu. Token de jogador nunca é duplicado. Ctrl+X recorta para colar em outro lugar ou mapa; Ctrl+Z desfaz o grupo movido ou a cópia.':'',
+      gm()?'<b>👁 Visão</b> escolhe entre o cone e <b>Sala inteira + portas</b>.':'Quando o Mestre usa a visão por sala, você vê o cômodo inteiro e, pela porta aberta, o que está na direção em que o seu token olha.',
       '<b>Régua:</b> arraste para medir a distância em metros.',
       'Em combate, só o token de quem está na vez se move'+(gm()?' (vale também para você; há o botão de destravar para emergências).':'.'),
-      'No teclado: WASD ou setas andam, Espaço interage e F liga a lanterna, quando o token tiver uma.'])}},
+      'No teclado: vírgula e ponto trocam de token, Enter ou M abrem o menu dele, WASD ou setas andam, Espaço interage e F liga a lanterna, quando o token tiver uma.'])}},
     combate:{t:'Painel de Combate',h:function(){return ul([
       gm()?'Você inicia e encerra o combate. O seu aparelho rola o Reflexo de todos e monta a ordem.':'O Mestre inicia o combate. A ordem e os dados aparecem para todos.',
       'No seu turno há movimento, uma Ação Padrão, ações livres e a Reação da rodada. Os valores exatos estão no <b>Manual Vivo</b>, capítulo de combate.',

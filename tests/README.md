@@ -18,6 +18,7 @@ python tests/validar.py
 | `onda2.py` | Uma aba dona do áudio, música por arquivos (envio, playlist, sincronização, cache) e aviso de mão levantada. Leva alguns minutos. `--so abas\|musica\|mao\|visual` roda uma parte. |
 | `onda3.py` | Defesa Base fixa, aprimoramentos de armas (catálogo, motor, janela, ataque real) e Grimório (páginas sem corte, texto completo, tela cheia). `--so motor\|ficha\|combate\|grimorio`, `--capturas`. |
 | `onda4.py` | Mesa com o mapa limpo, retrato de quem fala (Mestre e jogador), botões Rolagens e Recursos (combate liga e desliga), NPC rápido sem status, Bestiário como token (foto e tamanho) e botão Fechar do Manual. `--so mestre\|jogador\|npc\|bestiario\|manual`, `--capturas`. |
+| `onda5.py` | Menu do token só com dois cliques (mouse, toque e teclado), seleção e movimento em grupo (paredes, portas, borda, trava de turno), copiar/colar/duplicar (jogador nunca; criatura com ficha própria; foto reaproveitada) e visão por sala com a porta aberta, fechada e barricada. `--so menu\|grupo\|combate\|copiar\|visao\|jogador`, `--capturas`. |
 | `profundo.py` | Aba em segundo plano (simulada), rede lenta, barra lateral lembrada e larguras intermediárias. |
 | `teclado.py` | Ajuda `?` só pelo teclado e com o mouse. |
 | `contraste.py` | Contraste (≥ 4,5:1) dos elementos de ajuda, Intervalo e navegação em todas as estéticas. Uma triagem rápida estima o fundo; o que ela aponta é fotografado e medido no fundo real sob cada letra, e só essa segunda medida faz o script falhar. `--autoteste` confere que a medição reprova texto ilegível. |

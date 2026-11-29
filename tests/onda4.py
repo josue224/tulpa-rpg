@@ -376,7 +376,7 @@ def npc(br, url):
         ok('Seu Nonato' in r['lista'], '[%s] NPC disponível no seletor' % tag, r)
         j("T3.npc.openCard('%s')" % r['id']); pg.pause(150)
         c = j("""({txt:document.querySelector('.npc-card').textContent,acts:[...document.querySelectorAll('.npc-card [data-act]')].map(b=>b.dataset.act)})""")
-        ok('VT' not in c['txt'] and 'Defesa' not in c['txt'] and c['acts'] == ['palco', 'vis', 'edit', 'rm'], '[%s] cartão sem status nem iniciativa' % tag, c)
+        ok('VT' not in c['txt'] and 'Defesa' not in c['txt'] and c['acts'] == ['palco', 'dup', 'vis', 'edit', 'rm'], '[%s] cartão sem status nem iniciativa' % tag, c)
         j("document.querySelector('.npc-card [data-act=palco]').click()"); pg.pause(200)
         ok(j("M6.state.speaker.mode==='npc'&&M6.state.speaker.id==='%s'&&document.querySelector('.palco-name b').textContent==='Seu Nonato'" % r['nid']), '[%s] "Pôr para falar" pelo cartão' % tag)
         tela(pg, tag, 'cartao')
