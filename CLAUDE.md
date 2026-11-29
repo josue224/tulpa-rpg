@@ -14,13 +14,15 @@ Hospedado no **GitHub Pages** (`josue224/tulpa-rpg`, branch `main`), backend **S
 
 ```
 index.html                 markup + <link>/<script> na ordem de execução
-css/01…34-*.css            estilos (a ordem importa: é a cascata original)
+css/01…38-*.css            estilos (a ordem importa: é a cascata original)
 js/01…61-*.js              scripts clássicos (escopo global compartilhado)
 css/35, js/60ze-60zg       Mesa: palco de quem fala, Rolagens/Recursos e Bestiário no mapa
 js/09b-catalogo-vertentes.js  18 perícias, vertentes, atributos e números das regras (dados; editáveis pela chave rules)
 supabase/functions/perseus-ai/index.ts   Edge Function da IA do Perseus (Gemini)
 supabase/migrations/tulpa-mesa.sql        campaign_store, campaign_blobs, RLS, move_campaign_token
 supabase/migrations/tulpa-mapa-tatico.sql move_campaign_token_v2, use_campaign_door, set_campaign_light
+supabase/migrations/tulpa-sync-realtime.sql publicação do tempo real (opcional)
+supabase/migrations/tulpa-perseus-social.sql perseus_social, funções de troca e RLS das fotos dos quadros (opcional)
 tulpa-mapa-tatico.sql      cópia na raiz (manter)
 .nojekyll                  manter
 ARQUITETURA.md             mapa detalhado de cada arquivo
@@ -37,10 +39,10 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
    - Antes de criar um nome de topo: `grep -rn "const NOME\b\|let NOME\b\|function NOME\b\|class NOME\b" js/`.
    - Um `const` repetido derruba o arquivo inteiro, com o erro `Identifier already declared`.
 4. **`js/61-init.js` é sempre o ÚLTIMO.** Ele completa o `T3` e dispara `initTheme`, `renderSheetTabs`, `initNav`, `initPerseus` e `render`.
-   - Código novo vai num arquivo novo **antes** do 61 (ex.: `js/60zh-xxx.js`; CSS novo: `css/36-…`), com uma `<script>` na posição certa.
+   - Código novo vai num arquivo novo **antes** do 61 (ex.: `js/60zo-xxx.js`; CSS novo: `css/39-…`), com uma `<script>` na posição certa.
 5. Uma função pode chamar algo de um arquivo **posterior** só depois do carregamento (eventos, timers, cliques). Nunca no topo do arquivo.
 6. O padrão de encadeamento continua válido: `const _f=fn; fn=function(){ … _f.apply(this,arguments) … }`.
-7. Arquivos novos de camada (`60b`–`60e`, `60g`–`60zd`) usam **IIFE**, sem criar nomes globais.
+7. Arquivos novos de camada (`60b`–`60e`, `60g`–`60zn`) usam **IIFE**, sem criar nomes globais.
 8. **Assets base64:** `js/15`, `js/36`, `js/45` e `js/47`. Não edite e não leia inteiros (~770 KB). Mexa neles só para trocar a arte.
 
 ### Carregamento sob demanda do Arcade (`js/60d-arcade-loader.js`)
@@ -53,12 +55,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112808`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112901`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112808'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112901'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -238,6 +240,14 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - Com Lucidez ≤ 8, o Perseus entra no modo "AMIGO" (texto leet). Isso é intencional.
 - **Nunca escreva número de regra fixo no conhecimento do Perseus** (`js/14`, `js/16`, `js/18`). Os textos usam `{{r:id}}`, `{{x:id}}`, `{{carga}}` e `{{comb}}` (resolvidos por `rules14()` na hora de responder); as entradas dinâmicas (`buildDyn14`: atributos, perícias, especializações, coberturas, bloqueio, manobras, tiroteio, regras da mesa e alterações do Mestre) e o trecho de regras do prompt da IA (`rulesBrief()`) leem `E.regra`, `ATTR_DEFS`, o catálogo vivo e `T3.rulesLog29/rulesTable29` (`js/40`). Blocos do Manual (chave `manual`, com as edições do Mestre) entram pela busca (`manualHits14`). O prompt inteiro vai no campo `system` (a Edge Function só repassa, cortando em 14 000 caracteres); a chave do Gemini continua só no servidor.
 
+### Quarto do Perseus, álbum, visitas e diário (`js/33`, `js/41`, `js/60zk`–`js/60zn`)
+- **Rosto:** o que for desenhado sobre o gato passa por `SPRUV20`/`geo20` (`js/33`); sem isso a expressão vai parar na testa. Use `drawCat20` (expressões `FACES20`, cauda e orelhas, parados com movimento reduzido).
+- **Uma economia e um álbum só:** `PET.x30`. Saldo ou item muda **somente** dentro de `petTx20(fn)` (fila entre abas); `x30()` recria `mv`, `cards` e `cos` a cada chamada, então não guarde essas referências. Nunca apague saldo, itens, pelagens ou conquistas salvos.
+- **Venda** paga menos que a compra (média por cápsula abaixo da metade do preço). Prêmio de conjunto, conquista, login, missão e visita: **uma vez**, com marcador salvo.
+- **Troca:** quem propõe e quem aceita reserva a própria figurinha (`x.esc`); o resultado é aplicado uma única vez (`x.tr`). Nunca mexa no álbum de outra pessoa nem aplique troca fora do `settle()`.
+- **Onde se grava:** o jogador **não grava** `campaign_store` nem (sem o SQL) `campaign_blobs`. Resumo do quarto em `characters.public_data.pt` (nunca imagem); social em `perseus_social` (com SQL) ou por pedido `psocreq` ao Mestre → `campaign_store` `psocial`; fotos em `campaign_blobs` `pfoto:<dono>:<1-4>` (WebP leve), nunca no `campaign_store` nem na ficha.
+- **Dia** = data local do aparelho; login só resgata se o dia for maior que o último. Missão ou conquista nunca depende de o Arcade estar carregado; todo texto vindo de outra pessoa é escapado e limitado.
+
 ### Tulpa Arcade (`js/25`, `js/26`, `js/28` base; `js/29`–`js/31`, `js/34`, `js/50`–`js/60` sob demanda)
 - **Visibilidade:** Arcade e "Visitar o Perseus" só aparecem com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
 - **Contrato de jogo:**
@@ -254,7 +264,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Inclinação** (`js/60zj`): `T3.giro.value()` (−1 a 1 ou `null`) em Salto, Corrida e Coleta; botão apertado e dedo na tela sempre ganham; permissão só dentro de um toque.
 - Toda partida precisa **terminar com `C.finish({title, rows:[{u,n,c,s,w}], unit, html})`**. Apostas e missões dependem disso.
 - **Progresso do Arcade 2.0:** `prog38()`/`progPut38(fn)` em `localStorage tulpa_arc2_<uid>`. Multiplicador de dificuldade: `gdMul38(gd)`. Salas `ai` abrem antes o seletor de dificuldade.
-- **Conquistas:** 125 no total, 27 secretas. Atualize a contagem ao criar novas.
+- **Conquistas:** 186 no total, 34 secretas (contadas em `ACH` com o Arcade carregado; as 61 da Onda 7 estão no `js/60zn`, 7 delas secretas). Atualize a contagem ao criar novas; toda conquista precisa de um gatilho que dê para cumprir (`PROG20` no `js/60zn`).
 - **Óbolos** (`js/41`) são moeda fora das regras do RPG. A **aposta amistosa começa em 0**.
 - Jogo novo ou nova versão também ganha uma entrada no guia de novidades (`js/24`).
 - **Visual dos jogos:** use o motor `GFX60` (`js/60f`, documentado no `ARQUITETURA.md`). Ele é **somente visual**: hit-stop, partículas e cenário nunca mudam `step`, timers, rede, RNG, pontuação ou `C.finish`, e respeitam `prefers-reduced-motion`. É o único arquivo de camada que expõe um global.
@@ -363,6 +373,16 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Decisões (confirmar com o Mestre):** a vitrine e o quarto do Perseus também seguram a música da mesa; o “Só áudio” transmitido cala junto; o mudo da música também cala a trilha e a música do Rhythm/Fuga (antes ela só obedecia aos sons do site); no Volley sem bots, times podem ficar desiguais.
   - Sem SQL. Testado só no Edge headless com Supabase falso (`tests/onda6.py`): o som foi **medido** (sem clipar, sem deriva), **não ouvido**; sensor de inclinação simulado. **Teste manual:** (a) ouvir os temas, o Rhythm e a Fuga num celular (volume, gosto, travadas, atraso do fone Bluetooth); (b) iPhone e Android: permitir o sensor, centralizar, virar para os dois lados, conferir se a esquerda é a esquerda; (c) dois ou três aparelhos: espectador nos jogos de corrida em rede real (fluidez), sala de UNO e Volley sem bots com alguém saindo no meio; (d) botões em pé e deitado no celular, com o polegar; (e) com a música da mesa tocando e a call ligada no Intervalo: entrar e sair do Arcade.
 
+- **Ciclo 28/11 · Onda 7 · Perseus: rosto consertado, quarto, álbum com venda e troca, visitas, diário e conquistas (`?v=2026112901`)** — encerra o ciclo:
+  - **Boca na testa, causa:** `EYE20`/`MOUTH20` são coordenadas do “espaço do rosto”; os acessórios passavam por essa conversão (`P` no `petImg20`), mas as expressões (`ptP20`/`face20`) não, e saíam uns 10% acima (testa), assim como a comida e as migalhas. Agora há um só mapeamento (`SPRUV20`/`ptC20`) e o rosto é desenhado dentro do próprio sprite (acompanha respiração e pulo). De quebra: o remendo amarelo nos olhos com a Coroa e o Capuz Ocultista cobrindo o rosto. `mgCat`, Julgamento, Rinha e DOOM já usavam as coordenadas certas.
+  - **Já existia:** quarto com 12 móveis, loja (6 pelagens, 3 chapéus, 2 acessórios, 4 cenários), álbum de 30 figurinhas com cápsula, carinho em visita, 3 missões, cosméticos e apostas. Tudo foi ampliado no mesmo lugar, com saldos, itens e conquistas preservados.
+  - **Defeitos antigos corrigidos:** o carinho na visita gravava em `campaign_store`, que o jogador não pode escrever (sempre falhava para jogador real); o quarto e os cosméticos dos outros vinham da ficha alheia, que pelo código o jogador não lê (por isso o resumo `public_data.pt`); o botão Arcade do quarto abria a vitrine sem os jogos carregados; textos ilegíveis em Conquistas/Ranking nas estéticas claras e no Webcore dentro do Perseus.
+  - **Entrou:** 6 expressões novas (surpreso, bravo, apaixonado, assustado, festejando, piscando) e cauda e orelhas animadas; 11 pelagens, 5 chapéus, 3 acessórios, 5 cenários, 37 enfeites (móveis, plantas, tapetes, paredes, janelas, taças, lua exclusiva) e 4 quadros com foto do aparelho; álbum com 90 figurinhas em 7 conjuntos, raridade Incomum, pacotes, **Vender Repetidos** e prêmio por conjunto; trocas entre jogadores; visitas (bônus diário, carinho, petisco, curtida, livro, quadros, estante); login de 7 dias; 4 missões por dia com troca e bônus; ponto de aviso no menu; 61 conquistas (7 secretas), total 186/34.
+  - **Decisões (confirmar com o Mestre):** a figurinha repetida **não vira mais Óbolos sozinha** (fica para vender ou trocar; quem já tinha repetidas antigas, que haviam rendido um troco, pode vendê-las); topo das raridades é “Mítico”; preços: venda 5/9/16/35/90, pacote 60, petisco 5, visita +10 (dono +5); conquistas já merecidas por fichas antigas pagam uma vez; o Mestre visita e troca, mas o quarto dele não é visitável; sem a ficha, a troca pelo Mestre garante só a mudança de estado única; não há botão “?” dentro do Perseus (as telas têm a explicação escrita).
+  - **Limites de segurança:** Óbolos e álbum moram na ficha do próprio jogador, que um jogador técnico consegue editar. Sem o SQL, ele também poderia forjar o remetente de um pedido ou foto (o Mestre não tem como conferir o `roller_id` do pedido nem o `from` da foto) e inventar visitas de dias passados (até 8 dias) para render Óbolos ao alvo. Adiantar o relógio do aparelho engana login e missões. Com o SQL, o autor é conferido pelo banco e a troca muda de estado com a linha travada, olhando a ficha salva dos dois lados.
+  - **SQL opcional:** `supabase/migrations/tulpa-perseus-social.sql`. Sem ele tudo funciona, mas o que um jogador faz para outro depende do Mestre com o site aberto.
+  - Testado só no Edge headless com campanha e Supabase falsos (`tests/onda7.py`, três “aparelhos” com armazenamento separado). O SQL **não foi executado** em banco nenhum. **Teste manual:** na lista consolidada abaixo.
+
 **Bloco A (visual do Arcade, Ondas 1–7) e Bloco B (regras novas, Ondas 8–13) concluídos. Ciclo de revisão Ondas 1–5 (layout, vertentes em ação, Perseus dinâmico, Manual reconciliado e PDF) concluído. Ciclo Bancada: as 4 ondas (Bancada, Quadro, Guia e Grimório) estão concluídas; falta só a validação manual pós-login.** Testado só no Edge headless com campanha e Supabase falsos.
 
 - **Bloco 1 · Onda 1 · Desempenho, barra lateral, ajuda “?” e Intervalo (`?v=2026112801`)**:
@@ -416,6 +436,18 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 7. Tiroteio com mapa: os dois lados do Mergulho, supressão com o alvo andando, queima-roupa, escopeta, arco silencioso contra inimigo em patrulha e o seletor no celular.
 8. Itens no chão: dois jogadores pegando juntos, largar com o Mestre fora, F5 no Mestre sem duplicar.
 9. RLS real: jogador não consegue gravar `rules`, `manual` nem o estado da mesa.
+
+### Ciclo 28/11 (Ondas 2 a 7): o que falta fazer
+**SQL a rodar neste ciclo:** só `supabase/migrations/tulpa-perseus-social.sql` (opcional, depois de `tulpa-mesa.sql`). As Ondas 2 a 6 não pedem SQL.
+
+**Teste manual consolidado** (campanha real; detalhes nas entradas de cada onda):
+1. **Áudio (Onda 2):** Mestre sem rede exclui faixa e volta; arrastar arquivos na aba Música; mão levantada em modo avião; duas abas com call real.
+2. **Combate e Manual (Onda 3):** supressor perto de patrulha, perfurante e ponta oca contra colete, baioneta, lanterna no escuro; arma já aprimorada; Grimório e Tela Cheia no celular (inclusive iPhone).
+3. **Mesa (Onda 4):** retrato de quem fala com banco real e F5; console do jogador sem `beastimg:*`/`npcsec`; call; recursos em combate; criaturas em um toque.
+4. **Mapa (Onda 5):** toque duplo e pinça no celular; grupo em combate e pela porta; duplicar e desfazer; visão por sala com porta aberta, fechada e barricada.
+5. **Arcade (Onda 6):** ouvir a trilha; sensor de inclinação em iPhone e Android; espectador e salas sem bots em rede real; botões deitado.
+6. **Perseus (Onda 7), sem o SQL:** Mestre e dois jogadores em aparelhos separados: visita, carinho, recado e curtida com o Mestre online e offline; troca (aceitar, recusar, cancelar, F5 no meio) conferindo que nada duplica nem some; foto no quadro pelo celular aparecendo para o amigo; login em dois dias seguidos; missões após partidas reais; conta antiga mantém saldo, itens e figurinhas.
+7. **Perseus (Onda 7), com o SQL:** rodar o arquivo; repetir visita e troca com o Mestre fora; conferir no console do jogador que não consegue `upsert` em `perseus_social` em nome de outro, nem criar linha `kind='trade'`, nem gravar `campaign_blobs` fora de `pfoto:<seu id>:1-4`.
 
 ### Pendente / próximos passos
 0. **Teste manual pós-login da Onda de estabilidade:** névoa nas 3 visões do Mestre e no jogador e Volley, Rinha e Abismo com convidado em outra rede.

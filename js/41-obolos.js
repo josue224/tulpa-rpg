@@ -5,6 +5,9 @@
    ✨ Cosméticos: molduras animadas, títulos e efeitos de dado
    🎯 Missões do dia e 🎰 apostas amigáveis nos jogos competitivos
    Tudo fica em PET.x30 (salvo junto com o Perseus, na ficha).
+   Onda 7: álbum, cápsulas e venda estão no js/60zl; visitas e trocas no
+   js/60zm; missões do dia e login no js/60zn; quarto no js/60zk. As
+   funções com o mesmo nome aqui são os pontos de encaixe dessas camadas.
    =================================================================== */
 const PS30={deco:null,visit:null,raf:0,gtab:'cap',opening:false,likes:{},likesAt:0,bets:{},paid:{},betDone:{}};
 T3.x30=PS30;
@@ -66,52 +69,19 @@ function x30(){
 }
 T3.x30data=x30;
 const save30=()=>petSave20(true);
-/* cosméticos e quarto dos outros jogadores (vêm da ficha deles) */
-function petOfUid30(u){
-  if(!u)return null;if(u===uid3()){petLoad20();return PET}
-  const ch=(chars3()||[]).find(c=>c.ownerId===u&&!gmChar6(c)&&d14(c).perseus);return ch?d14(ch).perseus:null;
-}
+/* cosméticos e quarto dos outros jogadores: o js/60zm lê a ficha ou o resumo público */
+function petOfUid30(u){if(u&&u===uid3()){petLoad20();return PET}return null}
 const cosOf30=u=>petOfUid30(u)?.x30?.cos?.eq||{};
 
-/* ---------- 🎯 missões do dia ---------- */
+/* ---------- 🎯 missões do dia (js/60zn) e 🃏 cápsulas (js/60zl) ---------- */
 const day30=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function hash30(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function missions30(){
-  const x=x30(),dk=day30();
-  if(x.miss.day!==dk||!Array.isArray(x.miss.list)||x.miss.list.length!==3){
-    const pool=MS30.slice();let h=hash30(dk+'|'+uid3());const pick=[];
-    while(pick.length<3&&pool.length){const i=h%pool.length;pick.push(pool.splice(i,1)[0].id);h=hash30(h+':'+pick.length)}
-    x.miss={day:dk,list:pick.map(id=>({id,p:0,done:false,paid:false}))};save30();
-  }
-  return x.miss.list.map(m=>({...m,def:MS30.find(d=>d.id===m.id)})).filter(m=>m.def);
-}
-function progress30(kind,{g='',score=0,win=false,n=1}={}){
-  try{
-    const x=x30();missions30();let ch=false;
-    x.miss.list.forEach(m=>{const d=MS30.find(q=>q.id===m.id);if(!d||m.done)return;
-      if(d.k!==kind)return;if(d.g!=='*'&&d.g!=='pet'&&d.g!==g)return;
-      if(kind==='score')m.p=Math.max(m.p,Number(score)||0);else if(kind==='win'){if(win)m.p+=1}else m.p+=n;
-      if(m.p>=d.n){m.done=true;m.p=d.n;if(!m.paid){m.paid=true;petEarn20(d.r,'Missão cumprida: '+d.t);fx5('mgWin');toast('🎯 Missão cumprida: '+d.t+' (+'+d.r+' 🪙)')}}
-      ch=true});
-    if(ch)save30();
-  }catch(e){console.warn('[T30] missão',e)}
-}
-T3.mission30=progress30;
-/* ---------- 🃏 cápsulas ---------- */
-function roll30(){const tot=Object.values(RAR30).reduce((a,r)=>a+r.w,0);let k=Math.random()*tot,rar='c';for(const [id,r] of Object.entries(RAR30)){if(k<r.w){rar=id;break}k-=r.w}
-  const pool=CARDS30.filter(c=>c.r===rar);return pool[Math.floor(Math.random()*pool.length)]}
-function openCap30(){
-  const x=x30();if(PS30.opening)return null;
-  if(PET.coins<CAP30){toast(`🪙 Faltam ${CAP30-PET.coins} Óbolos para uma cápsula.`);fx5('error');return null}
-  PET.coins-=CAP30;x.caps++;const c=roll30(),dup=(x.cards[c.id]||0)>0;x.cards[c.id]=(x.cards[c.id]||0)+1;
-  let back=0;if(dup){back=RAR30[c.r].dup;PET.coins+=back}
-  save30();petHeader20();progress30('caps');
-  if(Object.keys(x.cards).length>=20&&!x.cos.own.tt.colecao){x.cos.own.tt.colecao=1;save30();toast('🏅 Título liberado: Colecionador do Véu')}
-  return{c,dup,back};
-}
-T3.cap30=openCap30;
+function missions30(){return[]}
+function progress30(){}
+T3.mission30=(...a)=>progress30(...a);
+function openCap30(){return null}
 /* ---------- telas novas dentro do Perseus ---------- */
-const NEWTABS30=[['deco','🪑 Decorar'],['visit','🏘️ Visitar'],['gacha','🃏 Cápsulas'],['cos','✨ Visual da Mesa'],['miss','🎯 Missões']];
+const NEWTABS30=[['deco','🪑 Decorar'],['visit','🏘️ Visitar'],['gacha','🃏 Cápsulas'],['cos','✨ Visual da Mesa'],['miss','📅 Diário']];
 NEWTABS30.forEach(t=>{if(!TABS20.some(x=>x[0]===t[0]))TABS20.splice(TABS20.length-2,0,t)});
 {const _pr30=petRender20;petRender20=function(){
   const mine=NEWTABS30.some(t=>t[0]===PS20.tab);cancelAnimationFrame(PS30.raf);PS30.raf=0;PS30.visit=PS30.visit&&PS20.tab==='visit'?PS30.visit:null;
@@ -148,64 +118,15 @@ function decoTab30(body){
     else if(x.mv.on[k])delete x.mv.on[k];else x.mv.on[k]=1;
     save30();petRender20()});
 }
-/* --- 🏘️ visitar --- */
-async function likes30(force){
-  if(!camp3())return PS30.likes;if(!force&&Date.now()-PS30.likesAt<15000)return PS30.likes;PS30.likesAt=Date.now();
-  try{const L=await stList6('like30');const m={};(L||[]).forEach(r=>{const t=r.meta?.t;if(!t)return;(m[t]=m[t]||[]).push(r.meta)});PS30.likes=m}catch(e){console.warn('[T30] carinhos',e)}
-  return PS30.likes;
-}
-function friends30(){
-  const seen=new Set(),out=[];
-  (chars3()||[]).forEach(c=>{if(!c||!c.ownerId||c.ownerId===uid3()||gmChar6(c)||seen.has(c.ownerId))return;const p=d14(c).perseus;if(!p||!p.eq)return;seen.add(c.ownerId);out.push({u:c.ownerId,n:nm(c),p})});
-  return out;
-}
-async function visitTab30(body){
-  if(PS30.visit)return visitRoom30(body,PS30.visit);
-  const fr=friends30(),L=await likes30();const mine=(L[uid3()]||[]).length;
-  if(PS20.tab!=='visit')return;
-  body.innerHTML=`<div class="x30"><p class="pt-hint">Seu Perseus recebeu <b>${mine}</b> ${mine===1?'carinho':'carinhos'}. Visite o quarto dos amigos da mesa e deixe um carinho (1 por dia em cada).</p>
-    ${fr.length?`<ul class="x30-fr">${fr.map(f=>`<li><canvas width="160" height="140" data-fr30="${esc(f.u)}" aria-hidden="true"></canvas><div><b>${esc(f.n)}</b><span class="sub">❤️ ${(L[f.u]||[]).length} · ${Object.keys(f.p.x30?.mv?.on||{}).length} móveis</span></div><button type="button" class="btn small primary" data-v30="${esc(f.u)}">Visitar</button></li>`).join('')}</ul>`:'<p class="empty">Ninguém da mesa abriu o Perseus ainda. Quando abrirem, o quarto aparece aqui.</p>'}</div>`;
-  const draw=()=>$$('[data-fr30]').forEach(cv=>{const f=fr.find(q=>q.u===cv.dataset.fr30);if(f)roomCanvas30(cv,f.p)});if(SPR.ok)draw();else setTimeout(draw,400);
-  $$('[data-v30]').forEach(b=>b.onclick=()=>{PS30.visit=b.dataset.v30;petRender20()});
-}
-async function visitRoom30(body,u){
-  const f=friends30().find(q=>q.u===u);if(!f){PS30.visit=null;return visitTab30(body)}
-  const L=await likes30(),k='like30:'+u+':'+uid3()+':'+day30(),done=(L[u]||[]).some(m=>m.f===uid3()&&m.day===day30());
-  if(PS20.tab!=='visit')return;
-  body.innerHTML=`<div class="x30"><div class="x30-vhead"><button type="button" class="btn small" id="x30back">← Voltar</button><h3>Quarto do Perseus de ${esc(f.n)}</h3><span class="sub">❤️ ${(L[u]||[]).length}</span></div><canvas class="x30-room" id="x30vroom" width="480" height="420" aria-label="Quarto de ${esc(f.n)}"></canvas>
-    <button type="button" class="btn primary" id="x30like" ${done?'disabled':''}>${done?'💜 Carinho deixado hoje':'💜 Deixar carinho'}</button></div>`;
-  const cv=$('x30vroom');const loop=now=>{if(!MG.open||!cv||!cv.isConnected){PS30.raf=0;return}roomCanvas30(cv,f.p,now/1000);PS30.raf=requestAnimationFrame(loop)};if(SPR.ok)PS30.raf=requestAnimationFrame(loop);else setTimeout(()=>roomCanvas30(cv,f.p),400);
-  $('x30back').onclick=()=>{PS30.visit=null;petRender20()};
-  $('x30like').onclick=async()=>{const b=$('x30like');b.disabled=true;
-    try{await stPut6(k,'like30',{meta:{t:u,f:uid3(),n:mgName?.()||'',day:day30(),at:Date.now()}});(PS30.likes[u]=PS30.likes[u]||[]).push({t:u,f:uid3(),day:day30()});
-      try{mgSend('like30',{to:u,n:mgName?.()||'Alguém'})}catch(e){}
-      fx5('coin20');toast(`💜 Carinho deixado no Perseus de ${f.n}.`);progress30('like');petRender20()}
-    catch(e){b.disabled=false;toast('Não consegui deixar o carinho agora.')}};
-}
+/* --- 🏘️ visitar (js/60zm) --- */
+function friends30(){return[]}
+function visitTab30(){}
 {const _om30=mgOnMsg;mgOnMsg=function(p){
-  try{
-    if(p&&p.t==='like30'&&p.to===uid3()){toast(`💜 ${String(p.n||'Alguém').slice(0,32)} deixou um carinho no seu Perseus!`);PS30.likesAt=0;return}
-    if(p&&p.t==='bet30'&&p.id){(PS30.paid[p.id]=PS30.paid[p.id]||{})[p.from]=!!p.ok;return}
-  }catch(e){}
+  try{if(p&&p.t==='bet30'&&p.id){(PS30.paid[p.id]=PS30.paid[p.id]||{})[p.from]=!!p.ok;return}}catch(e){}
   return _om30.apply(this,arguments);
 }}
-/* --- 🃏 cápsulas e álbum --- */
-function gachaTab30(body){
-  const x=x30(),have=Object.keys(x.cards).length;
-  body.innerHTML=`<div class="x30"><div class="x30-sub" role="tablist">${[['cap','🎰 Máquina'],['alb',`📒 Álbum ${have}/${CARDS30.length}`]].map(([k,l])=>`<button type="button" role="tab" class="pt-tab${PS30.gtab===k?' on':''}" aria-selected="${PS30.gtab===k}" data-g30="${k}">${l}</button>`).join('')}</div><div id="x30g"></div></div>`;
-  $$('[data-g30]').forEach(b=>b.onclick=()=>{PS30.gtab=b.dataset.g30;petRender20()});
-  const g=$('x30g');
-  if(PS30.gtab==='alb'){
-    g.innerHTML=`<p class="pt-hint">Repetidas viram Óbolos: Comum +${RAR30.c.dup}, Raro +${RAR30.r.dup}, Épico +${RAR30.e.dup}, Mítico +${RAR30.m.dup}.</p><ul class="x30-album">${CARDS30.map(c=>{const n=x.cards[c.id]||0;return`<li class="x30-card r-${c.r}${n?'':' lock'}" title="${n?esc(c.n):'Ainda não tem'}"><span class="x30-cico" aria-hidden="true">${n?c.ico:'?'}</span><b>${n?esc(c.n):'???'}</b><span class="x30-rar">${RAR30[c.r].n}${n>1?' · x'+n:''}</span></li>`}).join('')}</ul>`;
-    return;
-  }
-  g.innerHTML=`<div class="x30-mach"><div class="x30-capsule" id="x30cap" aria-hidden="true">🥚</div><p>Cada cápsula custa <b>🪙 ${CAP30}</b>. Chances: Comum ${RAR30.c.w}%, Raro ${RAR30.r.w}%, Épico ${RAR30.e.w}%, Mítico ${RAR30.m.w}%.</p><button type="button" class="btn primary" id="x30open">Girar a máquina · 🪙 ${CAP30}</button><div id="x30res" aria-live="polite"></div></div>`;
-  $('x30open').onclick=()=>{if(PS30.opening)return;const r=openCap30();if(!r)return;PS30.opening=true;const cap=$('x30cap'),res=$('x30res');cap.classList.add('shake');fx5('activate');
-    setTimeout(()=>{PS30.opening=false;if(!$('x30res'))return;cap.classList.remove('shake');cap.textContent='✨';
-      res.innerHTML=`<div class="x30-card big r-${r.c.r} reveal"><span class="x30-cico" aria-hidden="true">${r.c.ico}</span><b>${esc(r.c.n)}</b><span class="x30-rar">${RAR30[r.c.r].n}</span><span class="sub">${esc(r.c.d)}</span>${r.dup?`<span class="sub">Repetida: +${r.back} 🪙</span>`:'<span class="x30-new">Nova no álbum!</span>'}</div>`;
-      fx5(r.c.r==='m'||r.c.r==='e'?'mgWin':'confirm');if(r.c.r==='m')try{T3.perseusAnim?.react('win')}catch(e){}
-      const lb=document.querySelector('[data-g30="alb"]');if(lb)lb.textContent=`📒 Álbum ${Object.keys(x30().cards).length}/${CARDS30.length}`},reduce30()?50:1000)};
-}
+/* --- 🃏 cápsulas e álbum (js/60zl) --- */
+function gachaTab30(){}
 const reduce30=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 /* --- ✨ cosméticos --- */
 function cosTab30(body){
@@ -220,12 +141,8 @@ function cosTab30(body){
     else eq[cat]=eq[cat]===k?'':k;
     save30();petRender20();cosApply30(true)});
 }
-/* --- 🎯 missões --- */
-function missTab30(body){
-  const L=missions30();
-  body.innerHTML=`<div class="x30"><p class="pt-hint">Três desafios novos por dia. Valem Óbolos, nunca bônus no RPG.</p><ol class="x30-miss">${L.map(m=>`<li class="${m.done?'done':''}"><div class="grow"><b>${esc(m.def.t)}</b><i class="pt-xp"><em style="width:${Math.round(100*Math.min(1,m.p/m.def.n))}%"></em></i><span class="sub">${m.done?'Cumprida':`${m.def.k==='score'?'Melhor: ':''}${m.p} / ${m.def.n}`}</span></div><span class="x30-rew">${m.done?'✓':'🪙 '+m.def.r}</span></li>`).join('')}</ol>
-   <p class="sub">Apostas amigáveis: nas salas multiplayer de Vôlei, Ritual Rhythm (FNF), UNO, Rinha e Jogo da Velha, o anfitrião escolhe quanto cada um aposta. Quem vencer leva o pote.</p></div>`;
-}
+/* --- 📅 login diário e missões (js/60zn) --- */
+function missTab30(){}
 /* progresso de cuidados (alimentar) */
 {const _pf30=petEat20;petEat20=function(){const out=_pf30.apply(this,arguments);try{progress30('feed')}catch(e){}return out}}
 

@@ -19,7 +19,25 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🕹 Arcade: trilha em todos os jogos, salas sem bots, Modo Espectador e inclinação',w:'a',open:1,b:`<ul>
+  {t:'🐱 Perseus: quarto novo, álbum com trocas, visitas, login diário e 61 conquistas',w:'a',open:1,b:`<ul>
+<li><b>Rosto consertado.</b> A boca e os olhos das expressões agora ficam no rosto (antes apareciam na testa). Ele fica feliz, surpreso, bravo, sonolento, apaixonado, assustado, comendo, festejando e piscando, e balança a cauda e as orelhas.</li>
+<li><b>Mais visual.</b> 11 pelagens temáticas (Detetive Noir, Cyberpunk, Ocultista, Arqueólogo, Astrônomo, Samurai, Pirata, Chef, Fantasminha, Vampiro e a Aurora do login), chapéus, acessórios, 5 cenários e muitos móveis, plantas, tapetes, papéis de parede, janelas e taças.</li>
+<li><b>Quadros com fotos.</b> Em <b>Decorar</b>, escolha qualquer foto do celular ou do computador, enquadre e pendure nos 4 quadros. Quem visitar também vê.</li>
+<li><b>Álbum maior.</b> 90 figurinhas em 7 conjuntos e 5 raridades. Abra <b>pacotes</b> de um conjunto, venda repetidas pelo botão <b>Vender Repetidos</b> e ganhe um prêmio ao completar cada conjunto. Repetidas não viram mais Óbolos sozinhas: ficam com você para vender ou trocar.</li>
+<li><b>Trocas.</b> Em <b>Cápsulas › Trocas</b>, escolha o que dá, o que pede e o amigo. A figurinha fica reservada até a resposta; recusou ou cancelou, ela volta.</li>
+<li><b>Visitas que rendem.</b> A primeira visita do dia em cada quarto dá Óbolos e afinidade para os dois. Faça carinho, dê petisco, curta a decoração, assine o livro de visitas, olhe os quadros e a estante.</li>
+<li><b>Diário.</b> Login de 7 dias com sequência (o Dia 7 dá um item exclusivo) e <b>4 missões por dia</b>, com troca de uma delas e bônus por completar todas. Um ponto no menu avisa quando há algo para resgatar.</li>
+<li><b>Conquistas.</b> 61 novas (7 secretas), agora 186 no total: uma para cada jogo, Modo Espectador, inclinação, Perseus, visitas, álbum, trocas e login.</li>
+<li>👑 <b>Mestre:</b> enquanto o SQL <b>tulpa-perseus-social.sql</b> não for rodado, visitas, recados, trocas e fotos dos jogadores valem quando o seu aparelho está com o site aberto. Óbolos seguem fora das regras do RPG.</li></ul>`},
+  {t:'🗺 Mapa: menu em dois cliques, grupo de tokens, duplicar e visão por sala',w:'a',b:`<ul>
+<li><b>Um clique seleciona, dois abrem o menu</b> (ou toque duplo e, no teclado, vírgula, ponto e Enter).</li>
+<li>👑 <b>Vários tokens de uma vez:</b> Shift + clique, caixa ou o botão ▣; o grupo anda junto. Duplique com Ctrl+C e Ctrl+V (token de jogador nunca é duplicado).</li>
+<li><b>Visão por sala:</b> você vê o cômodo inteiro e, pela porta aberta, o que alcança do outro lado.</li></ul>`},
+  {t:'🛡 Defesa Base fixa, aprimoramentos de armas e Grimório em tela cheia',w:'a',b:`<ul>
+<li><b>Defesa Base é sempre 10.</b> Ficha, combate, Mesa, Manual e Perseus mostram a Base e a Defesa separadas, com a conta.</li>
+<li><b>18 aprimoramentos novos</b>, com teste de fabricação, material, benefício e contrapartida. Os antigos continuam valendo.</li>
+<li><b>Grimório</b> em duas colunas, com menos páginas e botão de <b>tela cheia</b>.</li></ul>`},
+  {t:'🕹 Arcade: trilha em todos os jogos, salas sem bots, Modo Espectador e inclinação',w:'a',b:`<ul>
 <li><b>🎼 Trilha própria.</b> Cada um dos 22 jogos tem um tema, e o Ritual Rhythm e a Fuga ganharam banda completa no tempo das notas. O botão <b>♪</b> no topo liga, desliga e ajusta o volume. Enquanto o Arcade está aberto, a música da mesa fica em silêncio só no seu aparelho; a call continua.</li>
 <li><b>👥 Sem bots, se quiser.</b> Nas salas de UNO e Volley o anfitrião escolhe em <b>Preencher vagas com Bots</b>. Desligado, só jogam pessoas. Os outros jogos nunca usam bots nas salas.</li>
 <li><b>👁 Modo Espectador.</b> Caiu ou terminou antes? Você passa a assistir quem ainda joga e troca de jogador pelos nomes ou pelas setas (Voo, Salto, Corredor, Fuga, Salto Vazio, Corrida, Coleta, Eco e Abismo).</li>
@@ -34,7 +52,8 @@ const GUIDE11=[
 <li><b>Fim do eco.</b> Com o site aberto em duas abas, só uma toca música, efeitos e a call (com um microfone só). A outra fica muda e mostra <b>“Áudio ativo em outra aba — clique para assumir aqui”</b>. Fechou a principal? Outra assume sozinha.</li>
 <li><b>🎵 Música por arquivos.</b> Saíram os links de vídeo. 👑 O Mestre envia áudio do computador (MP3, OGG, WAV, M4A ou WEBM, até 8 MB cada), com playlist, pausa, posição, repetição, transição suave e volume por faixa. Cada aparelho baixa uma vez e guarda. Faixas antigas de link de vídeo aparecem separadas para o Mestre excluir: envie o áudio no lugar delas.</li>
 <li><b>Sem arquivo também dá.</b> Ambientes prontos e a caixinha de música continuam a um toque.</li>
-<li><b>✋ Mão levantada.</b> 👑 O Mestre vê um aviso grande em qualquer tela, com sino suave, fila na ordem em que subiram e o botão <b>Atender / Baixar Mão</b>. Para os jogadores nada muda.</li></ul>`},
+<li><b>✋ Mão levantada.</b> 👑 O Mestre vê um aviso grande em qualquer tela, com sino suave, fila na ordem em que subiram e o botão <b>Atender / Baixar Mão</b>. Para os jogadores nada muda.</li>
+<li><b>Sem sucesso de mentira.</b> Se a conexão falhar ao enviar ou excluir música, ou ao levantar a mão, o site avisa e nada se perde.</li></ul>`},
   {t:'🧭 Site mais leve, menu que não cobre a tela, ajuda “?” e Intervalo só na Mesa',w:'a',b:`<ul>
 <li><b>Mais rápido.</b> O site continuava redesenhando a tela mesmo sem ninguém mexer: isso foi corrigido. Mudanças vindas de outros aparelhos chegam agrupadas.</li>
 <li><b>Menu lateral.</b> Em telas largas, abrir o menu agora empurra a página (nada fica escondido embaixo dele) e a escolha fica salva. Em telas médias ele abre por cima, com um fundo que fecha ao tocar.</li>
@@ -356,6 +375,7 @@ const GUIDE11=[
   {t:'Bloco de notas (BN)',w:'a',b:'Cada pessoa tem o seu, guardado na ficha (o Mestre tem o dele). Escreva na aba 📝 Notas ou peça ao Perseus: “adiciona no BN: a senha da porta é 1904”.'},
  ]},
  {id:'perseus',ico:'🐱',name:'Perseus & comandos',items:[
+  {t:'Quarto, álbum e visitas',w:'a',b:'<b>Visitar o Perseus</b> abre o quarto: cuidar, <b>Decorar</b> (móveis e quadros com fotos), <b>Visitar</b> os amigos, <b>Cápsulas</b> (pacotes, álbum, venda e trocas) e <b>Diário</b> (login e missões). Óbolos nunca mudam as regras do RPG.'},
   {t:'Quem é o Perseus',w:'a',b:'O gato assistente. Explica regras, dá dicas e guias passo a passo e responde em linguagem natural. Dá para esconder em ⚙ Aparência → Perseus.'},
   {t:'Comandos úteis',w:'a',b:`<ul><li><b>“adiciona no BN: …”</b> guarda uma nota.</li><li><b>“o que tem no meu BN?”</b> ou <b>“busca no BN sobre a porta”</b> lê as notas.</li><li>${TM} <b>“toca a música para revelação da sala”</b> escolhe pelo momento da playlist.</li><li>Pergunte coisas como <b>“como funciona a névoa?”</b>, <b>“como rolar atributo puro?”</b> ou <b>“como funciona a call?”</b>.</li></ul>`},
   {t:'Quando ele não sabe',w:'a',b:'Reformule com outras palavras. Ele reconhece muitos termos (mapa, token, call, sussurro, intervalo, imagem, BN). Este guia tem a busca rápida no topo para o resto.'},

@@ -136,6 +136,31 @@ function petLoad20(){
   petDecay20();return PET;
 }
 function petPlain20(){const o=JSON.parse(JSON.stringify(PET));delete o.__k;return o}
+/* ---------- mesma conta em duas abas ----------
+   O que outra aba gravou entra NO MESMO objeto (PET e PET.x30 não trocam de
+   referência), para recompensa diária, venda e troca nunca valerem duas vezes. */
+function petAdopt20(o){
+  if(!PET||!o||typeof o!=='object')return false;
+  const x=PET.x30&&typeof PET.x30==='object'?PET.x30:null,next=petFix20(o),nx=next.x30;
+  Object.keys(PET).forEach(k=>{if(k!=='__k'&&!(k in next))delete PET[k]});
+  Object.assign(PET,next);
+  if(x&&nx&&typeof nx==='object'){Object.keys(x).forEach(k=>{if(!(k in nx))delete x[k]});Object.assign(x,nx);PET.x30=x}
+  return true;
+}
+function petSync20(force){
+  if(!PET||PET.__k!==PETK20())return false;
+  let o=null;try{o=JSON.parse(localStorage.getItem(PETK20())||'null')}catch(e){}
+  if(!o)return false;
+  const a=Number(o.rev)||0,b=Number(PET.rev)||0;
+  return a>b||(force&&a===b)?petAdopt20(o):false;
+}
+/* ler, mudar e gravar de uma vez só (fila entre abas). fn devolve false para não gravar. */
+function petTx20(fn){
+  const run=()=>{petLoad20();petSync20(true);const r=fn(PET);if(r!==false){petSave20(true);try{petHeader20()}catch(e){}}return r};
+  try{if(navigator.locks?.request)return navigator.locks.request('tulpa-pet:'+uid3(),async()=>run())}catch(e){}
+  return Promise.resolve().then(run);
+}
+window.addEventListener('storage',e=>{try{if(PET&&e.key===PET.__k){petSync20(false);petHeader20()}}catch(x){}});
 function petSave20(now){
   if(!PET)return;PET.rev=(Number(PET.rev)||0)+1;
   try{localStorage.setItem(PETK20(),JSON.stringify(petPlain20()))}catch(e){}
@@ -165,11 +190,19 @@ T3.petEarn=(n,why)=>petEarn20(n,why);
 
 /* ===================== pelagens e chapéus (também nos mini-games) ===================== */
 const SKC20={};
+/* EYE20, MOUTH20 e HEAD20 estão no "espaço do rosto". SPRUV20 leva desse espaço para o sprite
+   (0 a 1). Quem desenha acessório OU expressão tem de passar por ele: sem isso a boca ia para a testa. */
 const EYE20=[[.277,.328],[.603,.316]],MOUTH20=[.44,.346],HEAD20=[.446,.07];
+const SPRUV20=(u,v)=>[.02+u*.92,.17+(v-.03)*.856];
+/* pelagens, chapéus e acessórios acrescentados por outras camadas (js/60zk) */
+const SKX20={},HTX20={},ACX20={};
+/* onde o sprite fica dentro do canvas de 128 px (com chapéu ele encolhe para o chapéu caber) */
+const geo20=hat=>{const sz=hat?110:128;return{sz,ox:(128-sz)/2+(hat?2:0),oy:hat?128-sz-1:0}};
+const hatOf20=eq=>!!(eq&&SHOP20.ht.items[eq.ht]);
 function petImg20(eq,ci){
   if(!SPR.ok)return null;eq=eq||{};const sk=SHOP20.sk.items[eq.sk]?eq.sk:'orig',ht=SHOP20.ht.items[eq.ht]?eq.ht:'',ac=SHOP20.ac.items[eq.ac]?eq.ac:'';
   const key=[sk,ht,ac,sk==='orig'?ci:''].join('|');if(SKC20[key])return SKC20[key];
-  const S=128,pad=ht?1:0,sz=pad?110:128,ox=(S-sz)/2+(pad?2:0),oy=pad?S-sz-1:0,P=(u,v)=>[ox+(.02+u*.92)*sz,oy+(.17+(v-.03)*.856)*sz];
+  const S=128,{sz,ox,oy}=geo20(!!ht),P=(u,v)=>{const q=SPRUV20(u,v);return[ox+q[0]*sz,oy+q[1]*sz]};
   const base=document.createElement('canvas');base.width=base.height=S;const b=base.getContext('2d');
   if(sk==='orig'&&ci!=null&&ci>=0&&MG_COLORS[ci]){const tin=_spr20(ci);b.drawImage(tin,ox,oy,sz,sz)}else b.drawImage(SPR.img,ox,oy,sz,sz);
   const tint=(col,op='color')=>{b.globalCompositeOperation=op;b.fillStyle=col;b.fillRect(0,0,S,S);b.globalCompositeOperation='destination-in';b.drawImage(SPR.img,ox,oy,sz,sz);b.globalCompositeOperation='source-over'};
@@ -184,8 +217,11 @@ function petImg20(eq,ci){
   else if(sk==='dourado'){tint('#e3a815');tint('#ffe28a','overlay');atop(()=>{const g=b.createLinearGradient(ox,oy,ox+sz,oy+sz);g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(.65,'rgba(255,255,255,0)');b.fillStyle=g;b.fillRect(0,0,S,S)});b.fillStyle='#fffbe0';for(let i=0;i<5;i++)star20(b,ox+(.1+rnd()*.8)*sz,oy+(.1+rnd()*.8)*sz,2.5+rnd()*2.5,0)}
   else if(sk==='ciber'){tint('#17bfb1');atop(()=>{b.strokeStyle='rgba(0,40,45,.75)';b.lineWidth=1.3;for(let i=0;i<9;i++){let x0=ox+rnd()*sz,y0=oy+(.3+rnd()*.65)*sz;b.beginPath();b.moveTo(x0,y0);for(let j=0;j<3;j++){if(j%2)x0+=(rnd()-.5)*24;else y0+=(rnd()-.5)*20;b.lineTo(x0,y0)}b.stroke();b.fillStyle='#7cfff3';b.beginPath();b.arc(x0,y0,1.6,0,7);b.fill()}});
     b.save();b.shadowColor='#ff2a3a';b.shadowBlur=8;b.fillStyle='#ff3346';b.beginPath();const [ax,ay]=P(.2,.29),[bx]=P(.68,.29);b.roundRect?b.roundRect(ax,ay,bx-ax,sz*.055,4):b.rect(ax,ay,bx-ax,sz*.055);b.fill();b.restore()}
+  const X20=SKX20[sk],K20={P,sz,ox,oy,hat:!!ht,tint,atop,rnd,b};
+  if(X20?.fur)X20.fur(K20);
   const out=document.createElement('canvas');out.width=out.height=S;const x=out.getContext('2d');
-  if(sk==='fantasma'){x.save();x.shadowColor='#8fe8ff';x.shadowBlur=10;x.globalAlpha=.68;x.drawImage(base,0,0);x.restore()}else x.drawImage(base,0,0);
+  if(sk==='fantasma'||X20?.glow){x.save();x.shadowColor=X20?.glow||'#8fe8ff';x.shadowBlur=10;x.globalAlpha=sk==='fantasma'?.68:X20.alpha||1;x.drawImage(base,0,0);x.restore()}else x.drawImage(base,0,0);
+  if(X20?.wear){x.save();x.lineCap='round';x.lineJoin='round';X20.wear(x,K20);x.restore()}
   /* acessórios por cima */
   if(ac==='gravata'){const [cx,cy]=P(.45,.445),r=sz*.075;x.fillStyle='#d7263d';x.strokeStyle='#4a0b14';x.lineWidth=1.6;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx-r*1.4,cy-r*.8);x.lineTo(cx-r*1.4,cy+r*.8);x.closePath();x.moveTo(cx,cy);x.lineTo(cx+r*1.4,cy-r*.8);x.lineTo(cx+r*1.4,cy+r*.8);x.closePath();x.fill();x.stroke();x.beginPath();x.arc(cx,cy,r*.42,0,7);x.fill();x.stroke()}
   if(ac==='oculos'){x.fillStyle='#111';x.strokeStyle='#000';x.lineWidth=2;EYE20.forEach(([u,v])=>{const [cx,cy]=P(u,v);x.beginPath();x.roundRect?x.roundRect(cx-sz*.085,cy-sz*.05,sz*.17,sz*.095,sz*.03):x.rect(cx-sz*.085,cy-sz*.05,sz*.17,sz*.095);x.fill()});
@@ -194,15 +230,18 @@ function petImg20(eq,ci){
     x.strokeStyle='rgba(40,25,10,.55)';x.lineWidth=1;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(cx+i*sz*.06,cy-sz*.14);x.lineTo(cx+i*sz*.07,cy-sz*.02);x.stroke()}x.fillStyle='#3a2612';x.fillRect(cx-sz*.19,cy-sz*.05,sz*.38,sz*.035)}
   if(ht==='coroa'){const [cx,cy]=P(HEAD20[0],HEAD20[1]+.05),w=sz*.36,h=sz*.16;x.fillStyle='#f2c230';x.strokeStyle='#7a5200';x.lineWidth=2;x.beginPath();x.moveTo(cx-w/2,cy);for(let i=0;i<=4;i++){x.lineTo(cx-w/2+i*w/4,cy-(i%2?h*.55:h));if(i<4)x.lineTo(cx-w/2+(i+.5)*w/4,cy-h*.45)}x.lineTo(cx+w/2,cy);x.closePath();x.fill();x.stroke();
     [['#e0233b',-.25],['#14c8e6',0],['#17b26a',.25]].forEach(([c,o])=>{x.fillStyle=c;x.beginPath();x.arc(cx+o*w,cy-h*.25,sz*.022,0,7);x.fill()})}
+  if(HTX20[ht]){x.save();x.lineCap='round';x.lineJoin='round';HTX20[ht](x,K20);x.restore()}
+  if(ACX20[ac]){x.save();x.lineCap='round';x.lineJoin='round';ACX20[ac](x,K20);x.restore()}
   if(ht==='capuz'){const [cx,cy]=P(.42,.27);x.fillStyle='#3b1d5e';x.strokeStyle='#170828';x.lineWidth=2;x.beginPath();x.moveTo(...P(.06,.5));x.quadraticCurveTo(...P(.04,.05),...P(.44,-.08));x.quadraticCurveTo(...P(.82,.05),...P(.8,.5));x.lineTo(...P(.68,.44));
-    x.ellipse(cx,cy,sz*.24,sz*.15,0,0,Math.PI*2,true);x.lineTo(...P(.16,.44));x.closePath();x.fill('evenodd');x.stroke();x.fillStyle='#ffd36b';star20(x,...P(.44,.0),sz*.035,0)}
+    x.lineTo(...P(.16,.44));x.closePath();x.moveTo(cx+sz*.25,cy+sz*.012);x.ellipse(cx,cy+sz*.012,sz*.25,sz*.165,0,0,Math.PI*2);x.fill('evenodd');x.stroke();x.fillStyle='#ffd36b';star20(x,...P(.44,.0),sz*.035,0)}
+  out._geo={sz,ox,oy,hat:!!ht,sk,ac,gear:!!(ht||X20?.gear)};
   SKC20[key]=out;return out;
 }
 T3.petImg=petImg20;
 /* quem é o dono de cada cor dentro da sala: o gato dele aparece com a pelagem e o chapéu equipados */
 function eqOfUid20(u){
   if(!u)return null;if(u===uid3()){petLoad20();return PET.eq}
-  const ch=(chars3()||[]).find(c=>c.ownerId===u&&!gmChar6(c));const p=ch&&d14(ch).perseus;return p&&p.eq?p.eq:null;
+  const ch=(chars3()||[]).find(c=>c.ownerId===u&&!gmChar6(c));const p=ch&&(d14(ch).perseus||d14(ch).pt);return p&&p.eq?p.eq:null;
 }
 const _spr20=spr;
 spr=function(ci){
@@ -282,30 +321,93 @@ function drawLamp20(x,on,t){
   x.fillStyle='rgba(0,0,0,.25)';x.fillRect(tx-14,ty+48,28,3);
 }
 const LAMPHIT20={x:384,y:216,w:72,h:96};
-/* posição de um ponto do sprite (u,v de 0 a 1) no quarto */
-function ptP20(u,v,cx,cy,size,hat){const sz=hat?110:128,ox=(128-sz)/2+(hat?2:0),oy=hat?128-sz-1:0,k=size/128;return[cx-size/2+(ox+u*sz)*k,cy-size/2+(oy+v*sz)*k]}
-const FUR20=new WeakMap();
-function furOf20(im,hat){if(FUR20.has(im))return FUR20.get(im);let c='#a9c9f6';try{const sz=hat?110:128,ox=(128-sz)/2+(hat?2:0),oy=hat?128-sz-1:0,d=im.getContext('2d').getImageData(Math.round(ox+.40*sz),Math.round(oy+.17*sz),1,1).data;if(d[3]>40)c=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){}FUR20.set(im,c);return c}
-function face20(x,mood,cx,cy,size,eq,im){
-  if(!mood||mood==='normal')return;const hat=!!(eq&&eq.ht),k=size/128,glasses=eq&&eq.ac==='oculos',fur=furOf20(im,hat);
-  const E=EYE20.map(([u,v])=>ptP20(u,v,cx,cy,size,hat)),M=ptP20(MOUTH20[0],MOUTH20[1],cx,cy,size,hat);
-  x.save();x.lineCap='round';x.lineJoin='round';
-  const cover=()=>{x.fillStyle=fur;E.forEach(([ex,ey])=>{x.beginPath();x.ellipse(ex,ey,7.2*k,6.4*k,0,0,7);x.fill()})};
-  if(!glasses){
-    if(mood==='happy'||mood==='purr'){cover();x.strokeStyle='#111';x.lineWidth=2.6*k;E.forEach(([ex,ey])=>{x.beginPath();x.arc(ex,ey+2*k,4.6*k,Math.PI*1.1,Math.PI*1.9);x.stroke()})}
-    else if(mood==='sleep'||mood==='tired'){cover();x.strokeStyle='#111';x.lineWidth=2.4*k;E.forEach(([ex,ey])=>{x.beginPath();if(mood==='sleep')x.arc(ex,ey-1.5*k,4.6*k,Math.PI*.15,Math.PI*.85);else{x.moveTo(ex-5*k,ey);x.lineTo(ex+5*k,ey)}x.stroke();if(mood==='tired'){x.fillStyle='#111';x.beginPath();x.arc(ex,ey+2*k,1.8*k,0,Math.PI);x.fill()}})}
-    else if(mood==='sad'||mood==='hungry'){cover();x.fillStyle='#111';E.forEach(([ex,ey],i)=>{x.beginPath();x.arc(ex,ey+1*k,2.4*k,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2*k;x.beginPath();x.moveTo(ex-5*k,ey-(i?3:6)*k);x.lineTo(ex+5*k,ey-(i?6:3)*k);x.stroke()});
-      if(mood==='sad'){x.fillStyle='#7cc8ff';x.beginPath();const [tx,ty]=E[0];x.moveTo(tx-2*k,ty+5*k);x.quadraticCurveTo(tx-6*k,ty+12*k,tx-2*k,ty+14*k);x.quadraticCurveTo(tx+2*k,ty+12*k,tx-2*k,ty+5*k);x.fill()}}
-  }
-  if(mood==='eat'){x.fillStyle='#3a0e14';x.beginPath();x.ellipse(M[0],M[1]+2*k,6*k,5*k,0,0,7);x.fill();x.fillStyle='#e86a7a';x.beginPath();x.ellipse(M[0],M[1]+4.5*k,3.5*k,2*k,0,0,7);x.fill()}
-  if(mood==='hungry'){x.fillStyle='#9fd8ff';x.beginPath();x.ellipse(M[0]+5*k,M[1]+8*k,1.8*k,3.2*k,0,0,7);x.fill()}
-  if(mood==='purr'||mood==='happy'){x.fillStyle='rgba(255,120,150,.45)';E.forEach(([ex,ey],i)=>{x.beginPath();x.ellipse(ex+(i?6:-6)*k,ey+7*k,4.5*k,2.6*k,0,0,7);x.fill()})}
-  if(mood==='dirty'){x.fillStyle='rgba(90,60,30,.55)';[[.25,.62],[.6,.7],[.4,.82],[.7,.5]].forEach(([u,v])=>{const [sx,sy]=ptP20(u,v,cx,cy,size,hat);x.beginPath();x.ellipse(sx,sy,6*k,4*k,.4,0,7);x.fill()});
-    x.strokeStyle='rgba(140,200,90,.75)';x.lineWidth=2*k;const t=Date.now()/400;for(let i=0;i<3;i++){const sx=cx+size*.38+i*7*k,sy=cy-size*.2;x.beginPath();for(let j=0;j<5;j++)x.lineTo(sx+Math.sin(t+j+i)*3*k,sy-j*5*k);x.stroke()}}
+/* ponto do rosto (u,v no espaço de EYE20/MOUTH20) em coordenadas do quarto; (cx,cy) é o centro do gato */
+function ptP20(u,v,cx,cy,size,hat){const g=geo20(hat),q=SPRUV20(u,v),k=size/128;return[cx-size/2+(g.ox+q[0]*g.sz)*k,cy-size/2+(g.oy+q[1]*g.sz)*k]}
+/* o mesmo ponto dentro do canvas de 128 px do gato */
+function ptC20(u,v,g){const q=SPRUV20(u,v);return[g.ox+q[0]*g.sz,g.oy+q[1]*g.sz]}
+/* ---------- expressões ----------
+   Desenhadas no espaço do próprio sprite: acompanham respiração, pulo, chapéu, pelagem e qualquer tamanho. */
+const FACES20=['happy','surprise','angry','tired','sleep','love','scared','eat','party','wink','purr','sad','hungry','dirty'];
+/* apaga o olho original copiando o pelo logo abaixo dele (vale para pelagem lisa, degradê ou estampada) */
+function coverEye20(x,im,ex,ey,side,k){
+  x.save();x.beginPath();x.ellipse(ex,ey,6.6*k,4.4*k,0,0,7);x.clip();
+  x.drawImage(im,ex+side*2.5*k-6.6*k,ey+6.2*k-3*k,13.2*k,6*k,ex-7*k,ey-4.8*k,14*k,9.6*k);x.restore();
+}
+function face20(x,mood,eq,im,t=0){
+  if(!mood||mood==='normal'||!im)return;
+  const g=im._geo||{...geo20(hatOf20(eq)),sk:eq?.sk||'orig',ac:eq?.ac||''},k=g.sz/128;
+  const E=EYE20.map(([u,v])=>ptC20(u,v,g)),M=ptC20(MOUTH20[0],MOUTH20[1],g),glasses=g.ac==='oculos'||g.sk==='ciber',hid=SKX20[g.sk]?.hideEye;
+  const ink=g.sk==='esqueleto'||SKX20[g.sk]?.dark?'#f4f0e8':'#14101a';
+  x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=ink;x.fillStyle=ink;
+  const eyes=(fn,only)=>{if(glasses)return;E.forEach(([ex,ey],i)=>{if(i===hid||(only!=null&&only!==i))return;coverEye20(x,im,ex,ey,i?1:-1,k);x.save();x.strokeStyle=ink;x.fillStyle=ink;fn(ex,ey,i);x.restore()})};
+  const arcUp=(ex,ey)=>{x.lineWidth=2.4*k;x.beginPath();x.arc(ex,ey+2.2*k,4.4*k,Math.PI*1.12,Math.PI*1.88);x.stroke()};
+  const dot=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx,cy,r*k,0,7);x.fill()};
+  const blush=a=>{x.fillStyle=`rgba(255,110,145,${a})`;E.forEach(([ex,ey],i)=>{x.beginPath();x.ellipse(ex+(i?6:-6)*k,ey+6.5*k,4.2*k,2.4*k,0,0,7);x.fill()})};
+  /* a boca aberta fica logo abaixo do focinho original */
+  const mouthOpen=(rx,ry,dy)=>{x.fillStyle='#3a0e14';x.strokeStyle='#14101a';x.lineWidth=1.4*k;x.beginPath();x.ellipse(M[0],M[1]+dy*k,rx*k,ry*k,0,0,7);x.fill();x.stroke();x.fillStyle='#e86a7a';x.beginPath();x.ellipse(M[0],M[1]+(dy+ry*.45)*k,rx*.6*k,ry*.4*k,0,0,7);x.fill()};
+  const frown=dy=>{x.strokeStyle=ink;x.lineWidth=2*k;x.beginPath();x.arc(M[0],M[1]+(dy+4)*k,4*k,Math.PI*1.2,Math.PI*1.8);x.stroke()};
+  const drop=(cx,cy,s)=>{x.fillStyle='#7cc8ff';x.strokeStyle='#1f6a9a';x.lineWidth=.8*k;x.beginPath();x.moveTo(cx,cy-s*2*k);x.quadraticCurveTo(cx+s*1.7*k,cy+s*.4*k,cx,cy+s*k);x.quadraticCurveTo(cx-s*1.7*k,cy+s*.4*k,cx,cy-s*2*k);x.fill();x.stroke()};
+  const heart=(cx,cy,r,col)=>{x.fillStyle=col;x.strokeStyle='#5a0818';x.lineWidth=.9*k;x.beginPath();x.moveTo(cx,cy+r*.9*k);x.bezierCurveTo(cx-r*1.5*k,cy-r*.1*k,cx-r*.7*k,cy-r*1.3*k,cx,cy-r*.4*k);x.bezierCurveTo(cx+r*.7*k,cy-r*1.3*k,cx+r*1.5*k,cy-r*.1*k,cx,cy+r*.9*k);x.fill();x.stroke()};
+  if(mood==='happy'||mood==='purr'){eyes(arcUp);blush(.5)}
+  else if(mood==='sleep'){eyes((ex,ey)=>{x.lineWidth=2.2*k;x.beginPath();x.arc(ex,ey-1.8*k,4.4*k,Math.PI*.15,Math.PI*.85);x.stroke()})}
+  else if(mood==='tired'){eyes((ex,ey)=>{x.lineWidth=2.4*k;x.beginPath();x.moveTo(ex-4.6*k,ey-.6*k);x.lineTo(ex+4.6*k,ey-.6*k);x.stroke();x.beginPath();x.arc(ex,ey,2*k,0,Math.PI);x.fill()});mouthOpen(2.6,3.2,9.5)}
+  else if(mood==='sad'||mood==='hungry'){eyes((ex,ey,i)=>{dot(ex,ey+.8*k,2.4,ink);x.lineWidth=1.8*k;x.beginPath();x.moveTo(ex-4.8*k,ey-(i?3.4:6)*k);x.lineTo(ex+4.8*k,ey-(i?6:3.4)*k);x.stroke()});
+    if(mood==='sad'){drop(E[0][0]-1*k,E[0][1]+9*k,2.6);frown(8)}else drop(M[0]+7*k,M[1]+9*k,1.8)}
+  else if(mood==='surprise'){eyes((ex,ey)=>{dot(ex,ey,4.8,'#fff');x.strokeStyle='#14101a';x.lineWidth=1.4*k;x.beginPath();x.arc(ex,ey,4.8*k,0,7);x.stroke();dot(ex,ey+.3*k,2.5,'#14101a');dot(ex+1*k,ey-.8*k,.9,'#fff')});
+    mouthOpen(3.2,3.8,9.5);x.fillStyle='#ffd36b';x.strokeStyle='#14101a';x.lineWidth=2.4*k;x.font=`900 ${15*k}px "IBM Plex Sans",system-ui,sans-serif`;x.textAlign='center';x.strokeText('!',E[1][0]+16*k,E[1][1]-9*k);x.fillText('!',E[1][0]+16*k,E[1][1]-9*k)}
+  else if(mood==='angry'){eyes((ex,ey,i)=>{dot(ex,ey+1*k,2.6,ink);x.lineWidth=2.6*k;x.beginPath();x.moveTo(ex-5*k,ey-(i?2:6.4)*k);x.lineTo(ex+5*k,ey-(i?6.4:2)*k);x.stroke()});frown(8.5);
+    const ax=E[1][0]+13*k,ay=E[1][1]-12*k;x.strokeStyle='#e0233b';x.lineWidth=1.8*k;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>{x.beginPath();x.moveTo(ax+i*1.4*k,ay+j*5*k);x.quadraticCurveTo(ax+i*1.4*k,ay+j*1.4*k,ax+i*5*k,ay+j*1.4*k);x.stroke()})}
+  else if(mood==='love'){eyes((ex,ey)=>heart(ex,ey,5,'#ff3b6b'));blush(.62);mouthOpen(3.2,2.4,9);heart(E[1][0]+16*k,E[1][1]-12*k+Math.sin(t*5)*1.5*k,3.6,'#ff7ab6')}
+  else if(mood==='scared'){eyes((ex,ey)=>{dot(ex,ey,5.2,'#fff');x.strokeStyle='#14101a';x.lineWidth=1.2*k;x.beginPath();x.arc(ex,ey,5.2*k,0,7);x.stroke();dot(ex+Math.sin(t*30)*.5*k,ey,1.3,'#14101a')});
+    x.strokeStyle=ink;x.lineWidth=1.8*k;x.beginPath();for(let i=0;i<=6;i++){const px=M[0]+(i-3)*2*k,py=M[1]+(i%2?8:10.5)*k;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();drop(E[0][0]-11*k,E[0][1]-6*k,3)}
+  else if(mood==='eat'){eyes(arcUp);const o=Math.abs(Math.sin(t*14));mouthOpen(4.8,2.2+o*2.8,9)}
+  else if(mood==='party'){eyes(arcUp);blush(.55);x.fillStyle='#3a0e14';x.strokeStyle='#14101a';x.lineWidth=1.4*k;x.beginPath();x.moveTo(M[0]-6*k,M[1]+6*k);x.quadraticCurveTo(M[0],M[1]+18*k,M[0]+6*k,M[1]+6*k);x.closePath();x.fill();x.stroke();
+    const C=['#ffd36b','#ff5a8a','#7fe3ff','#7dffa8','#c58bff'],mid=(E[0][0]+E[1][0])/2;for(let i=0;i<14;i++){const px=mid+Math.cos(i*2.4+1)*(26+(i%4)*7)*k,py=E[0][1]-(18+(i*5)%22)*k+((t*18+i*7)%14)*k;x.save();x.translate(px,py);x.rotate(i+t*3);x.fillStyle=C[i%C.length];x.fillRect(-1.8*k,-1*k,3.6*k,2*k);x.restore()}}
+  else if(mood==='wink'){eyes(arcUp,hid===0?1:0);x.fillStyle='#e86a7a';x.strokeStyle='#7a1c2a';x.lineWidth=1*k;x.beginPath();x.ellipse(M[0]+1.5*k,M[1]+9.5*k,2.8*k,3.4*k,0,0,7);x.fill();x.stroke();blush(.35)}
+  else if(mood==='dirty'){x.fillStyle='rgba(90,60,30,.55)';[[.25,.62],[.6,.7],[.4,.82],[.7,.5]].forEach(([u,v])=>{const [sx,sy]=ptC20(u,v,g);x.beginPath();x.ellipse(sx,sy,5.5*k,3.6*k,.4,0,7);x.fill()});
+    x.strokeStyle='rgba(140,200,90,.75)';x.lineWidth=1.6*k;for(let i=0;i<3;i++){const sx=g.ox+g.sz*.86+i*5*k,sy=g.oy+g.sz*.32;x.beginPath();for(let j=0;j<5;j++)x.lineTo(sx+Math.sin(t*2.5+j+i)*2.4*k,sy-j*4*k);x.stroke()}}
   x.restore();
 }
+/* ---------- orelhas e cauda ----------
+   O sprite é uma imagem só: a ponta da orelha e a cauda são recortadas e giradas pouco, em torno da base. */
+const EARS20=[{cut:[[.12,.225],[.13,.12],[.25,.10],[.325,.225]],part:[[.12,.255],[.13,.12],[.25,.10],[.325,.235],[.30,.255]],at:[.225,.245]},
+  {cut:[[.525,.225],[.60,.10],[.70,.12],[.745,.225]],part:[[.52,.235],[.60,.10],[.70,.12],[.745,.255],[.55,.255]],at:[.635,.245]}];
+function drawCat20(x,im,size,{mood='normal',eq=null,t=0,tail=0,ear=[0,0]}={}){
+  const g=im._geo||geo20(false),k=size/128,R=(u,v)=>[g.ox+u*g.sz,g.oy+v*g.sz];
+  x.save();x.translate(-size/2,-size);x.scale(k,k);
+  const earOn=!g.gear&&!!(ear[0]||ear[1]);
+  const path=pts=>{pts.forEach(([u,v],i)=>{const [px,py]=R(u,v);i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()};
+  if(!tail&&!earOn)x.drawImage(im,0,0);
+  else{
+    x.save();x.beginPath();x.rect(-4,-4,136,136);
+    if(tail){const [a,b]=R(.862,.70),[c,d]=R(1.03,.965);x.rect(a,b,c-a,d-b)}
+    if(earOn)EARS20.forEach((e,i)=>{if(ear[i])path(e.cut)});
+    x.clip('evenodd');x.drawImage(im,0,0);x.restore();
+    if(tail){const [px,py]=R(.862,.855),[a,b]=R(.85,.70),[c,d]=R(1.03,.965);x.save();x.translate(px,py);x.rotate(tail);x.translate(-px,-py);x.beginPath();x.rect(a,b,c-a,d-b);x.clip();x.drawImage(im,0,0);x.restore()}
+    if(earOn)EARS20.forEach((e,i)=>{if(!ear[i])return;const [px,py]=R(...e.at);x.save();x.translate(px,py);x.rotate(ear[i]);x.translate(-px,-py);x.beginPath();path(e.part);x.clip();x.drawImage(im,0,0);x.restore()});
+  }
+  face20(x,mood,eq,im,t);
+  x.restore();
+}
+/* movimento parado: cauda balança devagar e de vez em quando uma orelha treme. Com "reduzir movimento", tudo para. */
+function idleAnim20(t,mood,seed=0){
+  let red=false;try{red=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(red)return{tail:0,ear:[0,0]};
+  const fast=mood==='happy'||mood==='party'||mood==='love'||mood==='purr',slow=mood==='sleep'||mood==='tired';
+  const tail=slow?Math.sin(t*1.1+seed)*.03:Math.sin(t*(fast?7:2.2)+seed)*(fast?.1:.065);
+  const c=(t+seed)%5.3,w=c<.45?Math.sin(c/.45*Math.PI*3)*.13:0,side=Math.floor((t+seed)/5.3)%2;
+  const up=mood==='scared'?Math.sin(t*38)*.05:mood==='angry'?.07:0;
+  return{tail,ear:[(side?0:-w)-up,(side?w:0)+up]};
+}
+/* reação passageira (o quarto próprio e a visita usam a mesma lista) */
+function petReact20(m,ms=1600){
+  PS20.rx={m,until:Date.now()+ms};
+  try{if(PET&&FACES20.includes(m)){const x=PET.x30=PET.x30||{};const f=x.face=x.face||{};if(!f[m]){f[m]=1;T3.o7Check?.()}}}catch(e){}
+}
 function moodOf20(){
-  if(PS20.sleep)return'sleep';if(PS20.mouth>0)return'eat';if(Date.now()-PS20.purrAt<700)return'purr';
+  if(PS20.sleep)return'sleep';if(PS20.mouth>0)return'eat';
+  if(PS20.rx&&Date.now()<PS20.rx.until)return PS20.rx.m;
+  if(Date.now()-PS20.purrAt<700)return'purr';
   const b=PET.bars;if(b.e<20)return'tired';if(b.f<25)return'hungry';if(b.h<25)return'dirty';if(b.d<25)return'sad';
   if(petAvg20(PET)>=70)return'happy';return'normal';
 }
@@ -324,7 +426,8 @@ function petDraw20(x,t){
   const breathe=1+Math.sin(t*(PS20.sleep?1.4:2.6))*(PS20.sleep?.02:.012),bo=PS20.bounce>0?Math.sin(PS20.bounce*Math.PI)*-26:0,jit=mood==='purr'?Math.sin(t*60)*1.2:0;
   const cx=CX20+jit,cy=CY20+bo,size=CS20*(mood==='eat'?1.02:1);
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(CX20,CY20+size*.47,size*.32*(1+bo/120),12,0,0,7);x.fill();
-  if(im){x.save();x.translate(cx,cy+size*.5);x.scale(1/breathe,breathe);x.drawImage(im,-size/2,-size,size,size);x.restore();face20(x,mood,cx,cy+size*.5-size*breathe/2,size*1,eq,im)}
+  const shiver=mood==='scared'&&!PS20.sleep?Math.sin(t*52)*1.4:0;
+  if(im){x.save();x.translate(cx+shiver,cy+size*.5);x.scale(1/breathe,breathe);drawCat20(x,im,size,{mood,eq,t,...idleAnim20(t,mood)});x.restore()}
   /* banho: banheira e bolhas presas no pelo */
   if(PS20.mode==='bath'){x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#9ab';x.lineWidth=3;x.beginPath();x.ellipse(CX20,CY20+size*.36,size*.48,size*.16,0,0,Math.PI);x.lineTo(CX20-size*.48,CY20+size*.36);x.closePath();x.fill();x.stroke();
     x.fillStyle='rgba(140,200,255,.55)';x.beginPath();x.ellipse(CX20,CY20+size*.36,size*.46,size*.05,0,0,7);x.fill()}
@@ -359,7 +462,7 @@ function petLoop20(now){
   if(now-(PS20.uiAt||0)>250){PS20.uiAt=now;petBars20()}
 }
 function petWake20(natural){
-  PS20.sleep=false;fx5('lamp');
+  PS20.sleep=false;fx5('lamp');petReact20(natural?'party':Math.random()<.5?'angry':'surprise',2200);
   if(natural){PET.st.sleeps++;PET.xp+=6;petSay20('Dormi o suficiente. Acordei renovado!');if(petCd20('sleep',240))petEarn20(3,'',{x:CX20,y:CY20-120});try{achieve('sono')}catch(e){}}
   else{petSay20(pick12(MOODSAY20.wake));petGain20('d',-4)}
   petActs20();petSave20();
@@ -371,7 +474,9 @@ function petLamp20(){
 }
 function petTap20(px,py){
   if(PS20.sleep){petWake20(false);return}
-  PS20.bounce=1;fx5('meow');fx20.burst(px,py,{n:6,col:['#ff8fb1','#ffd36b'],kind:'heart',sp:90,life:.8,size:4,grav:-60});
+  PS20.bounce=1;fx5('meow');
+  const now=Date.now();PS20.taps=(PS20.taps||[]).filter(v=>now-v<3500);PS20.taps.push(now);
+  petReact20(PS20.taps.length>=5?'angry':PS20.taps.length===1&&Math.random()<.3?'surprise':pick12(['happy','wink','happy','love']),1500);fx20.burst(px,py,{n:6,col:['#ff8fb1','#ffd36b'],kind:'heart',sp:90,life:.8,size:4,grav:-60});
   if(petCd20('tap',4)){petGain20('d',2);PET.xp+=1}
   petSay20(Math.random()<.35&&MOODSAY20[moodOf20()]?pick12(MOODSAY20[moodOf20()]):pick12(LORE20),4200);petSave20();
 }
@@ -395,9 +500,10 @@ function petBathMove20(px,py,dist){
     if(Math.random()<.15)fx5('splash');
     const before=PS20.bubbles.length;PS20.bubbles=PS20.bubbles.filter(b=>Math.hypot(CX20+b.dx-px,CY20+b.dy-(py+30))>38);
     const n=before-PS20.bubbles.length;
+    if(n&&!PS20.splashed){PS20.splashed=1;petReact20('scared',1100)}
     if(n){PS20.rinsed+=n;petGain20('h',n*(PS20.soaped>0?1.6:.2));fx20.burst(px,py+30,{n:n*2,kind:'bubble',col:'#fff',sp:80,life:.8,size:2.4,grav:-40})}
     if(!PS20.bubbles.length&&PS20.rinsed>=12){
-      PET.st.baths++;PET.xp+=8;petGain20('h',10);PS20.rinsed=0;PS20.soaped=0;fx5('mgWin');
+      PS20.splashed=0;petReact20('party',2200);PET.st.baths++;PET.xp+=8;petGain20('h',10);PS20.rinsed=0;PS20.soaped=0;fx5('mgWin');
       fx20.burst(CX20,CY20-40,{n:24,kind:'star',col:['#fff','#bfe8ff','#ffd36b'],sp:200,life:1,size:4,grav:120});
       petSay20(pick12(MOODSAY20.clean));if(petCd20('bath',90))petEarn20(3,'',{x:CX20,y:CY20-130});
       if(PET.st.baths>=5)try{achieve('banho')}catch(e){}
@@ -422,6 +528,7 @@ function petEat20(id){
   const M=ptP20(MOUTH20[0],MOUTH20[1],CX20,CY20,CS20,!!PET.eq.ht);fx20.burst(M[0],M[1],{n:12,col:['#d9a066','#f2d28a','#fff'],sp:140,life:.6,size:2.6,grav:500});
   const gf=petGain20('f',f.f);petGain20('d',f.d);petGain20('e',f.e);petGain20('h',f.h);
   fx20.float(M[0]+40,M[1]-20,'+'+Math.round(gf)+' 🍖',{col:'#ffd36b',size:18});
+  if(id==='peixe'||id==='bolo')setTimeout(()=>petReact20(id==='peixe'?'love':'party',1800),720);
   PET.st.feeds++;PET.xp+=3;if(PET.st.feeds>=20)try{achieve('chef')}catch(e){}
   if(Math.random()<.5)petSay20(pick12(['Nham!','Isso tinha gosto de Verdade.','Mais um? Brincadeira. Ou não.','Delícia teosófica.']));
   petSave20();
@@ -478,7 +585,7 @@ function petActs20(){
   e.innerHTML=`<button type="button" class="btn pt-act${fd?' on':''}" data-pa="food" ${sl?'disabled':''}>🍖 Cozinha</button><button type="button" class="btn pt-act${ba?' on':''}" data-pa="bath" ${sl?'disabled':''}>🧼 Banho</button><button type="button" class="btn pt-act${sl?' on':''}" data-pa="lamp">${sl?'💡 Acender':'🌙 Apagar abajur'}</button><button type="button" class="btn pt-act" data-pa="arc">🕹 Arcade</button>`;
   $$('[data-pa]',e).forEach(b=>b.onclick=()=>{const a=b.dataset.pa;
     if(a==='lamp')petLamp20();
-    else if(a==='arc'){mgHub()}
+    else if(a==='arc'){Promise.resolve(T3.ensureArcadeLoaded?T3.ensureArcadeLoaded():true).then(ok=>{if(ok!==false&&MG.open)mgHub()})}
     else{PS20.mode=PS20.mode===a?'':a;if(a==='bath'&&PS20.mode==='bath'){PS20.tool='soap';petSay20(pick12(MOODSAY20.bath))}if(PS20.mode!=='bath'&&PS20.bubbles.length){PS20.bubbles=[];PS20.soaped=0}petActs20();petPanel20()}});
 }
 function petPanel20(){
@@ -508,7 +615,7 @@ function owned20(cat,k){return!!PET.own[cat]?.[k]}
 function shopHtml20(){
   const sec=cat=>{const S=SHOP20[cat];return`<section class="pt-shop-sec"><h3>${S.t}</h3><div class="pt-shop">${Object.entries(S.items).map(([k,it])=>{const own=owned20(cat,k),eq=PET.eq[cat]===k;
     return`<article class="pt-item${eq?' eq':''}"><canvas class="pt-prev" width="160" height="${cat==='bg'?110:160}" data-prev="${cat}|${k}" aria-hidden="true"></canvas><div class="pt-itx"><b>${it.ico} ${esc(it.n)}</b><span class="sub">${esc(it.d)}</span></div>
-      <button type="button" class="btn small ${own?'':'primary'}" data-buy="${cat}|${k}" ${!own&&it.p>PET.coins?'aria-disabled="true"':''}>${eq?(cat==='ht'||cat==='ac'?'Tirar':'✓ Equipado'):own?'Equipar':`Comprar · 🪙 ${it.p}`}</button></article>`}).join('')}</div></section>`};
+      <button type="button" class="btn small ${own||it.excl?'':'primary'}" data-buy="${cat}|${k}" ${!own&&it.excl?'disabled':!own&&it.p>PET.coins?'aria-disabled="true"':''}>${eq?(cat==='ht'||cat==='ac'?'Tirar':'✓ Equipado'):own?'Equipar':it.excl?esc(it.excl):`Comprar · 🪙 ${it.p}`}</button></article>`}).join('')}</div></section>`};
   return`<div class="pt-shopwrap"><p class="pt-hint">Gaste Óbolos em visuais para o seu Perseus. A pelagem e o chapéu aparecem no seu gato dentro dos mini-games.</p>${['sk','ht','ac','bg'].map(sec).join('')}</div>`;
 }
 function shopBind20(){
@@ -516,9 +623,9 @@ function shopBind20(){
     if(cat==='bg'){x.save();x.scale(160/PW20,110/PH20*1.0);drawBg20(x,k,PW20,PH20,1,true);x.restore();const im=petImg20(PET.eq,-1);if(im)x.drawImage(im,48,30,64,64);return}
     const eq={...PET.eq,[cat]:k};const draw=()=>{const im=petImg20(eq,-1);x.clearRect(0,0,160,160);if(im)x.drawImage(im,8,8,144,144)};if(SPR.ok)draw();else setTimeout(draw,400)});
   $$('[data-buy]').forEach(b=>b.onclick=()=>{const [cat,k]=b.dataset.buy.split('|'),it=SHOP20[cat].items[k];
-    if(!owned20(cat,k)){if(PET.coins<it.p){toast(`🪙 Faltam ${it.p-PET.coins} Óbolos para ${it.n}.`);fx5('error');return}
+    if(!owned20(cat,k)){if(it.excl)return;if(PET.coins<it.p){toast(`🪙 Faltam ${it.p-PET.coins} Óbolos para ${it.n}.`);fx5('error');return}
       PET.coins-=it.p;PET.own[cat][k]=1;PET.st.buys++;PET.eq[cat]=k;fx5('buy20');toast(`🛍️ ${it.n} é seu! Já está equipado.`);
-      const bought=['sk','ht','ac','bg'].reduce((n,c)=>n+Object.keys(PET.own[c]).filter(q=>SHOP20[c].items[q]?.p>0).length,0);if(bought>=5)try{achieve('estilo')}catch(e){}}
+      petReact20('party',2200);const bought=['sk','ht','ac','bg'].reduce((n,c)=>n+Object.keys(PET.own[c]).filter(q=>SHOP20[c].items[q]?.p>0).length,0);if(bought>=5)try{achieve('estilo')}catch(e){}}
     else if(PET.eq[cat]===k){if(cat==='ht'||cat==='ac')PET.eq[cat]=''}else{PET.eq[cat]=k;fx5('confirm')}
     petSave20(true);petRender20()});
 }
@@ -572,7 +679,7 @@ function achRender20(){if(MG.view==='pet'&&PS20.tab==='ach'){const b=$('ptBody')
 /* ===================== 📊 Ranking da Mesa ===================== */
 function rankRows20(){
   petLoad20();const me=uid3(),rows=[];
-  (chars3()||[]).filter(c=>c.ownerId&&!gmChar6(c)).forEach(c=>{const d=d14(c),p=c.ownerId===me?PET:(d.perseus||null);
+  (chars3()||[]).filter(c=>c.ownerId&&!gmChar6(c)).forEach(c=>{const d=d14(c),p=c.ownerId===me?PET:(d.perseus||(d.pt&&d.pt.bars?d.pt:null));
     rows.push({u:c.ownerId,n:nm(c)||d.name||'?',ap:Math.round(p?.ap||0),lv:p?petLvl20(p):0,avg:p?petAvg20(p):0,ach:Object.keys(d.achievements||{}).filter(k=>ACH[k]).length,me:c.ownerId===me,has:!!p})});
   if(!rows.some(r=>r.me)){arcLoad();rows.push({u:me,n:mgName(),ap:Math.round(PET.ap||0),lv:petLvl20(PET),avg:petAvg20(PET),ach:Object.keys(ARC.ach||{}).filter(k=>ACH[k]).length,me:true,has:true})}
   rows.forEach(r=>{r.care=r.lv*10+Math.round(r.avg/10);r.total=r.ap+r.care*5+r.ach*20});

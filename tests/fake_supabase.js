@@ -7,7 +7,8 @@
   var GM = 'u-gm', P1 = 'u-p1', P2 = 'u-p2', CID = 'camp-1';
   var USERS = {
     master: { id: GM, email: 'mestre@teste.local', user_metadata: { display_name: 'Mestre Teste' } },
-    player: { id: P1, email: 'jogador@teste.local', user_metadata: { display_name: 'Jogadora Teste' } }
+    player: { id: P1, email: 'jogador@teste.local', user_metadata: { display_name: 'Jogadora Teste' } },
+    player2: { id: P2, email: 'rafael@teste.local', user_metadata: { display_name: 'Rafael' } }
   };
   var user = USERS[ROLE];
   var chars = [
@@ -57,6 +58,11 @@
   try {
     var seed = JSON.parse(localStorage.getItem('__fake_seed') || 'null');
     if (seed) { if (seed.campaign_store) DB.campaign_store = seed.campaign_store; if (seed.campaign_blobs) DB.campaign_blobs = seed.campaign_blobs; }
+  } catch (e) {}
+  /* o teste pode "recarregar" a página mantendo o banco, como no servidor real (onda7.py) */
+  try {
+    var kept = JSON.parse(sessionStorage.getItem('__fake_db') || 'null');
+    if (kept) { Object.assign(DB, kept); seq = 100000; sessionStorage.removeItem('__fake_db'); }
   } catch (e) {}
 
   function clone(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
@@ -119,10 +125,25 @@
     var match = function (r) { return self.f.every(function (fn) { return fn(r); }); };
     if (this.t === 'campaign_blobs' && this.op !== 'select') {
       /* como no RLS real (tulpa-mesa.sql): só o Mestre grava e apaga arquivos */
-      if (user.id !== GM) return { data: null, error: { code: '42501', message: 'new row violates row-level security policy' } };
+      /* com tulpa-perseus-social.sql (window.__FAKE_PSOC), cada um grava só os próprios 4 quadros */
+      var own = window.__FAKE_PSOC && ownPhoto(this);
+      if (user.id !== GM && !own) return { data: null, error: { code: '42501', message: 'new row violates row-level security policy' } };
       if (this.op !== 'delete' && window.__fake.failBlob > 0) { window.__fake.failBlob--; return { data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }; }
     }
+    /* Perseus (Onda 7): sem o SQL a tabela não existe; com ele valem as regras da migração */
+    if (this.t === 'perseus_social') {
+      if (!window.__FAKE_PSOC) return { data: null, error: { code: '42P01', message: 'relation "public.perseus_social" does not exist' } };
+      if (window.__fake.failSocial > 0 && this.op !== 'select') { window.__fake.failSocial--; return { data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }; }
+      if (this.op === 'insert' || this.op === 'upsert') {
+        var bad = (Array.isArray(this.body) ? this.body : [this.body]).some(function (b) { return b.author !== user.id || b.target === user.id || b.kind === 'trade' || String(b.id).indexOf(b.kind + ':' + b.target + ':' + b.author + ':') !== 0; });
+        if (bad) return { data: null, error: { code: '42501', message: 'new row violates row-level security policy for table "perseus_social"' } };
+      }
+      if (this.op === 'delete') { var base = match; match = function (r) { return base(r) && r.kind !== 'trade' && (r.author === user.id || user.id === GM || (r.kind === 'note' && r.target === user.id)); }; }
+    }
+    if (this.t === 'campaign_store' && this.op !== 'select' && user.id !== GM && this.body && this.body.key === 'psocial') return { data: null, error: { code: '42501', message: 'new row violates row-level security policy' } };
     var rows = [];
+    /* com window.__FAKE_SHEET_RLS o jogador só lê a própria ficha, como no banco real */
+    if (this.t === 'character_sheets' && this.op === 'select' && window.__FAKE_SHEET_RLS && user.id !== GM) { var m0 = match; match = function (r) { return m0(r) && DB.characters.some(function (c) { return c.id === r.character_id && c.owner_id === user.id; }); }; }
     if (this.op === 'select') rows = T.filter(match);
     else if (this.op === 'insert' || this.op === 'upsert') {
       var keys = this.op === 'upsert' ? String((this.opts && this.opts.onConflict) || 'id').split(',') : null;
@@ -162,6 +183,44 @@
   };
   Q.catch = function (no) { return this.then(null, no); };
 
+  function ownPhoto(q) {
+    var re = new RegExp('^pfoto:' + user.id + ':[1-4]$');
+    if (q.op === 'delete') return DB.campaign_blobs.filter(function (r) { return q.f.every(function (fn) { return fn(r); }); }).every(function (r) { return re.test(r.key); });
+    return (Array.isArray(q.body) ? q.body : [q.body]).every(function (b) { return re.test(b.key) && b.audience == null && String(b.data || '').length <= 90000; });
+  }
+  /* cópia das validações das funções perseus_trade_* da migração */
+  function sheetHas(uid, tradeId, card) {
+    var seen = false, ok = DB.characters.filter(function (c) { return c.owner_id === uid; }).some(function (c) {
+      var sh = DB.character_sheets.filter(function (s) { return s.character_id === c.id; })[0], x = sh && sh.sheet_data && sh.sheet_data.perseus && sh.sheet_data.perseus.x30;
+      if (!x) return false; seen = true;
+      return !!((x.esc && x.esc[tradeId] && x.esc[tradeId].card === card) || (x.cards && x.cards[card] >= 1));
+    });
+    return !seen || ok;
+  }
+  function tradeRpc(name, a) {
+    var T = DB.perseus_social || (DB.perseus_social = []);
+    var cur = T.filter(function (r) { return r.campaign_id === a.p_campaign && r.id === a.p_id; })[0];
+    var err = function (m) { return { data: null, error: { code: 'P0001', message: m } }; };
+    if (name === 'perseus_trade_propose') {
+      if (cur) return { data: cur.value.st, error: null };
+      if (a.p_to === user.id || String(a.p_id).indexOf('trade:' + a.p_to + ':' + user.id + ':') !== 0) return err('perseus: pedido invalido');
+      if (T.filter(function (r) { return r.kind === 'trade' && r.author === user.id && r.value.st === 'pend'; }).length >= 5) return err('perseus: limite de propostas');
+      if (!sheetHas(user.id, a.p_id, a.p_give)) return err('perseus: item indisponivel');
+      var row = { campaign_id: a.p_campaign, id: a.p_id, kind: 'trade', author: user.id, target: a.p_to, value: { give: a.p_give, want: a.p_want, n: a.p_from_name, tn: a.p_to_name, st: 'pend' }, created_at: NOW(), updated_at: NOW() };
+      T.push(row); emit('perseus_social', 'INSERT', row); return { data: 'pend', error: null };
+    }
+    if (!cur) {
+      var m = /^trade:([^:]+):([^:]+):/.exec(a.p_id);
+      if (a.p_action !== 'cancel' || !m || m[2] !== user.id) return err('perseus: troca nao encontrada');
+      var tomb = { campaign_id: a.p_campaign, id: a.p_id, kind: 'trade', author: user.id, target: m[1], value: { st: 'cancel' }, created_at: NOW(), updated_at: NOW() };
+      T.push(tomb); emit('perseus_social', 'INSERT', tomb); return { data: 'cancel', error: null };
+    }
+    if (cur.value.st !== 'pend') return { data: cur.value.st, error: null };
+    var st = a.p_action === 'accept' && user.id === cur.target ? 'ok' : a.p_action === 'decline' && user.id === cur.target ? 'no' : a.p_action === 'cancel' && user.id === cur.author ? 'cancel' : '';
+    if (!st) return err('perseus: sem permissao');
+    if (st === 'ok' && !(sheetHas(cur.target, cur.id, cur.value.want) && sheetHas(cur.author, cur.id, cur.value.give))) return err('perseus: item indisponivel');
+    cur.value = Object.assign({}, cur.value, { st: st }); cur.updated_at = NOW(); emit('perseus_social', 'UPDATE', cur); return { data: st, error: null };
+  }
   function Channel(name, cfg) { this.name = name; this.cfg = cfg || {}; this.subs = []; this.pres = null; }
   var C = Channel.prototype;
   C.on = function (type, filter, cb) { this.subs.push({ type: type, filter: filter || {}, cb: cb }); return this; };
@@ -209,6 +268,7 @@
     getChannels: function () { return chans; },
     rpc: function (name, args) {
       stats.queries++; stats.byTable['rpc:' + name] = (stats.byTable['rpc:' + name] || 0) + 1;
+      if (window.__FAKE_PSOC && /^perseus_trade_/.test(name)) return Promise.resolve(clone(tradeRpc(name, args)));
       if (name === 'save_campaign_combat_state') {
         var r = DB.campaign_runtime[0]; r.combat_state = clone(args.p_combat_state); emit('campaign_runtime', 'UPDATE', r);
         return Promise.resolve({ data: clone(r.combat_state), error: null });
@@ -217,6 +277,6 @@
     },
     functions: { invoke: function () { return Promise.resolve({ data: null, error: { message: 'IA indisponível no teste' } }); } }
   };
-  window.__fake = { db: DB, emit: emit, channels: chans, stats: stats, latency: 4, user: user, cid: CID, client: client, outbox: outbox, apply: function (m) { return apply(m); }, failBlob: 0 };
+  window.__fake = { failSocial: 0, db: DB, emit: emit, channels: chans, stats: stats, latency: 4, user: user, cid: CID, client: client, outbox: outbox, apply: function (m) { return apply(m); }, failBlob: 0 };
   window.supabase = { createClient: function () { return client; } };
 })();

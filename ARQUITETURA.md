@@ -15,7 +15,7 @@ Roda direto no GitHub Pages (`usuario.github.io/tulpa-rpg/`): sem bundler, sem b
 
 ## Cache (importante no GitHub Pages)
 
-O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112807`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
+O Pages manda os arquivos com cache de ~10 min. Como os arquivos agora dependem uns dos outros, um visitante poderia receber um `js/20` novo com um `js/22` antigo. Por isso todo `src`/`href` local leva `?v=TOKEN` (hoje `?v=2026112901`). **A cada deploy que mude qualquer arquivo, troque o token em todas as tags:**
 
 ```bash
 sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
@@ -33,8 +33,9 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          → js/09 → js/09b → js/10 … js/28 → js/32 → js/33 → js/35 … js/49 → js/60b (App Shell) → js/60c (Fichas) → js/60d (carregador) → js/60e (filtros Arcade)
          → js/60g (Ficha: regras) → js/60h (Corpo a corpo) → js/60i (Tiroteio) → js/60j (Itens caídos) → js/60k (Manual: regras) → js/60l (Sincronização) → js/60m (Mapa em branco) → js/60n (Ações das especializações) → js/60o (Barricadas) → js/60p (Reconciliação do Manual) → js/60q (Exportar PDF) → js/60r (Bancada & Investigação) → js/60s (Quadro de Pesquisa + motor) → js/60t (Guia do Mestre) → js/60u (Manual Grimório) → js/61   (61 = inicialização, sempre por último)
          … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
-         → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa) → js/61
-         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação))
+         → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa)
+         → js/60zk (Quarto do Perseus) → js/60zl (Colecionáveis) → js/60zm (Visitas, recados, fotos e trocas) → js/60zn (Login, missões e conquistas) → js/61
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
@@ -184,6 +185,10 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60ze | `60ze-palco-mesa.js` | novo | 17 KB | **Ciclo 28/11 · Onda 4** (IIFE): quem está falando (`T3.palco`), seletor do Mestre; envolve `layoutMesa6` e `keyOk10`. |
 | 60zf | `60zf-mesa-hud.js` | novo | 14 KB | **Onda 4** (IIFE): Rolagens e Recursos sobre o mapa (`T3.mesaHud`, `T3.resShown`), ações da ficha no menu do token; envolve `layoutMesa6`, `renderCombatUI`, `mapMenu7`. |
 | 60zg | `60zg-bestiario-token.js` | novo | 11 KB | **Onda 4** (IIFE): criatura do Bestiário como token em um toque (`T3.bestia`), retrato e tamanho; envolve `mapTokensModal7`. |
+| 60zk | `60zk-perseus-quarto.js` | novo | 40 KB | **Ciclo 28/11 · Onda 7** (IIFE): pelagens, chapéus, acessórios, cenários e enfeites novos, quadros com foto (`T3.quarto`); substitui `deco30`, `roomCanvas30`, `decoTab30`; envolve `drawBg20`, `petDraw20`. |
+| 60zl | `60zl-colecionaveis.js` | novo | 17 KB | **Onda 7** (IIFE): conjuntos, raridades, pacotes, venda (`T3.col`); preenche `openCap30` e `gachaTab30`. |
+| 60zm | `60zm-perseus-social.js` | novo | 40 KB | **Onda 7** (IIFE): perfil público (`T3.petPublic`), visitas, recados, curtidas, fotos e trocas (`T3.soc`); preenche `friends30`, `petOfUid30`, `visitTab30`; envolve `processRow`, `onStoreChange6`, `petOpen20`. |
+| 60zn | `60zn-login-missoes.js` | novo | 17 KB | **Onda 7** (IIFE): login de 7 dias, 4 missões por dia, aviso de recompensa e 61 conquistas (`T3.diario`); preenche `missions30`, `progress30`, `missTab30`; envolve `mgStartLocal`, `mgShowOver`, `petRender20`, `mgHub`. |
 | 60zh | `60zh-arcade-ost.js` | novo | 37 KB | **Onda 6** (IIFE, fila do `60d`): trilha do Arcade, instrumentos WebAudio, música do Rhythm e da Fuga, botão de som e pausa local da música da mesa (`T3.ost`). |
 | 60zi | `60zi-arcade-sala.js` | novo | 19 KB | **Onda 6** (IIFE, fila do `60d`): “Preencher vagas com Bots” e Modo Espectador (`T3.arcSpec`). |
 | 60zj | `60zj-arcade-controles.js` | novo | 7 KB | **Onda 6** (IIFE, fila do `60d`): inclinação do celular (`T3.giro`) e vibração dos botões. |
@@ -563,6 +568,24 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 
 **Inclinação (`js/60zj`, `T3.giro`).** `value()` usa `gamma` em pé e `beta` deitado (sinal pelo `screen.orientation.angle`), zona morta de 2,5°, curso de 20° ÷ sensibilidade; `null` sem sinal há 1 s. Ouvinte só durante a partida compatível (`mgStop`/`mgShowOver` removem). Preferência: `localStorage tulpa_giro` `{on,sens}`.
 
+## Perseus: quarto, álbum, social e diário (ciclo 28/11, Onda 7)
+
+**Rosto (`js/33`).** `EYE20`, `MOUTH20` e `HEAD20` estão no “espaço do rosto”; `SPRUV20(u,v)` leva para o sprite e `geo20(chapéu)` para o canvas de 128 px (`ptC20`; `ptP20` no quarto). Quem desenhar sobre o gato **tem de passar por eles** (o defeito da boca na testa era `ptP20` sem `SPRUV20`). `drawCat20(ctx,im,tam,{mood,eq,t,tail,ear})` desenha o gato (origem nos pés) com a expressão (`FACES20`) e recorta cauda e orelhas para balançar; `idleAnim20(t,mood)` zera tudo com movimento reduzido. `petReact20(mood,ms)` é a reação passageira.
+
+**Extensões da Loja.** `SKX20[id]={fur(K),wear(ctx,K),gear,dark,glow,alpha,hideEye}`, `HTX20[id]`, `ACX20[id]` (`K={P,sz,ox,oy,hat,tint,atop,rnd,b}`); o item entra em `SHOP20` (`excl` = só por recompensa). Enfeites em `MV30`: `{n,cat,p,box:[x,y,w,h],draw(ctx,t),excl?,need?}`; categorias `tapete`, `parede` e `janela` são uma por vez; parede e janela valem no cenário `quarto`.
+
+**Estado.** Tudo em `PET.x30` (ficha + `localStorage tulpa_pet_<uid>`). Mudança de saldo ou item: sempre por `petTx20(fn)` (fila entre abas com `navigator.locks`, relê o `localStorage`, grava; `fn` devolve `false` para não gravar). `x30()` **recria** `mv`, `cards` e `cos` a cada chamada: não guarde referência a esses três. Campos da Onda 7: `esc` (reservas de troca), `tr` (trocas aplicadas), `got` (gentilezas já pagas), `af` (afinidade), `o_visit|o_care|o_treat|o_note` (último dia por amigo), `n_*` e `recv`, `starred`, `packs`, `packsOpen`, `sold`, `setDone`, `ph` (versão de cada quadro), `face`, `plays`, `spec`, `gyro`, `login`, `miss`, `missN`, `dayPerfect`, `flawDone`.
+
+**Perfil público.** `T3.petPublic(PET)` vai em `characters.public_data.pt` (por `pubSummary`, `js/11`): visual, móveis ligados, figurinhas, versões das fotos. É o que um jogador consegue ler do outro (a ficha alheia não é legível). Nunca ponha imagem ali.
+
+**Registro social (`T3.soc`).** Linhas `{id,k,a,t,v,at}`; `k` = `visit|care|treat|star|note|trade`; `id` = `k:alvo:autor:dia` (`_` na curtida) ou `trade:alvo:autor:rnd`. Modos: `db` (tabela `perseus_social`, `tulpa-perseus-social.sql`; troca só por `perseus_trade_propose/act`), `relay` (jogador insere `campaign_rolls` com `cmb:'psocreq'`, o Mestre valida em `applyOp` e grava `campaign_store` chave `psocial`, público; ids de linha já aplicadas em `done`) e `local`. Detecção: só “tabela inexistente” cai em `relay`.
+
+**Troca.** Propor e aceitar tiram a figurinha do álbum para `x.esc[id]`. `settle()` aplica cada troca resolvida uma vez (`x.tr[id]`): `ok` consome a reserva e entrega a outra; `no`/`cancel` devolve. Falha no envio só devolve a reserva se a releitura confirmar que o registro não mudou. Cancelar uma proposta que nunca chegou cria o registro cancelado.
+
+**Fotos.** `localStorage tulpa_pfoto_<uid>_<1-4>` `{v,d}` (WebP do `T3.cropImage`); compartilhada em `campaign_blobs` `pfoto:<dono>:<n>` com o texto `v:<versão>;data:…`. Modo `db` e Mestre gravam direto; em `relay` o jogador transmite (`cast6 {t:'pfoto'}`) e o Mestre grava e confirma (`pfotoack`).
+
+**Diário.** Dia = data local do aparelho (`day30()`); login só resgata se o dia for maior que o último. Missões: `MS30` (pool), 4 por dia em `x.miss`, progresso por `progress30(tipo,{g,n,score,win})`, tipos `play|score|win|distinct|multi|visit|like|feed|caps|sell|spec|flaw`.
+
 ## Checklist de validação (usado nas Ondas 1–5)
 
 - Rodar a Mesa, a ficha, o Manual, as Alterações e o Arcade em desktop (1440×900) e celular (390×844), com várias estéticas (`prefs.theme='ae:<id>'`), e confirmar: sem rolagem horizontal, sem erro no console, contraste ≥ 4,5:1 no texto da navegação e do cabeçalho, foco de teclado visível.
@@ -580,7 +603,8 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 | Números, atributos, perícias e vertentes (dados) | `js/09b-catalogo-vertentes.js` (edição do Mestre em `js/40`) |
 | Ficha: abas, inventário, estados, lucidez | `js/11-ficha-nucleo.js`, `js/12-ficha-abas.js` |
 | Habilidades, rituais, efeitos e combate da ficha | `js/13-combate-habilidades.js` |
-| Perseus (conhecimento, motor, IA, animações, visita) | `js/14`, `js/16`, `js/18`, `js/37`, `js/33` |
+| Perseus (conhecimento, motor, IA, animações, quarto) | `js/14`, `js/16`, `js/18`, `js/37`, `js/33` |
+| Quarto, álbum, visitas/trocas, login/missões/conquistas do Perseus | `js/60zk`, `js/60zl`, `js/60zm`, `js/60zn`, `css/38` |
 | Visão de Mesa, presença, música, documentos | `js/20-visao-mesa.js`, `js/19-som-foto-narrador.js` |
 | Quem está falando, Rolagens e Recursos no mapa | `js/60ze`, `js/60zf`, `css/35` |
 | NPC rápido e criaturas como token | `js/60w`, `js/60zg` |

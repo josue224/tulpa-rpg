@@ -1,0 +1,154 @@
+/* ==========================================================================
+   TULPA RPG — Onda 7 · Quarto, álbum, visitas, trocas, login e missões
+   Só layout: superfícies, bordas e destaques vêm das variáveis das estéticas.
+   As únicas cores fixas são as das raridades (como no álbum antigo).
+   ========================================================================== */
+#mgRoot .o7-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mgRoot .o7-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2,8px) var(--sp-3,12px)}
+#mgRoot .o7-row>.pt-hint{flex:1 1 260px}
+#mgRoot .o7-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2,8px);align-items:center}
+#mgRoot .o7-st{font-size:var(--fs-sm,13px);font-weight:700}
+#mgRoot .o7-note{
+  margin:0;padding:var(--sp-2,8px) var(--sp-3,12px);font-size:var(--fs-sm,13px);line-height:1.45;
+  border:1px solid var(--border-subtle,var(--line,#2a3442));border-radius:var(--shell-r,10px);
+}
+#mgRoot .o7-note.warn{border-style:dashed;border-color:var(--border-strong,var(--accent,#b7d7d5))}
+#mgRoot :is(.o7-visit,.o7-diario,.o7-packs,.o7-album,.o7-trview,.o7-deco) .btn,
+#mgRoot .x30-sub .pt-tab{min-height:var(--touch,44px)}
+#mgRoot .x30-sub{flex-wrap:wrap}
+#mgRoot :is(.o7-visit,.o7-trview,.o7-diario) .pt-shop-sec{display:flex;flex-direction:column;gap:var(--sp-2,8px);margin:0}
+#mgRoot :is(.o7-visit,.o7-trview,.o7-diario) .pt-shop-sec h3{margin:var(--sp-2,8px) 0 0}
+#mgRoot .o7-deco .pt-filt .pt-chip,#mgRoot .o7-album .pt-chip{min-height:var(--touch,44px)}
+
+/* ---------- quadros e prévias do quarto ---------- */
+#mgRoot .o7-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-3,12px)}
+#mgRoot .o7-frame{
+  display:flex;flex-direction:column;gap:var(--sp-2,8px);padding:var(--sp-3,12px);min-width:0;
+  border:1px solid var(--border-subtle,var(--line,#2a3442));border-radius:var(--surface-r,12px);
+}
+#mgRoot .o7-fphoto{
+  display:grid;place-items:center;aspect-ratio:1/1;width:100%;max-width:160px;align-self:center;overflow:hidden;padding:0;
+  border:4px double var(--border-strong,var(--accent,#b7d7d5));border-radius:var(--sp-1,4px);background:transparent;color:inherit;font:inherit;font-size:28px;
+}
+#mgRoot .o7-fphoto img{width:100%;height:100%;object-fit:cover;display:block}
+#mgRoot .o7-fphoto span{font-size:var(--fs-xs,12px)}
+#mgRoot .o7-fphoto[aria-pressed="true"]{outline:3px solid var(--accent,#b7d7d5);outline-offset:2px}
+#mgRoot .o7-file{position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;text-align:center}
+#mgRoot .o7-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+#mgRoot .o7-file:focus-within{outline:3px solid #ffd36b;outline-offset:2px}
+#mgRoot .o7-frame .o7-btns .btn{width:auto;margin:0}
+#mgRoot .o7-prev{width:100%;height:auto;aspect-ratio:3/2;border-radius:var(--shell-r,10px);background:radial-gradient(circle at 50% 40%,#2e2340,#14101c)}
+
+/* ---------- álbum, pacotes ---------- */
+#mgRoot .x30-card.r-u{border-color:#3fb47a}
+#mgRoot .x30-album .x30-card{padding:0}
+#mgRoot .x30-album .x30-card>button{
+  all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;height:100%;
+  min-height:96px;padding:10px 6px;text-align:center;cursor:pointer;
+}
+#mgRoot .x30-album .x30-card>button:disabled{cursor:default}
+#mgRoot .x30-album .x30-card>button:focus-visible{outline:3px solid #ffd36b;outline-offset:-3px;border-radius:10px}
+#mgRoot .x30-album .x30-card.on{outline:3px solid var(--accent,#b7d7d5);outline-offset:1px}
+#mgRoot .o7-show .x30-card{padding:10px 6px}
+#mgRoot .o7-album,#mgRoot .o7-packs,#mgRoot .o7-trview{display:flex;flex-direction:column;gap:var(--sp-3,12px)}
+#mgRoot .o7-bonus{margin:0;font-size:var(--fs-sm,13px)}
+#mgRoot .o7-detail{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2,8px) var(--sp-4,16px);padding:var(--sp-3,12px) var(--sp-4,16px);
+  border:2px solid #8a8f98;border-radius:var(--surface-r,12px);
+}
+#mgRoot .o7-detail.r-u{border-color:#3fb47a}#mgRoot .o7-detail.r-r{border-color:#4f8fe8}#mgRoot .o7-detail.r-e{border-color:#a45ee8}#mgRoot .o7-detail.r-m{border-color:#e8c15e}
+#mgRoot .o7-detail .pt-itx{flex:1 1 180px;display:flex;flex-direction:column;gap:2px}
+#mgRoot .o7-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-2,8px)}
+#mgRoot .o7-set{
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-1,4px);min-height:var(--touch,44px);padding:var(--sp-3,12px) var(--sp-2,8px);text-align:center;cursor:pointer;
+  border:1px solid var(--border-subtle,var(--line,#2a3442));border-radius:var(--surface-r,12px);background:transparent;color:inherit;font:inherit;
+}
+#mgRoot .o7-set span{font-size:28px;line-height:1.1}
+#mgRoot .o7-set.on{border-color:var(--accent,#b7d7d5);box-shadow:0 0 0 1px var(--accent,#b7d7d5);background:var(--surf-active,rgba(255,255,255,.12))}
+#mgRoot .o7-set:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+#mgRoot .o7-reveal{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3,12px)}
+#mgRoot .o7-reveal .x30-card.big{width:min(200px,100%)}
+
+/* ---------- visitas, livro e trocas ---------- */
+#mgRoot .o7-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--sp-2,8px)}
+#mgRoot .o7-acts .btn{margin:0}
+#mgRoot .o7-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2,8px);max-width:480px}
+#mgRoot .o7-gallery .o7-fphoto{cursor:pointer;min-height:var(--touch,44px)}
+#mgRoot .o7-gallery .o7-fphoto:disabled{cursor:default}
+#mgRoot .o7-big{width:min(320px,100%);aspect-ratio:1/1;object-fit:cover;align-self:center;border:6px double var(--border-strong,var(--accent,#b7d7d5))}
+#mgRoot .o7-noteform{display:flex;flex-direction:column;gap:var(--sp-2,8px);align-items:flex-start}
+#mgRoot .o7-noteform label,#mgRoot .o7-compose label,#mgRoot .o7-pick{display:flex;flex-direction:column;gap:var(--sp-1,4px);font-size:var(--fs-sm,13px);min-width:0}
+#mgRoot .o7-noteform label{align-self:stretch}
+#mgRoot .o7-noteform textarea,#mgRoot .o7-compose select,#mgRoot .o7-pick select{
+  width:100%;min-height:var(--touch,44px);padding:var(--sp-2,8px);box-sizing:border-box;font:inherit;font-size:16px;
+  color:var(--text,#edf2f7);background:var(--panel2,var(--panel,#1a2030));
+  border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--shell-r,10px);
+}
+#mgRoot .o7-noteform textarea{align-self:stretch;resize:vertical}
+#mgRoot .o7-pick{max-width:360px}
+#mgRoot .o7-compose{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-2,8px);align-items:end}
+#mgRoot .o7-compose .btn{margin:0}
+#mgRoot :is(.o7-notes,.o7-trades){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2,8px)}
+#mgRoot :is(.o7-notes,.o7-trades)>li{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2,8px) var(--sp-3,12px);padding:var(--sp-3,12px);
+  border:1px solid var(--border-subtle,var(--line,#2a3442));border-radius:var(--surface-r,12px);
+}
+#mgRoot :is(.o7-notes,.o7-trades) .pt-itx{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#mgRoot .o7-txt{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* ---------- diário ---------- */
+#mgRoot .o7-diario{max-width:880px;width:100%;margin:0 auto}
+#mgRoot .o7-cal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-2,8px)}
+#mgRoot .o7-cal li{
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-1,4px);padding:var(--sp-2,8px) var(--sp-1,4px);text-align:center;min-width:0;
+  border:1px solid var(--border-subtle,var(--line,#2a3442));border-radius:var(--shell-r,10px);
+}
+#mgRoot .o7-cal small{font-size:var(--fs-2xs,11px)}
+#mgRoot .o7-cal span[aria-hidden]{font-size:22px;line-height:1.2}
+#mgRoot .o7-cal b{font-size:var(--fs-2xs,11px);line-height:1.3;overflow-wrap:anywhere}
+#mgRoot .o7-cal li.got{background:var(--surf-active,rgba(255,255,255,.12))}
+#mgRoot .o7-cal li.now{border-color:var(--accent,#b7d7d5);box-shadow:0 0 0 2px var(--accent,#b7d7d5)}
+#mgRoot .o7-diario .x30-miss li{flex-wrap:wrap}
+#mgRoot .o7-diario .x30-miss li.done{opacity:1}
+#mgRoot .o7-diario .x30-miss .grow{flex:1 1 220px}
+#mgRoot .o7-diario .x30-miss .pt-xp{width:100%}
+#mgRoot .o7-diario .btn:disabled{opacity:.6}
+
+/* ---------- aviso discreto de recompensa ---------- */
+.o7-dot{position:relative}
+.o7-dot::after{
+  content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;pointer-events:none;
+  background:var(--accent,#ffd36b);box-shadow:0 0 0 2px var(--panel,#14101c);
+}
+
+@media (max-width:860px){
+  #mgRoot .o7-cal{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #mgRoot .o7-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mgRoot .o7-frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mgRoot .o7-sets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mgRoot .o7-frame .o7-btns{flex-direction:column;align-items:stretch}
+}
+
+/* chips e barras legíveis em qualquer estética (as regras antigas supunham fundo escuro) */
+#mgRoot :is(.o7-deco,.o7-album) .pt-chip{color:inherit}
+#mgRoot .o7-diario .x30-miss .pt-xp{background:color-mix(in srgb,currentColor 16%,transparent)}
+#mgRoot .o7-diario .x30-miss .pt-xp em{background:var(--accent,#b48cff)}
+
+/* Conquistas e Ranking: painéis escuros fixos pedem texto claro nas estéticas claras */
+#mgRoot :is(.pt-ach,.pt-rank) .pt-chip{color:inherit}
+#mgRoot :is(.pt-achsum,.pt-detail),#mgRoot .pt-detail .pt-dtx b,#mgRoot .pt-ring b{color:#f4ead6}
+#mgRoot .pt-achsum .sub,#mgRoot .pt-ring small,#mgRoot .pt-detail :is(.pt-dtx .sub,.pt-acn,.pt-rew .sub){color:#c9b995}
+#mgRoot .pt-achtx>b,#mgRoot .pt-detail :is(.pt-dtx small,.pt-rew){color:#ffe9a8}
+#mgRoot .pt-rank .mg-board{background:transparent;color:inherit;border-color:var(--border-subtle,var(--line,#2a3442))}
+#mgRoot .pt-rank .mg-board :is(h3,p,li,span,b,.sub){color:inherit}
+
+/* Webcore escreve preto sobre fundo azul-petróleo: no Perseus o texto vai sobre o painel cinza da própria estética */
+html body[data-aesthetic="webcore"] #mgRoot :is(.pt-head,.pt-body){background:var(--panel)}
+html body[data-aesthetic="webcore"] #mgRoot .pt-body{padding:var(--sp-3,12px);border:1px solid var(--line)}
+html body[data-aesthetic="webcore"] #mgRoot :is(.pt-tab,.pt-tab.on,.pt-chip.on,.pt-hint){color:var(--text)}
+#mgRoot .o7-diario .x30-miss li.done b{text-decoration:none}
+
+/* com dezenas de itens, loja e enfeites ficam em duas colunas no celular */
+@media (max-width:860px){
+  html body #mgRoot :is(.pt-shopwrap,.o7-deco) .pt-shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2,8px)}
+}
