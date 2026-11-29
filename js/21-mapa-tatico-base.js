@@ -231,14 +231,14 @@ function mapMenu7(t,e){
   const ch=charById(t.charId),isM=isGM6(),g=mapCfg7();
   if(m.hidden)delete m.dataset.press;
   m.setAttribute('role','dialog');m.setAttribute('aria-label','Menu do token '+nm(ch));
-  m.innerHTML=`<div class="mm-head"><b>${esc(nm(ch))}</b><button type="button" class="mm-x" aria-label="Fechar o menu" title="Fechar">✕</button></div><div class="mm-row"><span class="sub">Alcance</span>${[3,6,9,15].map(n=>`<button type="button" class="mt-chip ${MAP7.ring&&MAP7.ring.id===t.id&&MAP7.ring.m===n?'on':''}" data-ring="${n}">${n} m</button>`).join('')}</div>${isM?`<div class="mm-row"><span class="sub">Tamanho</span>${[1,2,3].map(n=>`<button type="button" class="mt-chip ${(t.s||1)===n?'on':''}" data-size="${n}">${n}×</button>`).join('')}</div><div class="mm-row"><button type="button" class="mt-chip danger" data-rm>✕ Tirar do mapa</button></div>`:''}<div class="mm-row"><button type="button" class="mt-chip" data-focus>🎯 Centralizar na minha tela</button></div>`;
+  m.innerHTML=`<div class="mm-head"><b>${esc(nm(ch))}</b><button type="button" class="mm-x" aria-label="Fechar o menu" title="Fechar">✕</button></div><div class="mm-row"><span class="sub">Alcance</span>${[3,6,9,15].map(n=>`<button type="button" class="mt-chip ${MAP7.ring&&MAP7.ring.id===t.id&&MAP7.ring.m===n?'on':''}" data-ring="${n}">${n} m</button>`).join('')}</div>${isM?`<div class="mm-row"><span class="sub">Tamanho</span>${[1,2,3].map(n=>`<button type="button" class="mt-chip ${(t.s||1)===n?'on':''}" data-size="${n}">${n}×</button>`).join('')}</div><div class="mm-row"><button type="button" class="mt-chip danger" data-rm ${T3.posLocked?.()?'disabled aria-describedby="mmLock"':''}>✕ Tirar do mapa</button></div>${T3.posLocked?.()?`<div class="mm-row"><span class="sub" id="mmLock">🔒 ${esc(T3.posWhy)}</span></div>`:''}`:''}<div class="mm-row"><button type="button" class="mt-chip" data-focus>🎯 Centralizar na minha tela</button></div>`;
   const v=mapView7(),p=tokPos7(t),[sx,sy]=w2s7(v,g.ox+(p.x+(t.s||1))*g.cell,g.oy+p.y*g.cell);
   {const x=m.querySelector('.mm-x');if(x)x.onclick=e=>{e.stopPropagation();mapMenu7(null)}}
   m.hidden=false;m.style.left=Math.max(6,Math.min(v.cw-m.offsetWidth-6,sx+6))+'px';m.style.top=Math.max(6,Math.min(v.ch-m.offsetHeight-6,sy))+'px';
   $$('[data-ring]',m).forEach(b=>b.onclick=()=>{const n=Number(b.dataset.ring);MAP7.ring=MAP7.ring&&MAP7.ring.id===t.id&&MAP7.ring.m===n?null:{id:t.id,m:n};mapMenu7(t);mapDraw7()});
   $$('[data-size]',m).forEach(b=>b.onclick=()=>{setState6({tokens:M6.state.tokens.map(q=>q.id===t.id?{...q,s:Number(b.dataset.size)}:q)});mapMenu7(null)});
   const f=$q('[data-focus]',m);if(f)f.onclick=()=>{const W=mapWorld7();mapCam7({x:(g.ox+(p.x+(t.s||1)/2)*g.cell)/W.W,y:(g.oy+(p.y+(t.s||1)/2)*g.cell)/W.H,z:Math.max(MAP7.cam.z,2)});mapMenu7(null)};
-  const r=$q('[data-rm]',m);if(r)r.onclick=()=>{setState6({tokens:M6.state.tokens.filter(q=>q.id!==t.id)});MAP7.sel=null;mapMenu7(null)};
+  const r=$q('[data-rm]',m);if(r)r.onclick=()=>{if(T3.posDeny?.()){mapMenu7(t);return}setState6({tokens:M6.state.tokens.filter(q=>q.id!==t.id)});MAP7.sel=null;mapMenu7(null)};
 }
 
 /* ---------- desenho ---------- */
@@ -400,18 +400,20 @@ function mapGridModal7(){
 function mapTokensModal7(){
   const draw=()=>{
     const on=new Map((M6.state.tokens||[]).map(t=>[t.charId,t])),list=chars3().slice().sort((a,b)=>(gmChar6(a)-gmChar6(b))||nm(a).localeCompare(nm(b),'pt-BR'));
-    $('tkList').innerHTML=list.length?list.map(ch=>`<li>${av5({...ch.data,avatar:avOk(ch.data?.tokenAvatar)?ch.data.tokenAvatar:ch.data?.avatar},'sm')}<span class="mu-t">${esc(nm(ch))} <small>${gmChar6(ch)?'Mestre':esc(ch.ownerLabel||'Jogador')}${inScene(ch)?'':' · fora da cena'}</small></span>${on.has(ch.id)?`<button type="button" class="btn small" data-tkmove="${ch.id}">Mudar de lugar</button><button type="button" class="btn small" data-tk="${ch.id}">Tirar do mapa</button>`:`<button type="button" class="btn small primary" data-tkplace="${ch.id}">＋ Adicionar token</button>`}</li>`).join(''):'<li class="sub">Nenhum personagem na campanha.</li>';
+    const lock=!!T3.posLocked?.(),off=lock?' disabled aria-describedby="tkLock"':'',note=$('tkLock');
+    note.hidden=!lock;note.textContent=lock?'🔒 '+T3.posWhy+' Quem ainda não está no mapa pode entrar.':'';$('tkClear').disabled=lock;
+    $('tkList').innerHTML=list.length?list.map(ch=>`<li>${av5({...ch.data,avatar:avOk(ch.data?.tokenAvatar)?ch.data.tokenAvatar:ch.data?.avatar},'sm')}<span class="mu-t">${esc(nm(ch))} <small>${gmChar6(ch)?'Mestre':esc(ch.ownerLabel||'Jogador')}${inScene(ch)?'':' · fora da cena'}</small></span>${on.has(ch.id)?`<button type="button" class="btn small" data-tkmove="${ch.id}"${off}>Mudar de lugar</button><button type="button" class="btn small" data-tk="${ch.id}"${off}>Tirar do mapa</button>`:`<button type="button" class="btn small primary" data-tkplace="${ch.id}">＋ Adicionar token</button>`}</li>`).join(''):'<li class="sub">Nenhum personagem na campanha.</li>';
     $$('[data-tk]').forEach(b=>b.onclick=()=>{mapToggleToken7(b.dataset.tk);draw()});
     $$('[data-tkplace],[data-tkmove]').forEach(b=>b.onclick=()=>placeStart10(b.dataset.tkplace||b.dataset.tkmove));
   };
-  openModal('TOKENS','Tokens no mapa',`<p class="sub">Cada token já vem ligado à ficha do personagem e usa a imagem de token dele. Em “＋ Adicionar token”, a janela fecha e você clica no ponto do mapa onde ele deve aparecer.</p><div class="inline"><button type="button" class="btn small primary" id="tkScene">Colocar todos que estão na cena</button><button type="button" class="btn small" id="tkClear">Tirar todos</button></div><ul class="mu-list tk-list" id="tkList"></ul>`,'Concluir',()=>closeModal());
+  openModal('TOKENS','Tokens no mapa',`<p class="sub">Cada token já vem ligado à ficha do personagem e usa a imagem de token dele. Em “＋ Adicionar token”, a janela fecha e você clica no ponto do mapa onde ele deve aparecer.</p><div class="inline"><button type="button" class="btn small primary" id="tkScene">Colocar todos que estão na cena</button><button type="button" class="btn small" id="tkClear">Tirar todos</button></div><p class="notice" id="tkLock" role="status" hidden></p><ul class="mu-list tk-list" id="tkList"></ul>`,'Concluir',()=>closeModal());
   $('tkScene').onclick=()=>{chars3().filter(inScene).forEach(ch=>{if(!(M6.state.tokens||[]).some(t=>t.charId===ch.id))mapToggleToken7(ch.id)});draw()};
-  $('tkClear').onclick=()=>{setState6({tokens:[]});draw()};
+  $('tkClear').onclick=()=>{if(!T3.posDeny?.())setState6({tokens:[]});draw()};
   draw();
 }
 function mapToggleToken7(charId){
   if(!isGM6())return;const toks=M6.state.tokens||[];
-  if(toks.some(t=>t.charId===charId)){setState6({tokens:toks.filter(t=>t.charId!==charId)});return}
+  if(toks.some(t=>t.charId===charId)){if(!T3.posDeny?.())setState6({tokens:toks.filter(t=>t.charId!==charId)});return}
   const g=mapCfg7(),W=mapWorld7(),cx=Math.round((MAP7.cam.x*W.W-g.ox)/g.cell),cy=Math.round((MAP7.cam.y*W.H-g.oy)/g.cell),used=new Set(toks.map(t=>t.x+','+t.y));
   let x=cx,y=cy;for(let i=0;i<60&&used.has(x+','+y);i++){x=cx+(i%6)-2;y=cy+Math.floor(i/6)}
   setState6({tokens:[...toks,{id:'k'+rid(),charId,x:Math.max(0,Math.min(g.cols-1,x)),y:Math.max(0,Math.min(g.rows-1,y)),s:1,a:Math.PI/2}]});

@@ -772,7 +772,7 @@ function tacDown10(e,p){
   const isM=isGM6();TAC10.hover={wx:p.wx,wy:p.wy,sx:p.sx,sy:p.sy};
   if(TAC10.placing&&isM){
     const ch=charById(TAC10.placing),g=mapCfg7(),toks=M6.state.tokens||[];TAC10.placing=null;MAP7.tool='move';
-    if(ch){const s=1,x=(p.wx-g.ox)/g.cell-s/2,y=(p.wy-g.oy)/g.cell-s/2,rest=toks.filter(t=>t.charId!==ch.id);setState6({tokens:[...rest,{id:'k'+rid(),charId:ch.id,x:+x.toFixed(3),y:+y.toFixed(3),s,a:Math.PI/2}]});toast(`${nm(ch)} colocado no mapa.`)}
+    if(ch&&!(toks.some(t=>t.charId===ch.id)&&T3.posDeny?.())){const s=1,x=(p.wx-g.ox)/g.cell-s/2,y=(p.wy-g.oy)/g.cell-s/2,rest=toks.filter(t=>t.charId!==ch.id);setState6({tokens:[...rest,{id:'k'+rid(),charId:ch.id,x:+x.toFixed(3),y:+y.toFixed(3),s,a:Math.PI/2}]});toast(`${nm(ch)} colocado no mapa.`)}
     mapTools7();actButton10();mapDraw7();return true;
   }
   if(isM&&(MAP7.tool==='laser'||MOV10.laserKey)){MAP7.drag={kind:'laser'};laserAt10(p.wx,p.wy,'click');return true}
@@ -837,7 +837,7 @@ function tacTool10(id){
   return false;
 }
 function moveCancel10(id){if(!id||MOV10.id===id){MOV10.id=null;MOV10.st=null;MOV10.aim=null;MOV10.dirty=false;clearTimeout(MOV10.commitT)}}
-function placeStart10(charId){if(!isGM6())return;TAC10.placing=charId;MAP7.tool='place';closeModal();mapTools7();actButton10();mapDraw7();toast('Clique no local do mapa onde o token deve aparecer.')}
+function placeStart10(charId){if(!isGM6())return;if((M6.state.tokens||[]).some(t=>t.charId===charId)&&T3.posDeny?.())return;TAC10.placing=charId;MAP7.tool='place';closeModal();mapTools7();actButton10();mapDraw7();toast('Clique no local do mapa onde o token deve aparecer.')}
 T3.placeToken=placeStart10;
 
 /* névoa dos cômodos: sobe para 1 quando o jogador sai, desce para 0 quando entra (≈200 ms) */

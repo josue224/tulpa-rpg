@@ -55,12 +55,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112901`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112902`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112901'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112902'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -152,6 +152,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - Em combate **só o token da vez se move**. Isso vale **também para o Mestre**: na vez de um jogador, o Mestre fica travado.
 - A única exceção é o botão de emergência do Mestre "🔓 Destravar Posição Manual" (`CB26.unlock`). Ele vem desligado, não gasta metros e é desligado ao fim do combate.
 - Nunca afrouxe essa trava em código novo. Toda movimentação passa por `canMove7`/`T3.canMove`.
+- **Tirar do mapa e mudar de lugar pelos menus** (janela ♟ Tokens, “Tirar todos”, menu do token e posicionamento pendente) ficam desligados em combate, inclusive para o token da vez, até a trava de emergência (`T3.posLocked()`/`T3.posDeny()`, `js/39`). Quem ainda não está no mapa pode entrar. Botão novo que tire ou reposicione token consulta `T3.posDeny()`.
 
 ### Mapa: cliques, grupo, copiar e visão por sala (`js/21`, `js/23`, `js/32`)
 - **Um clique no token só seleciona ou arrasta; o menu (ou o card do NPC) abre só com dois cliques / toque duplo** (`tapTok7`). Nunca volte a abrir no clique único. Teclado: `,` e `.` trocam de token; Enter, M ou a tecla de menu abrem; Esc fecha. Menu novo sobre o mapa que abra por toque usa `guardGhost7` (o "clique" do segundo toque cairia num botão).
@@ -360,7 +361,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Duplicar:** Ctrl+C/Ctrl+V, menu **Duplicar Token** ou card do NPC; a cópia nasce um quadrado ao lado, em lugar livre e sem atravessar parede. Ctrl+X continua movendo (inclusive jogador, entre mapas).
   - **Visão:** "Só a sala inteira" virou **Sala inteira + portas**.
   - **Decisões (confirmar com o Mestre):** parede/porta/borda param o grupo todo, mas a trava de turno deixa só os travados parados; fora do combate o grupo respeita paredes mesmo o Mestre podendo atravessá-las arrastando um token sozinho (para teletransportar o grupo, Ctrl+X e Ctrl+V); jogador não tem seleção múltipla (move um token seu por vez); a cópia de criatura nasce com o Vital cheio do Bestiário e a de outra ficha do Mestre copia os dados atuais; a configuração de IA hostil vai junto; desfazer uma cópia tira o token, mas **a ficha criada continua** na campanha; quem salvou "Só a sala inteira" passa a ter a espiada pela porta; token fora de cômodos continua visível como antes.
-  - **Não alterado:** em ♟ Tokens, "Mudar de lugar" e "Tirar/Adicionar" continuam permitindo ao Mestre reposicionar durante o combate.
+  - ♟ Tokens ainda reposicionava durante o combate nesta onda; corrigido em `?v=2026112902`.
   - Sem SQL. Testado só no Edge headless com campanha e Supabase falsos (`tests/onda5.py`, mouse e toque simulados). **Teste manual:** (a) celular real: toque duplo, toque único, arrastar, pinça e o botão ▣; (b) Mestre e jogador em aparelhos separados: mover um grupo (o jogador vê ao vivo), em combate e pela porta; (c) duplicar criatura do Bestiário e ferir só uma, NPC com foto (a cópia mostra a foto no jogador) e Ctrl+Z; (d) mapa com paredes e duas salas: o jogador olha pela porta, atravessa, olha de volta, fecha e barrica a porta.
 
 - **Ciclo 28/11 · Onda 6 · Arcade: sem bots, espectador, controles, inclinação e trilha (`?v=2026112808`)**:
@@ -448,6 +449,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 5. **Arcade (Onda 6):** ouvir a trilha; sensor de inclinação em iPhone e Android; espectador e salas sem bots em rede real; botões deitado.
 6. **Perseus (Onda 7), sem o SQL:** Mestre e dois jogadores em aparelhos separados: visita, carinho, recado e curtida com o Mestre online e offline; troca (aceitar, recusar, cancelar, F5 no meio) conferindo que nada duplica nem some; foto no quadro pelo celular aparecendo para o amigo; login em dois dias seguidos; missões após partidas reais; conta antiga mantém saldo, itens e figurinhas.
 7. **Perseus (Onda 7), com o SQL:** rodar o arquivo; repetir visita e troca com o Mestre fora; conferir no console do jogador que não consegue `upsert` em `perseus_social` em nome de outro, nem criar linha `kind='trade'`, nem gravar `campaign_blobs` fora de `pfoto:<seu id>:1-4`.
+
+- **Trava de combate nos menus de token (`?v=2026112902`)**, só bug: em combate o Mestre ainda tirava e reposicionava tokens pela janela ♟ Tokens e pelo menu do token. Agora esses botões ficam desligados com o motivo escrito (veja “Trava de turno”). **Não alterado:** Ctrl+X/Ctrl+V continua movendo só o token da vez, sem gastar metros, e o card do NPC rápido ainda tem “Remover do Mapa”. Efeito colateral: tirar um inimigo caído no meio da luta pede a trava de emergência. Sem SQL; testado só no Edge headless (`onda5.py --so janela`). **Teste manual:** em combate real, conferir os botões desligados, colocar um reforço e destravar.
 
 ### Pendente / próximos passos
 0. **Teste manual pós-login da Onda de estabilidade:** névoa nas 3 visões do Mestre e no jogador e Volley, Rinha e Abismo com convidado em outra rede.

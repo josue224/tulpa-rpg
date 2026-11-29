@@ -2,7 +2,7 @@
 (token de jogador é único) e visão por sala com a porta aberta.
 
     python tests/onda5.py                 (da raiz do repositório)
-    python tests/onda5.py --so menu|grupo|combate|copiar|visao|jogador
+    python tests/onda5.py --so menu|grupo|combate|copiar|visao|jogador|janela
     python tests/onda5.py --capturas      salva as telas em tests/_saida/shots/onda5/
 
 Mesmo princípio do validar.py: Edge sem janela e Supabase falso; nada toca a produção.
@@ -785,11 +785,81 @@ def jogador(br, url):
         fecha(br, pg, tag)
 
 
+def janela(br, url):
+    """em combate, a janela Tokens e o menu do token não tiram nem reposicionam quem já está no mapa"""
+    for w, h, mob in TELAS:
+        tag = '%d-janela' % w
+        pg = nova(br, url, 'master', w, h, mob)
+        c = Cena(pg, mob)
+        toks = [t for t in base_tokens() if t['id'] != 'tk-2']  # ch-2 fica de fora: chega no meio da luta
+        monta(c, toks)
+        antes = c.pos('tk-1', 'tk-3', 'n1')
+        estado = """(()=>{const q=s=>document.querySelector(s),d=s=>q(s)?q(s).disabled:null;return{
+            mover3:d('#tkList [data-tkmove="ch-3"]'),tirar3:d('#tkList [data-tk="ch-3"]'),tirar1:d('#tkList [data-tk="ch-1"]'),
+            todos:d('#tkClear'),novo:d('#tkList [data-tkplace="ch-2"]'),aviso:(q('#tkLock')&&!q('#tkLock').hidden)?q('#tkLock').textContent:''}})()"""
+        c.j("mapTokensModal7()")
+        pg.pause(200)
+        r = c.j(estado)
+        ok(r['mover3'] is False and r['tirar3'] is False and r['todos'] is False and not r['aviso'], '[%s] fora do combate a janela funciona como antes' % tag, r)
+        c.j("closeModal()")
+        # vez da Sombra (token do Mestre): nem o token da vez sai pela janela
+        combate(pg, ['ch-3', 'ch-1'])
+        c.camera()
+        c.j("mapTokensModal7()")
+        pg.pause(200)
+        r = c.j(estado)
+        ok(r['mover3'] is True and r['tirar3'] is True and r['tirar1'] is True and r['todos'] is True, '[%s] em combate: mudar de lugar, tirar e tirar todos desligados' % tag, r)
+        ok('Destravar' in r['aviso'], '[%s] a janela explica a trava e aponta a saída' % tag, r['aviso'])
+        ok(r['novo'] is False, '[%s] quem ainda não está no mapa pode entrar' % tag, r)
+        tela(pg, tag, 'tokens-travados')
+        # mesmo forçando os botões (combate começou com a janela aberta), nada muda
+        c.j("""['#tkList [data-tkmove="ch-3"]','#tkList [data-tk="ch-1"]','#tkClear'].forEach(s=>{const b=document.querySelector(s);b.disabled=false;b.click()})""")
+        pg.pause(200)
+        c.j("mapToggleToken7('ch-3');T3.placeToken('ch-1')")
+        pg.pause(200)
+        ok(c.pos('tk-1', 'tk-3', 'n1') == antes, '[%s] os cliques em combate não tiram ninguém' % tag, c.pos('tk-1', 'tk-3', 'n1'))
+        ok(c.j("!TAC10.placing&&MAP7.tool!=='place'"), '[%s] e não entram no modo de reposicionar' % tag, c.j("[TAC10.placing,MAP7.tool]"))
+        c.j("closeModal()")
+        pg.pause(150)
+        # menu do token
+        c.j("mapMenu7(M6.state.tokens.find(t=>t.id==='tk-1'))")
+        r = c.j("(()=>{const b=document.querySelector('#mapMenu [data-rm]');return{d:b&&b.disabled,txt:document.getElementById('mapMenu').textContent}})()")
+        ok(r['d'] is True and 'Destravar' in r['txt'], '[%s] menu do token: Tirar do mapa desligado, com o motivo' % tag, r)
+        c.j("mapMenu7(null)")
+        # posicionamento pedido antes da luta e clicado durante ela
+        combate(pg, [], ativo=False)
+        c.camera()
+        c.j("T3.placeToken('ch-3')")
+        combate(pg, ['ch-3', 'ch-1'])
+        c.camera()
+        c.clique(9, 9)
+        pg.pause(200)
+        ok(c.pos('tk-1', 'tk-3', 'n1') == antes and c.j("!TAC10.placing"), '[%s] clique pendente não reposiciona quando a luta começou' % tag, c.pos('tk-1', 'tk-3', 'n1'))
+        # reforço entra pela janela
+        c.j("T3.placeToken('ch-2')")
+        pg.pause(200)
+        c.clique(9, 9)
+        pg.pause(200)
+        ok(c.j("M6.state.tokens.filter(t=>t.charId==='ch-2').length") == 1, '[%s] reforço é colocado no mapa em combate' % tag)
+        # trava de emergência
+        c.j("document.getElementById('cbUnlock26').click()")
+        pg.pause(250)
+        c.j("mapTokensModal7()")
+        pg.pause(200)
+        r = c.j(estado)
+        ok(r['mover3'] is False and r['tirar3'] is False and r['todos'] is False and not r['aviso'], '[%s] com a trava destravada a janela volta a valer' % tag, r)
+        c.j("""document.querySelector('#tkList [data-tk="ch-1"]').click()""")
+        pg.pause(200)
+        ok(c.j("!M6.state.tokens.some(t=>t.charId==='ch-1')"), '[%s] destravado: tirar do mapa funciona' % tag)
+        c.j("closeModal()")
+        fecha(br, pg, tag)
+
+
 def main():
     srv = Server()
     br = Browser()
     try:
-        for nome, fn in (('menu', menu), ('grupo', grupo), ('combate', combates), ('copiar', copiar), ('visao', visao), ('jogador', jogador)):
+        for nome, fn in (('menu', menu), ('grupo', grupo), ('combate', combates), ('copiar', copiar), ('visao', visao), ('jogador', jogador), ('janela', janela)):
             if SO and SO != nome:
                 continue
             try:

@@ -123,6 +123,10 @@ addEventListener('resize',()=>{clearTimeout(PD26.rt);PD26.rt=setTimeout(catPlace
 const CB26={unlock:false,cur:null};
 const lock26=()=>inCb14()&&!CB26.unlock;
 T3.cbFree=()=>!!CB26.unlock;
+/* tirar do mapa ou "mudar de lugar" pelos menus pula parede e metros: em combate, só com a emergência destravada */
+T3.posLocked=lock26;
+T3.posWhy='Em combate os tokens não saem do lugar por aqui. Em emergência, use "🔓 Destravar Posição Manual" no mapa.';
+T3.posDeny=()=>{if(!lock26())return false;toast('🔒 '+T3.posWhy);return true};
 const _cm26=canMove7;
 canMove7=function(tok){
   if(!_cm26(tok))return false;
