@@ -517,6 +517,8 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['trono','O Trono do Mestre','👑','Deslize as cartas: equilibre Mestre, Jogadores, Vital e Lucidez.',['solo']],
   ['vazio','Salto para o Vazio','🧱','Plataforma hardcore: wall-jump e respawn instantâneo.',['solo','mesa']],
   ['abismo','O Labirinto do Abismo','🗝','Twin-stick em salas procedurais com mutações teosóficas.',['solo','pvp']],
+  ['blackjack','Blackjack Ritual','🎴','O 21 do Véu contra o Perseus, com o Modo Ritual.',['solo','mesa']],
+  ['stop','Stop! do Véu','✋','Adedonha com letra sorteada, seis categorias e o grito de STOP!.',['ai','mesa']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

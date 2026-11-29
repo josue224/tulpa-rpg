@@ -47,7 +47,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Carregamento sob demanda do Arcade (`js/60d-arcade-loader.js`)
 
-- Os arquivos `js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f` (motor gráfico) e `js/60zh`–`js/60zj` (trilha, salas/espectador, inclinação) **não têm `<script>` no `index.html`**. O `60d` os injeta, na ordem exata, na primeira abertura do Arcade.
+- Os arquivos `js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f` (motor gráfico), `js/60zh`–`js/60zj` (trilha, salas/espectador, inclinação) e `js/60q-arcade-lote7.js` (Blackjack e Stop!; **não confundir** com `js/60q-manual-pdf.js`, que tem `<script>`) **não têm `<script>` no `index.html`**. O `60d` os injeta, na ordem exata, na primeira abertura do Arcade.
   - Ele faz isso envolvendo `mgOpen`, `T3.mgOpen` e `T3.arcGo`, e expõe `T3.ensureArcadeLoaded()`.
 - Jogo novo do Arcade: crie o arquivo e **acrescente-o à `QUEUE` do `60d`**, não ao `index.html`.
 - Enquanto o Arcade não abrir, nada desses arquivos existe (jogos, `prog38`, conquistas do Arcade 2.0).
@@ -55,17 +55,17 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112902`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026112903`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112902'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026112903'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
 - Sintaxe de cada arquivo: `for f in js/*.js; do node --check "$f" || echo "ERRO $f"; done`.
-- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
+- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos) e `tests/onda8.py` (Blackjack e Stop!). Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
 - Rodar local: `python3 -m http.server 8000` e abrir `http://localhost:8000/`.
   - O console (F12) não pode mostrar `ReferenceError`, `is not defined` nem `already declared`.
 - Testar em **1440×900 e 390×844**, com algumas estéticas: sem rolagem horizontal, foco de teclado visível e contraste ≥ 4,5:1.
@@ -264,8 +264,11 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Botões de toque:** layout em dois polegares (`HAND` no `dressPad` do `js/60f` + `css/13`), alvos ≥ 48 px, nunca sobre o jogo. Botão novo: ponha o `data-k` em `PADS` e em `HAND`.
 - **Inclinação** (`js/60zj`): `T3.giro.value()` (−1 a 1 ou `null`) em Salto, Corrida e Coleta; botão apertado e dedo na tela sempre ganham; permissão só dentro de um toque.
 - Toda partida precisa **terminar com `C.finish({title, rows:[{u,n,c,s,w}], unit, html})`**. Apostas e missões dependem disso.
+- **Controles em HTML:** o painel do jogo leva a classe `mg-ui` (Espaço e Enter acionam o botão em foco, `js/25`) e fica fora do palco, nunca sobre o canvas (modelo: `mount()` no `js/60q-arcade-lote7.js`).
+- **Informação oculta:** o canal da sala é de transmissão. Baralho, carta fechada e afins ficam só no anfitrião; o que é de um jogador só (carta espiada, folha do Stop!) viaja cifrado (`T3.lote7.box`). Nunca derive segredo de `C.seed` (todos a recebem).
+- **Jogo novo, o que registrar:** entrada provisória no fim do `js/28` (convites chegam antes de o Arcade carregar), `QUEUE` do `60d`, `THEMES` (`js/60zh`), `GAMEACH` e missões (`js/60zn`), `ACH`+`PROG20`+`REW20`, guia (`js/24`), `BETG30` (`js/41`) se couber aposta, `BOTG` (`js/60zi`) se usar bots, listas de jogos em `tests/onda6.py` e `tests/onda7.py`.
 - **Progresso do Arcade 2.0:** `prog38()`/`progPut38(fn)` em `localStorage tulpa_arc2_<uid>`. Multiplicador de dificuldade: `gdMul38(gd)`. Salas `ai` abrem antes o seletor de dificuldade.
-- **Conquistas:** 186 no total, 34 secretas (contadas em `ACH` com o Arcade carregado; as 61 da Onda 7 estão no `js/60zn`, 7 delas secretas). Atualize a contagem ao criar novas; toda conquista precisa de um gatilho que dê para cumprir (`PROG20` no `js/60zn`).
+- **Conquistas:** 201 no total, 38 secretas (contadas em `ACH` com o Arcade carregado; as 63 do diário estão no `js/60zn`, 7 delas secretas; as 13 do Blackjack e do Stop!, 4 secretas, no `js/60q-arcade-lote7.js`). Atualize a contagem ao criar novas; toda conquista precisa de um gatilho que dê para cumprir (`PROG20` no `js/60zn`).
 - **Óbolos** (`js/41`) são moeda fora das regras do RPG. A **aposta amistosa começa em 0**.
 - Jogo novo ou nova versão também ganha uma entrada no guia de novidades (`js/24`).
 - **Visual dos jogos:** use o motor `GFX60` (`js/60f`, documentado no `ARQUITETURA.md`). Ele é **somente visual**: hit-stop, partículas e cenário nunca mudam `step`, timers, rede, RNG, pontuação ou `C.finish`, e respeitam `prefers-reduced-motion`. É o único arquivo de camada que expõe um global.
@@ -413,6 +416,15 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Música (`js/60zc`), bugs:** excluir uma faixa quando a gravação da mesa falhava podia apagar do banco um arquivo que o estado salvo ainda usava (agora só apaga depois de conferir o estado salvo, e a limpeza de órfãos faz o mesmo); o envio dizia “faixa adicionada” sem a playlist salva (agora avisa); com mais de 20 arquivos o excedente sumia calado (agora diz quantos ficaram); arquivo solto na aba fora da área de envio abria no navegador e tirava o Mestre da mesa (a aba inteira aceita; para o jogador, nada acontece); “0 KB” em vez de “1 KB” sem músicas guardadas.
   - **Textos e microinterações:** botão **Dispensar** no erro de envio; cancelar diz quantas faixas já enviadas continuam; “O som agora toca nesta aba.” ao assumir o áudio; mão sem conexão não anuncia “O Mestre foi avisado” nem some do aviso do Mestre ao atender; ajuda “?” da Mesa explica a mão levantada (texto próprio para Mestre e jogador); guia corrigido.
   - Sem SQL. `tests/onda2.py` ganhou verificações desses casos. **Teste manual:** (a) Mestre desliga a rede, exclui uma faixa, religa: a faixa e o arquivo continuam coerentes depois do F5 (o arquivo sai do banco na próxima mudança da música depois que a mesa salvar); (b) arrastar arquivos reais para dentro e fora da área de envio na aba Música; (c) jogador em modo avião levanta a mão e religa: o aviso chega ao Mestre; (d) os itens (a) a (g) do “Bloco 1 · Onda 2”, que continuam valendo.
+
+- **Expansão do Arcade · Onda 1 (de 4) · Blackjack Ritual e Stop! do Véu (`?v=2026112903`)**:
+  - Novo `js/60q-arcade-lote7.js` (IIFE, no **fim** da `QUEUE` do `60d`) e `css/39-arcade-lote7.css`. O arquivo envolve `mgOnMsg` e `mgShowOver`; as camadas `60zh`–`60zj` continuam antes dele.
+  - **Blackjack Ritual** (`blackjack`; Solo e Mesa até 6): sapato de 4 baralhos com 5 naipes (Elementos), pedir, parar, dobrar, dividir (uma vez), seguro, 3:2 e Modo Ritual (Espiar, Trocar mão, Pacto). Na mesa todos decidem ao mesmo tempo, com tempo limite e ação automática. 5, 8 ou 12 rodadas.
+  - **Stop! do Véu** (`stop`; Contra o Perseus e Mesa até 6): sorteio animado, 6 categorias (Clássico ou Investigação Oculta), STOP! com 3 s de aviso, 10/5/0, banco de palavras do Perseus (23 letras × 9 categorias, mais de 1.100 palavras), votação cruzada na mesa.
+  - Integrações: entradas provisórias no `js/28`, trilha dos dois, `GAMEACH`, 2 missões, aposta amistosa (começa em 0), 13 conquistas, guia; `js/25` passou a aceitar Espaço/Enter nos botões de `.mg-ui`.
+  - **Decisões (confirmar com o Mestre):** a casa **para no 17 mole** (S17) em qualquer dificuldade e confere a carta fechada quando mostra Ás ou 10; divisão só com cartas do **mesmo valor de face** (K com Q não), uma vez; Ases divididos recebem uma carta cada; 21 depois de dividir **ou trocar a mão** paga 1:1; dobrar vale depois de dividir; apostas de 10, 20, 50 ou 100 (sem tempo de resposta, repete a anterior); no solo vence quem sair com 200/220/260/300 fichas conforme a dificuldade, na mesa quem tiver mais fichas; a carta espiada fica **reservada** para quem espiou e é descartada se ele não comprar; um ritual por rodada, estoque inicial e reposição pela dificuldade. No Stop!, só grita STOP! quem preencheu as 6 com a letra certa; todos (inclusive quem gritou) digitam durante os 3 s; contra o Perseus a sua resposta vale se estiver no banco ou tiver cara de palavra; na mesa cai com **mais da metade** dos outros contra e, com 2 jogadores, o voto do adversário **não** anula palavra do banco; quem não vota aceita; fácil tira H, Q, U, X e Z do sorteio e o médio tira X e Z.
+  - **Limitações:** o Perseus não sabe se a palavra existe de verdade (contra ele dá para inventar uma que pareça palavra); a cifra depende de `crypto.subtle` (página em https ou localhost; fora disso os segredos vão em claro no canal da sala); como nos outros jogos, o canal confia no remetente que cada aparelho declara; o anfitrião com a aba escondida avança mais devagar (relógio do navegador); quem sai no Stop! com 2 pessoas encerra a partida sem pontuar a rodada em digitação.
+  - Sem SQL. Testado só no Edge headless com Supabase falso (`tests/onda8.py`; duas páginas para a mesa; 1440×900, 390×844 e mais cinco telas); o som não foi ouvido. **Teste manual:** (a) dois ou três aparelhos reais: uma mesa de Blackjack no Modo Ritual (espiar, dividir, seguro, alguém fechando o navegador no meio) e um Stop! com votação; (b) celular real: teclado virtual no Stop! (todos os campos alcançáveis, STOP! visível) e botões do Blackjack em pé e deitado; (c) um convidado aceitando o convite sem nunca ter aberto o Arcade; (d) jogar o Stop! para sentir os tempos e a firmeza do Perseus.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

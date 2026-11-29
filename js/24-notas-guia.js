@@ -19,7 +19,14 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🐱 Perseus: quarto novo, álbum com trocas, visitas, login diário e 61 conquistas',w:'a',open:1,b:`<ul>
+  {t:'🕹 Arcade: Blackjack Ritual e Stop! do Véu',w:'a',open:1,b:`<ul>
+<li><b>🎴 Blackjack Ritual.</b> O 21 numa mesa de veludo, com o Perseus de dealer e os 5 Elementos como naipes. <b>Pedir carta, Parar, Dobrar, Dividir</b> um par (uma vez por rodada) e <b>Seguro</b> contra o Ás. Blackjack paga 3:2, o seguro 2:1 e a casa para em qualquer 17. Jogue sozinho ou com a mesa (todos ao mesmo tempo, contra a casa). As fichas são de brinquedo: começam em 200 e não mexem nos seus Óbolos.</li>
+<li><b>Modo Ritual.</b> <b>Espiar</b> a próxima carta (só você vê, e ela fica guardada para você), <b>Trocar a mão</b> ou fazer um <b>Pacto</b> (dobrar a qualquer momento da sua vez). Um ritual por rodada.</li>
+<li><b>✋ Stop! do Véu.</b> Sorteia a letra (nunca K, W ou Y) e vale preencher 6 categorias. Completou, grite <b>STOP!</b>: todos têm 3 segundos. Resposta única vale 10, repetida 5, inválida ou vazia 0. Há o modo <b>Investigação Oculta</b>, com suspeito, cena, pista e motivo.</li>
+<li><b>Contra o Perseus ou com a mesa.</b> Sozinho, o Perseus preenche a folha dele e confere a sua. Na mesa, os jogadores votam nas respostas uns dos outros (ninguém vota na própria).</li>
+<li><b>Mais:</b> 13 conquistas novas (e uma de 10 partidas para cada jogo), agora 201 no total; trilha própria, missões do dia e aposta amistosa nas salas.</li>
+<li>👑 <b>Mestre:</b> os dois jogos abrem no Arcade como os outros; nada mudou nas regras do RPG e não há SQL para rodar.</li></ul>`},
+  {t:'🐱 Perseus: quarto novo, álbum com trocas, visitas, login diário e 61 conquistas',w:'a',b:`<ul>
 <li><b>Rosto consertado.</b> A boca e os olhos das expressões agora ficam no rosto (antes apareciam na testa). Ele fica feliz, surpreso, bravo, sonolento, apaixonado, assustado, comendo, festejando e piscando, e balança a cauda e as orelhas.</li>
 <li><b>Mais visual.</b> 11 pelagens temáticas (Detetive Noir, Cyberpunk, Ocultista, Arqueólogo, Astrônomo, Samurai, Pirata, Chef, Fantasminha, Vampiro e a Aurora do login), chapéus, acessórios, 5 cenários e muitos móveis, plantas, tapetes, papéis de parede, janelas e taças.</li>
 <li><b>Quadros com fotos.</b> Em <b>Decorar</b>, escolha qualquer foto do celular ou do computador, enquadre e pendure nos 4 quadros. Quem visitar também vê.</li>

@@ -19,7 +19,8 @@ CAPTURAS = '--capturas' in sys.argv
 SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''
 FALHAS, TOTAL, NOTAS = [], [0], []
 JOGOS = ['rhythm', 'fuga', 'julgamento', 'poco', 'trono', 'uno', 'clicker', 'rinha', 'corrida', 'doom', 'vazio', 'abismo',
-         'sudoku', 'runner', 'blast', 'santuario', 'volley', 'voo', 'salto', 'coleta', 'eco', 'velha']
+         'sudoku', 'runner', 'blast', 'santuario', 'volley', 'voo', 'salto', 'coleta', 'eco', 'velha',
+         'blackjack', 'stop']
 COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta']
 
 
@@ -94,12 +95,12 @@ def abrir_jogo(pg, g, opt=None):
     pg.frames(4)
 
 
-# ------------------------------------------------------------------ os 22 jogos
+# ------------------------------------------------------------------ todos os jogos
 def jogos(br, url):
     for w, h, mob in [(1440, 900, False), (390, 844, True)]:
         pg = nova(br, url, 'master', w, h, mob)
         ids = pg.eval("T3.ost&&Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon')")
-        ok(sorted(ids) == sorted(JOGOS), '[jogos %d] são os 22 jogos' % w, ids)
+        ok(sorted(ids) == sorted(JOGOS), '[jogos %d] são os %d jogos' % (w, len(JOGOS)), ids)
         for g in JOGOS:
             tag = 'jogos %d %s' % (w, g)
             antes = len(pg.errors)
@@ -149,7 +150,7 @@ def som(br, url):
     pg = nova(br, url)
     pg.eval(MEDIR_JS)
     th = pg.eval("T3.ost.themes")
-    ok(all(g in th for g in JOGOS) and 'hub' in th, '[som] há tema para os 22 jogos e a vitrine', [g for g in JOGOS if g not in th])
+    ok(all(g in th for g in JOGOS) and 'hub' in th, '[som] há tema para os %d jogos e a vitrine' % len(JOGOS), [g for g in JOGOS if g not in th])
     chave = lambda t: (t['bpm'], t['raiz'], t['modo'], t['baixo'][0], t['acomp'][0], t['sino'])
     ok(len({chave(t) for t in th.values()}) == len(th), '[som] andamento, tom e instrumentos não se repetem')
     ok(len({tuple(t['a'] + t['b']) for t in th.values()}) == len(th), '[som] cada tema tem a própria melodia')

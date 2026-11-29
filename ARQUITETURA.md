@@ -35,11 +35,12 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
          → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa)
          → js/60zk (Quarto do Perseus) → js/60zl (Colecionáveis) → js/60zm (Visitas, recados, fotos e trocas) → js/60zn (Login, missões e conquistas) → js/61
-         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário))
+         (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário) → css/39 (Arcade: Blackjack e Stop!))
 
 Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
          js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
          → js/60zh (trilha) → js/60zi (salas e espectador) → js/60zj (inclinação e vibração)
+         → js/60q-arcade-lote7 (Blackjack Ritual e Stop! do Véu)
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -85,6 +86,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 35 | `35-palco-mesa.css` | novo | 13 KB | **Ciclo 28/11 · Onda 4**: retrato de quem fala (`.palco`), seletor e painel de Rolagens (`.mesa-pop`), botões e quadro de Recursos (`.mesa-hud`, `.mesa-res`, `body.mesa-res-off`), ações no menu do token e Bestiário no mapa. |
 | 36 | `36-mapa-grupo.css` | novo | 4 KB | **Ciclo 28/11 · Onda 5**: barra da seleção de tokens (`.sel-bar`, `.map-stage.sel-on`) e foco do mapa pelo teclado. Só estrutura. |
 | 37 | `37-arcade-onda6.css` | novo | 7 KB | **Ciclo 28/11 · Onda 6**: botão e painel de som (`#mgOst`, `.ost60`), interruptor de bots (`.bots60`), barra do espectador (`.spec60`), inclinação (`.giro60`) e o contraste do texto de apoio da sala. Os botões de toque ficam no `css/13`. |
+| 39 | `39-arcade-lote7.css` | novo | 9 KB | **Expansão do Arcade, Onda 1**: painel HTML (`.mg-ui.l7-panel`) do Blackjack e do Stop!, folha, votação, placar, duas colunas em tela larga e celular deitado. Só variáveis do tema. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -92,7 +94,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 
 Arquivos `01`–`08` são os scripts que já eram separados no original (cada um com seu próprio isolamento de erro). Arquivos `09`–`61` são as fatias do antigo closure.
 
-**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`.
+**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`, `60q-arcade-lote7`.
 
 | Ordem | Arquivo | Linhas orig. | Tamanho | Conteúdo |
 |---|---|---|---|---|
@@ -192,6 +194,7 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60zh | `60zh-arcade-ost.js` | novo | 37 KB | **Onda 6** (IIFE, fila do `60d`): trilha do Arcade, instrumentos WebAudio, música do Rhythm e da Fuga, botão de som e pausa local da música da mesa (`T3.ost`). |
 | 60zi | `60zi-arcade-sala.js` | novo | 19 KB | **Onda 6** (IIFE, fila do `60d`): “Preencher vagas com Bots” e Modo Espectador (`T3.arcSpec`). |
 | 60zj | `60zj-arcade-controles.js` | novo | 7 KB | **Onda 6** (IIFE, fila do `60d`): inclinação do celular (`T3.giro`) e vibração dos botões. |
+| 60q | `60q-arcade-lote7.js` | novo | 81 KB | **Expansão do Arcade, Onda 1** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60q-manual-pdf.js`): `blackjack` e `stop`, com o banco de palavras do Stop! e 13 conquistas. Publica `T3.lote7`. Veja a seção abaixo. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -527,7 +530,7 @@ Automático com `prefers-reduced-motion`: sem hit-stop, sem tremor, clarão frac
 
 ### Onde cada jogo desenha
 
-Os 22 jogos desenham em **canvas**. Nenhum usa DOM para a cena; o DOM fica no HUD (`C.hud`), nos botões de toque, na preparação e no resultado. As versões antigas em `js/26` e `js/28` a `js/34` estão sobrescritas: edite a versão abaixo (linhas de 27/11/2026). Os das Ondas 2 a 6 já usam o motor, com a arte no mesmo arquivo: `rnArt40` (`js/51`), `saArt56` (`js/59`), `bbArt47` (`js/54`), `rhArt38` e `fuArt38` (`js/50`; o Infinito da Fuga, em `js/29`, usa `fuArt38(6)`), `svArt41` (`js/51`), `ktArt42` e `unoArt43` (`js/52`), `sdArt44` e `trArt45` (`js/53`) e `skArt46` (`js/54`). Onda 6: `poArt52` e `ckArt53` (`js/57`; em `poco52` o motor é `GX` porque `G` é a gravidade, e em `clicker53` é `EN` porque `GX` é a coluna dos geradores), `vbArt54` e `voArt55` (`js/58`; motor `GX`). Onda 5: `dmArt48` e `juArt49` (`js/55`), `riArt50` e `abArt51` (`js/56`; em `rinha50` o motor é `GX`, porque `G` é a gravidade). `GFX60.clean(texto)` tira emojis de textos desenhados no canvas. As linhas da tabela abaixo são de antes dessas mudanças: procure pelo nome da função.
+Os jogos desenham em **canvas**. Nenhum usa DOM para a cena; o DOM fica no HUD (`C.hud`), nos botões de toque, nos painéis `.mg-ui` (lote 7), na preparação e no resultado. As versões antigas em `js/26` e `js/28` a `js/34` estão sobrescritas: edite a versão abaixo (linhas de 27/11/2026). Os das Ondas 2 a 6 já usam o motor, com a arte no mesmo arquivo: `rnArt40` (`js/51`), `saArt56` (`js/59`), `bbArt47` (`js/54`), `rhArt38` e `fuArt38` (`js/50`; o Infinito da Fuga, em `js/29`, usa `fuArt38(6)`), `svArt41` (`js/51`), `ktArt42` e `unoArt43` (`js/52`), `sdArt44` e `trArt45` (`js/53`) e `skArt46` (`js/54`). Onda 6: `poArt52` e `ckArt53` (`js/57`; em `poco52` o motor é `GX` porque `G` é a gravidade, e em `clicker53` é `EN` porque `GX` é a coluna dos geradores), `vbArt54` e `voArt55` (`js/58`; motor `GX`). Onda 5: `dmArt48` e `juArt49` (`js/55`), `riArt50` e `abArt51` (`js/56`; em `rinha50` o motor é `GX`, porque `G` é a gravidade). `GFX60.clean(texto)` tira emojis de textos desenhados no canvas. As linhas da tabela abaixo são de antes dessas mudanças: procure pelo nome da função.
 
 | Onda | Jogo (`id`) | Arquivo · função de desenho (linha) | W×H |
 |---|---|---|---|
@@ -586,6 +589,20 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 
 **Diário.** Dia = data local do aparelho (`day30()`); login só resgata se o dia for maior que o último. Missões: `MS30` (pool), 4 por dia em `x.miss`, progresso por `progress30(tipo,{g,n,score,win})`, tipos `play|score|win|distinct|multi|visit|like|feed|caps|sell|spec|flaw`.
 
+## Arcade: lote 7, Blackjack Ritual e Stop! do Véu (`js/60q-arcade-lote7.js`)
+
+**Estrutura comum.** O canvas é a cena; os controles são HTML num painel `.mg-ui.l7-panel` criado por `mount()` dentro de `.mg-game` (classe `l7`; `l7-bj`, `l7-stp`, `l7-lista`, `l7-over`). `aspect()` muda `MG.W/MG.H` conforme o palco (retrato no celular) e chama `mgFit()`. `paintPanel()` só reescreve quando a assinatura muda e devolve o foco. `keepAlive()` mantém o anfitrião contando com a aba escondida. A instância expõe `l7`, `gid()`, `st()` (estado no anfitrião, retrato no convidado), `view()` e `local()`.
+
+**Rede.** `bj21s`/`stps` = retrato público (a cada mudança e a cada 1,1 s, numerado em `n`, com `seed`, `t0`/`gid`; o convidado descarta número menor ou igual ao último); `bj21a`/`stpa` = comandos, repetidos até o retrato confirmar e validados no anfitrião (rodada e versão da cadeira no Blackjack; rodada e fase no Stop!). Os quatro tipos estão em `MG_FAST`. O invólucro de `mgOnMsg` monta a partida quando chega um retrato de um jogo que este aparelho não tem (perdeu o `start` ou aceitou o convite com o Arcade carregando).
+
+**Segredos (`T3.lote7.box`).** `pair()`, `seal(pub,obj)`, `open(priv,caixa)`: RSA-OAEP embrulhando uma chave AES-GCM. Blackjack: o convidado manda a chave pública (`a:'key'`) e a espiada volta cifrada em `seats[i].peek`. Stop!: o anfitrião publica a chave em `key` e as folhas chegam cifradas; as respostas só entram no retrato na votação e no placar. Baralho (`crypto.getRandomValues`) e carta fechada nunca saem do anfitrião.
+
+**Blackjack.** Fases `bet → deal → ins → play → dealer → pay → over`. Carta `0..64` = naipe×13 + valor. Regras puras: `T3.lote7.bj` (`val`, `nat`, `pay`, `shoe`).
+
+**Stop!.** Fases `spin → type → collect → vote (só mesa) → score → over`. `T3.lote7.stp`: `BANK[categoria][letra]`, `check`, `inBank`, `plausible`, `score`, `botAnswers`, `lettersFor`. Categoria nova: entrada em `CATS` e um banco com todas as letras de `LETTERS` (o `tests/onda8.py` confere).
+
+**Ganchos de teste:** `window.__bjShoe` (próximas cartas, na ordem de distribuição), `__stpLetter`, `__stpNoBotStop`, `__l7Fast` (animações e sorteio curtos).
+
 ## Checklist de validação (usado nas Ondas 1–5)
 
 - Rodar a Mesa, a ficha, o Manual, as Alterações e o Arcade em desktop (1440×900) e celular (390×844), com várias estéticas (`prefs.theme='ae:<id>'`), e confirmar: sem rolagem horizontal, sem erro no console, contraste ≥ 4,5:1 no texto da navegação e do cabeçalho, foco de teclado visível.
@@ -618,6 +635,7 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 | Mini-games de intervalo, Levantar a Mão | `js/25`, `js/26` (aviso do Mestre: `js/60zd`) |
 | Música da mesa, áudio entre abas | `js/20`, `js/60zc`, `js/60zb`, `js/60x` (ambientes) |
 | Trilha, bots, espectador, inclinação e botões do Arcade | `js/60zh`, `js/60zi`, `js/60zj`, `js/60f` (`dressPad`), `css/37`, `css/13` |
+| Blackjack Ritual e Stop! do Véu | `js/60q-arcade-lote7.js`, `css/39` |
 
 **Nunca precisa sincronizar (assets gigantes em base64):** `js/15`, `js/36`, `js/45`, `js/47` (~770 KB somados) — a menos que seja para trocar a imagem/arte.
 

@@ -436,13 +436,13 @@ const MG_BLOCK=['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
 window.addEventListener('keydown',e=>{
   if(!MG.open)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
   if(e.code==='Escape'){e.preventDefault();e.stopPropagation();mgBack();return}
-  /* painel de som, barra de inclinação e barra de quem assiste: Espaço e Enter acionam o botão em foco */
-  if(tg?.closest?.('#ostPop,#giro60,#spec60')&&(e.code==='Space'||e.code==='Enter'))return;
+  /* painel de som, barra de inclinação, barra de quem assiste e painéis dos jogos (.mg-ui): Espaço e Enter acionam o botão em foco */
+  if(tg?.closest?.('#ostPop,#giro60,#spec60,.mg-ui')&&(e.code==='Space'||e.code==='Enter'))return;
   if(MG.view!=='game')return;
   if(MG_BLOCK.includes(e.code)||/^Key[WASD]$/.test(e.code)){e.preventDefault()}
   e.stopPropagation();if(!e.repeat)MG.g?.key?.(e.code,true);
 },true);
-window.addEventListener('keyup',e=>{if(!MG.open||MG.view!=='game')return;if(e.code==='Space'&&e.target?.closest?.('#ostPop,#giro60,#spec60'))return;e.stopPropagation();MG.g?.key?.(e.code,false)},true);
+window.addEventListener('keyup',e=>{if(!MG.open||MG.view!=='game')return;if(e.code==='Space'&&e.target?.closest?.('#ostPop,#giro60,#spec60,.mg-ui'))return;e.stopPropagation();MG.g?.key?.(e.code,false)},true);
 window.addEventListener('blur',()=>{if(MG.g)['KeyA','KeyD','Space','ArrowLeft','ArrowRight','ArrowUp','KeyW'].forEach(k=>MG.g.key?.(k,false))});
 
 /* ---------- ligação com o intervalo ---------- */

@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Arcade · Lote 7 — Blackjack Ritual e Stop! do Véu (js/60q-arcade-lote7.js)
+   Os controles dos dois jogos são HTML (.mg-ui.l7-panel), fora do canvas:
+   nunca ficam sobre o jogo. Só variáveis do tema; escala 4/8 px; alvos >= 48 px.
+   ========================================================================== */
+#mgRoot .mg-game.l7 .mg-stage{min-height:0;overflow:hidden}
+#mgRoot .l7-panel{
+  flex:none;display:flex;flex-direction:column;gap:var(--sp-2,8px);box-sizing:border-box;
+  width:100%;max-width:880px;margin:0 auto;padding:var(--sp-2,8px) var(--sp-3,12px);
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid var(--line,#3b3048);border-radius:var(--surface-r,12px);text-align:center;
+}
+html body[class] #mgRoot .l7-panel :is(p,span,small,b,h3,em,label){color:var(--text,#f4ead6)}
+#mgRoot .l7-panel p{margin:0}
+#mgRoot .l7-msg{font-size:var(--fs-md,14.5px);font-weight:700;line-height:var(--lh-tight,1.22)}
+#mgRoot .l7-note{font-size:var(--fs-xs,12px);line-height:var(--lh-body,1.5)}
+#mgRoot .l7-row{display:grid;gap:var(--sp-2,8px);width:100%}
+#mgRoot .l7-row.c1{grid-template-columns:minmax(0,320px);justify-content:center}
+#mgRoot .l7-row.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mgRoot .l7-row.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mgRoot .l7-row.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mgRoot .l7-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--sp-1,4px);
+  min-width:48px;min-height:48px;padding:var(--sp-1,4px) var(--sp-2,8px);box-sizing:border-box;cursor:pointer;
+  font:inherit;font-size:var(--fs-sm,13px);font-weight:700;line-height:var(--lh-tight,1.22);
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid color-mix(in srgb,var(--accent,#ffd36b) 55%,var(--line,#3b3048));border-radius:var(--shell-r,10px);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+#mgRoot .l7-btn.primary{background:color-mix(in srgb,var(--accent,#ffd36b) 18%,var(--panel,#1d1628));border:2px solid var(--accent,#ffd36b)}
+#mgRoot .l7-btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#ffd36b) 24%,var(--panel,#1d1628))}
+#mgRoot .l7-btn:active:not(:disabled){transform:translateY(1px)}
+#mgRoot .l7-btn:disabled{opacity:.45;cursor:default;border-style:dashed}
+#mgRoot .l7-panel :is(.l7-btn,input):focus-visible{outline:3px solid var(--accent,#ffd36b);outline-offset:2px}
+#mgRoot .l7-btn small{font-size:var(--fs-2xs,11px);font-weight:600}
+#mgRoot .l7-btn b{font-size:var(--fs-md,14.5px);font-variant-numeric:tabular-nums}
+#mgRoot .l7-btn svg{width:16px;height:16px;flex:none;fill:currentColor}
+
+/* ---------- Blackjack ---------- */
+#mgRoot .mg-game.l7-bj .mg-stage{flex:1 1 0;min-height:280px}
+/* altura reservada: o jogo não pula quando os botões trocam */
+#mgRoot .l7-bj .l7-panel{min-height:104px;justify-content:center}
+#mgRoot .l7-bj.l7-rito .l7-panel{min-height:200px}
+#mgRoot .l7-rit .l7-btn{flex-direction:column;gap:var(--sp-1,4px);font-size:var(--fs-xs,12px)}
+#mgRoot .l7-peek{
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-2,8px);padding:var(--sp-1,4px) var(--sp-2,8px);
+  font-size:var(--fs-sm,13px);border:1px dashed var(--accent,#ffd36b);border-radius:var(--shell-r,10px);
+}
+#mgRoot .l7-peek svg{width:18px;height:18px;flex:none;fill:currentColor}
+
+/* ---------- Stop! ---------- */
+#mgRoot .mg-game.l7-stp{height:auto;min-height:100%}
+#mgRoot .mg-game.l7-stp .mg-stage{flex:none;height:clamp(132px,24vh,240px)}
+#mgRoot .l7-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2,8px);width:100%}
+#mgRoot .l7-field{display:flex;flex-direction:column;gap:var(--sp-1,4px);min-width:0;margin:0;text-align:left}
+#mgRoot .l7-field span{font-size:var(--fs-xs,12px);font-weight:700;line-height:var(--lh-tight,1.22)}
+html body[class] #mgRoot .l7-field input{
+  width:100%;min-width:0;min-height:48px;box-sizing:border-box;margin:0;padding:0 var(--sp-2,8px);
+  font:inherit;font-size:16px;background:var(--panel2,var(--panel,#1d1628));color:var(--text,#f4ead6);
+  border:2px solid var(--line,#3b3048);border-radius:var(--shell-r,10px);scroll-margin:var(--sp-7,48px);
+}
+html body[class] #mgRoot .l7-field input.ok{border-color:var(--accent,#ffd36b)}
+html body[class] #mgRoot .l7-field input.bad{border-color:#e0455a;border-style:dashed}
+html body[class] #mgRoot .l7-field input:disabled{opacity:.65}
+#mgRoot .l7-stopbtn{grid-column:1/-1;font-size:var(--fs-lg,17px);font-weight:800;letter-spacing:.04em}
+#mgRoot .l7-stopbtn span{font-size:inherit}
+#mgRoot .l7-stopbtn.ready{background:color-mix(in srgb,var(--accent,#ffd36b) 36%,var(--panel,#1d1628));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#ffd36b) 35%,transparent)}
+#mgRoot .l7-panel.warn{border-color:#e0455a;box-shadow:inset 0 0 0 2px #e0455a}
+#mgRoot .l7-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--sp-2,8px);align-items:start;text-align:left}
+#mgRoot .l7-cat{min-width:0;padding:var(--sp-2,8px);border:1px solid var(--line,#3b3048);border-radius:var(--shell-r,10px)}
+#mgRoot .l7-cat h3{display:flex;justify-content:space-between;gap:var(--sp-2,8px);margin:0 0 var(--sp-1,4px);font-size:var(--fs-sm,13px);line-height:var(--lh-tight,1.22)}
+#mgRoot .l7-cat ul{display:flex;flex-direction:column;gap:var(--sp-1,4px);list-style:none;margin:0;padding:0}
+#mgRoot .l7-cat li{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"quem lado" "resp lado";align-items:center;gap:0 var(--sp-2,8px);
+  padding:var(--sp-1,4px) 0;border-top:1px solid var(--line,#3b3048);
+}
+#mgRoot .l7-who{grid-area:quem;font-size:var(--fs-2xs,11px);overflow-wrap:anywhere}
+#mgRoot .l7-cat li b{grid-area:resp;font-size:var(--fs-md,14.5px);overflow-wrap:anywhere}
+#mgRoot .l7-cat li :is(.l7-tag,.l7-vote){grid-area:lado}
+#mgRoot .l7-tag{max-width:132px;font-size:var(--fs-2xs,11px);font-style:normal;text-align:right;line-height:var(--lh-tight,1.22)}
+#mgRoot .l7-cat li.zero b{text-decoration:line-through}
+#mgRoot .l7-vote{min-width:104px;scroll-margin-bottom:calc(var(--sp-7,48px) + var(--sp-6,32px))}
+#mgRoot .l7-vote.no{border:2px solid #e0455a;background:color-mix(in srgb,#e0455a 22%,var(--panel,#1d1628))}
+#mgRoot .l7-foot{
+  position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3,12px);
+  padding:var(--sp-2,8px) 0 var(--sp-1,4px);background:var(--panel,#1d1628);
+}
+#mgRoot .l7-panel.lista{padding-bottom:0}
+#mgRoot .mg-main:has(>.mg-game.l7-stp){padding-bottom:0}
+@media (max-width:999px){#mgRoot .mg-game.l7-stp.l7-lista .mg-stage{height:clamp(120px,18vh,180px)}}
+#mgRoot .l7-count{font-size:var(--fs-xs,12px);font-variant-numeric:tabular-nums;text-align:left}
+
+/* telas largas: o Stop! vira duas colunas (sorteio à esquerda, folha à direita) */
+@media (min-width:1000px){
+  #mgRoot .mg-game.l7-stp{display:grid;height:100%;min-height:0;grid-template-columns:minmax(0,1fr) minmax(400px,520px);grid-template-rows:auto minmax(0,1fr);gap:var(--sp-2,8px) var(--sp-4,16px)}
+  #mgRoot .mg-game.l7-stp .mg-hud{grid-column:1/-1}
+  #mgRoot .mg-game.l7-stp .mg-stage{height:100%;min-height:0}
+  #mgRoot .mg-game.l7-stp .l7-panel{align-self:start;max-height:100%;overflow:auto}
+}
+
+/* celular deitado (tela cheia do Arcade): jogo de um lado, controles do outro */
+@media (orientation:landscape){
+  body.mg-ov #mgRoot .mg-game.l7{
+    display:grid;height:100%;min-height:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(280px,44%);grid-template-rows:auto minmax(0,1fr);
+    gap:var(--sp-1,4px) var(--sp-2,8px);padding:var(--sp-1,4px) max(var(--sp-2,8px),env(safe-area-inset-right,0px)) var(--sp-1,4px) max(var(--sp-2,8px),env(safe-area-inset-left,0px));
+  }
+  body.mg-ov #mgRoot .mg-game.l7 .mg-hud{position:static;grid-column:1/-1;min-height:44px;padding:0 156px 0 52px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  body.mg-ov #mgRoot .mg-game.l7 .mg-stage{height:100%;min-height:0}
+  body.mg-ov #mgRoot .mg-game.l7 .l7-panel{min-height:0;max-height:100%;overflow:auto;align-self:stretch;justify-content:flex-start}
+  /* a folha inteira, com o STOP!, cabe em 390 px de altura */
+  body.mg-ov #mgRoot .mg-game.l7-stp:not(.l7-lista) :is(.l7-panel,.l7-form){gap:var(--sp-1,4px)}
+  body.mg-ov #mgRoot .mg-game.l7-stp:not(.l7-lista) .l7-panel{padding-top:var(--sp-1,4px);padding-bottom:var(--sp-1,4px)}
+  body.mg-ov #mgRoot .mg-game.l7-stp:not(.l7-lista) .l7-msg{font-size:var(--fs-xs,12px)}
+}
+/* celular em pé em tela cheia: o HUD não pode ficar por cima do jogo */
+@media (orientation:portrait){
+  body.mg-ov #mgRoot .mg-game.l7{padding:52px var(--sp-2,8px) var(--sp-2,8px);box-sizing:border-box;gap:var(--sp-1,4px)}
+  body.mg-ov #mgRoot .mg-game.l7 .mg-hud{position:static}
+  body.mg-ov #mgRoot .mg-game.l7-bj .mg-stage{height:auto}
+}
+
+/* fim de partida: o resultado ocupa o lugar dos controles */
+#mgRoot .mg-game.l7.l7-over .l7-panel{display:none}
+#mgRoot .mg-game.l7.l7-over .mg-stage{flex:1 1 0;height:auto;min-height:360px}
+@media (min-width:1000px){#mgRoot .mg-game.l7-stp.l7-over .mg-stage{grid-column:1/-1;height:100%;min-height:0}}
+body.mg-ov #mgRoot .mg-game.l7.l7-over .mg-stage{grid-column:1/-1;min-height:0}
+
+@media (prefers-reduced-motion:reduce){#mgRoot .l7-btn:active:not(:disabled){transform:none}}
