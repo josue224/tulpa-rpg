@@ -160,10 +160,6 @@ body.mesa-view:not(.doc-open):is(.palco-aberto,.rolls-aberto) :is(#t3Cat,#t3CatB
 /* o guia do mapa em branco com botões (Mestre) fica acima do retrato; o aviso sem botões fica por baixo */
 #mapStage>.map-guide20:has(.btn){z-index:6}
 
-@media (min-width:861px){
-  body.mesa-view #mapStage>.npc-fab:not(.vis-fab){bottom:calc(var(--sp-3) + var(--sp-6))}
-  body.mesa-view #mapStage>.vis-fab{bottom:calc(var(--sp-3) + var(--sp-6) + var(--touch) + var(--sp-2))}
-}
 
 /* combate em tela cheia: a ordem e as ações ficam por cima do retrato */
 #mapStage.cb-full>.palco{z-index:5}
