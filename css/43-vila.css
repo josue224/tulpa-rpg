@@ -1,0 +1,130 @@
+/* ===================================================================
+   Vila do Perseus (js/60zp e js/60zq) e Tela de Carregamento (js/60d)
+   Layout só com as variáveis das estéticas; a arte do mapa é do canvas.
+   =================================================================== */
+
+/* ---------- tela de carregamento ---------- */
+#tulpaCarga{position:fixed;inset:0;z-index:175;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:color-mix(in srgb,var(--bg) 82%,transparent);opacity:0;visibility:hidden;transition:opacity var(--mo-med,220ms),visibility 0s linear var(--mo-med,220ms)}
+#tulpaCarga.on{opacity:1;visibility:visible;transition:opacity var(--mo-fast,120ms)}
+#tulpaCarga .tc-card{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-5);text-align:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);font-family:var(--f-ui);box-shadow:0 16px 48px rgba(0,0,0,.4)}
+#tulpaCarga .tc-cat{position:relative;width:96px;height:96px;display:flex;align-items:flex-end;justify-content:center}
+#tulpaCarga .tc-cat img{width:80px;height:auto;position:relative;z-index:1;animation:tcHop .72s ease-in-out infinite;transform-origin:50% 100%}
+#tulpaCarga .tc-cat i{position:absolute;bottom:2px;width:64px;height:10px;border-radius:50%;background:rgba(0,0,0,.28);animation:tcShadow .72s ease-in-out infinite}
+#tulpaCarga .tc-fb{font-size:56px}
+#tulpaCarga .tc-t{font-family:var(--f-display);font-size:var(--fs-lg,18px);line-height:var(--lh-tight)}
+#tulpaCarga .tc-bar{width:100%;height:8px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--text) 16%,transparent)}
+#tulpaCarga .tc-bar i{display:block;width:100%;height:100%;background:var(--accent);transform:scaleX(.05);transform-origin:0 50%;transition:transform .2s ease}
+#tulpaCarga .tc-s{min-height:1.4em;font-size:var(--fs-xs,12px)}
+#tulpaCarga .tc-tip{margin:var(--sp-1) 0 0;font-size:var(--fs-sm,13px);line-height:var(--lh-body)}
+@keyframes tcHop{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.04,.96)}50%{transform:translateY(-14px) rotate(4deg) scale(.98,1.02)}}
+@keyframes tcShadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.7);opacity:.6}}
+
+/* ---------- Vila ---------- */
+body.vila-on{overflow:hidden}
+#vilaRoot{position:fixed;inset:0;z-index:140;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--f-ui);overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+#vilaRoot.off{visibility:hidden}
+#vlCv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+#vlCv:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.vl-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vl-top{position:absolute;top:max(var(--sp-2),env(safe-area-inset-top));left:max(var(--sp-2),env(safe-area-inset-left));right:max(var(--sp-2),env(safe-area-inset-right));display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--sp-2);pointer-events:none}
+.vl-top>*{pointer-events:auto}
+.vl-top nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp-2);margin-left:auto}
+.vl-chip{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--touch,44px);padding:var(--sp-1) var(--sp-4);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.vl-where h1{margin:0;font-size:var(--fs-md,15px);font-family:var(--f-display);line-height:var(--lh-tight);color:inherit}
+.vl-where span{white-space:nowrap;font-size:var(--fs-sm,13px)}
+#vilaRoot .vl-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-width:var(--touch,44px);min-height:var(--touch,44px);margin:0;padding:var(--sp-1) var(--sp-3);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);font:600 var(--fs-sm,13px) var(--f-ui);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform var(--mo-fast,120ms)}
+#vilaRoot .vl-btn:hover{transform:translateY(-1px)}
+#vilaRoot .vl-btn:active{transform:translateY(1px)}
+#vilaRoot .vl-btn[hidden]{display:none}
+#vilaRoot .vl-mapbtn{border:2px solid var(--accent)}
+#vilaRoot .vl-use{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);border:2px solid var(--accent)}
+.vl-bottom{position:absolute;left:50%;bottom:max(var(--sp-2),env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:var(--sp-3);width:max-content;max-width:calc(100% - 16px)}
+.vl-emotes{display:flex;gap:var(--sp-1)}
+#vilaRoot .vl-emotes .vl-btn{padding:0;font-size:20px}
+.vl-say{display:flex;gap:var(--sp-1);margin:0}
+#vilaRoot .vl-say input{width:200px;min-width:0;min-height:var(--touch,44px);margin:0;padding:0 var(--sp-3);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);font:var(--fs-sm,13px) var(--f-ui)}
+#vlStick{position:absolute;left:max(var(--sp-4),env(safe-area-inset-left));bottom:calc(132px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:color-mix(in srgb,var(--panel) 62%,transparent);border:2px solid var(--line);touch-action:none}
+#vlStick i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none}
+
+/* ---------- janelas da Vila ---------- */
+.vl-panel{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(8,6,14,.55);user-select:text;-webkit-user-select:text}
+.vl-panel[hidden]{display:none}
+.vl-sheet{display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;animation:vlIn var(--mo-med,220ms) var(--mo-ease,ease)}
+.vl-panel.wide .vl-sheet{width:min(920px,100%)}
+@keyframes vlIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){background:var(--ae-fill);backdrop-filter:blur(14px)}
+.vl-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)}
+.vl-sheet h2{margin:0;font-size:var(--fs-lg,18px);font-family:var(--f-display);line-height:var(--lh-tight);color:inherit}
+.vl-sheet h3{margin:var(--sp-4) 0 var(--sp-2);font-size:var(--fs-md,15px);color:inherit}
+.vl-sheet .vl-x{min-width:var(--touch,44px);min-height:var(--touch,44px)}
+.vl-body{padding:var(--sp-4);overflow:auto;line-height:var(--lh-body);overscroll-behavior:contain}
+.vl-body p{margin:0 0 var(--sp-3)}
+.vl-body .sub,.vl-body small{color:inherit}
+.vl-body .btn{min-height:var(--touch,44px)}
+.vl-acts{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.vl-note{padding:var(--sp-2) var(--sp-3);border:1px dashed var(--line);border-radius:var(--ae-brad,10px)}
+.vl-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.vl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sp-2)}
+#vilaRoot .vl-tiles button{display:grid;grid-template-columns:40px 1fr;align-items:center;column-gap:var(--sp-2);margin:0;padding:var(--sp-3);text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);font-family:var(--f-ui);cursor:pointer}
+#vilaRoot .vl-tiles button:hover:not(:disabled){border-color:var(--accent)}
+#vilaRoot .vl-tiles button:disabled{cursor:default;border-style:dashed;filter:grayscale(1)}
+.vl-tiles button>span{grid-row:span 2;font-size:28px;text-align:center}
+.vl-tiles button small{font-size:var(--fs-xs,12px)}
+.vl-goods{display:flex;flex-direction:column;gap:var(--sp-2)}
+.vl-goods article{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--panel2);border:1px solid var(--line);border-radius:var(--ae-brad,10px)}
+.vl-goods article>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.vl-goods small{font-size:var(--fs-xs,12px)}
+.vl-gi{font-size:26px}
+.vl-bars{list-style:none;margin:0 0 var(--sp-3);padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-1) var(--sp-4)}
+.vl-bars li{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-2);font-size:var(--fs-sm,13px)}
+.vl-bars meter{grid-column:1/-1;order:3;width:100%;height:10px}
+.vl-list{list-style:none;margin:0 0 var(--sp-3);padding:0}
+.vl-list li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}
+.vl-help{margin:0;padding-left:var(--sp-5)}
+.vl-help li{margin-bottom:var(--sp-2)}
+.vl-map{position:relative;width:100%;aspect-ratio:22/15;border:1px solid var(--line);border-radius:var(--ae-brad,10px);overflow:hidden}
+.vl-map canvas{display:block;width:100%;height:100%}
+#vilaRoot .vl-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;min-width:var(--touch,44px);min-height:var(--touch,44px);justify-content:center;margin:0;padding:var(--sp-1);background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:var(--ae-brad,10px);font:700 var(--fs-2xs,11px) var(--f-ui);cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#vilaRoot .vl-pin:hover,#vilaRoot .vl-pin:focus-visible{z-index:2;transform:translate(-50%,-50%) scale(1.08)}
+
+/* ---------- Dojo ---------- */
+.vl-belt{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.vl-belt>div{display:flex;flex-direction:column}
+.vl-strip{display:inline-block;width:56px;height:14px;border-radius:4px;background:var(--cc);border:2px solid var(--text);vertical-align:middle}
+.vl-strip.sm{width:32px;height:10px;margin-right:var(--sp-2)}
+.vl-piles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.vl-piles>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);padding:var(--sp-2);border:1px solid var(--line);border-radius:var(--ae-brad,10px)}
+.vl-piles b{flex-basis:100%;font-size:var(--fs-sm,13px)}
+.vl-won{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--cc);border:2px solid #17121f}
+.vl-arena{display:flex;align-items:center;justify-content:center;gap:var(--sp-4);min-height:140px;text-align:center}
+.vl-arena>div{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1)}
+.vl-arena p{margin:0}
+.vl-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
+/* carta: fundo claro fixo com tinta escura, para ler em qualquer estética */
+#vilaRoot .vl-card{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:112px;margin:0;padding:var(--sp-2) 2px;background:#fffaf0;color:#1b1226;border:3px solid var(--cc);border-top-width:12px;border-radius:10px;font-family:var(--f-ui)}
+.vl-arena .vl-card{width:88px}
+#vilaRoot button.vl-card{cursor:pointer;transition:transform var(--mo-fast,120ms)}
+#vilaRoot button.vl-card:hover,#vilaRoot button.vl-card:focus-visible{transform:translateY(-6px)}
+.vl-card i{font-style:normal;font-size:24px}
+.vl-card b{font-size:22px;line-height:1}
+.vl-card small,.vl-card em{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-style:normal;color:#1b1226}
+
+@media (max-width:860px){
+  .vl-top nav span{display:none}
+  .vl-top .vl-mapbtn span{display:inline}
+  .vl-bottom{flex-direction:column-reverse;gap:var(--sp-1)}
+  #vilaRoot .vl-say input{width:min(240px,60vw);font-size:16px}
+  #vilaRoot .vl-use{bottom:calc(120px + env(safe-area-inset-bottom));left:auto;right:var(--sp-2);transform:none;max-width:calc(100% - 152px);white-space:normal}
+  .vl-panel{padding:var(--sp-2);align-items:flex-end}
+  .vl-body{padding:var(--sp-3)}
+  .vl-bars,.vl-tiles{grid-template-columns:1fr}
+  .vl-hand{gap:var(--sp-1)}
+  .vl-map{aspect-ratio:22/15}
+  #vilaRoot .vl-pin b{display:none}
+  #vilaRoot .vl-pin{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  #tulpaCarga,#tulpaCarga.on,#tulpaCarga .tc-bar i{transition-duration:0s;transition-delay:0s}
+  #tulpaCarga .tc-cat img,#tulpaCarga .tc-cat i,.vl-sheet{animation:none}
+  #vilaRoot .vl-btn,#vilaRoot button.vl-card{transition-duration:0s}
+}

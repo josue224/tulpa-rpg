@@ -1,0 +1,265 @@
+"""Arcade por jogo (cada um baixa só o próprio módulo), tela de carregamento, limpeza da
+partida e a Vila do Perseus (andar, cenas, lojas, Dojo, mapa, presença, pausa durante jogos).
+
+    python tests/onda12.py                 (da raiz do repositório)
+    python tests/onda12.py --so carga|convite|vila|telas
+    python tests/onda12.py --capturas
+
+Edge sem janela e Supabase falso; nada toca a produção.
+"""
+import os, sys, traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tulpa_cdp import SAIDA, Server, Browser, Falha, abrir_app  # noqa: E402
+from onda6 import ok, espera, FALHAS, TOTAL, JOGOS, CONTRASTE_JS  # noqa: E402,F401
+from onda6 import estouro, contraste  # noqa: E402
+
+SHOTS = os.path.join(SAIDA, 'shots', 'onda12')
+CAPTURAS = '--capturas' in sys.argv
+SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''
+BAIXADOS = "performance.getEntriesByType('resource').map(e=>e.name.split('/js/')[1]).filter(Boolean).map(s=>'js/'+s.split('?')[0])"
+SOB_DEMANDA = "T3.arcLoader.queue.concat(['js/60zo-arcade-meta.js','js/60zp-vila-motor.js','js/60zq-vila-areas.js'])"
+
+
+def foto(pg, nome):
+    if CAPTURAS:
+        pg.frames(3)
+        pg.shot(os.path.join(SHOTS, nome + '.png'))
+
+
+def pagina(br, url, w=1440, h=900, mob=False, role='master', ls=None):
+    pg = br.page()
+    pg.call('Emulation.setFocusEmulationEnabled', {'enabled': True})
+    abrir_app(pg, url, role, w, h, mob, ls)
+    return pg
+
+
+def limpa(br, pg, tag):
+    ok(not pg.errors, '[%s] sem erros de console' % tag, ' | '.join(pg.errors[:4]))
+    ruins = [w for w in pg.warnings if any(k in w for k in ('[T12]', '[carga]', '[vila]', '[sala]', '[OST]', '[T38]'))]
+    ok(not ruins, '[%s] sem avisos do Arcade ou da Vila' % tag, ' | '.join(ruins[:4]))
+    br.call('Target.closeTarget', {'targetId': pg.tid})
+
+
+# ------------------------------------------------------------------ cada jogo isolado
+def carga(br, url):
+    pg = pagina(br, url)
+    antes = pg.eval("(%s).filter(f=>(%s).includes(f))" % (BAIXADOS, SOB_DEMANDA))
+    ok(antes == [], '[carga] nada do Arcade é baixado na entrada', antes)
+    pg.eval("T3.mgOpen()")
+    espera(pg, "MG.open&&MG.view==='hub'&&document.querySelectorAll('.mg-card').length>0", '[carga] a vitrine abre')
+    nucleo = pg.eval("(%s).filter(f=>(%s).includes(f))" % (BAIXADOS, SOB_DEMANDA))
+    ok(sorted(nucleo) == sorted(pg.eval('T3.arcLoader.core')), '[carga] só o núcleo é baixado', nucleo)
+    ids = pg.eval("Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon')")
+    ok(sorted(ids) == sorted(JOGOS), '[carga] vitrine completa só com o núcleo', ids)
+    ok(pg.eval("Object.keys(ACH).length") == 255, '[carga] 255 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
+    ok(pg.eval("!!document.getElementById('mgVilaBtn')"), '[carga] a vitrine tem o atalho da Vila')
+    limpa(br, pg, 'carga')
+
+    for g in JOGOS:
+        tag = 'jogo ' + g
+        pg = pagina(br, url)
+        try:
+            pg.eval("T3.mgOpen()")
+            pg.wait("MG.open&&MG.view==='hub'", 20)
+            pg.eval("mgCreate(%r,false)" % g)
+            pg.wait("MG.view==='game'||MG.view==='setup'", 20, 'preparação ou partida')
+            if pg.eval("MG.view==='setup'"):
+                pg.eval("document.getElementById('s38Go').click()")
+            pg.wait("MG.view==='game'&&MG.g", 10, 'partida')
+            pg.eval("(()=>{['Space','ArrowLeft','ArrowRight','ArrowUp','KeyA','KeyD','KeyW','KeyJ','Digit1'].forEach(c=>{MG.g.key?.(c,true);MG.g.key?.(c,false)});MG.g.ptr?.('down',MG.W/2,MG.H/2);MG.g.ptr?.('up',MG.W/2,MG.H/2)})()")
+            pg.pause(700)
+            tem = pg.eval("(%s).filter(f=>(%s).includes(f))" % (BAIXADOS, SOB_DEMANDA))
+            quer = pg.eval("T3.arcLoader.core.concat(T3.arcLoader.games[%r]||[])" % g)
+            ok(sorted(tem) == sorted(quer), '[%s] baixa o núcleo e o próprio módulo, nada mais' % tag, tem)
+            ok(pg.eval("!T3.carga.visible()||!MG.over"), '[%s] a tela de carregamento sai' % tag)
+            ok(pg.eval("MGR.id===''"), '[%s] partida local não abre canal de sala' % tag)
+            pg.eval("MG.C.finish({title:'Fim',rows:[{u:MG.C.me,n:'Teste',c:0,s:1,w:true}]})")
+            pg.wait("MG.over", 5, 'resultado')
+            cv = pg.eval("(window.__cv=MG.cv,1)")
+            pg.eval("mgLeaveRoom();mgHub()")
+            ok(pg.eval("!MG.g&&!MG.raf&&!MG.cv&&__cv.width===1"), '[%s] sair descarta laço, jogo e canvas' % tag)
+            if pg.eval("GAMES12[%r].modes.some(m=>m==='mesa'||m==='pvp')" % g):
+                pg.eval("mgCreate(%r,true)" % g)
+                pg.wait("MG.view==='lobby'&&MG.room&&MG.room.mode==='multi'", 8, 'sala')
+                pg.eval("mgLeaveRoom();mgHub()")
+        except Falha as e:
+            ok(False, '[%s] abre isolado' % tag, str(e) + ' | ' + ' | '.join(pg.errors[:3]))
+        limpa(br, pg, tag)
+        print('.', end='', flush=True)
+    print()
+
+
+def convite(br, url):
+    pg = pagina(br, url, role='player')
+    pg.wait("MG.ch", 8, 'canal de convites')
+    pg.eval("mgOnMsg({t:'inv',id:'r_conv',g:'gartic',hn:'Mestre',from:'outro'})")
+    espera(pg, "!!document.getElementById('mgInvOk')", '[convite] o aviso aparece sem o Arcade carregado')
+    ok(pg.eval("!window.GFX60"), '[convite] o aviso não baixa nada')
+    pg.eval("document.getElementById('mgInvOk').click()")
+    espera(pg, "MG.open&&MG.pend==='r_conv'&&T3.arcLoader.ready('gartic')", '[convite] aceitar baixa o jogo e pede a entrada', 20)
+    limpa(br, pg, 'convite')
+
+
+# ------------------------------------------------------------------ Vila
+def vila(br, url):
+    for w, h, mob in [(1440, 900, False), (390, 844, True)]:
+        tag = 'vila %d' % w
+        pg = pagina(br, url, w, h, mob, 'player')
+        pg.eval("T3.vilaOpen()")
+        espera(pg, "T3.vila&&T3.vila.state()&&T3.vila.state().run", '[%s] abre' % tag, 20)
+        ok(pg.eval("!window.GFX60"), '[%s] entrar na Vila não baixa o Arcade' % tag)
+        pg.pause(900)
+        foto(pg, 'praca-%d' % w)
+        estouro(pg, tag)
+        a = pg.eval("T3.vila.state()")
+        pg.key('d', 'KeyD', 68) if False else None
+        pg.call('Input.dispatchKeyEvent', {'type': 'rawKeyDown', 'key': 'a', 'code': 'KeyA', 'windowsVirtualKeyCode': 65})
+        pg.pause(350)
+        b = pg.eval("T3.vila.state()")
+        pg.call('Input.dispatchKeyEvent', {'type': 'keyUp', 'key': 'a', 'code': 'KeyA', 'windowsVirtualKeyCode': 65})
+        ok(b['x'] < a['x'] - 30 and b['dir'] == 'left' and b['moving'], '[%s] anda com o teclado para a esquerda' % tag, (a, b))
+        pg.pause(200)
+        s = pg.eval("T3.vila.screen(T3.vila.state().x+140,T3.vila.state().y+10)")
+        a = pg.eval("T3.vila.state()")
+        (pg.tap if mob else pg.click)(s[0], s[1])
+        pg.pause(900)
+        b = pg.eval("T3.vila.state()")
+        ok(b['x'] > a['x'] + 80, '[%s] clicar no chão faz andar até o ponto' % tag, (a['x'], b['x']))
+        # caminho com obstáculo no meio (a fonte)
+        ok(pg.eval("(()=>{T3.vila.walk(1100,700);return true})()"), '[%s] caminho' % tag)
+        pg.pause(3200)
+        b = pg.eval("T3.vila.state()")
+        ok(abs(b['x'] - 1100) < 40 and abs(b['y'] - 700) < 50, '[%s] contorna a fonte e chega' % tag, b)
+        # presença
+        pg.eval("T3.vila.receive({t:'p',u:'amigo1',n:'Amiga',s:'vila',x:T3.vila.state().x+120,y:T3.vila.state().y,d:'down',mv:0,eq:{sk:'dourado',ht:'coroa',ac:''},say:'Oi!',sid:1})")
+        pg.pause(500)
+        ok(pg.eval("T3.vila.state().peers.length") == 1, '[%s] mostra o outro Perseus' % tag)
+        foto(pg, 'presenca-%d' % w)
+        s = pg.eval("(()=>{const q=T3.vila.state().peers[0];return T3.vila.screen(q.x,q.y-40)})()")
+        (pg.tap if mob else pg.click)(s[0], s[1])
+        espera(pg, "document.querySelectorAll('#vlPanel [data-p]').length===3", '[%s] clicar no outro abre visitar, convidar e trocar' % tag)
+        pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+        # lojas
+        for nome, sel in [('padaria', '[data-buy]'), ('spa', '[data-buy]'), ('boutique', '[data-t]'), ('mural', '[data-t]'), ('casa', '[data-home]')]:
+            pg.eval("T3.vila.teleport(%r)" % nome)
+            espera(pg, "T3.vila.state().panel&&!T3.vila.state().busy&&document.querySelector('#vlPanel %s')" % sel, '[%s] teleporte abre %s' % (tag, nome))
+            pg.pause(500)
+            estouro(pg, tag + ' ' + nome)
+            contraste(pg, '#vlPanel *', tag + ' ' + nome)
+            foto(pg, '%s-%d' % (nome, w))
+            if nome == 'padaria':
+                pg.eval("petLoad20();PET.bars.f=30;petSave20(true)")
+                c = pg.eval("PET.coins")
+                pg.eval("document.querySelector('#vlPanel [data-buy=leite]').click()")
+                pg.pause(500)
+                ok(pg.eval("PET.coins") == c - 5 and pg.eval("PET.bars.f") > 40, '[%s] comprar comida cobra e alimenta' % tag, (c, pg.eval("PET.coins"), pg.eval("PET.bars.f")))
+        pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+        # interiores
+        for nome, n in [('salao', 31), ('cassino', 8), ('dojo', 3)]:
+            pg.eval("T3.vila.teleport(%r)" % nome)
+            espera(pg, "T3.vila.state().scene===%r&&!T3.vila.state().busy" % nome, '[%s] entra em %s' % (tag, nome), 20)
+            pg.pause(700)
+            ok(pg.eval("T3.vila.objects().length") == n, '[%s] %s tem %d pontos' % (tag, nome, n), pg.eval("T3.vila.objects().length"))
+            foto(pg, '%s-%d' % (nome, w))
+            ruins = pg.eval("T3.vila.objects().filter(o=>{const d=o.door;return T3.vilaKit.blockedAt({w:9999,h:9999,solids:[]},d[0],d[1])}).map(o=>o.id)")
+            ok(ruins == [], '[%s] portas dentro do mapa' % tag, ruins)
+        # dojo: partida inteira
+        s = pg.eval("T3.vila.screen(550,270)")
+        (pg.tap if mob else pg.click)(s[0], s[1])
+        espera(pg, "T3.vila.state().panel&&document.querySelector('#vlPanel [data-start]')", '[%s] clicar no Sensei leva até ele e abre o treino' % tag, 8)
+        contraste(pg, '#vlPanel *', tag + ' dojo')
+        pg.eval("document.querySelector('#vlPanel [data-start]').click()")
+        for i in range(60):
+            if not pg.eval("!!document.querySelector('#vlPanel [data-c]')"):
+                break
+            pg.eval("document.querySelector('#vlPanel [data-c=\"%d\"]').click()" % (i % 5))
+            if i == 2:
+                estouro(pg, tag + ' treino')
+                contraste(pg, '#vlPanel *', tag + ' treino')
+                foto(pg, 'cardjitsu-%d' % w)
+        ok(pg.eval("!!document.querySelector('#vlPanel [data-again]')"), '[%s] o treino termina com vencedor' % tag)
+        ok(pg.eval("(()=>{const s=JSON.parse(localStorage.getItem('tulpa_dojo_'+uid3()));return s.w+s.l})()") == 1, '[%s] o resultado conta para a faixa' % tag)
+        ok(pg.eval("T3.vila.duel({el:0,v:2},{el:1,v:12})===1&&T3.vila.duel({el:0,v:2},{el:4,v:12})===-1&&T3.vila.duel({el:0,v:9},{el:2,v:4})===1"), '[%s] regra do ciclo' % tag)
+        ok(pg.eval("T3.vila.trio([{el:0,col:0},{el:1,col:1},{el:2,col:2}])&&!T3.vila.trio([{el:0,col:0},{el:1,col:0},{el:2,col:0}])&&T3.vila.trio([{el:3,col:0},{el:3,col:1},{el:3,col:2}])"), '[%s] condições de vitória' % tag)
+        pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+        # mapa
+        pg.eval("T3.vila.map()")
+        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&document.querySelectorAll('#vlPanel [data-mg]').length===30", '[%s] mapa com 9 lugares e 30 minigames' % tag)
+        pg.pause(400)
+        estouro(pg, tag + ' mapa')
+        contraste(pg, '#vlPanel *', tag + ' mapa')
+        foto(pg, 'mapa-%d' % w)
+        pg.eval("document.querySelector('#vlPanel [data-mg=doom]').click()")
+        espera(pg, "T3.vila.state().scene==='salao'&&T3.vila.state().panel&&document.querySelector('#vlPanel [data-how=solo]')", '[%s] mapa teleporta até o minigame' % tag, 20)
+        pg.eval("document.querySelector('#vlPanel [data-how=solo]').click()")
+        espera(pg, "MG.open&&(MG.view==='game'||MG.view==='setup')", '[%s] joga pelo fliperama' % tag, 20)
+        pg.pause(300)
+        st = pg.eval("T3.vila.state()")
+        ok(not st['run'] and not st['raf'] and not st['online'], '[%s] com o jogo aberto a Vila para e sai do canal' % tag, st)
+        pg.eval("mgClose()")
+        espera(pg, "T3.vila.state().run&&T3.vila.state().raf", '[%s] fechar o jogo devolve a Vila' % tag)
+        # casa pela Vila
+        pg.eval("document.getElementById('vlHome').click()")
+        espera(pg, "MG.open&&MG.view==='pet'&&!T3.vila.state().run", '[%s] Minha Casa abre o quarto' % tag)
+        pg.eval("mgClose()")
+        espera(pg, "T3.vila.state().run", '[%s] volta da casa' % tag)
+        pg.eval("T3.vila.close()")
+        ok(pg.eval("!document.getElementById('vilaRoot')&&T3.vila.state()===null&&!document.body.classList.contains('vila-on')"), '[%s] sair desmonta tudo' % tag)
+        pg.eval("T3.vilaOpen()")
+        espera(pg, "T3.vila.state()&&T3.vila.state().run&&document.querySelectorAll('#vilaRoot').length===1", '[%s] reabre uma vez só' % tag)
+        pg.eval("T3.vila.close()")
+        limpa(br, pg, tag)
+
+
+def telas(br, url):
+    for ae in ('cyberpunk', 'frutigeraero', 'darkacademia', 'webcore'):
+        pg = pagina(br, url, 390, 844, True, 'player')
+        pg.eval("(()=>{try{prefs.aesthetic=%r;T3.applyAesthetic&&T3.applyAesthetic()}catch(e){}document.body.dataset.aesthetic=%r})()" % (ae, ae))
+        pg.eval("T3.vilaOpen()")
+        pg.wait("T3.vila&&T3.vila.state()&&T3.vila.state().run", 20)
+        contraste(pg, '#vilaRoot .vl-top *', ae + ' topo')
+        pg.eval("T3.vila.teleport('padaria')")
+        pg.wait("T3.vila.state().panel", 8)
+        pg.pause(500)
+        contraste(pg, '#vlPanel *', ae + ' loja')
+        estouro(pg, ae)
+        foto(pg, 'estetica-' + ae)
+        limpa(br, pg, ae)
+    for w, h in ((844, 390), (360, 640), (1024, 768)):
+        pg = pagina(br, url, w, h, w < 900, 'player')
+        pg.eval("T3.vilaOpen()")
+        pg.wait("T3.vila&&T3.vila.state()&&T3.vila.state().run", 20)
+        pg.pause(600)
+        estouro(pg, 'tela %d' % w)
+        foto(pg, 'tela-%d' % w)
+        pg.eval("T3.vila.map()")
+        pg.wait("document.querySelector('#vlPanel .vl-pin')", 15)
+        estouro(pg, 'mapa %d' % w)
+        foto(pg, 'tela-mapa-%d' % w)
+        limpa(br, pg, 'tela %d' % w)
+
+
+def main():
+    srv = Server()
+    br = Browser()
+    try:
+        for nome, fn in (('carga', carga), ('convite', convite), ('vila', vila), ('telas', telas)):
+            if SO and SO != nome:
+                continue
+            print('==', nome, flush=True)
+            try:
+                fn(br, srv.url)
+            except Exception:
+                FALHAS.append('[%s] o roteiro quebrou: %s' % (nome, traceback.format_exc()[-900:]))
+    finally:
+        br.close()
+        srv.close()
+    print('%d verificações, %d falhas' % (TOTAL[0], len(FALHAS)))
+    for f in FALHAS:
+        print(' ✗', f)
+    sys.exit(1 if FALHAS else 0)
+
+
+if __name__ == '__main__':
+    main()

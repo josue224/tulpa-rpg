@@ -585,7 +585,7 @@ function petActs20(){
   e.innerHTML=`<button type="button" class="btn pt-act${fd?' on':''}" data-pa="food" ${sl?'disabled':''}>🍖 Cozinha</button><button type="button" class="btn pt-act${ba?' on':''}" data-pa="bath" ${sl?'disabled':''}>🧼 Banho</button><button type="button" class="btn pt-act${sl?' on':''}" data-pa="lamp">${sl?'💡 Acender':'🌙 Apagar abajur'}</button><button type="button" class="btn pt-act" data-pa="arc">🕹 Arcade</button>`;
   $$('[data-pa]',e).forEach(b=>b.onclick=()=>{const a=b.dataset.pa;
     if(a==='lamp')petLamp20();
-    else if(a==='arc'){Promise.resolve(T3.ensureArcadeLoaded?T3.ensureArcadeLoaded():true).then(ok=>{if(ok!==false&&MG.open)mgHub()})}
+    else if(a==='arc'){Promise.resolve(T3.arcLoader?T3.arcLoader.ensureCore():true).then(ok=>{if(ok!==false&&MG.open)mgHub()})}
     else{PS20.mode=PS20.mode===a?'':a;if(a==='bath'&&PS20.mode==='bath'){PS20.tool='soap';petSay20(pick12(MOODSAY20.bath))}if(PS20.mode!=='bath'&&PS20.bubbles.length){PS20.bubbles=[];PS20.soaped=0}petActs20();petPanel20()}});
 }
 function petPanel20(){

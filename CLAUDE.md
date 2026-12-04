@@ -14,7 +14,7 @@ Hospedado no **GitHub Pages** (`josue224/tulpa-rpg`, branch `main`), backend **S
 
 ```
 index.html                 markup + <link>/<script> na ordem de execução
-css/01…41-*.css            estilos (a ordem importa: é a cascata original)
+css/01…43-*.css            estilos (a ordem importa: é a cascata original)
 js/01…61-*.js              scripts clássicos (escopo global compartilhado)
 css/35, js/60ze-60zg       Mesa: palco de quem fala, Rolagens/Recursos e Bestiário no mapa
 js/09b-catalogo-vertentes.js  18 perícias, vertentes, atributos e números das regras (dados; editáveis pela chave rules)
@@ -45,27 +45,28 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 7. Arquivos novos de camada (`60b`–`60e`, `60g`–`60zn`) usam **IIFE**, sem criar nomes globais.
 8. **Assets base64:** `js/15`, `js/36`, `js/45` e `js/47`. Não edite e não leia inteiros (~770 KB). Mexa neles só para trocar a arte.
 
-### Carregamento sob demanda do Arcade (`js/60d-arcade-loader.js`)
+### Carregamento sob demanda (`js/60d-arcade-loader.js`)
 
-- Os arquivos `js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f` (motor gráfico), `js/60zh`–`js/60zj` (trilha, salas/espectador, inclinação), `js/60q-arcade-lote7.js` (Blackjack e Stop!), `js/60r-arcade-lote8.js` (Código do Véu e Esboço Oculto) e `js/60s-arcade-lote9.js` (Chama & Abismo e Sorvete Quebrado) e `js/60t-arcade-lote10.js` (Taverna do Perseus e Labirinto do Véu) **não têm `<script>` no `index.html`**. **Não confundir** com `js/60q-manual-pdf.js`, `js/60r-bancada-investigacao.js` `js/60s-quadro-investigacao.js` e `js/60t-guia-mestre.js`, que são outros arquivos e têm `<script>`. O `60d` os injeta, na ordem exata, na primeira abertura do Arcade.
-  - Ele faz isso envolvendo `mgOpen`, `T3.mgOpen` e `T3.arcGo`, e expõe `T3.ensureArcadeLoaded()`.
-- Jogo novo do Arcade: crie o arquivo e **acrescente-o à `QUEUE` do `60d`**, não ao `index.html`.
-- Enquanto o Arcade não abrir, nada desses arquivos existe (jogos, `prog38`, conquistas do Arcade 2.0).
-  - Código que roda fora do Arcade não pode depender deles. Se precisar, chame `await T3.ensureArcadeLoaded()` antes.
+- Os arquivos do Arcade (`js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f`, `js/60zh`–`js/60zj`, `js/60zo`, `js/60q-arcade-lote7`, `js/60r-arcade-lote8`, `js/60s-arcade-lote9`, `js/60t-arcade-lote10`) e os da Vila (`js/60zp`, `js/60zq`) **não têm `<script>` no `index.html`**. **Não confundir** os lotes com `js/60q-manual-pdf.js`, `js/60r-bancada-investigacao.js`, `js/60s-quadro-investigacao.js` e `js/60t-guia-mestre.js`, que têm `<script>`.
+- **Três níveis:** NÚCLEO (`CORE`: `60f`, `29`, `30`, `31`, `34`, `50`, `60zh`–`60zj`, `60zo`) na 1ª abertura do Arcade; MÓDULO DO JOGO (`GAME`) só ao abrir, criar sala ou aceitar convite daquele jogo; VILA ao entrar. `T3.ensureArcadeLoaded()` ainda baixa tudo.
+- Jogo novo do Arcade: crie o arquivo, **acrescente à `QUEUE` e ao mapa `GAME` do `60d`** (não ao `index.html`) e rode `python tests/gerar_arcade_meta.py` (também ao mudar nome, descrição, modos ou conquista). `js/60zo-arcade-meta.js` é gerado: não edite à mão.
+- Um módulo de jogo só pode depender do núcleo e dos arquivos listados na linha dele em `GAME` (hoje só o lote 8 depende do lote 7). Confira com `tests/onda12.py --so carga`, que abre cada jogo isolado.
+- Código que roda fora do Arcade não pode depender desses arquivos. Se precisar, `await T3.arcLoader.ensureCore()` / `ensureGame(id)` antes.
+- Jogo local **não abre canal de sala**: o multijogador só começa quando alguém cria uma sala ou aceita um convite.
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120301`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120302`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120301'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120302'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
 - Sintaxe de cada arquivo: `for f in js/*.js; do node --check "$f" || echo "ERRO $f"; done`.
-- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos), `tests/onda8.py` (Blackjack e Stop!), `tests/onda9.py` (Código do Véu e Esboço Oculto), `tests/onda10.py` (Chama & Abismo e Sorvete Quebrado) e `tests/onda11.py` (Taverna do Perseus e Labirinto do Véu). Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
+- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos), `tests/onda8.py` (Blackjack e Stop!), `tests/onda9.py` (Código do Véu e Esboço Oculto), `tests/onda10.py` (Chama & Abismo e Sorvete Quebrado) e `tests/onda11.py` (Taverna do Perseus e Labirinto do Véu). Mudou o carregador, a Vila do Perseus ou nome/modos/conquistas de um jogo: `tests/onda12.py` e `tests/gerar_arcade_meta.py --conferir`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
 - Rodar local: `python3 -m http.server 8000` e abrir `http://localhost:8000/`.
   - O console (F12) não pode mostrar `ReferenceError`, `is not defined` nem `already declared`.
 - Testar em **1440×900 e 390×844**, com algumas estéticas: sem rolagem horizontal, foco de teclado visível e contraste ≥ 4,5:1.
@@ -248,6 +249,14 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Troca:** quem propõe e quem aceita reserva a própria figurinha (`x.esc`); o resultado é aplicado uma única vez (`x.tr`). Nunca mexa no álbum de outra pessoa nem aplique troca fora do `settle()`.
 - **Onde se grava:** o jogador **não grava** `campaign_store` nem (sem o SQL) `campaign_blobs`. Resumo do quarto em `characters.public_data.pt` (nunca imagem); social em `perseus_social` (com SQL) ou por pedido `psocreq` ao Mestre → `campaign_store` `psocial`; fotos em `campaign_blobs` `pfoto:<dono>:<1-4>` (WebP leve), nunca no `campaign_store` nem na ficha.
 - **Dia** = data local do aparelho; login só resgata se o dia for maior que o último. Missão ou conquista nunca depende de o Arcade estar carregado; todo texto vindo de outra pessoa é escapado e limitado.
+
+### Vila do Perseus (`js/60zp`, `js/60zq`, `css/43`)
+- Segue a **mesma regra de visibilidade do Arcade** (`canAccessArcade`); a call começando fecha a Vila.
+- **Economia única:** compras usam `PET` somente por `petTx20`. Visitas, trocas, loja, álbum e missões são as telas que já existiam; não crie cópias.
+- **Pare tudo quando não estiver à vista:** com o `#mgRoot` aberto não há laço nem canal; `close()` solta ouvintes e canvases.
+- **Presença** (`tulpa-vila-<campanha>`): só posição, pose, visual, emote e fala curta; nada é gravado; tudo que chega é limitado e desenhado em canvas ou escapado.
+- Lugar novo: objeto na cena, entrada em `SPOTS` e `PINS` (mapa) e verificação no `tests/onda12.py`.
+- Card-Jitsu do Dojo é treino local: sem Óbolos e fora das regras do RPG.
 
 ### Tulpa Arcade (`js/25`, `js/26`, `js/28` base; `js/29`–`js/31`, `js/34`, `js/50`–`js/60` sob demanda)
 - **Visibilidade:** Arcade e "Visitar o Perseus" só aparecem com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
@@ -495,6 +504,13 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 7. **Perseus (Onda 7), com o SQL:** rodar o arquivo; repetir visita e troca com o Mestre fora; conferir no console do jogador que não consegue `upsert` em `perseus_social` em nome de outro, nem criar linha `kind='trade'`, nem gravar `campaign_blobs` fora de `pfoto:<seu id>:1-4`.
 
 - **Trava de combate nos menus de token (`?v=2026112902`)**, só bug: em combate o Mestre ainda tirava e reposicionava tokens pela janela ♟ Tokens e pelo menu do token. Agora esses botões ficam desligados com o motivo escrito (veja “Trava de turno”). **Não alterado:** Ctrl+X/Ctrl+V continua movendo só o token da vez, sem gastar metros, e o card do NPC rápido ainda tem “Remover do Mapa”. Efeito colateral: tirar um inimigo caído no meio da luta pede a trava de emergência. Sem SQL; testado só no Edge headless (`onda5.py --so janela`). **Teste manual:** em combate real, conferir os botões desligados, colocar um reforço e destravar.
+
+- **Arcade por jogo e Vila do Perseus (`?v=2026120302`)**:
+  - **Carga:** nada do Arcade na entrada; núcleo na 1ª abertura (~0,4 MB) e um módulo por jogo (antes, ~1,6 MB de uma vez). Tela de carregamento (`T3.carga`) e limpeza da partida anterior. `js/60zo-arcade-meta.js` (gerado) mantém vitrine e 255 conquistas completas; as abas Conquistas/Ranking do quarto baixam só o núcleo.
+  - **Vila:** destino novo no menu (Alt+6, em “Mais”) e botão na vitrine. Praça, Salão (30 máquinas), Cassino (7 mesas), Dojo (Card-Jitsu de treino com 9 faixas), Padaria, Spa, Boutique, Portal da Casa, mapa com teleporte, presença ao vivo com visitar/convidar/trocar, emotes e fala. Sprites das 3 poses em `assets/`.
+  - **Decisões (confirmar com o Mestre):** não existiam “7 jogos de apostas”: o Cassino reúne 7 jogos que já aceitam aposta amistosa ou fichas (Blackjack, UNO, Velha, Stop!, Rinha, Volley, Labirinto); o Card-Jitsu não existia e entrou só como treino contra o Perseus (sem sala e sem Óbolos), com cada Elemento vencendo o seguinte do Ciclo; itens e preços do Spa são novos (Escovada grátis, 5 a 15 Óbolos); a ajuda da Vila é o botão “?” dela, não o `js/60z`.
+  - **Limites:** a presença foi testada só com mensagens simuladas; pelagens são recoloridas (sem os desenhos extras do sprite antigo) e chapéus são recortados dele.
+  - Sem SQL. `tests/onda12.py` (Edge headless, Supabase falso). **Teste manual:** (a) dois aparelhos reais na Vila: ver o outro andar, falar, convidar para um jogo, visitar e propor troca; (b) celular real: controle redondo, toque no chão e desempenho; (c) rede lenta: abrir um jogo pela primeira vez e aceitar um convite sem ter aberto o Arcade; (d) comprar na Padaria e no Spa e conferir o saldo depois do F5.
 
 ### Pendente / próximos passos
 0. **Teste manual pós-login da Onda de estabilidade:** névoa nas 3 visões do Mestre e no jogador e Volley, Rinha e Abismo com convidado em outra rede.

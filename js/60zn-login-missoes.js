@@ -306,8 +306,8 @@
     const out=_pr.apply(this,arguments);
     try{
       badge();
-      /* a contagem de conquistas só é completa com os jogos carregados */
-      if(!arcReady&&(PS20.tab==='ach'||PS20.tab==='rank')&&T3.ensureArcadeLoaded){const tab=PS20.tab;T3.ensureArcadeLoaded().then(ok=>{if(ok===false)return;arcReady=true;if(MG.open&&MG.view==='pet'&&PS20.tab===tab)petRender20()})}
+      /* a contagem de conquistas só é completa com o núcleo do Arcade (ele traz a lista de todos os jogos) */
+      if(!arcReady&&(PS20.tab==='ach'||PS20.tab==='rank')&&T3.arcLoader){const tab=PS20.tab;T3.arcLoader.ensureCore().then(ok=>{if(ok===false)return;arcReady=true;if(MG.open&&MG.view==='pet'&&PS20.tab===tab)petRender20()})}
     }catch(e){}
     return out}}
   {const _po=petOpen20;petOpen20=function(){const out=_po.apply(this,arguments);try{if(MG.open){check();badge()}}catch(e){}return out};T3.petOpen=petOpen20}

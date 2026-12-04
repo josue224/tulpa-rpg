@@ -1,16 +1,28 @@
 /* ==========================================================================
-   TULPA RPG — Carregador sob demanda (Lazy Loader) do Tulpa Arcade
+   TULPA RPG — Carregador sob demanda do Tulpa Arcade e da Vila do Perseus
    Carrega ANTES de js/61-init.js. Mantém js/25, js/26 (inclui Levantar a Mão)
-   e js/28 (conquistas, broches da mesa e hub) ativos na entrada, e adia os
-   15 arquivos pesados de jogos (~686 KB) para a primeira abertura do Arcade.
+   e js/28 (conquistas, broches da mesa e vitrine) ativos na entrada.
+
+   Três níveis, cada arquivo baixado uma única vez (fica em memória):
+   1. NÚCLEO (CORE): motor gráfico, jogos-base e infraestrutura do Arcade 2.0,
+      trilha, salas/espectador e controles. Vem na 1ª abertura do Arcade.
+   2. MÓDULO DO JOGO (GAME): só quando aquele jogo é aberto, criado numa sala
+      ou aceito por convite.
+   3. VILA (VILA): o Hub do Perseus.
+   js/60zo-arcade-meta.js leva o nome, os modos e as conquistas dos jogos que
+   ainda não foram baixados, para a vitrine e a sala de troféus ficarem certas.
+
+   Também mostra a Tela de Carregamento (T3.carga) e faz a limpeza da partida
+   anterior (timers do jogo, áudio via end(), canvas) ao sair ou recomeçar.
    IIFE estrita: zero colisão de variáveis globais.
    ========================================================================== */
 (function(){
+  'use strict';
   if(window.__arcLoad60d)return;
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120301';
+  var VER='2026120302';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -19,8 +31,8 @@
     }
   }catch(e){}
 
-  /* Motor gráfico (60f) primeiro, para existir antes de qualquer jogo;
-     depois, a ordem EXATA original dos 15 scripts de jogos e Arcade 2.0 */
+  /* QUEUE = tudo do Arcade, na ordem original. CORE e GAME são recortes dela;
+     arquivo novo de jogo entra na QUEUE e em GAME. */
   var QUEUE=[
     'js/60f-arcade-gfx.js',
     'js/29-arcade-jogos-a.js',
@@ -38,100 +50,200 @@
     'js/58-arcade2-onda9.js',
     'js/59-arcade2-onda10.js',
     'js/60-arcade2-onda11.js',
-    /* Onda 6: trilha sonora, salas sem bots + espectador, inclinação. Sempre depois dos jogos. */
+    /* trilha sonora, salas sem bots + espectador, inclinação */
     'js/60zh-arcade-ost.js',
     'js/60zi-arcade-sala.js',
     'js/60zj-arcade-controles.js',
-    /* Lotes novos de jogos: sempre no fim. Eles só usam o que já está carregado. */
     'js/60q-arcade-lote7.js',
     /* depois do lote 7: usa a caixa cifrada dele */
     'js/60r-arcade-lote8.js',
     'js/60s-arcade-lote9.js',
     'js/60t-arcade-lote10.js'
   ];
+  var META='js/60zo-arcade-meta.js';
+  /* núcleo: bases dos jogos antigos, utilitários que os outros usam e as camadas gerais */
+  var CORE=[QUEUE[0],QUEUE[1],QUEUE[2],QUEUE[3],QUEUE[4],QUEUE[5],QUEUE[16],QUEUE[17],QUEUE[18],META];
+  var f=function(p){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].indexOf('js/'+p+'-')===0)return QUEUE[i];throw new Error('módulo '+p)};
+  /* jogo -> módulos além do núcleo, na ordem. Jogo que não está aqui já vem pronto no núcleo. */
+  var GAME={
+    vazio:[f('51')],runner:[f('51')],
+    corrida:[f('52')],uno:[f('52')],
+    santuario:[f('53')],trono:[f('53')],
+    sudoku:[f('54')],blast:[f('54')],
+    doom:[f('55')],julgamento:[f('55')],
+    rinha:[f('56')],abismo:[f('56')],
+    poco:[f('57')],clicker:[f('57')],
+    volley:[f('58')],voo:[f('58')],
+    salto:[f('59')],coleta:[f('59')],
+    eco:[f('60')],velha:[f('60')],
+    blackjack:[f('60q')],stop:[f('60q')],
+    codenames:[f('60q'),f('60r')],gartic:[f('60q'),f('60r')],
+    elemental_duo:[f('60s')],ice_breaker:[f('60s')],
+    diner:[f('60t')],pacman:[f('60t')]
+  };
+  var VILA=['js/60zp-vila-motor.js','js/60zq-vila-areas.js'];
 
-  var loaded=false;
-  var inflight=null;
-  var badge=null;
+  var TIPS=[
+    'O Perseus recomenda: beba água entre uma partida e outra.',
+    'Cada jogo roda só no seu aparelho. A mesa só entra quando você cria uma sala.',
+    'Aposta amistosa começa em zero. Óbolos não mexem nas regras do RPG.',
+    'No Hub, clique no chão e o seu Perseus vai andando.',
+    'O botão Mapa leva você a qualquer loja ou minigame na hora.',
+    'Fé, Natureza, Inexistência, Ilusão, Verdade: o Dojo cobra o Ciclo de cor.',
+    'Perseus com fome joga pior? Não. Mas ele reclama.'
+  ];
 
-  var origMgOpen=typeof window.mgOpen==='function'?window.mgOpen:null;
-  var origT3MgOpen=window.T3&&typeof T3.mgOpen==='function'?T3.mgOpen:origMgOpen;
-  var origArcGo=window.T3&&typeof T3.arcGo==='function'?T3.arcGo:null;
-
-  function showProgress(cur,tot){
-    if(!badge){
-      badge=document.createElement('div');
-      badge.id='arcLoad60d';
-      badge.setAttribute('role','status');
-      badge.setAttribute('aria-live','polite');
-      badge.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(9,11,16,.58);backdrop-filter:blur(4px);';
-      badge.innerHTML='<div style="background:#141722;color:#f3ede2;border:1px solid rgba(255,211,107,.38);border-radius:14px;padding:16px 22px;font:600 14px \'IBM Plex Sans\',system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;min-width:240px;text-align:center"><span>🕹 Carregando Tulpa Arcade…</span><div style="height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden"><i id="arcLoadBar60d" style="display:block;height:100%;width:0%;background:#ffd36b;transition:width .15s ease"></i></div><small id="arcLoadTxt60d" style="opacity:.75;font-weight:500">Preparando módulos</small></div>';
-      document.body.appendChild(badge);
-    }
-    var bar=document.getElementById('arcLoadBar60d');
-    var txt=document.getElementById('arcLoadTxt60d');
-    if(bar)bar.style.width=Math.round((cur/tot)*100)+'%';
-    if(txt)txt.textContent=cur+' / '+tot+' módulos';
+  /* ===================== tela de carregamento ===================== */
+  var cg=null,cgN=0,cgAt=0,cgOff=0;
+  function cargaEl(){
+    if(cg&&cg.isConnected)return cg;
+    cg=document.createElement('div');cg.id='tulpaCarga';cg.setAttribute('role','status');cg.setAttribute('aria-live','polite');
+    cg.innerHTML='<div class="tc-card"><div class="tc-cat" aria-hidden="true"><img alt="" src="assets/perseus-frente.webp?v='+VER+'"><i></i></div>'+
+      '<b class="tc-t"></b><div class="tc-bar" aria-hidden="true"><i></i></div><small class="tc-s"></small><p class="tc-tip"></p></div>';
+    var im=cg.querySelector('img');im.onerror=function(){im.replaceWith(Object.assign(document.createElement('span'),{textContent:'🐱',className:'tc-fb'}))};
+    document.body.appendChild(cg);
+    return cg;
   }
+  var carga={
+    show:function(o){
+      o=o||{};clearTimeout(cgOff);var el=cargaEl();
+      if(!el.classList.contains('on')){cgAt=Date.now();el.querySelector('.tc-tip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)]}
+      el.querySelector('.tc-t').textContent=o.t||'Carregando…';
+      el.querySelector('.tc-s').textContent=o.s||'';
+      carga.step(o.p||0.08);el.classList.add('on');cgN++;
+    },
+    step:function(p,s){if(!cg)return;cg.querySelector('.tc-bar i').style.transform='scaleX('+Math.max(.04,Math.min(1,p))+')';if(s!=null)cg.querySelector('.tc-s').textContent=s},
+    hide:function(min){
+      if(!cg)return;cgN=Math.max(0,cgN-1);if(cgN)return;
+      carga.step(1);clearTimeout(cgOff);
+      cgOff=setTimeout(function(){if(cg&&!cgN)cg.classList.remove('on')},Math.max(0,(min==null?260:min)-(Date.now()-cgAt)));
+    },
+    visible:function(){return!!cg&&cg.classList.contains('on')}
+  };
 
-  function hideProgress(){
-    if(badge){badge.remove();badge=null}
-  }
-
+  /* ===================== arquivos ===================== */
+  var files={},done={};
   function loadOne(src){
-    return new Promise(function(resolve,reject){
+    if(done[src])return Promise.resolve();
+    if(files[src])return files[src];
+    files[src]=new Promise(function(resolve,reject){
       var s=document.createElement('script');
       s.src=src+'?v='+encodeURIComponent(VER);
       s.async=false;
-      s.onload=function(){resolve()};
-      s.onerror=function(){reject(new Error('Falha ao carregar '+src))};
+      s.onload=function(){done[src]=1;resolve()};
+      s.onerror=function(){delete files[src];s.remove();reject(new Error('Falha ao carregar '+src))};
       document.body.appendChild(s);
     });
+    return files[src];
   }
+  /* uma fila só: dois pedidos ao mesmo tempo nunca trocam a ordem dos arquivos */
+  var chain=Promise.resolve();
+  function loadList(list,o){
+    var run=chain.then(function(){
+      var need=list.filter(function(s){return!done[s]});
+      if(!need.length)return true;
+      carga.show(o);
+      var p=Promise.resolve();
+      need.forEach(function(src,i){p=p.then(function(){return loadOne(src).then(function(){carga.step((i+1)/need.length,(i+1)+' / '+need.length+' módulos')})})});
+      return p.then(function(){carga.hide();return true},function(e){carga.hide(0);throw e});
+    });
+    chain=run.catch(function(){});
+    return run;
+  }
+  function fail(err,what){
+    console.error('[Tulpa] Erro ao carregar '+what+':',err);
+    try{toast('Não foi possível carregar '+what+'. Verifique sua conexão e tente novamente.')}catch(e){}
+    return false;
+  }
+
+  /* ===================== núcleo ===================== */
+  var origMgOpen=typeof window.mgOpen==='function'?window.mgOpen:null;
+  var origT3MgOpen=window.T3&&typeof T3.mgOpen==='function'?T3.mgOpen:origMgOpen;
+  var origArcGo=window.T3&&typeof T3.arcGo==='function'?T3.arcGo:null;
+  var origJoin=typeof window.mgJoinRoom==='function'?window.mgJoinRoom:null;
+  var coreOk=false,inflight=null;
 
   function restoreOriginals(){
     if(origMgOpen&&window.mgOpen===lazyMgOpen)window.mgOpen=origMgOpen;
     if(window.T3&&T3.mgOpen===lazyMgOpen)T3.mgOpen=origT3MgOpen||window.mgOpen;
     if(window.T3&&origArcGo&&T3.arcGo===lazyArcGo)T3.arcGo=origArcGo;
   }
+  function installLazy(){
+    if(origMgOpen)window.mgOpen=lazyMgOpen;
+    if(origJoin)window.mgJoinRoom=lazyJoin;
+    if(window.T3){T3.mgOpen=lazyMgOpen;if(origArcGo)T3.arcGo=lazyArcGo}
+  }
 
-  function ensureArcadeLoaded(){
-    if(loaded)return Promise.resolve(true);
+  function ensureCore(){
+    if(coreOk)return Promise.resolve(true);
     if(inflight)return inflight;
-
-    /* Restaura as referências originais ANTES de injetar js/50–60,
-       garantindo que qualquer wrapper do Arcade 2.0 envolva as funções reais. */
+    /* Restaura as referências originais ANTES de injetar os módulos,
+       garantindo que os wrappers do Arcade 2.0 envolvam as funções reais. */
     restoreOriginals();
-    showProgress(0,QUEUE.length);
-
-    var chain=Promise.resolve();
-    QUEUE.forEach(function(src,idx){
-      chain=chain.then(function(){
-        return loadOne(src).then(function(){showProgress(idx+1,QUEUE.length)});
-      });
-    });
-
-    inflight=chain.then(function(){
-      loaded=true;
-      inflight=null;
-      hideProgress();
-      console.info('[Tulpa] Arcade carregado sob demanda ('+QUEUE.length+' módulos)');
+    inflight=loadList(CORE,{t:'Abrindo o Tulpa Arcade',s:'Preparando o salão'}).then(function(){
+      coreOk=true;inflight=null;
+      /* o convite continua esperando até aqui: nenhum módulo do núcleo envolve a entrada em sala */
+      if(origJoin&&window.mgJoinRoom===lazyJoin)window.mgJoinRoom=origJoin;
+      hookGames();
+      console.info('[Tulpa] Núcleo do Arcade carregado ('+CORE.length+' módulos)');
       return true;
-    }).catch(function(err){
-      inflight=null;
-      hideProgress();
-      /* Reinstala interceptores para permitir nova tentativa */
-      if(origMgOpen)window.mgOpen=lazyMgOpen;
-      if(window.T3){
-        T3.mgOpen=lazyMgOpen;
-        if(origArcGo)T3.arcGo=lazyArcGo;
-      }
-      console.error('[Tulpa] Erro ao carregar Arcade:',err);
-      try{toast('Não foi possível carregar o Tulpa Arcade. Verifique sua conexão e tente novamente.')}catch(e){}
-      return false;
-    });
-
+    },function(err){inflight=null;installLazy();return fail(err,'o Tulpa Arcade')});
     return inflight;
+  }
+
+  function ready(g){return coreOk&&(GAME[g]||[]).every(function(s){return done[s]})}
+  function titleOf(g){try{var d=GAMES12[g];return d?d.ico+' '+d.name:'o jogo'}catch(e){return'o jogo'}}
+  function ensureGame(g){
+    return ensureCore().then(function(ok){
+      if(!ok)return false;
+      if(ready(g))return true;
+      var t=titleOf(g);
+      return loadList(GAME[g]||[],{t:t,s:'Baixando só este jogo'}).then(function(){return true},function(e){return fail(e,t)});
+    });
+  }
+  /* tudo de uma vez: sala de troféus, ranking e testes */
+  function ensureArcadeLoaded(){
+    return ensureCore().then(function(ok){
+      if(!ok)return false;
+      return loadList(QUEUE,{t:'Carregando o Tulpa Arcade completo',s:'Todos os jogos'}).then(function(){return true},function(e){return fail(e,'o Tulpa Arcade')});
+    });
+  }
+
+  /* ===================== limpeza da partida ===================== */
+  function dispose(){
+    try{
+      if(MG.g){try{MG.g.end&&MG.g.end()}catch(e){console.warn('[carga] fim da partida',e)}MG.g=null}
+      if(MG.raf){cancelAnimationFrame(MG.raf);MG.raf=0}
+      if(MG.cv){MG.cv.width=1;MG.cv.height=1}
+      MG.cv=null;MG.x=null;MG.drawn=null;MG.say=null;MG.C=null;
+    }catch(e){console.warn('[carga] limpeza',e)}
+  }
+
+  /* Os pontos de entrada de um jogo esperam o módulo dele. Com o módulo já baixado, tudo é síncrono como antes. */
+  var pend=0;
+  function gate(name,gameOf,onWait){
+    var orig=window[name];
+    if(typeof orig!=='function')return;
+    window[name]=function(){
+      var args=arguments,self=this,g=gameOf.apply(null,args);
+      if(!g||!GAMES12[g]||ready(g))return orig.apply(self,args);
+      var tk=++pend,room=MG.room;
+      if(onWait)onWait(g);
+      return ensureGame(g).then(function(ok){
+        /* a pessoa desistiu ou escolheu outra coisa enquanto baixava */
+        if(!ok||tk!==pend||(name==='mgStartLocal'&&MG.room!==room))return;
+        return orig.apply(self,args);
+      });
+    };
+  }
+  function hookGames(){
+    {var _sl=window.mgStartLocal;window.mgStartLocal=function(){dispose();return _sl.apply(this,arguments)}}
+    gate('mgStartLocal',function(room){return room&&room.g});
+    gate('mgCreate',function(g){return g});
+    gate('mgDiffPick',function(g){return g});
+    gate('mgJoinRoom',function(id){var x=MG.rooms[id];return x&&x.r.g});
+    {var _hb=window.mgHub;window.mgHub=function(){var out=_hb.apply(this,arguments);try{var a=$('mgAchBtn');if(a&&!$('mgVilaBtn')){var b=document.createElement('button');b.type='button';b.id='mgVilaBtn';b.className='btn small';b.textContent='🏘️ Vila do Perseus';b.onclick=function(){mgClose();openVila()};a.after(b)}}catch(e){}return out}}
+    {var _lr=window.mgLeaveRoom;window.mgLeaveRoom=function(){pend++;var had=!!MG.g,out=_lr.apply(this,arguments);if(had)dispose();return out}}
   }
 
   function allowedNow(){
@@ -140,46 +252,39 @@
     }catch(e){}
     return true;
   }
-
-  function lazyMgOpen(){
-    var args=arguments;
-    if(!loaded){
-      /* Não baixa 686 KB se o jogador estiver bloqueado pela call ativa */
-      if(!allowedNow()){
-        if(origMgOpen)return origMgOpen.apply(this,args);
-        return;
-      }
-      return ensureArcadeLoaded().then(function(ok){
+  /* abre o que foi pedido depois que o núcleo chega */
+  function lazy(orig,current,self){
+    return function(){
+      var args=arguments;
+      /* não baixa nada se a pessoa está bloqueada pela call ativa */
+      if(!coreOk&&!allowedNow()){if(orig)return orig.apply(this,args);return}
+      return ensureCore().then(function(ok){
         if(!ok)return;
-        var fn=(typeof window.mgOpen==='function'&&window.mgOpen!==lazyMgOpen)?window.mgOpen:origMgOpen;
-        if(fn)fn.apply(null,args);
+        var fn=current();
+        if(fn&&fn!==self())return fn.apply(null,args);
+        if(orig)return orig.apply(null,args);
       });
-    }
-    var fn=(typeof window.mgOpen==='function'&&window.mgOpen!==lazyMgOpen)?window.mgOpen:origMgOpen;
-    if(fn)return fn.apply(this,args);
+    };
+  }
+  var lazyMgOpen=lazy(origMgOpen,function(){return window.mgOpen},function(){return lazyMgOpen});
+  var lazyArcGo=lazy(origArcGo,function(){return window.T3&&T3.arcGo},function(){return lazyArcGo});
+  /* convite aceito antes de o Arcade existir neste aparelho */
+  function lazyJoin(id){
+    return ensureCore().then(function(ok){if(ok&&window.mgJoinRoom!==lazyJoin)return window.mgJoinRoom(id)});
   }
 
-  function lazyArcGo(){
-    var args=arguments;
-    if(!loaded){
-      if(!allowedNow()){
-        if(origArcGo)return origArcGo.apply(this,args);
-        return;
-      }
-      return ensureArcadeLoaded().then(function(ok){
-        if(!ok)return;
-        var fn=(window.T3&&typeof T3.arcGo==='function'&&T3.arcGo!==lazyArcGo)?T3.arcGo:origArcGo;
-        if(fn)fn.apply(null,args);
-      });
-    }
-    var fn=(window.T3&&typeof T3.arcGo==='function'&&T3.arcGo!==lazyArcGo)?T3.arcGo:origArcGo;
-    if(fn)return fn.apply(this,args);
+  /* ===================== Vila do Perseus ===================== */
+  function openVila(){
+    if(!allowedNow()){try{toast('Com a call ativa, a Vila abre só no ⏸ Intervalo.')}catch(e){}return Promise.resolve(false)}
+    return loadList(VILA,{t:'Entrando na Vila do Perseus',s:'Varrendo as calçadas'}).then(function(){T3.vila.open();return true},function(e){return fail(e,'a Vila do Perseus')});
   }
 
-  if(origMgOpen)window.mgOpen=lazyMgOpen;
+  installLazy();
   if(window.T3){
-    T3.mgOpen=lazyMgOpen;
-    if(origArcGo)T3.arcGo=lazyArcGo;
     T3.ensureArcadeLoaded=ensureArcadeLoaded;
+    T3.carga=carga;
+    T3.vilaOpen=openVila;
+    T3.arcLoader={ensureCore:ensureCore,ensureGame:ensureGame,ready:ready,dispose:dispose,version:VER,
+      queue:QUEUE.slice(),core:CORE.slice(),games:GAME,loaded:function(){return Object.keys(done)}};
   }
 })();

@@ -19,7 +19,14 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🕹 Arcade: 8 jogos novos (agora com Taverna do Perseus e Labirinto do Véu)',w:'a',open:1,b:`<ul>
+  {t:'🏘️ Vila do Perseus e Arcade mais leve',w:'a',open:1,b:`<ul>
+<li><b>Vila do Perseus.</b> No menu (<b>Mais › Vila do Perseus</b>) ou no botão do Arcade. Clique ou toque no chão para o seu Perseus andar até lá; no teclado, ${KB11('W','A','S','D')} ou setas, ${KB11('E')} abre o lugar à frente e ${KB11('M')} abre o mapa. No celular há um controle redondo.</li>
+<li><b>Lugares.</b> Praça e mural (login e missões), Salão Arcade (todos os minigames), Cassino do Véu (mesas com aposta amistosa em Óbolos), Dojo do Véu (treino de Card-Jitsu com faixas), Padaria, Spa, Boutique e o Portal da Casa.</li>
+<li><b>🗺️ Mapa.</b> Toque num lugar, loja ou minigame para se teleportar.</li>
+<li><b>Outras pessoas</b> na Vila aparecem andando. Toque no Perseus de alguém para <b>visitar a casa, convidar para um jogo ou propor troca</b>. Há emotes e falas curtas.</li>
+<li><b>Arcade mais leve.</b> Cada jogo é baixado só quando você o abre, com uma tela de carregamento. Jogar sozinho não conecta ninguém; o grupo só entra quando você cria uma sala ou aceita um convite.</li>
+</ul>`},
+  {t:'🕹 Arcade: 8 jogos novos (agora com Taverna do Perseus e Labirinto do Véu)',w:'a',b:`<ul>
 <li><b>O Arcade ganhou 8 jogos e chegou a 30.</b> Abra o Arcade: cada cartão tem o modo sozinho (ou contra o Perseus) e o modo em grupo.</li>
 <li><b>🍲 Taverna do Perseus (novo).</b> O Perseus patina pelo salão atendendo fantasmas, vampiros, lobisomens, bruxas, múmias e diabretes. <b>Arraste o freguês</b> da porta até uma mesa, toque na mesa para <b>anotar o pedido</b>, pegue o prato no balcão, <b>entregue</b> na mesa do mesmo número e <b>recolha a gorjeta</b>.</li>
 <li><b>Fila de ações.</b> Toque em várias mesas e pratos em sequência: o Perseus cumpre na ordem. A fila fica embaixo do salão; toque numa ação para cancelar. No teclado: ${KB11('1','2','3','4','5','6')} mesas, ${KB11('Q','W','E','R','T','Y')} balcão, ${KB11('S')} senta e ${KB11('Backspace')} desfaz.</li>

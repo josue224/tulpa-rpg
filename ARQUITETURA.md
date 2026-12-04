@@ -35,15 +35,14 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
          → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa)
          → js/60zk (Quarto do Perseus) → js/60zl (Colecionáveis) → js/60zm (Visitas, recados, fotos e trocas) → js/60zn (Login, missões e conquistas) → js/61
+         (css/43 Vila e tela de carregamento)
          (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário) → css/39 (Arcade: Blackjack e Stop!) → css/40 (Arcade: Código do Véu e Esboço Oculto) → css/41 (Arcade: Chama & Abismo e Sorvete Quebrado))
 
-Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arcade):
-         js/60f (motor gráfico) → js/29 → js/30 → js/31 → js/34 → js/50 → js/51 → … → js/60
-         → js/60zh (trilha) → js/60zi (salas e espectador) → js/60zj (inclinação e vibração)
-         → js/60q-arcade-lote7 (Blackjack Ritual e Stop! do Véu)
-         → js/60r-arcade-lote8 (Código do Véu e Esboço Oculto)
-         → js/60s-arcade-lote9 (Chama & Abismo e Sorvete Quebrado)
-         → js/60t-arcade-lote10 (Taverna do Perseus e Labirinto do Véu)
+Sob demanda (sem <script>; o js/60d baixa cada arquivo uma única vez):
+  NÚCLEO (1ª abertura do Arcade): js/60f → 29 → 30 → 31 → 34 → 50 → 60zh → 60zi → 60zj → 60zo (meta)
+  MÓDULO DO JOGO (ao abrir, criar sala ou aceitar convite): 51 … 60, 60q-arcade-lote7, 60r-arcade-lote8,
+     60s-arcade-lote9, 60t-arcade-lote10 (mapa jogo → arquivos em GAME, no js/60d)
+  VILA (ao entrar): js/60zp-vila-motor → js/60zq-vila-areas
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -100,7 +99,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 
 Arquivos `01`–`08` são os scripts que já eram separados no original (cada um com seu próprio isolamento de erro). Arquivos `09`–`61` são as fatias do antigo closure.
 
-**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`, `60q-arcade-lote7`, `60r-arcade-lote8`, `60s-arcade-lote9`, `60t-arcade-lote10`.
+**Sem `<script>` no `index.html`** (o `60d` injeta sob demanda): o núcleo do Arcade, um módulo por jogo e a Vila (`60zp`, `60zq`). Veja a seção "Carga por jogo e Vila do Perseus".
 
 | Ordem | Arquivo | Linhas orig. | Tamanho | Conteúdo |
 |---|---|---|---|---|
@@ -167,7 +166,7 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60 | `60-arcade2-onda11.js` | 23321–23604 | 31 KB | Etapas 58–59 · Arcade 2.0 Onda 11: Arcade 2.0 Onda 11 (inclui Jogo da Velha 2.0). |
 | 60b | `60b-app-shell.js` | novo | 9 KB | **Onda 1 · App Shell**: monta o rail (desktop) / barra inferior (celular), destaca a tela atual e cria os botões Jogadores/Painel da Mesa. Só aciona o que já existe (`#openTable`, `T3.manualOpen`, `T3.arcGo`, `T3.petOpen`, `T3.sysOpen`, `T3.openSettings`, `T3.back`). Usa IIFE: não cria nomes globais. Roda ANTES do `61`. **v2:** `adoptMore()` move (não recria) `.mb-right`, `#mbArc26` e `#mbScr28` da barra da Mesa para o popover `#mbMore60` (botão `#mbMoreBtn60`); IDs e handlers dos outros arquivos seguem valendo. |
 | 60c | `60c-fichas.js` | novo | 4 KB | **Onda 2 · Fichas**: cria o cabeçalho `#sheetHead60` (Vital/Lucidez/Essência) como espelho SOMENTE LEITURA de `#stats`, mede o topbar (`--tb-h`) e o cabeçalho fixo (`--sh-h`), marca o botão “← Central” (`.tb-central60`) e mantém a aba ativa visível. IIFE; roda ANTES do `61`. |
-| 60d | `60d-arcade-loader.js` | novo | 7 KB | Carregador sob demanda do Arcade: a `QUEUE` (acima) entra na 1ª abertura; envolve `mgOpen`, `T3.mgOpen` e `T3.arcGo`; expõe `T3.ensureArcadeLoaded()`. |
+| 60d | `60d-arcade-loader.js` | novo | 11 KB | Carregador sob demanda (núcleo, módulo por jogo, Vila), tela de carregamento e limpeza da partida. |
 | 60e | `60e-arcade-filtros.js` | novo | 4 KB | **Onda 4 · Filtros do Arcade**: barra com busca e filtros por modo (Solo, Contra o Perseus, Mesa, PvP 1v1) acima da grade de jogos. Lê o modo dos botões de cada cartão e é recriada por um `MutationObserver` a cada volta à vitrine. Filtro lembrado em `localStorage t60e.arcFilter`. |
 | 60f | `60f-arcade-gfx.js` | novo | 40 KB | **Motor gráfico do Arcade** (`window.GFX60`): sprites e tilesets procedurais, paralaxe, luz/glow, partículas, hit-stop visual e HUD. Sem `<script>`: entra pela `QUEUE` do `60d`. Ver a seção própria abaixo. |
 | 60g | `60g-ficha-regras.js` | novo | 17 KB | **Onda 9 · Ficha**: envolve `renderAttributes`/`renderStats`/`renderMind`/`renderSkills`; expõe `T3.socialTake(perícia)` (bônus social da próxima rolagem) e `T3.renderEspecializacoes()`. Rola por `rollSkill(perícia,atributo,{vert|generalista,label})`. |
@@ -649,6 +648,18 @@ Rede do duelo: cada aparelho simula o próprio labirinto; `pms` (relato, ~200 ms
 Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (reenviado até o `ak` confirmar, aceito só em ordem) e recebem `dns` (retrato ~10 por segundo). `dns` e `pmt` também montam a partida de quem perdeu o `start`.
 
 **HTML fora do palco:** `.mg-ui.l10-queue` (fila) e `.mg-ui.l10-shop` (loja). **Testes.** `tests/onda11.py`. Ganchos: `window.__pmFeed(passo, instância)` e `window.__dnFeed`, chamados antes de cada passo.
+
+## Carga por jogo e Vila do Perseus (03/12/2026)
+
+**`js/60d`.** `QUEUE` (tudo do Arcade), `CORE` (recorte comum), `GAME` (jogo → módulos extras; jogo fora do mapa vem pronto no núcleo) e `VILA`. Uma fila única mantém a ordem; arquivo baixado não baixa de novo. `T3.arcLoader.ensureCore()`, `ensureGame(id)`, `ready(id)`; `T3.ensureArcadeLoaded()` continua baixando tudo. Depois do núcleo, `mgCreate`, `mgDiffPick`, `mgJoinRoom` e `mgStartLocal` esperam o módulo (com ele presente, seguem síncronos). `T3.carga` é a tela de carregamento. `dispose()` roda antes de toda partida e ao sair: `end()` do jogo, cancela o laço, zera o canvas e solta `MG.cv/x/C`.
+
+**`js/60zo-arcade-meta.js` é gerado** (`python tests/gerar_arcade_meta.py`; `--conferir` só compara): nome, descrição, modos e conquistas dos jogos fora do núcleo.
+
+**Vila.** `js/60zp` (`T3.vilaKit`): sprites de `assets/perseus-{frente,costas,lado}.webp` (direita = lado espelhado; reserva desenhada em canvas), pelagem recolorida a partir do sprite antigo, chapéu/acessório extraídos por diferença do `petImg20`, A* em grade de 32 px e presença. `js/60zq` (`T3.vila`): cenas `vila`, `salao`, `cassino`, `dojo` (fundo e objetos pintados uma vez em canvases próprios), HUD, janelas, lojas, mapa/teleporte e Card-Jitsu. O laço para por completo enquanto o `#mgRoot` está aberto (observador na classe) e o canal é desligado; `close()` aborta os ouvintes e zera os canvases. CSS em `css/43-vila.css` (z-index: Vila 140, Arcade 150, convite 160, carga 175).
+
+**Canal `tulpa-vila-<campanha>`** (broadcast, evento `v`): `{t:'hi'|'p'|'bye',u,n,s,x,y,d,mv,eq,say,sid}`; envio no máximo a cada 150 ms (2,5 s parado), some após 9 s sem notícia, valores limitados na chegada, sem nada gravado no banco.
+
+**Testes.** `tests/onda12.py` (cada um dos 30 jogos isolado em página nova, convite sem Arcade carregado, Vila em 1440 e 390 px, estéticas e outras telas).
 
 ## Checklist de validação (usado nas Ondas 1–5)
 

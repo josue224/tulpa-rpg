@@ -1,0 +1,583 @@
+/* ===================================================================
+   TULPA · VILA DO PERSEUS — cenas, HUD, lojas, mapa e Dojo
+   (sob demanda, pelo js/60d; motor no js/60zp)
+   - Cada pessoa anda na própria Vila. O canal "tulpa-vila-<campanha>"
+     só leva posição, pose, visual, emote e fala curta, e é desligado ao
+     abrir um jogo, o quarto ou ao sair. Jogos continuam locais: só uma
+     sala criada ou um convite liga o multijogador.
+   - Economia: a mesma do quarto (PET, sempre por petTx20).
+   - Visitas, trocas, loja de visual, álbum e missões são as telas que já
+     existiam (js/33, js/60zk–60zn); a Vila só leva você até elas.
+   - O Card-Jitsu do Dojo é treino local contra o Perseus: não vale
+     Óbolos nem mexe em regra do RPG.
+   IIFE: publica só T3.vila.
+   =================================================================== */
+(function(){
+  'use strict';
+  if(window.__vilaAreas60zq)return;
+  window.__vilaAreas60zq=true;
+  const K=T3.vilaKit,{clamp,clean}=K;
+  const TAU=Math.PI*2,SPEED=250;
+  const still=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+  const touchy=()=>{try{return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<=860}catch(e){return false}};
+  const FONT='"IBM Plex Sans",system-ui,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+  /* ===================== pincéis ===================== */
+  function box(x,a,b,w,h,r,f,s,lw){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||3;x.stroke()}}
+  function oval(x,a,b,rx,ry,f,s,lw){x.beginPath();x.ellipse(a,b,rx,ry,0,0,TAU);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||3;x.stroke()}}
+  function poly(x,pts,f,s,lw){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||3;x.lineJoin='round';x.stroke()}}
+  function text(x,t,a,b,size,color,weight){x.font=(weight||700)+' '+size+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=color;x.fillText(t,a,b)}
+  function plate(x,t,cx,cy,size){x.font='800 '+size+'px '+FONT;const w=x.measureText(t).width+22;box(x,cx-w/2,cy-size*.95,w,size*1.9,size*.8,'rgba(22,14,32,.92)','#ffd36b',2);text(x,t,cx,cy+1,size,'#fff6df',800)}
+  const OUT='#1b1226';
+
+  /* casa vista de frente, um pouco de cima. (x,y,w,h) = área sólida */
+  function house(o){
+    return(x)=>{
+      const{x:a,y:b,w,h}=o.solid,top=b-70;
+      oval(x,a+w/2,b+h+4,w*.56,22,'rgba(20,12,30,.25)');
+      box(x,a,b+30,w,h-30,14,o.wall,OUT,4);
+      poly(x,[[a-22,b+52],[a+34,top],[a+w-34,top],[a+w+22,b+52]],o.roof,OUT,4);
+      x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=3;for(let i=1;i<4;i++){const yy=top+i*(b+52-top)/4;x.beginPath();x.moveTo(a+34-i*14,yy);x.lineTo(a+w-34+i*14,yy);x.stroke()}
+      const dx=a+w/2;box(x,dx-34,b+h-92,68,92,[34,34,4,4],o.door2||'#3b2416',OUT,4);oval(x,dx+17,b+h-44,4.5,4.5,'#ffd36b');
+      [-1,1].forEach(s=>{const wx=dx+s*w*.3;box(x,wx-32,b+h-94,64,52,10,o.glass||'#ffe9a8',OUT,4);x.strokeStyle=OUT;x.lineWidth=3;x.beginPath();x.moveTo(wx,b+h-94);x.lineTo(wx,b+h-42);x.moveTo(wx-32,b+h-68);x.lineTo(wx+32,b+h-68);x.stroke()});
+      box(x,dx-w*.42,b+54,w*.84,46,12,'#fff4da',OUT,4);let fs=24;x.font='800 '+fs+'px '+FONT;while(fs>14&&x.measureText(o.sign).width>w*.84-20){fs--;x.font='800 '+fs+'px '+FONT}text(x,o.sign,dx,b+78,fs,'#2a1830',800);
+    };
+  }
+  function place(o){
+    const s=o.solid;
+    return Object.assign({hit:[s.x-24,s.y-76,s.w+48,s.h+86],door:[s.x+s.w/2,s.y+s.h+34],sort:s.y+s.h,draw:house(o)},o);
+  }
+  function tree(tx,ty,k){
+    return{solid:{x:tx,y:ty,r:16},hit:[tx-60,ty-130,120,150],sort:ty,pass:true,draw(x){
+      oval(x,tx,ty+4,46,14,'rgba(20,12,30,.22)');box(x,tx-11,ty-46,22,50,6,'#6b4427',OUT,3);
+      const c=k%2?['#2f7d55','#47a06c']:['#356f78','#4f9aa0'];oval(x,tx,ty-66,48,38,c[0],OUT,3);oval(x,tx-12,ty-90,34,28,c[1],OUT,3);oval(x,tx+16,ty-76,22,18,c[1])}};
+  }
+  const rnd=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+  /* ===================== a Vila (área externa) ===================== */
+  const DOORS={praca:[1100,980],mural:[870,790],salao:[1100,474],cassino:[1770,474],dojo:[430,474],casa:[360,1024],boutique:[1815,934],padaria:[1500,1294],spa:[1815,1294]};
+  function vilaScene(){
+    const objs=[];
+    objs.push(place({id:'salao',label:'Salão Arcade',sign:'SALÃO ARCADE',solid:{x:890,y:180,w:420,h:260},wall:'#5d4a9e',roof:'#2d2260',glass:'#9ff3ff',act:()=>go('salao')}));
+    objs.push(place({id:'cassino',label:'Cassino do Véu',sign:'CASSINO DO VÉU',solid:{x:1560,y:180,w:420,h:260},wall:'#8e2f4c',roof:'#43142c',glass:'#ffd36b',act:()=>go('cassino'),
+      live(x,t){const s=this.solid;for(let i=0;i<15;i++){const on=still()||(i+Math.floor(t*3))%3===0;oval(x,s.x+18+i*27.5,s.y+114,6,6,on?'#fff0b0':'#a0702c',OUT,2)}}}));
+    objs.push(place({id:'dojo',label:'Dojo do Véu',sign:'DOJO DO VÉU',solid:{x:220,y:180,w:420,h:260},wall:'#e7dcc3',roof:'#8c2f23',door2:'#7a2b20',glass:'#fff7e2',act:()=>go('dojo')}));
+    objs.push(place({id:'boutique',label:'Boutique & Marcenaria',sign:'BOUTIQUE & MARCENARIA',solid:{x:1655,y:690,w:320,h:210},wall:'#b8845a',roof:'#6a4a86',act:()=>shopBoutique()}));
+    objs.push(place({id:'padaria',label:'Padaria do Perseus',sign:'PADARIA & CAFÉ',solid:{x:1360,y:1060,w:280,h:200},wall:'#f0c98a',roof:'#b5532f',act:()=>shopFood()}));
+    objs.push(place({id:'spa',label:'Spa & Cuidados',sign:'SPA & CUIDADOS',solid:{x:1675,y:1060,w:280,h:200},wall:'#bfe6e2',roof:'#2f7f8c',act:()=>shopSpa()}));
+    /* iglu: a porta de casa */
+    objs.push({id:'casa',label:'Portal da Casa',solid:{x:230,y:800,w:260,h:180},hit:[210,730,300,260],door:DOORS.casa,sort:980,act:()=>homePanel(),draw(x){
+      oval(x,360,986,160,26,'rgba(20,12,30,.25)');
+      x.beginPath();x.ellipse(360,975,142,215,0,Math.PI,TAU);x.closePath();x.fillStyle='#e9f6ff';x.fill();x.strokeStyle=OUT;x.lineWidth=4;x.stroke();
+      x.strokeStyle='rgba(70,120,170,.45)';x.lineWidth=3;[[132,925],[112,872],[78,822]].forEach(([rw,yy])=>{x.beginPath();x.moveTo(360-rw,yy);x.lineTo(360+rw,yy);x.stroke()});
+      x.beginPath();x.ellipse(360,976,56,92,0,Math.PI,TAU);x.closePath();x.fillStyle='#3a2550';x.fill();x.strokeStyle=OUT;x.lineWidth=4;x.stroke();
+      plate(x,'🏠 MINHA CASA',360,742,20)}});
+    objs.push({id:'mural',label:'Mural do Dia',solid:{x:800,y:700,w:140,h:44},hit:[786,610,168,140],door:DOORS.mural,sort:744,act:()=>muralPanel(),draw(x){
+      oval(x,870,746,86,13,'rgba(20,12,30,.25)');box(x,812,680,14,66,4,'#6b4427',OUT,3);box(x,914,680,14,66,4,'#6b4427',OUT,3);box(x,794,622,152,94,10,'#c99a5b',OUT,4);
+      [['#fff4da',808,634],['#ffd7e2',856,642],['#d7ecff',900,632],['#e2ffd9',826,672],['#fff1a8',884,674]].forEach(([c,a,b])=>box(x,a,b,34,30,3,c,OUT,2));plate(x,'📌 MURAL',870,610,17)}});
+    objs.push({id:'fonte',label:'Fonte do Véu',solid:{x:1100,y:830,r:78},hit:[1000,720,200,170],door:DOORS.praca,sort:840,pass:true,draw(x){
+      oval(x,1100,846,112,52,'rgba(20,12,30,.22)');oval(x,1100,836,106,48,'#b9b2c9',OUT,4);oval(x,1100,830,88,37,'#69c6e6',OUT,3);box(x,1086,760,28,70,8,'#cfc9dc',OUT,3);oval(x,1100,760,40,15,'#b9b2c9',OUT,3);plate(x,'✦ PRAÇA CENTRAL',1100,718,17)},
+      live(x,t){if(still())return;for(let i=0;i<14;i++){const p=(t*.8+i/14)%1,s=i%2?1:-1,rr=14+(i%5)*11;oval(x,1100+s*rr*p*1.4,752-Math.sin(p*Math.PI)*46+p*70,3.4,4.4,'rgba(220,248,255,'+(1-p*.6)+')')}}});
+    [[90,230,0],[720,150,1],[760,330,0],[1440,150,0],[1450,380,1],[2090,210,1],[2110,520,0],[110,520,1],[680,1130,0],[120,1160,1],[1180,1210,1],[1010,1380,0],[2100,860,0],[2110,1380,1],[1380,800,1],[560,720,1],[660,900,0],[90,1400,0]].forEach(([a,b,k])=>objs.push(tree(a,b,k)));
+    const sc={id:'vila',name:'Vila do Perseus',w:2200,h:1500,spawn:DOORS.praca,objs,
+      paint(x){
+        const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#5f9a6d');g.addColorStop(1,'#4c8a68');x.fillStyle=g;x.fillRect(0,0,2200,1500);
+        const r=rnd(4021);for(let i=0;i<1500;i++){const a=r()*2200,b=r()*1500;x.fillStyle=r()<.5?'rgba(255,255,255,.07)':'rgba(10,40,25,.12)';x.fillRect(a,b,3,6)}
+        for(let i=0;i<150;i++){const a=r()*2200,b=r()*1500,c=['#ffd36b','#ff9fc0','#d9ccff'][i%3];oval(x,a,b,4,3,c)}
+        /* ruas */
+        const road=(pts,w)=>{x.lineJoin=x.lineCap='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle='#8a735a';x.lineWidth=w+12;x.stroke();x.strokeStyle='#d8c29a';x.lineWidth=w;x.stroke()};
+        road([[430,470],[430,590],[1770,590],[1770,470]],84);road([[1100,470],[1100,860]],96);road([[360,1020],[360,1100],[870,1100],[1100,900]],76);
+        road([[1100,900],[1300,990],[1300,1330],[1960,1330]],76);road([[1300,990],[1600,975],[1815,950]],70);road([[1100,590],[870,800]],56);
+        oval(x,1100,850,300,205,'#8a735a');oval(x,1100,850,290,196,'#e2cfa8');
+        x.strokeStyle='rgba(138,115,90,.45)';x.lineWidth=3;for(let i=1;i<4;i++){x.beginPath();x.ellipse(1100,850,290-i*62,196-i*42,0,0,TAU);x.stroke()}
+        /* lago */
+        oval(x,380,1300,200,100,'#3d6f66');oval(x,380,1296,186,90,'#5cb2cf');[[300,1280],[420,1330],[470,1270]].forEach(([a,b])=>oval(x,a,b,24,10,'#3f9a63'));
+        /* placas de rua */
+        [['⬆ Salão Arcade',1100,560],['⬅ Dojo · Casa',700,590],['Cassino ➡',1450,590],['Distrito das Lojas ➡',1560,1330]].forEach(([t,a,b])=>plate(x,t,a,b,16));
+      }};
+    sc.solids=objs.map(o=>o.solid).filter(Boolean).concat([{x:380,y:1300,r:150}]);
+    return sc;
+  }
+
+  /* ===================== interiores ===================== */
+  function room(id,name,w,h,floor,wall,deco,objs,back){
+    const exit={id:'sair',label:'Voltar à Vila',solid:null,hit:[w/2-90,h-110,180,110],door:[w/2,h-70],sort:0,act:()=>go('vila',back),draw(x){box(x,w/2-80,h-70,160,70,[18,18,0,0],'#2a1830','#ffd36b',3);plate(x,'⬇ Voltar à Vila',w/2,h-78,17)}};
+    const sc={id,name,w,h,spawn:[w/2,h-120],objs:objs.concat(exit),
+      paint(x){x.fillStyle=floor[0];x.fillRect(0,0,w,h);for(let i=0;i<w/80;i++)for(let j=0;j<h/80;j++)if((i+j)%2){x.fillStyle=floor[1];x.fillRect(i*80,j*80,80,80)}
+        x.fillStyle=wall;x.fillRect(0,0,w,130);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,130,w,12);plate(x,deco,w/2,56,28)}};
+    sc.solids=objs.map(o=>o.solid).filter(Boolean).concat([{x:0,y:0,w,h:120}]);
+    return sc;
+  }
+  function cabinet(g,i,cx,cy){
+    const d=GAMES12[g],hue=(i*47)%360;
+    return{id:'g:'+g,game:g,label:d.name,solid:{x:cx-48,y:cy-34,w:96,h:48},hit:[cx-70,cy-140,140,178],door:[cx,cy+48],sort:cy+14,act:()=>gamePanel(g),draw(x){
+      oval(x,cx,cy+18,62,13,'rgba(0,0,0,.3)');box(x,cx-48,cy-112,96,128,[20,20,6,6],'hsl('+hue+',46%,36%)',OUT,4);box(x,cx-36,cy-96,72,58,8,'#10162a',OUT,3);
+      x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎮',cx,cy-66);
+      box(x,cx-40,cy-30,80,22,5,'hsl('+hue+',40%,22%)',OUT,3);oval(x,cx-18,cy-19,6,6,'#ff5d73',OUT,2);oval(x,cx+4,cy-19,5,5,'#ffd36b',OUT,2);oval(x,cx+20,cy-19,5,5,'#69e6b0',OUT,2);
+      const n=String(d.short||d.name);plate(x,n.length>17?n.slice(0,16)+'…':n,cx,cy+30,13)}};
+  }
+  const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman'];
+  function table(g,i,cx,cy){
+    const d=GAMES12[g];
+    return{id:'g:'+g,game:g,label:'Mesa de '+d.name,solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>gamePanel(g,true),draw(x){
+      oval(x,cx,cy+36,96,24,'rgba(0,0,0,.34)');box(x,cx-14,cy-6,28,46,6,'#4a2c18',OUT,3);oval(x,cx,cy-14,90,46,'#6b3a1e',OUT,4);oval(x,cx,cy-18,76,36,i%2?'#1f7a55':'#7a2140',OUT,3);
+      x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎲',cx,cy-22);
+      oval(x,cx-44,cy-16,9,6,'#ffd36b',OUT,2);oval(x,cx+46,cy-24,9,6,'#ffd36b',OUT,2);const n=String(d.short||d.name);plate(x,n.length>18?n.slice(0,17)+'…':n,cx,cy+48,14)}};
+  }
+  const readyGames=()=>Object.keys(GAMES12).filter(g=>GAMES12[g].status!=='soon');
+  const BUILD={
+    vila:vilaScene,
+    salao(){const list=readyGames(),cols=6,rows=Math.ceil(list.length/cols),w=1560,h=250+rows*210+190;
+      return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)),DOORS.salao)},
+    cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600]];
+      return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas de aposta em Óbolos',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])),DOORS.cassino)},
+    dojo(){
+      const sensei={id:'sensei',label:'Treinar Card-Jitsu',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
+        oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'🥋 Sensei Perseus · Card-Jitsu',550,376,16)}};
+      const belts={id:'faixas',label:'Quadro de Faixas',solid:{x:150,y:190,w:200,h:34},hit:[140,130,220,110],door:[250,262],sort:224,act:()=>dojoPanel('faixas'),draw(x){
+        box(x,150,144,200,80,8,'#caa66d',OUT,4);BELTS.forEach((b,i)=>box(x,162+i*20,160,14,50,3,b[2],OUT,2));plate(x,'Faixas',250,140,15)}};
+      return room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','⛩ DOJO DO VÉU',[sensei,belts],DOORS.dojo)}
+  };
+
+  /* ===================== estado ===================== */
+  let V=null;
+  const mine=()=>{try{petLoad20();return PET}catch(e){return null}};
+  const myName=()=>{try{return clean(mgName(),32)}catch(e){return'Perseus'}};
+  function snapshot(){const p=mine();return{s:V.scene.id,x:V.me.x,y:V.me.y,d:V.me.dir,mv:V.me.moving?1:0,n:myName(),eq:p?{sk:p.eq.sk,ht:p.eq.ht,ac:p.eq.ac}:{},say:V.me.sayUntil>performance.now()?V.me.say:'',sid:V.me.sid}}
+
+  /* ===================== cenas ===================== */
+  function sceneOf(id){return V.cache[id]||(V.cache[id]=BUILD[id]())}
+  function bake(sc){
+    if(V.baked===sc)return;
+    freeBake();
+    const k=V.lite?.7:1,bg=document.createElement('canvas');bg.width=Math.round(sc.w*k);bg.height=Math.round(sc.h*k);
+    const x=bg.getContext('2d');x.scale(k,k);sc.paint(x);V.bg=bg;
+    V.sprites=sc.objs.map(o=>{const[a,b,w,h]=o.hit,p=40,c=document.createElement('canvas');c.width=Math.ceil((w+p*2)*k*1.25);c.height=Math.ceil((h+p*2)*k*1.25);
+      const y=c.getContext('2d');y.scale(c.width/(w+p*2),c.height/(h+p*2));y.translate(p-a,p-b);o.draw(y);return{o,c,x:a-p,y:b-p,w:w+p*2,h:h+p*2}});
+    V.baked=sc;
+  }
+  function freeBake(){if(!V)return;if(V.bg){V.bg.width=V.bg.height=1;V.bg=null}(V.sprites||[]).forEach(s=>{s.c.width=s.c.height=1});V.sprites=[];V.baked=null}
+  function enter(id,pos){
+    const sc=sceneOf(id);V.scene=sc;bake(sc);
+    const p=pos||sc.spawn;V.me.x=p[0];V.me.y=p[1];V.me.path=[];V.me.goal=null;V.dust.length=0;V.cam=null;
+    V.root.querySelector('#vlName').textContent=sc.name;V.root.dataset.scene=id;
+    announce('Você está em: '+sc.name);V.net.now();
+  }
+  /* troca de cena com a tela de carregamento. Interiores precisam da lista de jogos. */
+  async function go(id,pos,then,label){
+    if(!V||V.busy)return;V.busy=true;closePanel(true);stopWalk();
+    const C=T3.carga;C.show({t:label||({vila:'Voltando à Vila',salao:'Salão Arcade',cassino:'Cassino do Véu',dojo:'Dojo do Véu'})[id],s:'Mudando de cena',p:.3});
+    try{
+      if(id==='salao'||id==='cassino'){if(await T3.arcLoader.ensureCore()===false)return}
+      await new Promise(r=>setTimeout(r,still()?0:140));
+      if(!V)return;enter(id,pos);if(then)then();
+    }catch(e){console.warn('[vila] cena',e);toast('Não deu para abrir esse lugar.')}
+    finally{C.hide(420);if(V)V.busy=false}
+  }
+
+  /* ===================== andar ===================== */
+  function stopWalk(){if(!V)return;V.me.path=[];V.me.goal=null;V.keys.clear();V.stick=null;const n=V.root.querySelector('#vlStick i');if(n)n.style.transform=''}
+  function walkTo(p,goal){
+    const m=V.me;m.path=K.path(V.scene,[m.x,m.y],p);m.goal=goal||null;
+    V.mark={x:p[0],y:p[1],t:0};
+    if(!m.path.length&&goal&&Math.hypot(m.x-goal.door[0],m.y-goal.door[1])<40){m.goal=null;goal.act()}
+  }
+  function inputVec(){
+    let dx=0,dy=0;const k=V.keys;
+    if(k.has('ArrowLeft')||k.has('KeyA'))dx--;if(k.has('ArrowRight')||k.has('KeyD'))dx++;
+    if(k.has('ArrowUp')||k.has('KeyW'))dy--;if(k.has('ArrowDown')||k.has('KeyS'))dy++;
+    if(V.stick&&(Math.abs(V.stick[0])>.18||Math.abs(V.stick[1])>.18)){dx=V.stick[0];dy=V.stick[1]}
+    const l=Math.hypot(dx,dy);return l>1?[dx/l,dy/l]:[dx,dy];
+  }
+  function step(dt){
+    const m=V.me,sc=V.scene;let[vx,vy]=V.panel?[0,0]:inputVec();
+    if(vx||vy){m.path=[];m.goal=null}
+    else if(m.path.length){const t=m.path[0],dx=t[0]-m.x,dy=t[1]-m.y,d=Math.hypot(dx,dy);
+      if(d<=SPEED*dt){m.x=t[0];m.y=t[1];m.path.shift();if(!m.path.length&&m.goal){const g=m.goal;m.goal=null;if(Math.hypot(m.x-g.door[0],m.y-g.door[1])<60){m.dir='up';g.act()}}}
+      else{vx=dx/d;vy=dy/d}
+    }
+    const moving=!!(vx||vy);
+    if(moving){
+      if(!m.path.length){const nx=m.x+vx*SPEED*dt,ny=m.y+vy*SPEED*dt;
+        /* desliza na parede quando um dos eixos ainda está livre */
+        if(!K.blockedAt(sc,nx,m.y))m.x=nx;if(!K.blockedAt(sc,m.x,ny))m.y=ny}
+      else{m.x+=vx*SPEED*dt;m.y+=vy*SPEED*dt}
+      m.dir=Math.abs(vx)>Math.abs(vy)*.9?(vx<0?'left':'right'):(vy<0?'up':'down');
+      const before=Math.floor(m.phase/Math.PI);m.phase+=dt*11;
+      if(!still()&&Math.floor(m.phase/Math.PI)!==before&&V.dust.length<40)for(let i=0;i<3;i++)V.dust.push({x:m.x+(Math.random()-.5)*34,y:m.y+(Math.random()-.5)*8,vx:-vx*30+(Math.random()-.5)*30,vy:-vy*14-Math.random()*22,t:0});
+    }else m.phase+=dt*3;
+    if(m.moving!==moving){m.moving=moving;V.net.now()}
+    for(let i=V.dust.length-1;i>=0;i--){const p=V.dust[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>.5)V.dust.splice(i,1)}
+    if(V.mark){V.mark.t+=dt;if(V.mark.t>.7)V.mark=null}
+    V.net.step(dt);V.net.tick();
+    near();
+  }
+  function near(){
+    const m=V.me;let best=null,bd=74;
+    for(const o of V.scene.objs){if(!o.act)continue;const d=Math.hypot(m.x-o.door[0],m.y-o.door[1]);if(d<bd){bd=d;best=o}}
+    if(best===V.near)return;V.near=best;const b=V.root.querySelector('#vlUse');
+    b.hidden=!best;if(best)b.querySelector('span').textContent=best.label;
+  }
+  const use=()=>{if(V&&V.near&&!V.panel){stopWalk();V.near.act()}};
+
+  /* ===================== desenho ===================== */
+  function fit(){
+    const cv=V.cv,w=V.root.clientWidth||innerWidth,h=V.root.clientHeight||innerHeight,dpr=Math.min(V.lite?1.25:1.75,devicePixelRatio||1);
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);V.vw=w;V.vh=h;V.dpr=dpr;
+    V.zoom=w<=600?.7:w<=1000?.82:clamp(w/1500,.9,1.25);V.cam=null;
+  }
+  function camera(dt){
+    const sc=V.scene,vw=V.vw/V.zoom,vh=V.vh/V.zoom;
+    const cx=sc.w<=vw?(sc.w-vw)/2:clamp(V.me.x-vw/2,0,sc.w-vw),cy=sc.h<=vh?(sc.h-vh)/2:clamp(V.me.y-40-vh/2,-70,sc.h-vh+90);
+    if(!V.cam||still())V.cam=[cx,cy];else{const k=1-Math.exp(-dt*8);V.cam[0]+=(cx-V.cam[0])*k;V.cam[1]+=(cy-V.cam[1])*k}
+  }
+  function nameTag(x,n,px,py,me){x.font='700 15px '+FONT;const w=x.measureText(n).width+16;box(x,px-w/2,py+10,w,23,11,me?'rgba(255,211,107,.96)':'rgba(22,14,32,.86)');text(x,n,px,py+22,15,me?'#2a1830':'#fff6df',700)}
+  function bubble(x,t,px,py){
+    x.font='600 17px '+FONT;const words=t.split(' '),lines=[];let cur='';words.forEach(w=>{const s=cur?cur+' '+w:w;if(x.measureText(s).width>210&&cur){lines.push(cur);cur=w}else cur=s});if(cur)lines.push(cur);
+    const bw=Math.min(250,Math.max(...lines.map(l=>x.measureText(l).width))+26),bh=lines.length*21+16,top=py-122-bh;
+    box(x,px-bw/2,top,bw,bh,14,'#fffaf0','#2a1830',3);poly(x,[[px-8,top+bh-1],[px+8,top+bh-1],[px,top+bh+11]],'#fffaf0');
+    lines.forEach((l,i)=>text(x,l,px,top+18+i*21,17,'#2a1830',600));
+  }
+  function draw(t){
+    const x=V.cv.getContext('2d'),sc=V.scene,[cx,cy]=V.cam,k=V.zoom*V.dpr;
+    x.setTransform(1,0,0,1,0,0);x.fillStyle=sc.id==='vila'?'#2f5644':'#120c1e';x.fillRect(0,0,V.cv.width,V.cv.height);
+    x.setTransform(k,0,0,k,-cx*k,-cy*k);
+    x.drawImage(V.bg,0,0,sc.w,sc.h);
+    if(V.mark){const p=V.mark.t/.7;x.strokeStyle='rgba(255,246,223,'+(1-p)+')';x.lineWidth=3;x.beginPath();x.ellipse(V.mark.x,V.mark.y,10+p*20,5+p*10,0,0,TAU);x.stroke()}
+    V.dust.forEach(p=>oval(x,p.x,p.y,5+p.t*10,4+p.t*7,'rgba(238,222,190,'+(.55-p.t)+')'));
+    const vw=V.vw/V.zoom,vh=V.vh/V.zoom,seen=(a,b,w,h)=>a+w>cx&&a<cx+vw&&b+h>cy&&b<cy+vh;
+    const list=V.sprites.map(s=>({y:s.o.sort,f(){if(!seen(s.x,s.y,s.w,s.h))return;
+      /* quem passa por trás de uma árvore continua à vista */
+      const hide=s.o.pass&&V.me.y<s.o.sort&&V.me.y>s.y+20&&Math.abs(V.me.x-(s.x+s.w/2))<s.w/3;
+      if(hide)x.globalAlpha=.55;x.drawImage(s.c,s.x,s.y,s.w,s.h);x.globalAlpha=1;s.o.live&&s.o.live(x,t)}}));
+    const cats=[{u:null,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,phase:V.me.phase,eq:mine()?.eq,n:myName(),say:V.me.sayUntil>performance.now()?V.me.say:''}];
+    V.net.peers.forEach(q=>{if(q.s===sc.id)cats.push({...q,say:q.sayUntil>performance.now()?q.say:''})});
+    cats.forEach(c=>list.push({y:c.y,f(){if(!seen(c.x-60,c.y-140,120,180))return;K.drawCat(x,c.x,c.y,c,still());nameTag(x,c.n,c.x,c.y,!c.u)}}));
+    list.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+    cats.forEach(c=>{if(c.say)bubble(x,c.say,c.x,c.y)});
+    if(V.near&&!V.panel){const d=V.near.door,b=still()?0:Math.sin(t*5)*5;poly(x,[[d[0]-12,d[1]-132+b],[d[0]+12,d[1]-132+b],[d[0],d[1]-114+b]],'#ffd36b',OUT,3)}
+  }
+  function loop(now){
+    if(!V||!V.run)return;V.raf=requestAnimationFrame(loop);
+    const dt=Math.min(.05,Math.max(0,(now-V.last)/1000));V.last=now;
+    try{step(dt);if(!V||!V.run)return;camera(dt);draw(now/1000)}catch(e){console.warn('[vila] quadro',e)}
+  }
+  /* com um jogo, o quarto ou outra janela do Arcade por cima, a Vila para por completo */
+  function setRun(on){
+    if(!V||V.run===on)return;V.run=on;
+    if(on){V.net.join();V.last=performance.now();V.root.removeAttribute('inert');V.root.classList.remove('off');fit();purse();V.raf=requestAnimationFrame(loop)}
+    else{cancelAnimationFrame(V.raf);V.raf=0;stopWalk();V.net.leave();V.root.setAttribute('inert','');V.root.classList.add('off')}
+  }
+  const covered=()=>!!(typeof MG!=='undefined'&&MG.open);
+
+  /* ===================== janelas ===================== */
+  const $v=s=>V.root.querySelector(s);
+  function announce(t){const e=$v('#vlLive');if(e)e.textContent=t}
+  function panel(title,html,bind,cls){
+    stopWalk();const p=$v('#vlPanel');
+    if(!V.panel)V.back=document.activeElement;
+    V.panel=true;p.hidden=false;p.className='vl-panel'+(cls?' '+cls:'');
+    p.innerHTML='<div class="vl-sheet" role="dialog" aria-modal="true" aria-labelledby="vlPT"><header><h2 id="vlPT">'+title+'</h2><button type="button" class="btn small vl-x" aria-label="Fechar janela">✕</button></header><div class="vl-body">'+html+'</div></div>';
+    p.querySelector('.vl-x').onclick=()=>closePanel();
+    p.onpointerdown=e=>{if(e.target===p)closePanel()};
+    bind&&bind(p.querySelector('.vl-body'));
+    (p.querySelector('[data-first]')||p.querySelector('.vl-body button:not([disabled])')||p.querySelector('.vl-x')).focus({preventScroll:true});
+  }
+  function closePanel(quiet){
+    if(!V||!V.panel)return;V.panel=false;const p=$v('#vlPanel');p.hidden=true;p.innerHTML='';
+    clearTimeout(V.dojoT);
+    if(!quiet){const b=V.back;(b&&b.isConnected&&V.root.contains(b)?b:V.cv).focus({preventScroll:true})}
+  }
+  const on=(el,sel,fn)=>el.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  function purse(){const p=mine(),e=V&&$v('#vlCoins');if(p&&e&&e.textContent!==String(p.coins))e.textContent=p.coins}
+  const bars=()=>{const p=mine();if(!p)return'';return'<ul class="vl-bars">'+[['f','🍖','Fome'],['h','🧼','Higiene'],['d','🧶','Diversão'],['e','💤','Energia']].map(([k,i,n])=>{const v=Math.round(p.bars[k]);return'<li><span>'+i+' '+n+'</span><meter min="0" max="100" low="30" high="70" optimum="100" value="'+v+'" aria-label="'+n+'"></meter><b>'+v+'</b></li>'}).join('')+'</ul>'};
+
+  /* telas que já existem (quarto, loja, álbum, missões): abrem por cima da Vila */
+  function pet(tab,opt){
+    closePanel(true);
+    if(opt?.visit!==undefined)PS30.visit=opt.visit;
+    if(opt?.gtab)PS30.gtab=opt.gtab;
+    T3.petOpen(tab);
+  }
+
+  /* ---------- lojas ---------- */
+  const CARE={
+    escova:{n:'Escovada Rápida',ico:'🪮',p:0,cd:120,h:14,d:4,e:0,s:'higiene'},
+    espuma:{n:'Banho de Espuma',ico:'🛁',p:6,h:45,d:0,e:0,s:'higiene'},
+    spa:{n:'Spa Completo',ico:'🧖',p:14,h:95,d:10,e:6,s:'higiene'},
+    rede:{n:'Cochilo na Rede',ico:'🌙',p:7,h:0,d:0,e:45,s:'descanso'},
+    futon:{n:'Pernoite no Futon',ico:'🛌',p:15,h:0,d:6,e:100,s:'descanso'},
+    novelo:{n:'Novelo de Lã',ico:'🧶',p:5,h:0,d:30,e:-4,s:'brinquedos'},
+    pena:{n:'Varinha de Pena',ico:'🪶',p:11,h:-4,d:65,e:-8,s:'brinquedos'}
+  };
+  const effects=f=>[['f','Fome'],['h','Higiene'],['d','Diversão'],['e','Energia']].filter(([k])=>f[k]).map(([k,n])=>(f[k]>0?'+':'')+f[k]+' '+n).join(' · ');
+  const goods=(list,verb)=>'<div class="vl-goods">'+Object.entries(list).map(([k,f])=>{const left=f.p?0:Math.ceil(((Number(mine()?.cd?.[(f.s?'vl_':'food_')+k])||0)-Date.now())/1000);
+    return'<article><span class="vl-gi" aria-hidden="true">'+f.ico+'</span><div><b>'+f.n+'</b><small>'+effects(f)+'</small></div><button type="button" class="btn small'+(f.p?' primary':'')+'" data-buy="'+k+'"'+(left>0?' disabled':'')+'>'+(left>0?'volta em '+left+' s':f.p?verb+' · 🪙 '+f.p:verb+' · grátis')+'</button></article>'}).join('')+'</div>';
+  async function consume(list,k,food){
+    const f=list[k];if(!f||V.buying)return false;V.buying=true;
+    try{
+      const why=await petTx20(P=>{
+        if(food&&P.bars.f>=97){toast('O Perseus está cheio. Volte quando a barriga roncar.');return false}
+        const key=(food?'food_':'vl_')+k;
+        if(f.p){if(P.coins<f.p){toast('🪙 Faltam '+(f.p-P.coins)+' Óbolos.');return false}P.coins-=f.p}
+        else{if((Number(P.cd[key])||0)>Date.now())return false;P.cd[key]=Date.now()+f.cd*1000}
+        ['f','h','d','e'].forEach(b=>{if(f[b])P.bars[b]=clamp(P.bars[b]+f[b],0,100)});
+        if(food){P.st.feeds++;P.xp+=3}
+        return true;
+      });
+      if(why!==false){fx5(food?'chomp':f.p?'buy20':'confirm');announce(f.n+' aplicado.');
+        if(food&&mine().st.feeds>=20)try{achieve('chef')}catch(e){}
+        say(food?f.ico+' Nham!':f.ico+' ✨');try{T3.o7Check&&T3.o7Check()}catch(e){}}
+      return why!==false;
+    }finally{if(V)V.buying=false;if(V)purse()}
+  }
+  function shopFood(){
+    const paint=focus=>panel('🥐 Padaria & Café do Perseus','<p class="sub">Comida e petiscos repõem a Fome (e um pouco do resto). O Perseus come na hora.</p>'+bars()+goods(FOOD20,'Comer'),b=>{
+      on(b,'[data-buy]',async el=>{await consume(FOOD20,el.dataset.buy,true);if(V&&V.panel)paint(el.dataset.buy)});
+      if(focus)b.querySelector('[data-buy="'+focus+'"]')?.setAttribute('data-first','');
+    });
+    paint();
+  }
+  function shopSpa(){
+    const paint=focus=>panel('🛁 Spa & Cuidados','<p class="sub">Higiene, Descanso e Brinquedos para as necessidades do Perseus. O banho de esfregar continua no quarto.</p>'+bars()+
+      [['higiene','🧼 Higiene'],['descanso','💤 Descanso'],['brinquedos','🧶 Brinquedos']].map(([s,t])=>'<h3>'+t+'</h3>'+goods(Object.fromEntries(Object.entries(CARE).filter(([,f])=>f.s===s)),'Usar')).join('')+
+      '<p class="vl-acts"><button type="button" class="btn" data-room>🏠 Dar banho no meu quarto</button></p>',b=>{
+      on(b,'[data-buy]',async el=>{await consume(CARE,el.dataset.buy,false);if(V&&V.panel)paint(el.dataset.buy)});
+      on(b,'[data-room]',()=>pet('room'));
+      if(focus)b.querySelector('[data-buy="'+focus+'"]')?.setAttribute('data-first','');
+    });
+    paint();
+  }
+  const tiles=list=>'<div class="vl-tiles">'+list.map(([k,i,n,d])=>'<button type="button" data-t="'+k+'"><span aria-hidden="true">'+i+'</span><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>';
+  function shopBoutique(){
+    panel('🧵 Boutique & Marcenaria',tiles([['shop','🎩','Pelagens e acessórios','Pelagens, chapéus, acessórios e cenários'],['deco','🪑','Marcenaria','Móveis, plantas, tapetes e quadros'],['pack','🎁','Pacotes de colecionáveis','Figurinhas em pacotes temáticos'],['alb','📒','Meu álbum','Vender repetidas e ver os conjuntos']]),b=>
+      on(b,'[data-t]',el=>{const k=el.dataset.t;if(k==='pack'||k==='alb')pet('gacha',{gtab:k});else pet(k)}));
+  }
+  function muralPanel(){
+    let n=0;try{n=Number(T3.diario?.pending?.())||0}catch(e){}
+    panel('📌 Mural da Praça','<p class="sub">Login de 7 dias e 4 missões por dia.'+(n?' <b>Há '+n+' prêmio(s) esperando por você.</b>':'')+'</p>'+tiles([['miss','📅','Login e missões','Resgatar o prêmio de hoje'],['ach','🏆','Conquistas','Sala de troféus'],['rank','📊','Ranking','Placar da mesa'],['visit','🏘️','Visitar casas','Quartos dos amigos']]),b=>
+      on(b,'[data-t]',el=>pet(el.dataset.t,el.dataset.t==='visit'?{visit:null}:null)));
+  }
+
+  /* ---------- casas e outros jogadores ---------- */
+  const friends=()=>{try{return friends30()}catch(e){return[]}};
+  const houseList=()=>{const f=friends();return f.length?'<ul class="vl-list">'+f.map(q=>'<li><span>🏠 <b>'+esc(q.n)+'</b></span><button type="button" class="btn small" data-house="'+esc(q.u)+'">Visitar</button></li>').join('')+'</ul>':'<p class="sub">Nenhuma casa de amigo disponível ainda. Ela aparece depois que a pessoa abre o próprio Perseus uma vez.</p>'};
+  const bindHouses=b=>on(b,'[data-house]',el=>pet('visit',{visit:el.dataset.house}));
+  function homePanel(){
+    panel('🏠 Portal da Casa','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🛏️ Entrar na minha casa</button></p><h3>👥 Casas dos amigos</h3>'+houseList(),b=>{on(b,'[data-home]',()=>pet('room'));bindHouses(b)});
+  }
+  function housesPanel(){panel('👥 Visitar casas',houseList(),bindHouses)}
+  function playerPanel(q){
+    const has=friends().some(f=>f.u===q.u),why=has?'':'<p class="sub">Visita e troca ficam disponíveis depois que essa pessoa abrir o próprio Perseus uma vez.</p>';
+    panel('🐱 '+esc(q.n),why+'<div class="vl-tiles"><button type="button" data-p="visit" '+(has?'':'disabled')+'><span aria-hidden="true">🏠</span><b>Visitar Casa</b><small>Ver o quarto e deixar recado</small></button><button type="button" data-p="invite"><span aria-hidden="true">🎮</span><b>Convidar para Jogo</b><small>Cria uma sala e chama só essa pessoa</small></button><button type="button" data-p="trade" '+(has?'':'disabled')+'><span aria-hidden="true">🔁</span><b>Propor Troca</b><small>Figurinhas do álbum</small></button></div>',b=>
+      on(b,'[data-p]',el=>{const k=el.dataset.p;
+        if(k==='invite')return invitePanel(q.u,q.n);
+        pet('visit',{visit:q.u});
+        if(k==='trade')setTimeout(()=>{const h=[...document.querySelectorAll('#ptBody h3')].find(e=>/Trocar figurinhas/.test(e.textContent));h?.scrollIntoView({block:'start'});h?.parentElement.querySelector('select,button')?.focus({preventScroll:true})},450)}));
+  }
+  const multi=d=>(d.modes||[]).some(m=>m==='mesa'||m==='pvp');
+  async function invitePanel(u,n){
+    if(await T3.arcLoader.ensureCore()===false||!V)return;
+    panel('🎮 Convidar '+esc(n),'<p class="sub">Escolha o jogo. A sala é criada e o convite vai só para essa pessoa.</p><div class="vl-chips">'+readyGames().filter(g=>multi(GAMES12[g])).map(g=>'<button type="button" class="btn small" data-g="'+g+'">'+GAMES12[g].ico+' '+esc(GAMES12[g].short||GAMES12[g].name)+'</button>').join('')+'</div>',b=>
+      on(b,'[data-g]',el=>playGame(el.dataset.g,'room',u)));
+  }
+  /* ---------- jogos ---------- */
+  async function playGame(g,how,invite){
+    if(!T3.canAccessArcade()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
+    closePanel(true);
+    if(await T3.arcLoader.ensureGame(g)===false)return;
+    await T3.mgOpen();
+    if(!MG.open)return;
+    if(how==='ai')mgDiffPick(g);
+    else await mgCreate(g,how==='room');
+    if(how==='room'&&MG.room){
+      if(invite){const id=MG.room.id;let n=0;const send=()=>{if(!MG.room||MG.room.id!==id)return;if(!MG.live&&n++<20){setTimeout(send,150);return}mgSend('inv',{id,g,hn:mgName(),to:[invite]});toast('Convite enviado.')};send()}
+      else mgInvitePanel();
+    }
+  }
+  function gamePanel(g,casino){
+    const d=GAMES12[g];if(!d)return;const m=d.modes||[],bet=typeof BETG30!=='undefined'&&BETG30.includes(g);
+    const b=[];
+    if(m.includes('solo'))b.push(['solo','🎯 Jogar sozinho']);
+    if(m.includes('ai'))b.push(['ai','🤖 Contra o Perseus']);
+    if(multi(d))b.push(['room','👥 Criar sala e convidar']);
+    panel((d.ico||'🎮')+' '+esc(d.name),'<p>'+(d.desc||'')+'</p>'+(casino||bet?'<p class="vl-note">🪙 '+(bet?'Aposta amistosa em Óbolos nas salas com outras pessoas. Começa em 0.':'')+(g==='blackjack'?' As fichas da mesa são do jogo.':'')+'</p>':'')+
+      '<p class="vl-acts">'+b.map(([k,l],i)=>'<button type="button" class="btn'+(i?'':' primary')+'" data-how="'+k+'"'+(i?'':' data-first')+'>'+l+'</button>').join('')+'</p><p class="sub">Sozinho ou contra o Perseus o jogo roda só no seu aparelho. Só uma sala conecta outras pessoas.</p>',body=>
+      on(body,'[data-how]',el=>playGame(g,el.dataset.how)));
+  }
+
+  /* ---------- Dojo: Card-Jitsu de treino ---------- */
+  const EL=[['Fé','🕯️'],['Natureza','🌿'],['Inexistência','🕳️'],['Ilusão','🌫️'],['Verdade','👁️']];
+  const BELTS=[[0,'Branca','#f4f1e8'],[1,'Amarela','#f4d03f'],[3,'Laranja','#f08a2c'],[6,'Verde','#3aa76d'],[10,'Azul','#3b78d8'],[15,'Vermelha','#d24141'],[21,'Roxa','#8456c9'],[28,'Marrom','#80512f'],[36,'Preta','#17141c']];
+  const DK=()=>'tulpa_dojo_'+(uid3()||'anon');
+  const dojoLoad=()=>{const o=lsGet6(DK(),null)||{};return{w:Math.max(0,o.w|0),l:Math.max(0,o.l|0)}};
+  const beltOf=w=>{let i=0;BELTS.forEach((b,k)=>{if(w>=b[0])i=k});return i};
+  /* 1 = a ganha, -1 = b ganha, 0 = empate. Cada Elemento vence o seguinte do Ciclo. */
+  function duel(a,b){if((a.el+1)%5===b.el)return 1;if((b.el+1)%5===a.el)return -1;return Math.sign(a.v-b.v)}
+  function trio(won){
+    for(let e=0;e<5;e++)if(new Set(won.filter(c=>c.el===e).map(c=>c.col)).size>=3)return true;
+    const pick=(from,els,cols)=>{if(els.size===3)return true;for(let i=from;i<won.length;i++){const c=won[i];if(els.has(c.el)||cols.has(c.col))continue;if(pick(i+1,new Set(els).add(c.el),new Set(cols).add(c.col)))return true}return false};
+    return pick(0,new Set(),new Set());
+  }
+  const COLS=[['Ouro','#f2c14e'],['Mar','#4db6ac'],['Rubi','#e57373'],['Lilás','#b39ddb']];
+  const card=()=>({el:Math.random()*5|0,v:2+(Math.random()*11|0),col:Math.random()*4|0});
+  const cardHtml=(c,attr)=>'<'+(attr?'button type="button" '+attr:'span')+' class="vl-card" style="--cc:'+COLS[c.col][1]+'" aria-label="'+EL[c.el][0]+' '+c.v+', cor '+COLS[c.col][0]+'"><i aria-hidden="true">'+EL[c.el][1]+'</i><b>'+c.v+'</b><small>'+EL[c.el][0]+'</small><em>'+COLS[c.col][0]+'</em></'+(attr?'button':'span')+'>';
+  function beltHtml(){
+    const s=dojoLoad(),i=beltOf(s.w),nx=BELTS[i+1];
+    return'<div class="vl-belt"><span class="vl-strip" style="--cc:'+BELTS[i][2]+'" aria-hidden="true"></span><div><b>Faixa '+BELTS[i][1]+'</b><small>'+s.w+' vitória(s) · '+s.l+' derrota(s)'+(nx?' · faltam '+(nx[0]-s.w)+' para a '+nx[1]:' · grau máximo')+'</small></div></div>';
+  }
+  function dojoPanel(view){
+    if(view==='faixas')return panel('🥋 Faixas do Dojo',beltHtml()+'<ul class="vl-list">'+BELTS.map(b=>'<li><span><span class="vl-strip sm" style="--cc:'+b[2]+'" aria-hidden="true"></span> Faixa '+b[1]+'</span><small>'+b[0]+' vitória(s)</small></li>').join('')+'</ul><p class="vl-acts"><button type="button" class="btn primary" data-train data-first>Treinar agora</button></p>',b=>on(b,'[data-train]',()=>dojoPanel()));
+    panel('🥋 Dojo do Véu · Card-Jitsu',beltHtml()+'<p>Treino contra o Sensei Perseus. Cada Elemento vence o seguinte do Ciclo: <b>Fé → Natureza → Inexistência → Ilusão → Verdade → Fé</b>. Nos outros pares, vence o número maior.</p><p>Ganha quem juntar três cartas vencedoras: de <b>três Elementos e três cores diferentes</b>, ou do <b>mesmo Elemento em três cores</b>.</p><p class="sub">O treino é só neste aparelho e não vale Óbolos.</p><p class="vl-acts"><button type="button" class="btn primary" data-start data-first>Começar treino</button></p>',b=>on(b,'[data-start]',()=>match()));
+  }
+  function match(){
+    const M={me:[card(),card(),card(),card(),card()],cpu:[card(),card(),card(),card(),card()],w:[],l:[],last:null,over:0};
+    const pile=a=>a.length?a.map(c=>'<span class="vl-won" style="--cc:'+COLS[c.col][1]+'" title="'+EL[c.el][0]+' · '+COLS[c.col][0]+'">'+EL[c.el][1]+'</span>').join(''):'<small>nenhuma</small>';
+    const paint=()=>{
+      const last=M.last;
+      panel('🥋 Treino de Card-Jitsu','<div class="vl-piles"><div><b>Suas vitórias</b>'+pile(M.w)+'</div><div><b>Sensei Perseus</b>'+pile(M.l)+'</div></div>'+
+        '<div class="vl-arena" aria-live="polite">'+(last?'<div>'+cardHtml(last.a)+'<small>Você</small></div><b>'+['Ponto do Sensei','Empate','Ponto seu!'][last.r+1]+'</b><div>'+cardHtml(last.b)+'<small>Sensei</small></div>':'<p class="sub">Escolha uma carta.</p>')+'</div>'+
+        (M.over?'<p class="vl-note">'+(M.over>0?'🎉 Vitória! O Sensei fez uma reverência.':'O Sensei venceu desta vez. Respire e tente de novo.')+'</p>'+beltHtml()+'<p class="vl-acts"><button type="button" class="btn primary" data-again data-first>Treinar de novo</button></p>'
+          :'<div class="vl-hand" role="group" aria-label="Sua mão">'+M.me.map((c,i)=>cardHtml(c,'data-c="'+i+'"')).join('')+'</div>'),b=>{
+        on(b,'[data-c]',el=>play(+el.dataset.c));on(b,'[data-again]',()=>match());
+      },'dojo');
+    };
+    const play=i=>{
+      if(M.over||!M.me[i])return;const a=M.me[i];
+      /* o Sensei joga a melhor de duas cartas sorteadas; quanto maior a sua faixa, mais ele pensa */
+      let j=Math.random()*5|0;const tries=1+Math.floor(beltOf(dojoLoad().w)/3);
+      for(let t=0;t<tries;t++){const q=Math.random()*5|0;if(M.cpu[q].v>M.cpu[j].v)j=q}
+      const b=M.cpu[j],r=duel(a,b);M.last={a,b,r};
+      if(r>0)M.w.push(a);if(r<0)M.l.push(b);
+      M.me[i]=card();M.cpu[j]=card();
+      const end=trio(M.w)?1:trio(M.l)?-1:0;
+      if(end){M.over=end;const s=dojoLoad();if(end>0)s.w++;else s.l++;lsSet6(DK(),s);fx5(end>0?'mgWin':'mgLose')}else fx5('confirm');
+      paint();$v('.vl-hand button:nth-child('+(i+1)+')')?.focus({preventScroll:true});
+    };
+    paint();
+  }
+
+  /* ---------- mapa e teleporte ---------- */
+  const SPOTS=[
+    ['praca','✦','Praça Central','vila',null],['mural','📌','Mural do Dia','vila',muralPanel],['salao','🕹','Salão Arcade','salao',null],['cassino','🎰','Cassino do Véu','cassino',null],['dojo','⛩','Dojo do Véu','dojo',null],
+    ['padaria','🥐','Padaria & Café','vila',shopFood],['spa','🛁','Spa & Cuidados','vila',shopSpa],['boutique','🧵','Boutique & Marcenaria','vila',shopBoutique],['casa','🏠','Portal da Casa','vila',homePanel]
+  ];
+  function teleport(id){
+    const s=SPOTS.find(q=>q[0]===id);if(!s)return;
+    go(s[3],s[3]==='vila'?DOORS[id]:null,s[4],'Teleporte · '+s[2]);
+  }
+  async function teleportGame(g){
+    const where=TABLEG.includes(g)?'cassino':'salao';
+    if(await T3.arcLoader.ensureCore()===false||!V)return;
+    const o=sceneOf(where).objs.find(q=>q.game===g);if(!o)return;
+    go(where,o.door.slice(),()=>gamePanel(g,where==='cassino'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
+  }
+  const PINS=[['praca',1100,850],['mural',870,660],['salao',1100,290],['cassino',1770,290],['dojo',430,290],['padaria',1500,1150],['spa',1815,1150],['boutique',1815,780],['casa',360,870]];
+  async function mapPanel(){
+    if(await T3.arcLoader.ensureCore()===false||!V)return;
+    const games=list=>'<div class="vl-chips">'+list.map(g=>'<button type="button" class="btn small" data-mg="'+g+'">'+GAMES12[g].ico+' '+esc(GAMES12[g].short||GAMES12[g].name)+'</button>').join('')+'</div>';
+    const here=V.scene.id,all=readyGames();
+    panel('🗺️ Mapa da Vila','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🏠 Minha Casa</button><button type="button" class="btn" data-houses>👥 Visitar Casas</button></p>'+
+      '<div class="vl-map"><canvas width="880" height="600" aria-hidden="true"></canvas>'+PINS.map(([id,a,b])=>{const s=SPOTS.find(q=>q[0]===id);return'<button type="button" class="vl-pin" data-to="'+id+'" style="left:'+(a/22).toFixed(2)+'%;top:'+(b/15).toFixed(2)+'%" aria-label="Teleportar: '+s[2]+'"><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b></button>'}).join('')+'</div>'+
+      '<h3>📍 Lugares e lojas</h3><div class="vl-chips">'+SPOTS.map(s=>'<button type="button" class="btn small" data-to="'+s[0]+'">'+s[1]+' '+s[2]+'</button>').join('')+'</div>'+
+      '<h3>🎰 Minigames no Cassino do Véu</h3>'+games(TABLEG.filter(g=>GAMES12[g]))+'<h3>🕹 Minigames no Salão Arcade</h3>'+games(all.filter(g=>!TABLEG.includes(g)))+
+      '<h3>🥋 No Dojo</h3><div class="vl-chips"><button type="button" class="btn small" data-to="dojo">🥋 Card-Jitsu (treino)</button></div>',b=>{
+      const c=b.querySelector('canvas'),x=c.getContext('2d'),sc=sceneOf('vila');x.scale(.4,.4);sc.paint(x);sc.objs.slice().sort((p,q)=>p.sort-q.sort).forEach(o=>o.draw(x));
+      if(here==='vila'){oval(x,V.me.x,V.me.y,30,30,'#ff4d6d','#fff',10)}
+      on(b,'[data-to]',el=>teleport(el.dataset.to));on(b,'[data-mg]',el=>teleportGame(el.dataset.mg));on(b,'[data-home]',()=>pet('room'));on(b,'[data-houses]',housesPanel);
+    },'wide');
+  }
+  function helpPanel(){
+    panel('❔ Como andar pela Vila','<ul class="vl-help"><li><b>Clique ou toque no chão</b> para andar até lá. Clique num prédio, fliperama ou mesa para ir e abrir.</li><li><b>WASD ou setas</b> andam no teclado; <b>E</b> ou Enter abre o que estiver na frente; <b>M</b> abre o mapa; <b>Esc</b> fecha.</li><li>No celular, use o <b>controle redondo</b> no canto ou toque no chão.</li><li>Toque no Perseus de outra pessoa para <b>visitar, convidar ou trocar</b>.</li><li>Quem está na Vila vê só a sua posição, o seu visual e o que você disser aqui. Abrir um jogo tira você da Vila até voltar.</li></ul>');
+  }
+
+  /* ---------- falas e emotes ---------- */
+  function say(t){if(!V)return;t=clean(t,60).trim();if(!t)return;V.me.say=t;V.me.sid=Date.now();V.me.sayUntil=performance.now()+4500;announce('Você: '+t);V.net.now()}
+
+  /* ===================== abrir e fechar ===================== */
+  const EMOTES=[['👋','Acenar'],['😺','Feliz'],['❤️','Coração'],['❓','Dúvida'],['🎲','Bora jogar'],['💤','Sono']];
+  async function open(){
+    if(V){setRun(!covered());return}
+    if(!camp3()){toast('Entre numa campanha primeiro.');return}
+    const root=document.createElement('div');root.id='vilaRoot';root.setAttribute('aria-label','Vila do Perseus');
+    root.innerHTML='<canvas id="vlCv" tabindex="0" role="application" aria-label="Mapa da Vila. Clique para andar, ou use WASD e setas. E abre o lugar à frente."></canvas>'+
+      '<header class="vl-top"><div class="vl-chip vl-where"><h1 id="vlName">Vila do Perseus</h1><span aria-label="Óbolos">🪙 <b id="vlCoins">0</b></span></div><nav aria-label="Atalhos da Vila">'+
+      '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺️ <span>Mapa</span></button><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
+      '<button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav></header>'+
+      '<button type="button" class="vl-btn vl-use" id="vlUse" hidden>⏎ Entrar: <span></span></button>'+
+      '<div class="vl-bottom"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n])=>'<button type="button" class="vl-btn" data-em="'+e+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+
+      '<form class="vl-say" id="vlSay"><label class="vl-sr" for="vlText">Dizer na Vila</label><input id="vlText" maxlength="60" autocomplete="off" placeholder="Diga algo…"><button type="submit" class="vl-btn">Falar</button></form></div>'+
+      (touchy()?'<div id="vlStick" aria-hidden="true"><i></i></div>':'')+'<div id="vlPanel" class="vl-panel" hidden></div><p id="vlLive" class="vl-sr" aria-live="polite"></p>';
+    document.body.append(root);document.body.classList.add('vila-on');
+    const ac=new AbortController(),sig={signal:ac.signal};
+    V={root,ac,cv:root.querySelector('#vlCv'),cache:{},scene:null,sprites:[],baked:null,bg:null,dust:[],keys:new Set(),stick:null,run:false,raf:0,panel:false,near:null,busy:false,buying:false,
+      lite:innerWidth<=860||(navigator.deviceMemory||8)<=4,me:{x:0,y:0,dir:'down',moving:false,phase:0,path:[],goal:null,say:'',sayUntil:0,sid:0},prev:document.activeElement};
+    V.net=K.presence(snapshot);
+    const mineV=V;
+    await K.loadSprites();
+    if(V!==mineV)return;
+    /* a arte antiga do gato (pelagens e chapéus) pode chegar depois */
+    fit();enter('vila');V.me.dir='down';
+
+    root.querySelector('#vlMap').onclick=()=>mapPanel();
+    root.querySelector('#vlHome').onclick=()=>pet('room');
+    root.querySelector('#vlHouses').onclick=()=>housesPanel();
+    root.querySelector('#vlHelp').onclick=()=>helpPanel();
+    root.querySelector('#vlExit').onclick=()=>close();
+    root.querySelector('#vlUse').onclick=use;
+    on(root,'[data-em]',b=>say(b.dataset.em));
+    root.querySelector('#vlSay').onsubmit=e=>{e.preventDefault();const i=root.querySelector('#vlText');say(i.value);i.value='';V.cv.focus({preventScroll:true})};
+    V.cv.addEventListener('pointerdown',e=>{
+      if(V.panel||V.busy)return;e.preventDefault();V.cv.focus({preventScroll:true});
+      const r=V.cv.getBoundingClientRect(),wx=(e.clientX-r.left)/V.zoom+V.cam[0],wy=(e.clientY-r.top)/V.zoom+V.cam[1];
+      for(const q of V.net.peers.values())if(q.s===V.scene.id&&Math.abs(wx-q.x)<44&&wy<q.y+16&&wy>q.y-100)return playerPanel(q);
+      const o=V.scene.objs.filter(q=>q.act&&!(q.pass)&&wx>=q.hit[0]&&wx<=q.hit[0]+q.hit[2]&&wy>=q.hit[1]&&wy<=q.hit[1]+q.hit[3]).sort((a,b)=>b.sort-a.sort)[0];
+      if(o)walkTo(o.door,o);else walkTo([wx,wy]);
+    },sig);
+    const stick=root.querySelector('#vlStick');
+    if(stick){
+      let pid=null;const move=e=>{const r=stick.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2.6),dy=(e.clientY-r.top-r.height/2)/(r.height/2.6);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}V.stick=[dx,dy];stick.firstChild.style.transform='translate('+dx*34+'px,'+dy*34+'px)'};
+      const end=e=>{if(e.pointerId!==pid)return;pid=null;V.stick=null;stick.firstChild.style.transform=''};
+      stick.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{stick.setPointerCapture(pid)}catch(x){}move(e)},sig);
+      stick.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)},sig);
+      stick.addEventListener('pointerup',end,sig);stick.addEventListener('pointercancel',end,sig);
+    }
+    const MOVE=/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/;
+    window.addEventListener('keydown',e=>{
+      if(!V||!V.run||covered())return;
+      const tg=e.target,typing=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
+      if(e.code==='Escape'){e.preventDefault();e.stopPropagation();if(V.panel)closePanel();else if(typing)V.cv.focus();else close();return}
+      if(e.code==='Tab'&&V.panel){const f=[...$v('#vlPanel').querySelectorAll('button:not([disabled]),input,select,textarea')];if(f.length){const i=f.indexOf(document.activeElement),n=(i+(e.shiftKey?-1:1)+f.length)%f.length;e.preventDefault();f[n].focus()}return}
+      if(typing||V.panel||e.ctrlKey||e.metaKey||e.altKey)return;
+      if(MOVE.test(e.code)){e.preventDefault();e.stopPropagation();V.keys.add(e.code);return}
+      const onBtn=tg&&tg.closest&&tg.closest('button');
+      if(e.code==='KeyE'||((e.code==='Enter'||e.code==='Space')&&!onBtn)){e.preventDefault();e.stopPropagation();use()}
+      else if(e.code==='KeyM'){e.preventDefault();e.stopPropagation();mapPanel()}
+    },{capture:true,signal:ac.signal});
+    window.addEventListener('keyup',e=>{V&&V.keys.delete(e.code)},{capture:true,signal:ac.signal});
+    window.addEventListener('blur',()=>V&&stopWalk(),sig);
+    window.addEventListener('resize',()=>V&&V.run&&fit(),sig);
+    document.addEventListener('visibilitychange',()=>{if(!V||!V.run)return;if(document.hidden){stopWalk();V.net.leave()}else{V.last=performance.now();V.net.join()}},sig);
+    let mg=null;try{mg=mgRootEl()}catch(e){}
+    if(mg){V.obs=new MutationObserver(()=>{const c=covered();if(V&&V.run===c){setRun(!c);if(!c){purse();V.cv.focus({preventScroll:true})}}});V.obs.observe(mg,{attributes:true,attributeFilter:['class']})}
+    V.purseT=setInterval(()=>{if(V&&V.run)purse()},1500);
+    setRun(!covered());V.cv.focus({preventScroll:true});
+  }
+  /* sai de vez: laço, canal, ouvintes, timers e canvases */
+  function close(){
+    if(!V)return;const v=V;
+    setRun(false);v.net.leave();v.ac.abort();v.obs&&v.obs.disconnect();clearInterval(v.purseT);clearTimeout(v.dojoT);
+    freeBake();v.cv.width=v.cv.height=1;v.root.remove();document.body.classList.remove('vila-on');
+    V=null;K.release();
+    const p=v.prev;if(p&&p.isConnected)try{p.focus({preventScroll:true})}catch(e){}
+  }
+  onState6(()=>{if(V&&!T3.canAccessArcade()){close();toast('📞 A call começou. De volta à mesa!')}});
+  M6.hooks.leave.push(()=>close());
+
+  T3.vila={open,close,teleport,teleportGame,say,duel,trio,go:(id,pos)=>go(id,pos),map:()=>mapPanel(),use,play:playGame,
+    state:()=>V?{scene:V.scene?.id,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,run:V.run,raf:V.raf,panel:V.panel,online:V.net.on,peers:[...V.net.peers.values()],near:V.near?.id||null,busy:V.busy}:null,
+    objects:()=>V?V.scene.objs.map(o=>({id:o.id,door:o.door,hit:o.hit})):[],
+    walk:(x,y)=>V&&walkTo([x,y]),
+    screen:(x,y)=>V&&[(x-V.cam[0])*V.zoom,(y-V.cam[1])*V.zoom],
+    receive:p=>V&&V.net.receive(p)};
+})();

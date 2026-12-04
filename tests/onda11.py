@@ -795,13 +795,16 @@ def oito(br, url):
         pg.call('Emulation.setFocusEmulationEnabled', {'enabled': True})
         abrir_app(pg, url, 'player', w, h, mob)
         pg.eval("T3.mgOpen()")
-        pg.wait("window.T3.lote10&&document.querySelector('[data-arc^=\"pacman|\"]')", 20, 'Arcade aberto')
+        pg.wait("document.querySelector('[data-arc^=\"pacman|\"]')", 20, 'Arcade aberto')
         estouro(pg, 'oito %d vitrine' % w)
         foto(pg, 'vitrine-%d' % w)
         for g in OITO:
             t = 'oito %d %s' % (w, g)
             modo = pg.eval("GAMES12[%s].modes[0]" % J(g))
+            pg.wait("!T3.carga.visible()", 20, 'tela de carregamento fechada')
             abrir_pelo_hub(pg, g, modo)
+            # o arquivo do jogo só é baixado agora
+            pg.wait("T3.arcLoader.ready(%s)&&!T3.carga.visible()" % J(g), 20, 'módulo de ' + g)
             if modo == 'ai' and pg.eval("MG.view!=='setup'&&!MG.g"):
                 pg.eval("document.querySelector('[data-diff],[data-ldiff]')?.click()")
             pg.pause(250)
