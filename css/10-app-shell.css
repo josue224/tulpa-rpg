@@ -300,7 +300,7 @@ body.mesa-view #mesaBar .mb-live60 i{
   letter-spacing:.04em;
 }
 #mbMore60>.mb-right::before{content:"Música e imagens"}
-#mbMore60>.mb-arc26::before{content:"Perseus e Arcade"}
+#mbMore60>.mb-arc26::before{content:"Vila e Perseus"}
 #mbMore60>.mb-scr28::before{content:"Transmissão"}
 #mbMore60 .mb-vol{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
 #mbMore60 .mb-now{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-dim)}

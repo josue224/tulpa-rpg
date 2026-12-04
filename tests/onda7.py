@@ -287,9 +287,11 @@ def quarto(br, url):
     recarrega(pg)
     abrir_pet(pg, 'room')
     ok(pg.eval("x30().mv.on.rpenta===1&&x30().mv.own.bau===1&&PET.eq.sk==='noir'"), '[quarto] decoração sobrevive ao F5')
-    # botão Arcade do quarto carrega os jogos
+    # o quarto leva à Vila (o Arcade é um lugar dela)
     pg.eval("document.querySelector('[data-pa=\"arc\"]').click()")
-    espera(pg, "MG.view==='hub'&&Object.keys(GAMES12).length>=22", '[quarto] botão Arcade abre a vitrine completa', 20)
+    espera(pg, "!MG.open&&window.T3.vila&&T3.vila.state()&&T3.vila.state().run", '[quarto] o botão Vila fecha o quarto e abre a Vila', 20)
+    pg.eval("T3.vila.close()")
+    abrir_pet(pg, 'room')
     # duas "abas": o que outra grava entra sem trocar o objeto
     ok(pg.eval("""(()=>{petLoad20();const ref=PET,xref=x30();const o=JSON.parse(localStorage.getItem(PETK20()));o.rev+=5;o.coins=77;o.x30.packs=3;localStorage.setItem(PETK20(),JSON.stringify(o));window.dispatchEvent(new StorageEvent('storage',{key:PETK20()}));return ref===PET&&xref===PET.x30&&PET.coins===77&&xref.packs===3})()"""), '[quarto] gravação de outra aba entra no mesmo objeto')
     fecha(br, pg, 'quarto')

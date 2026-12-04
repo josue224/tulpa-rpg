@@ -128,7 +128,9 @@
   const BUILD={
     vila:vilaScene,
     salao(){const list=readyGames(),cols=6,rows=Math.ceil(list.length/cols),w=1560,h=250+rows*210+190;
-      return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)),DOORS.salao)},
+      const desk={id:'balcao',label:'Balcão: salas abertas, ranking e conquistas',solid:{x:150,y:h-150,w:220,h:50},hit:[140,h-220,240,140],door:[260,h-70],sort:h-100,act:()=>openHall(),draw(x){
+        oval(x,260,h-96,128,18,'rgba(0,0,0,.3)');box(x,150,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,162,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',260,h-182,15)}};
+      return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)).concat(desk),DOORS.salao)},
     cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600]];
       return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas de aposta em Óbolos',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])),DOORS.cassino)},
     dojo(){
@@ -382,6 +384,10 @@
       on(b,'[data-g]',el=>playGame(el.dataset.g,'room',u)));
   }
   /* ---------- jogos ---------- */
+  async function openHall(){
+    if(!T3.canAccessArcade()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
+    closePanel(true);await T3.mgOpen();
+  }
   async function playGame(g,how,invite){
     if(!T3.canAccessArcade()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
     closePanel(true);

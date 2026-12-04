@@ -690,7 +690,7 @@ def t_mao(url):
         a.eval("loadCharacter('ch-1')"); m.wait(a, "viewKey().startsWith('sheet')", 'ficha', quiet=True); m.espera(.5)
         for nome, cmd in (('ficha', ''), ('manual', "document.querySelector('#appRail60 [data-id=manual]').click()"),
                           ('bancada', "document.querySelector('#appRail60 [data-id=bancada]').click()"),
-                          ('alteracoes', "T3.bancada.close();T3.sysOpen()"), ('arcade', "document.getElementById('sys29x')?.click();T3.arcGo()")):
+                          ('alteracoes', "T3.bancada.close();T3.sysOpen()"), ('arcade', "document.getElementById('sys29x')?.click();T3.mgOpen()")):
             if cmd:
                 a.eval(cmd)
                 m.espera(1.6 if nome == 'arcade' else .8)

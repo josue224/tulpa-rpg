@@ -449,9 +449,9 @@ window.addEventListener('blur',()=>{if(MG.g)['KeyA','KeyD','Space','ArrowLeft','
 function mgPauseUi(){
   const card=$q('#mesaPause .pause-card');if(!card||$('mgPauseBox'))return;
   const box=document.createElement('div');box.id='mgPauseBox';box.className='mg-pausebox';
-  box.innerHTML=`<button type="button" class="btn primary mg-openbtn" id="mgOpenBtn">🕹 Tulpa Arcade</button><div class="mg-board" id="mgBoardPause"></div>`;
+  box.innerHTML=`<button type="button" class="btn primary mg-openbtn" id="mgOpenBtn">🏘️ Vila do Perseus</button><div class="mg-board" id="mgBoardPause"></div>`;
   card.insertBefore(box,card.querySelector('.pause-act'));
-  $('mgOpenBtn').onclick=mgOpen;boardRender();
+  $('mgOpenBtn').onclick=()=>T3.vilaOpen?.();boardRender();
 }
 onState6(()=>{
   if(M6.state.pause?.on)MG.free=false;

@@ -19,8 +19,14 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🏘️ Vila do Perseus e Arcade mais leve',w:'a',open:1,b:`<ul>
-<li><b>Vila do Perseus.</b> No menu (<b>Mais › Vila do Perseus</b>) ou no botão do Arcade. Clique ou toque no chão para o seu Perseus andar até lá; no teclado, ${KB11('W','A','S','D')} ou setas, ${KB11('E')} abre o lugar à frente e ${KB11('M')} abre o mapa. No celular há um controle redondo.</li>
+  {t:'🏘️ O Arcade agora fica dentro da Vila',w:'a',open:1,b:`<ul>
+<li><b>Um caminho só.</b> O botão do Arcade saiu do menu, do topo, da barra da mesa, do Intervalo, do Modo Espectador e do quarto do Perseus: no lugar dele está a <b>🏘️ Vila do Perseus</b>.</li>
+<li><b>Para jogar:</b> entre no <b>Salão Arcade</b> (ou no <b>Cassino do Véu</b>) e toque numa máquina ou mesa. O <b>🗺️ Mapa</b> leva direto ao jogo.</li>
+<li><b>📋 Balcão do Salão:</b> abre a vitrine com as salas abertas, o ranking e as conquistas.</li>
+<li><b>Convites</b> continuam abrindo o jogo direto.</li>
+</ul>`},
+  {t:'🏘️ Vila do Perseus e Arcade mais leve',w:'a',b:`<ul>
+<li><b>Vila do Perseus.</b> No menu, em <b>Vila do Perseus</b>. Clique ou toque no chão para o seu Perseus andar até lá; no teclado, ${KB11('W','A','S','D')} ou setas, ${KB11('E')} abre o lugar à frente e ${KB11('M')} abre o mapa. No celular há um controle redondo.</li>
 <li><b>Lugares.</b> Praça e mural (login e missões), Salão Arcade (todos os minigames), Cassino do Véu (mesas com aposta amistosa em Óbolos), Dojo do Véu (treino de Card-Jitsu com faixas), Padaria, Spa, Boutique e o Portal da Casa.</li>
 <li><b>🗺️ Mapa.</b> Toque num lugar, loja ou minigame para se teleportar.</li>
 <li><b>Outras pessoas</b> na Vila aparecem andando. Toque no Perseus de alguém para <b>visitar a casa, convidar para um jogo ou propor troca</b>. Há emotes e falas curtas.</li>

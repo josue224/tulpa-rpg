@@ -710,3 +710,5 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 ## Teste manual sugerido após publicar
 
 Abra o site com o console aberto (F12) e confira que **não aparece** nenhum `ReferenceError` / `is not defined` / `Identifier … already declared`. Depois: entrar, abrir uma campanha, abrir uma ficha (trocar de aba), rolar um dado, abrir a Visão de Mesa e o mapa, abrir o Manual, abrir o Arcade e a Galeria de Estéticas.
+
+**Arcade só pela Vila (04/12/2026).** Não há mais item Arcade no `60b` nem `T3.arcGo`; os antigos botões chamam `T3.vilaOpen()`. A vitrine abre pelo objeto `balcao` do Salão (`openHall`, `js/60zq`). `supabase/ENVIAR-AO-SUPABASE.sql` reúne as quatro migrações.

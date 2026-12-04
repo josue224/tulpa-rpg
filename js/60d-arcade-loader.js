@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120302';
+  var VER='2026120401';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -159,19 +159,17 @@
   /* ===================== núcleo ===================== */
   var origMgOpen=typeof window.mgOpen==='function'?window.mgOpen:null;
   var origT3MgOpen=window.T3&&typeof T3.mgOpen==='function'?T3.mgOpen:origMgOpen;
-  var origArcGo=window.T3&&typeof T3.arcGo==='function'?T3.arcGo:null;
   var origJoin=typeof window.mgJoinRoom==='function'?window.mgJoinRoom:null;
   var coreOk=false,inflight=null;
 
   function restoreOriginals(){
     if(origMgOpen&&window.mgOpen===lazyMgOpen)window.mgOpen=origMgOpen;
     if(window.T3&&T3.mgOpen===lazyMgOpen)T3.mgOpen=origT3MgOpen||window.mgOpen;
-    if(window.T3&&origArcGo&&T3.arcGo===lazyArcGo)T3.arcGo=origArcGo;
   }
   function installLazy(){
     if(origMgOpen)window.mgOpen=lazyMgOpen;
     if(origJoin)window.mgJoinRoom=lazyJoin;
-    if(window.T3){T3.mgOpen=lazyMgOpen;if(origArcGo)T3.arcGo=lazyArcGo}
+    if(window.T3)T3.mgOpen=lazyMgOpen;
   }
 
   function ensureCore(){
@@ -267,7 +265,6 @@
     };
   }
   var lazyMgOpen=lazy(origMgOpen,function(){return window.mgOpen},function(){return lazyMgOpen});
-  var lazyArcGo=lazy(origArcGo,function(){return window.T3&&T3.arcGo},function(){return lazyArcGo});
   /* convite aceito antes de o Arcade existir neste aparelho */
   function lazyJoin(id){
     return ensureCore().then(function(ok){if(ok&&window.mgJoinRoom!==lazyJoin)return window.mgJoinRoom(id)});

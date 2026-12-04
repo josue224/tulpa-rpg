@@ -3,29 +3,28 @@
    arrastável e trava de turno no combate (inclusive para o Mestre)
    =================================================================== */
 
-/* ---------- 1a. Arcade a qualquer momento ---------- */
-function arcGo26(){
-  if(!camp3()){toast('Entre numa mesa para abrir o Tulpa Arcade.');return}
-  try{mgOpen()}catch(e){console.warn('[T26] arcade',e)}
+/* ---------- 1a. Vila a qualquer momento (o Arcade é um lugar dela) ---------- */
+function vilaGo26(){
+  if(!camp3()){toast('Entre numa mesa para ir à Vila do Perseus.');return}
+  T3.vilaOpen?.();
 }
-T3.arcGo=arcGo26;
-/* o botão ☾/☀ sai do topo (quebrava as estéticas); no lugar entra o Arcade */
+/* o botão ☾/☀ sai do topo (quebrava as estéticas); no lugar entra a Vila */
 function top26(){
   $$('.t3-themebtn').forEach(b=>b.remove());
   $$('.t3-themewrap.in-top').forEach(w=>{
     if(w.querySelector('.t26-arc'))return;
     const a=document.createElement('button');a.type='button';a.className='btn small ghost t26-arc';
-    a.innerHTML='<span aria-hidden="true">🕹</span> Arcade';a.title='Tulpa Arcade e o quarto do Perseus (não precisa da chamada nem do Intervalo)';
-    a.onclick=arcGo26;w.prepend(a);
+    a.innerHTML='<span aria-hidden="true">🏘️</span> Vila';a.title='Vila do Perseus: Salão Arcade, lojas e a casa do Perseus';
+    a.onclick=vilaGo26;w.prepend(a);
   });
 }
 /* também na barra da mesa (ao lado da call e da mão), que aparece no celular */
 function bar26(){
   const bar=$('mesaBar');if(!bar||$('mbArc26'))return;
   const g=document.createElement('div');g.id='mbArc26';g.className='mb-group mb-arc26';
-  g.innerHTML='<button type="button" class="btn small" id="arcBtn26">🕹 Arcade</button><button type="button" class="btn small" id="petBtn26">🐱 Visitar o Perseus</button>';
+  g.innerHTML='<button type="button" class="btn small" id="arcBtn26">🏘️ Vila</button><button type="button" class="btn small" id="petBtn26">🐱 Visitar o Perseus</button>';
   const after=$('mbHand')||$('mbCall');if(after)after.after(g);else bar.append(g);
-  $('arcBtn26').onclick=arcGo26;$('petBtn26').onclick=()=>{if(!camp3()){toast('Entre numa mesa para visitar o Perseus.');return}T3.petOpen?.('room')};
+  $('arcBtn26').onclick=vilaGo26;$('petBtn26').onclick=()=>{if(!camp3()){toast('Entre numa mesa para visitar o Perseus.');return}T3.petOpen?.('room')};
 }
 function vis26(){
   let ok=true;try{ok=!camp3()||T3.canAccessArcade?T3.canAccessArcade():true}catch(e){}

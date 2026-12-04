@@ -22,7 +22,6 @@
     fichas:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     bancada:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="11" cy="13" r="2.6"/><path d="M13 15l3 3"/>',
     manual:'<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/>',
-    arcade:'<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.5" cy="14" r=".8"/>',
     vila:'<path d="M3 21V11l5-4 5 4v10M13 21v-7l4-3 4 3v7M2 21h20"/><path d="M7 21v-5h2v5"/>',
     perseus:'<path d="M5 9l1-5 4 3h4l4-3 1 5v6a7 7 0 01-14 0z"/><circle cx="9.5" cy="12" r=".7"/><circle cx="14.5" cy="12" r=".7"/>',
     sistema:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -77,8 +76,7 @@
     {id:'fichas',   label:'Fichas',               group:'a', key:'2', go:function(){if(needCamp()&&ensureHub())press('openCharacters')}},
     {id:'manual',   label:'Manual Vivo', short:'Manual', group:'a', key:'3', go:function(){if(needCamp()&&T3.manualOpen)T3.manualOpen()}},
     {id:'bancada',  label:'Bancada & Investigação', short:'Bancada', group:'a', key:'5', go:function(){if(needCamp()&&T3.bancada)T3.bancada.open()}},
-    {id:'arcade',   label:'Tulpa Arcade', short:'Arcade', group:'b', key:'4', go:function(){if(T3.arcGo)T3.arcGo()}, vis:arcOK},
-    {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'6', more:1, go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
+    {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
     {id:'perseus',  label:'Perseus',              group:'b', more:1,  go:function(){if(!needCamp())return;if(T3.petOpen)T3.petOpen('room')}, vis:arcOK},
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
     {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
@@ -309,7 +307,7 @@
       var btn=document.createElement('button');
       btn.type='button';btn.className='btn small';btn.id='mbMoreBtn60';
       btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','mbMore60');
-      btn.title='Música, imagens, Perseus, Arcade e transmissão';btn.textContent='⋯ Mais';
+      btn.title='Música, imagens, Vila, Perseus e transmissão';btn.textContent='⋯ Mais';
       btn.onclick=function(e){e.stopPropagation();moreSet(!moreOpen())};
       bar.appendChild(btn);bar.appendChild(pop);
       document.addEventListener('click',function(e){

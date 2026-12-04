@@ -23,6 +23,7 @@ supabase/migrations/tulpa-mesa.sql        campaign_store, campaign_blobs, RLS, m
 supabase/migrations/tulpa-mapa-tatico.sql move_campaign_token_v2, use_campaign_door, set_campaign_light
 supabase/migrations/tulpa-sync-realtime.sql publicação do tempo real (opcional)
 supabase/migrations/tulpa-perseus-social.sql perseus_social, funções de troca e RLS das fotos dos quadros (opcional)
+supabase/ENVIAR-AO-SUPABASE.sql           as quatro migrações num arquivo só (copie para cá o que mudar nelas)
 tulpa-mapa-tatico.sql      cópia na raiz (manter)
 .nojekyll                  manter
 ARQUITETURA.md             mapa detalhado de cada arquivo
@@ -56,12 +57,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120302`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120401`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120302'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120401'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -252,6 +253,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Vila do Perseus (`js/60zp`, `js/60zq`, `css/43`)
 - Segue a **mesma regra de visibilidade do Arcade** (`canAccessArcade`); a call começando fecha a Vila.
+- **O Arcade só se alcança pela Vila** (máquinas, mesas, mapa e o 📋 Balcão do Salão, que abre a vitrine). Não crie botão que abra o Arcade direto em menu, Mesa, Intervalo ou quarto: o atalho é `T3.vilaOpen()`. Convite aceito continua abrindo o jogo.
 - **Economia única:** compras usam `PET` somente por `petTx20`. Visitas, trocas, loja, álbum e missões são as telas que já existiam; não crie cópias.
 - **Pare tudo quando não estiver à vista:** com o `#mgRoot` aberto não há laço nem canal; `close()` solta ouvintes e canvases.
 - **Presença** (`tulpa-vila-<campanha>`): só posição, pose, visual, emote e fala curta; nada é gravado; tudo que chega é limitado e desenhado em canvas ou escapado.
@@ -259,7 +261,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - Card-Jitsu do Dojo é treino local: sem Óbolos e fora das regras do RPG.
 
 ### Tulpa Arcade (`js/25`, `js/26`, `js/28` base; `js/29`–`js/31`, `js/34`, `js/50`–`js/60` sob demanda)
-- **Visibilidade:** Arcade e "Visitar o Perseus" só aparecem com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
+- **Visibilidade:** a Vila (porta do Arcade) e "Visitar o Perseus" só aparecem com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
 - **Contrato de jogo:**
   ```
   defineArcadeGame(id, {...GAMES12.id, make, setup, pad, modes, desc, rule, keys, touch})
@@ -492,7 +494,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 9. RLS real: jogador não consegue gravar `rules`, `manual` nem o estado da mesa.
 
 ### Ciclo 28/11 (Ondas 2 a 7): o que falta fazer
-**SQL a rodar neste ciclo:** só `supabase/migrations/tulpa-perseus-social.sql` (opcional, depois de `tulpa-mesa.sql`). As Ondas 2 a 6 não pedem SQL.
+**SQL deste ciclo:** `supabase/migrations/tulpa-perseus-social.sql`, **aplicado na produção em 04/12/2026**. As Ondas 2 a 6 não pedem SQL.
 
 **Teste manual consolidado** (campanha real; detalhes nas entradas de cada onda):
 1. **Áudio (Onda 2):** Mestre sem rede exclui faixa e volta; arrastar arquivos na aba Música; mão levantada em modo avião; duas abas com call real.
@@ -508,9 +510,15 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Arcade por jogo e Vila do Perseus (`?v=2026120302`)**:
   - **Carga:** nada do Arcade na entrada; núcleo na 1ª abertura (~0,4 MB) e um módulo por jogo (antes, ~1,6 MB de uma vez). Tela de carregamento (`T3.carga`) e limpeza da partida anterior. `js/60zo-arcade-meta.js` (gerado) mantém vitrine e 255 conquistas completas; as abas Conquistas/Ranking do quarto baixam só o núcleo.
   - **Vila:** destino novo no menu (Alt+6, em “Mais”) e botão na vitrine. Praça, Salão (30 máquinas), Cassino (7 mesas), Dojo (Card-Jitsu de treino com 9 faixas), Padaria, Spa, Boutique, Portal da Casa, mapa com teleporte, presença ao vivo com visitar/convidar/trocar, emotes e fala. Sprites das 3 poses em `assets/`.
-  - **Decisões (confirmar com o Mestre):** não existiam “7 jogos de apostas”: o Cassino reúne 7 jogos que já aceitam aposta amistosa ou fichas (Blackjack, UNO, Velha, Stop!, Rinha, Volley, Labirinto); o Card-Jitsu não existia e entrou só como treino contra o Perseus (sem sala e sem Óbolos), com cada Elemento vencendo o seguinte do Ciclo; itens e preços do Spa são novos (Escovada grátis, 5 a 15 Óbolos); a ajuda da Vila é o botão “?” dela, não o `js/60z`.
+  - **Decisões (Cassino com os 7 jogos existentes e Card-Jitsu só como treino confirmados pelo Mestre em 04/12/2026):** não existiam “7 jogos de apostas”: o Cassino reúne 7 jogos que já aceitam aposta amistosa ou fichas (Blackjack, UNO, Velha, Stop!, Rinha, Volley, Labirinto); o Card-Jitsu não existia e entrou só como treino contra o Perseus (sem sala e sem Óbolos), com cada Elemento vencendo o seguinte do Ciclo; itens e preços do Spa são novos (Escovada grátis, 5 a 15 Óbolos); a ajuda da Vila é o botão “?” dela, não o `js/60z`.
   - **Limites:** a presença foi testada só com mensagens simuladas; pelagens são recoloridas (sem os desenhos extras do sprite antigo) e chapéus são recortados dele.
   - Sem SQL. `tests/onda12.py` (Edge headless, Supabase falso). **Teste manual:** (a) dois aparelhos reais na Vila: ver o outro andar, falar, convidar para um jogo, visitar e propor troca; (b) celular real: controle redondo, toque no chão e desempenho; (c) rede lenta: abrir um jogo pela primeira vez e aceitar um convite sem ter aberto o Arcade; (d) comprar na Padaria e no Spa e conferir o saldo depois do F5.
+
+- **Arcade só pela Vila e banco em dia (`?v=2026120401`)**:
+  - Saíram o item Arcade do menu e os botões do topo, da barra da Mesa, do Intervalo, do Modo Espectador e do quarto: todos levam à Vila (que assumiu o lugar e o atalho Alt+4). O Salão ganhou o **📋 Balcão**, que abre a vitrine (salas abertas, ranking, conquistas). Convites continuam abrindo o jogo.
+  - **Supabase (04/12/2026):** conferido o projeto de produção; mesa, mapa tático e tempo real já estavam aplicados e a Edge Function `perseus-ai` (v2) era igual à do repo. A pedido do Mestre foi aplicado `tulpa-perseus-social.sql`; tabela, funções, políticas, gatilho e tempo real conferidos. Nenhum teste com usuários reais. Novo `supabase/ENVIAR-AO-SUPABASE.sql` (tudo num arquivo).
+  - Fora do repo: o SQL das tabelas e funções originais do projeto. Não aplicado (opcional, no fim do arquivo): tirar de quem não tem login o acesso a `set_current_map`.
+  - **Teste manual:** (a) no celular, chegar a um jogo pela Vila e voltar; (b) os itens “com o SQL” do Perseus (passo 7 do ciclo 28/11); (c) conferir que o `GEMINI_API_KEY` responde.
 
 ### Pendente / próximos passos
 0. **Teste manual pós-login da Onda de estabilidade:** névoa nas 3 visões do Mestre e no jogador e Volley, Rinha e Abismo com convidado em outra rede.

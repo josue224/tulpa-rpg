@@ -156,7 +156,7 @@ def vila(br, url):
                 ok(pg.eval("PET.coins") == c - 5 and pg.eval("PET.bars.f") > 40, '[%s] comprar comida cobra e alimenta' % tag, (c, pg.eval("PET.coins"), pg.eval("PET.bars.f")))
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # interiores
-        for nome, n in [('salao', 31), ('cassino', 8), ('dojo', 3)]:
+        for nome, n in [('salao', 32), ('cassino', 8), ('dojo', 3)]:
             pg.eval("T3.vila.teleport(%r)" % nome)
             espera(pg, "T3.vila.state().scene===%r&&!T3.vila.state().busy" % nome, '[%s] entra em %s' % (tag, nome), 20)
             pg.pause(700)
@@ -164,6 +164,27 @@ def vila(br, url):
             foto(pg, '%s-%d' % (nome, w))
             ruins = pg.eval("T3.vila.objects().filter(o=>{const d=o.door;return T3.vilaKit.blockedAt({w:9999,h:9999,solids:[]},d[0],d[1])}).map(o=>o.id)")
             ok(ruins == [], '[%s] portas dentro do mapa' % tag, ruins)
+        # o Arcade só pela Vila: nenhum atalho direto, e o balcão do Salão abre a vitrine
+        r = pg.eval("[!!document.querySelector('#appRail60 [data-id=arcade]'),!!document.querySelector('#appRail60 [data-id=vila]'),typeof T3.arcGo,[...document.querySelectorAll('.t26-arc,#arcBtn26')].every(b=>/Vila/.test(b.textContent))]")
+        ok(r == [False, True, 'undefined', True], '[%s] o Arcade não tem mais atalho direto' % tag, r)
+        pg.eval("T3.vila.teleport('salao')")
+        espera(pg, "T3.vila.state().scene==='salao'&&!T3.vila.state().busy", '[%s] volta ao Salão' % tag, 20)
+        pg.pause(700)
+        d = pg.eval("T3.vila.objects().find(o=>o.id==='balcao').door")
+        pg.eval("T3.vila.walk(%d,%d)" % (d[0], d[1]))
+        espera(pg, "Math.hypot(T3.vila.state().x-%d,T3.vila.state().y-%d)<30" % (d[0], d[1]), '[%s] anda até o balcão' % tag, 20)
+        pg.pause(300)
+        foto(pg, 'balcao-%d' % w)
+        pg.key('e', 'KeyE', 69)
+        espera(pg, "MG.open&&MG.view==='hub'&&document.getElementById('mgVilaBtn')&&!T3.vila.state().run", '[%s] o balcão abre a vitrine' % tag, 20)
+        pg.eval("document.getElementById('mgVilaBtn').click()")
+        espera(pg, "!MG.open&&T3.vila.state().run&&document.querySelectorAll('#vilaRoot').length===1", '[%s] o botão da vitrine devolve a Vila' % tag, 20)
+        pg.eval("T3.vila.teleport('salao')")
+        espera(pg, "T3.vila.state().scene==='salao'&&!T3.vila.state().busy", '[%s] Salão de novo' % tag, 20)
+        pg.pause(300)
+        pg.eval("T3.vila.teleport('dojo')")
+        espera(pg, "T3.vila.state().scene==='dojo'&&!T3.vila.state().busy", '[%s] volta ao Dojo' % tag, 20)
+        pg.pause(700)
         # dojo: partida inteira
         s = pg.eval("T3.vila.screen(550,270)")
         (pg.tap if mob else pg.click)(s[0], s[1])

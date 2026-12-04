@@ -613,8 +613,8 @@ function specPaint19(){
     if(me){
       if(!ov){ov=document.createElement('div');ov.id='specOv';ov.className='spec-ov';ov.setAttribute('role','status');st.append(ov)}
       const sig=me.key+'|'+mapName19(curKey19());
-      if(ov.dataset.sig!==sig){ov.dataset.sig=sig;ov.innerHTML=`<div class="spec-box"><div class="spec-eye" aria-hidden="true"></div><b>Modo Espectador</b><p>O Mestre está mostrando <b>${esc(mapName19(curKey19()))}</b>. O seu personagem ficou em <b>${esc(me.name)}</b>.</p><p class="sub">Você volta a jogar quando o Mestre retornar para lá ou trouxer o seu token para cá.</p><div class="inline"><button type="button" class="btn primary small" id="specArc">🕹 Jogar no Tulpa Arcade</button><button type="button" class="btn small" id="specWait">Só assistir</button></div></div>`;
-        $('specArc').onclick=()=>{if(T3.mgOpen)T3.mgOpen();else document.getElementById('mgOpenBtn')?.click()};
+      if(ov.dataset.sig!==sig){ov.dataset.sig=sig;ov.innerHTML=`<div class="spec-box"><div class="spec-eye" aria-hidden="true"></div><b>Modo Espectador</b><p>O Mestre está mostrando <b>${esc(mapName19(curKey19()))}</b>. O seu personagem ficou em <b>${esc(me.name)}</b>.</p><p class="sub">Você volta a jogar quando o Mestre retornar para lá ou trouxer o seu token para cá.</p><div class="inline"><button type="button" class="btn primary small" id="specArc">🏘️ Ir para a Vila do Perseus</button><button type="button" class="btn small" id="specWait">Só assistir</button></div></div>`;
+        $('specArc').onclick=()=>T3.vilaOpen?.();
         $('specWait').onclick=()=>ov.classList.add('mini')}
     }else ov?.remove();
     if(wasSpec19!==null&&wasSpec19&&!me){toast('🎲 Você está de volta à cena!');fx5('confirm')}
