@@ -19,7 +19,16 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🕹 Arcade: Código do Véu e Esboço Oculto',w:'a',open:1,b:`<ul>
+  {t:'🕹 Arcade: Chama & Abismo e Sorvete Quebrado',w:'a',open:1,b:`<ul>
+<li><b>🔥 Chama & Abismo.</b> Seis templos de plataforma e quebra-cabeça. A <b>Chama</b> atravessa o fogo e morre na água; o <b>Abismo</b> atravessa a água e morre no fogo; o <b>lodo do Vazio</b> derruba os dois. Junte as gemas da cor de cada um e leve os dois às portas ao mesmo tempo.</li>
+<li><b>Mecanismos.</b> Botões valem enquanto alguém está em cima; alavancas ficam puxadas (passe na direção da seta); portões e plataformas mostram o mesmo desenho do botão que os comanda; os portões gêmeos pedem os dois botões ao mesmo tempo.</li>
+<li><b>Controles.</b> Sozinho: ${KB11('A','D')} ou setas andam, ${KB11('W')} ${KB11('↑')} ${KB11('Espaço')} pulam e ${KB11('Tab')} troca de personagem (ou o botão). No modo <b>Duas mãos</b>, WASD move a Chama e as setas movem o Abismo juntos. ${KB11('R')} duas vezes reinicia e ${KB11('Z')} aproxima a câmera (no celular, o botão Zoom). ${KB11('Shift','Tab')} continua navegando pelos botões.</li>
+<li><b>Em dupla.</b> Cada pessoa controla um elemento; se uma sair, a outra segue com os dois.</li>
+<li><b>🍧 Sorvete Quebrado.</b> Sopre diante de um espaço livre para erguer uma <b>fileira de gelo</b>; sopre diante de um bloco para <b>quebrá-la em cascata</b>. Colha todas as ondas de frutas antes do tempo, fugindo do Vagante, do Caçador, do Quebrador e do Fantasma.</li>
+<li><b>Modos.</b> Campanha com 8 fases, <b>Infinito</b> por semente (há a semente do dia) e dupla: no mesmo teclado (${KB11('WASD','Espaço')} e ${KB11('Setas','Enter')}) ou online. No celular, direcional e botão de sopro (a dupla no mesmo aparelho precisa de teclado).</li>
+<li><b>Mais:</b> 16 conquistas novas (e uma de 10 partidas para cada jogo), agora 237 no total; trilha própria e missões do dia. São jogos cooperativos, sem aposta.</li>
+<li>👑 <b>Mestre:</b> os dois jogos abrem no Arcade como os outros; nada mudou nas regras do RPG e não há SQL para rodar.</li></ul>`},
+  {t:'🕹 Arcade: Código do Véu e Esboço Oculto',w:'a',b:`<ul>
 <li><b>🕵️ Código do Véu.</b> 25 palavras na mesa. O <b>Mestre Espião</b> vê as cores e dá uma <b>dica de uma palavra com um número</b>; os <b>Agentes</b> tocam na carta, confirmam e podem abrir até um a mais que o número (com 0 ou ∞, à vontade). Carmesim tem 9 palavras e começa, Safira tem 8, há 7 Civis e <b>1 Entidade</b>: quem a revela perde na hora.</li>
 <li><b>Como jogar.</b> Sozinho, escolha ser Agente ou Mestre Espião: o Perseus completa a sua equipe e joga pela outra. Na mesa, o anfitrião escolhe equipe e papel de cada um (papel vazio é do Perseus, se os bots estiverem ligados), ou jogue o <b>Cooperativo Dupla</b> contra o relógio.</li>
 <li><b>Dica do Perseus.</b> Ele entende assuntos, cores, materiais e palavras do próprio jogo. Se não conhecer a sua dica, avisa antes de gastar a vez.</li>

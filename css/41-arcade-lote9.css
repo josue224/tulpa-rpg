@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Arcade · Lote 9 — Chama & Abismo e Sorvete Quebrado (js/60s-arcade-lote9.js)
+   A barra de ações (.mg-ui.l9-bar) existe só sem controle de toque e fica
+   embaixo do palco, nunca sobre o jogo. Só variáveis do tema; escala 4/8 px;
+   alvos >= 48 px.
+   ========================================================================== */
+#mgRoot .mg-game.l9 .mg-stage{min-height:0;overflow:hidden}
+#mgRoot .l9-bar{
+  flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:var(--sp-2,8px);
+  box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:var(--sp-1,4px) var(--sp-2,8px);
+}
+#mgRoot .l9-btn{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-width:136px;min-height:48px;padding:var(--sp-1,4px) var(--sp-3,12px);box-sizing:border-box;cursor:pointer;
+  font:inherit;font-size:var(--fs-sm,13px);font-weight:700;line-height:var(--lh-tight,1.22);
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid color-mix(in srgb,var(--accent,#ffd36b) 55%,var(--line,#3b3048));border-radius:var(--shell-r,10px);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+html body[class] #mgRoot .l9-btn small{font-size:var(--fs-2xs,11px);font-weight:500;color:var(--text,#f4ead6)}
+#mgRoot .l9-btn.primary{background:color-mix(in srgb,var(--accent,#ffd36b) 18%,var(--panel,#1d1628));border:2px solid var(--accent,#ffd36b)}
+#mgRoot .l9-btn:hover{background:color-mix(in srgb,var(--accent,#ffd36b) 24%,var(--panel,#1d1628))}
+#mgRoot .l9-btn:active{transform:translateY(1px)}
+#mgRoot .l9-btn[aria-pressed="true"]{border:2px solid var(--accent,#ffd36b)}
+#mgRoot .l9-btn:focus-visible{outline:3px solid var(--accent,#ffd36b);outline-offset:2px}
+html body[class] #mgRoot .l9-me{
+  display:flex;align-items:center;margin:0;padding:var(--sp-1,4px) var(--sp-3,12px);
+  font-size:var(--fs-sm,13px);background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid var(--line,#3b3048);border-radius:var(--shell-r,10px);
+}
+html body[class] #mgRoot .l9-me b{margin-left:var(--sp-1,4px);color:var(--text,#f4ead6)}
+
+/* fim de partida: o resultado ocupa o lugar dos controles */
+#mgRoot .mg-game.l9.l9-over .l9-bar,
+#mgRoot .mg-game.l9.l9-over .mg-pad,
+#mgRoot .mg-game.l9.l9-over .mg-keys{display:none}
+#mgRoot .mg-game.l9.l9-over .mg-stage{flex:1 1 0;height:auto;min-height:320px}
+body.mg-ov #mgRoot .mg-game.l9.l9-over .mg-stage,
+body.mg-ov #mgRoot .mg-game.hand60.l9.l9-over .mg-stage{grid-column:1/-1;grid-row:2/-1;min-height:0}
+
+/* celular deitado em tela cheia: a barra vai para baixo sem roubar a altura do jogo */
+body.mg-ov #mgRoot .mg-game.l9 .l9-bar{padding-top:0;padding-bottom:0}
+@media (max-width:599px){#mgRoot .l9-btn{min-width:0;flex:1 1 0}}

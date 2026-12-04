@@ -521,6 +521,8 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['stop','Stop! do Véu','✋','Adedonha com letra sorteada, seis categorias e o grito de STOP!.',['ai','mesa']],
   ['codenames','Código do Véu','🕵️','Palavras-código: o Mestre Espião dá a dica, os Agentes revelam. Cuidado com a Entidade.',['ai','mesa']],
   ['gartic','Esboço Oculto','🖍️','Desenhe e adivinhe: Gartic Clássico, Telefone Sem Fio e Rascunho Rápido.',['solo','mesa']],
+  ['elemental_duo','Chama & Abismo','🔥','Plataforma de quebra-cabeça em 6 templos, sozinho ou em dupla.',['solo','pvp']],
+  ['ice_breaker','Sorvete Quebrado','🍧','Sopre e quebre fileiras de gelo e colha as frutas, sozinho ou em dupla.',['solo','pvp']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

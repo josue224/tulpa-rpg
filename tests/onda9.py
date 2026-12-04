@@ -128,7 +128,7 @@ def carga(br, url):
     ok('js/60r-bancada-investigacao.js' in html, '[carga] a Bancada (outro 60r) continua no index.html')
     ld = open(os.path.join(RAIZ, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()
     fila = ld[ld.index('var QUEUE'):ld.index('];', ld.index('var QUEUE'))]
-    ok(fila.index('60q-arcade-lote7') < fila.index('60r-arcade-lote8') and fila.rstrip().endswith("'js/60r-arcade-lote8.js'"), '[carga] o lote entra no fim da fila, depois do lote 7')
+    ok(fila.index('60q-arcade-lote7') < fila.index('60r-arcade-lote8'), '[carga] o lote entra na fila depois do lote 7, de quem usa a cifra')
     pg = br.page()
     abrir_app(pg, url, 'player', 1440, 900, False)
     r = pg.eval("[!window.T3.lote8,['codenames','gartic'].map(g=>GAMES12[g]&&GAMES12[g].status),!!document.querySelector('script[src*=\"60r-arcade-lote8\"]')]")
