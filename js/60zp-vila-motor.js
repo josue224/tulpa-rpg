@@ -1,8 +1,8 @@
 /* ===================================================================
    TULPA · VILA DO PERSEUS — motor (sob demanda, pelo js/60d)
    Só ferramentas: sprites direcionais do Perseus (3 poses em assets/,
-   com desenho em canvas de reserva), pelagens e chapéus equipados por
-   cima do sprite, caminho com desvio de obstáculos e presença ao vivo.
+   com desenho em canvas de reserva; quem as veste é o js/60zs), caminho
+   com desvio de obstáculos e presença ao vivo.
    Nada aqui mexe em regra do RPG, ficha de combate ou estado da mesa.
    Cenas, janelas e HUD ficam no js/60zq. IIFE: publica só T3.vilaKit.
    =================================================================== */
@@ -16,11 +16,11 @@
   const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
   /* ===================== sprites ===================== */
-  /* âncoras medidas na arte (0 a 1): topo da cabeça e olhos */
+  /* altura de cada pose no mundo; eyes (0 a 1) só serve ao desenho de reserva */
   const POSE={
-    frente:{h:84,head:[.50,.13],eyes:[[.35,.32],[.64,.32]]},
-    costas:{h:84,head:[.50,.13],eyes:null},
-    lado:{h:90,head:[.40,.15],eyes:[[.28,.36],[.47,.39]]}
+    frente:{h:84,eyes:[[.35,.32],[.64,.32]]},
+    costas:{h:84,eyes:null},
+    lado:{h:90,eyes:[[.28,.36],[.47,.39]]}
   };
   const IMG={};
   let loading=null;
@@ -48,60 +48,16 @@
     return loading;
   }
 
-  /* cor da pelagem: amostra o sprite antigo vestido com ela (serve para qualquer pelagem nova) */
-  const TONE={};
-  function toneOf(sk){
-    if(!sk||sk==='orig'||!SPR.ok)return null;if(sk in TONE)return TONE[sk];
-    try{const im=petImg20({sk},-1);if(!im)return null;
-      const d=im.getContext('2d').getImageData(0,0,128,128).data;let r=0,g=0,b=0,n=0;
-      for(let i=0;i<d.length;i+=8)if(d[i+3]>150&&d[i]+d[i+1]+d[i+2]>150){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
-      return TONE[sk]=n?[r/n,g/n,b/n]:null;
-    }catch(e){return TONE[sk]=null}
-  }
-  /* camada do chapéu/acessório: o que muda entre o sprite antigo com e sem a peça */
-  const GEAR={};
-  function gearLayer(kind,id){
-    const k=kind+':'+id;if(k in GEAR)return GEAR[k];if(!SPR.ok)return null;
-    try{
-      const eq={sk:'orig'};eq[kind]=id;const im=petImg20(eq,-1);if(!im)return null;
-      const g=im._geo||{sz:128,ox:0,oy:0};
-      const ref=document.createElement('canvas');ref.width=ref.height=128;const rx=ref.getContext('2d');rx.drawImage(SPR.img,g.ox,g.oy,g.sz,g.sz);
-      const a=im.getContext('2d').getImageData(0,0,128,128),b=rx.getImageData(0,0,128,128).data,d=a.data;let n=0;
-      for(let i=0;i<d.length;i+=4){const diff=Math.abs(d[i]-b[i])+Math.abs(d[i+1]-b[i+1])+Math.abs(d[i+2]-b[i+2])+Math.abs(d[i+3]-b[i+3]);if(diff<36)d[i+3]=0;else n++}
-      if(!n)return GEAR[k]=null;
-      const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').putImageData(a,0,0);
-      const P=(u,v)=>{const q=SPRUV20(u,v);return[g.ox+q[0]*g.sz,g.oy+q[1]*g.sz]};
-      const e0=P(EYE20[0][0],EYE20[0][1]),e1=P(EYE20[1][0],EYE20[1][1]);
-      return GEAR[k]={c,head:P(HEAD20[0],HEAD20[1]),mid:[(e0[0]+e1[0])/2,(e0[1]+e1[1])/2],eye:e1[0]-e0[0]};
-    }catch(e){console.warn('[vila] peça',k,e);return GEAR[k]=null}
-  }
   const SKINS=new Map();
-  /* um quadro pronto (pose + pelagem + chapéu), em cache. Devolve {c,w,h,pad} em px do mundo */
+  /* um quadro pronto (pose + pelagem + chapéu + acessório), em cache */
   function frame(pose,eq){
     eq=eq||{};const sk=String(eq.sk||'orig'),ht=String(eq.ht||''),ac=String(eq.ac||'');
     const key=[pose,sk,ht,ac].join('|');const hit=SKINS.get(key);if(hit)return hit;
     const img=IMG[pose];if(!img)return null;
-    const P=POSE[pose],S=2,h=P.h,w=h*img.width/img.height,pad=34;
-    const c=document.createElement('canvas');c.width=Math.ceil((w+pad*2)*S);c.height=Math.ceil((h+pad*2)*S);
-    const x=c.getContext('2d');x.scale(S,S);x.drawImage(img,pad,pad,w,h);
-    let final=true;
-    if(sk!=='orig'){
-      const t=toneOf(sk);
-      if(t){const d=x.getImageData(0,0,c.width,c.height),p=d.data;
-        for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const l=p[i]+p[i+1]+p[i+2];if(l<200)continue;const k=l/(184+218+254);p[i]=t[0]*k*1.06;p[i+1]=t[1]*k*1.06;p[i+2]=t[2]*k*1.06;if(sk==='fantasma')p[i+3]*=.78}
-        x.putImageData(d,0,0);
-      }else final=SPR.ok;
-    }
-    const put=(kind,id,anchor)=>{
-      if(!id)return;const L=gearLayer(kind,id);if(!L){if(!SPR.ok)final=false;return}
-      const eyes=POSE.frente.eyes,k=(eyes[1][0]-eyes[0][0])*(h*239/220)/L.eye;
-      const to=[pad+anchor[0]*w,pad+anchor[1]*h],from=kind==='ac'?L.mid:L.head;
-      x.drawImage(L.c,to[0]-from[0]*k,to[1]-from[1]*k,128*k,128*k);
-    };
-    if(P.eyes)put('ac',ac,[(P.eyes[0][0]+P.eyes[1][0])/2,(P.eyes[0][1]+P.eyes[1][1])/2]);
-    put('ht',ht,P.head);
-    const out={c,w:w+pad*2,h:h+pad*2,pad,foot:pad+h};
-    if(final){if(SKINS.size>160)SKINS.clear();SKINS.set(key,out)}
+    let out=null;
+    try{out=T3.vilaWear.compose(pose,{sk,ht,ac},img,POSE[pose].h)}
+    catch(e){console.warn('[vila] visual',key,e);const h=POSE[pose].h,w=h*img.width/img.height;out={c:img,w,h,cx:w/2,foot:h}}
+    if(SKINS.size>120)SKINS.clear();SKINS.set(key,out);
     return out;
   }
   /* desenha um Perseus com os pés em (px,py). a = {dir,moving,phase,eq} */
@@ -113,7 +69,7 @@
     if(!f)return;
     x.save();x.translate(px,py-bob);x.rotate(s*.075);
     const sq=a.moving&&!still?(1-Math.abs(s))*.05:0;x.scale((a.dir==='right'?-1:1)*(1+sq),1-sq+idle);
-    x.drawImage(f.c,-f.w/2,-f.foot,f.w,f.h);x.restore();
+    x.drawImage(f.c,-f.cx,-f.foot,f.w,f.h);x.restore();
   }
 
   /* ===================== caminho (A* numa grade) ===================== */
@@ -183,7 +139,7 @@
     const peers=new Map();let ch=null,live=false,lastSend=0,lastSig='';
     function send(t,force){
       if(!ch||!live)return;const now=performance.now(),m=me();
-      const sig=[m.s,Math.round(m.x),Math.round(m.y),m.d,m.mv].join();
+      const sig=[m.s,Math.round(m.x),Math.round(m.y),m.d,m.mv,m.eq?.sk,m.eq?.ht,m.eq?.ac].join();
       if(!force){const gap=now-lastSend;if(gap<150)return;if(sig===lastSig&&gap<2500)return}
       lastSend=now;lastSig=sig;
       try{ch.send({type:'broadcast',event:'v',payload:{...m,x:Math.round(m.x),y:Math.round(m.y),t,u:uid3()}})}catch(e){}
@@ -229,6 +185,6 @@
     };
   }
 
-  function release(){SKINS.clear();for(const k in GEAR)delete GEAR[k];for(const k in TONE)delete TONE[k]}
+  function release(){SKINS.clear()}
   T3.vilaKit={POSE,IMG,loadSprites,frame,drawCat,path,blockedAt,presence,release,clamp,clean};
 })();

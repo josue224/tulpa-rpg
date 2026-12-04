@@ -291,7 +291,28 @@
     if(!quiet){const b=V.back;(b&&b.isConnected&&V.root.contains(b)?b:V.cv).focus({preventScroll:true})}
   }
   const on=(el,sel,fn)=>el.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
-  function purse(){const p=mine(),e=V&&$v('#vlCoins');if(p&&e&&e.textContent!==String(p.coins))e.textContent=p.coins}
+  function purse(){const p=mine(),e=V&&$v('#vlCoins');if(p&&e&&e.textContent!==String(p.coins))e.textContent=p.coins;if(p&&V)needs(p)}
+  /* ---------- necessidades do Perseus na HUD ---------- */
+  const LOW=35;
+  const NEEDS=[['f','🍖','Fome','padaria','está com fome'],['h','🧼','Higiene','spa','precisa de banho'],['e','💤','Energia','spa','precisa descansar'],['d','🧶','Diversão','spa','quer brincar']];
+  const spotName=id=>SPOTS.find(s=>s[0]===id)[2];
+  /* {lugar: motivo} do que está baixo, o mais urgente primeiro */
+  function lowNeeds(p){
+    const out={};if(!p)return out;
+    NEEDS.filter(n=>p.bars[n[0]]<LOW).sort((a,b)=>p.bars[a[0]]-p.bars[b[0]]).forEach(([,,,spot,msg])=>(out[spot]=out[spot]||[]).push(msg));
+    return out;
+  }
+  /* só escreve no DOM quando o valor muda */
+  function needs(p){
+    let worst=null;
+    NEEDS.forEach(n=>{const[k,,name,spot,msg]=n,b=$v('[data-need="'+k+'"]');if(!b)return;const v=Math.round(p.bars[k]),low=v<LOW;
+      if(low&&(!worst||v<worst.v))worst={v,msg,spot};
+      if(b.dataset.v===String(v))return;b.dataset.v=v;b.classList.toggle('low',low);b.querySelector('em').style.width=v+'%';
+      const t=name+': '+v+' de 100'+(low?' — o Perseus '+msg:'')+'. Ir para '+spotName(spot);b.setAttribute('aria-label',t);b.title=t});
+    const m=$v('#vlNeedMsg');if(!m)return;const t=worst?'O Perseus '+worst.msg+' →':'';
+    if(m.dataset.t!==t){m.dataset.t=t;m.textContent=t;m.hidden=!t;m.dataset.to=worst?worst.spot:'';if(t)announce('O Perseus '+worst.msg+'.')}
+  }
+  const needsHtml=()=>'<div class="vl-needs" role="group" aria-label="Necessidades do Perseus">'+NEEDS.map(([k,i])=>'<button type="button" class="vl-need" data-need="'+k+'"><span aria-hidden="true">'+i+'</span><i aria-hidden="true"><em></em></i></button>').join('')+'<button type="button" class="vl-btn vl-needmsg" id="vlNeedMsg" hidden></button></div>';
   const bars=()=>{const p=mine();if(!p)return'';return'<ul class="vl-bars">'+[['f','🍖','Fome'],['h','🧼','Higiene'],['d','🧶','Diversão'],['e','💤','Energia']].map(([k,i,n])=>{const v=Math.round(p.bars[k]);return'<li><span>'+i+' '+n+'</span><meter min="0" max="100" low="30" high="70" optimum="100" value="'+v+'" aria-label="'+n+'"></meter><b>'+v+'</b></li>'}).join('')+'</ul>'};
 
   /* telas que já existem (quarto, loja, álbum, missões): abrem por cima da Vila */
@@ -352,8 +373,33 @@
   }
   const tiles=list=>'<div class="vl-tiles">'+list.map(([k,i,n,d])=>'<button type="button" data-t="'+k+'"><span aria-hidden="true">'+i+'</span><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>';
   function shopBoutique(){
-    panel('🧵 Boutique & Marcenaria',tiles([['shop','🎩','Pelagens e acessórios','Pelagens, chapéus, acessórios e cenários'],['deco','🪑','Marcenaria','Móveis, plantas, tapetes e quadros'],['pack','🎁','Pacotes de colecionáveis','Figurinhas em pacotes temáticos'],['alb','📒','Meu álbum','Vender repetidas e ver os conjuntos']]),b=>
-      on(b,'[data-t]',el=>{const k=el.dataset.t;if(k==='pack'||k==='alb')pet('gacha',{gtab:k});else pet(k)}));
+    panel('🧵 Boutique & Marcenaria',tiles([['wear','👗','Guarda-Roupa','Vestir o que já é seu e ver os quatro lados'],['shop','🎩','Pelagens e acessórios','Pelagens, chapéus, acessórios e cenários'],['deco','🪑','Marcenaria','Móveis, plantas, tapetes e quadros'],['pack','🎁','Pacotes de colecionáveis','Figurinhas em pacotes temáticos'],['alb','📒','Meu álbum','Vender repetidas e ver os conjuntos'],['cos','✨','Visual da Mesa','Molduras, títulos e efeitos de dado']]),b=>
+      on(b,'[data-t]',el=>{const k=el.dataset.t;if(k==='wear')wardrobe();else if(k==='pack'||k==='alb')pet('gacha',{gtab:k});else pet(k)}));
+  }
+  /* ---------- guarda-roupa: troca na hora, com o Perseus visto de todos os lados ---------- */
+  const SIDES=[['down','Frente'],['left','Esquerda'],['up','Costas'],['right','Direita']];
+  const WEAR=[['sk','Pelagens e roupas'],['ht','Chapéus'],['ac','Acessórios']];
+  function wardrobe(){
+    const paint=focus=>{
+      const p=mine();if(!p)return;
+      const section=([cat,title])=>{const all=Object.entries(SHOP20[cat].items),mineOf=all.filter(([k])=>p.own[cat]?.[k]),
+        list=(cat==='sk'?[]:[['',{n:'Nenhum',ico:'🚫'}]]).concat(mineOf);
+        return'<h3>'+title+' <small>('+mineOf.length+' de '+all.length+')</small></h3><div class="vl-chips" role="group" aria-label="'+title+'">'+list.map(([k,it])=>'<button type="button" class="btn small vl-wear" data-w="'+cat+'|'+k+'" aria-pressed="'+((p.eq[cat]||'')===k)+'">'+it.ico+' '+esc(it.n)+'</button>').join('')+'</div>'};
+      panel('👗 Guarda-Roupa','<div class="vl-looks">'+SIDES.map(([d,n])=>'<figure><canvas width="240" height="280" data-look="'+d+'" role="img" aria-label="Seu Perseus visto de: '+n+'"></canvas><figcaption>'+n+'</figcaption></figure>').join('')+'</div>'+
+        WEAR.map(section).join('')+'<p class="vl-acts"><button type="button" class="btn primary" data-shop>🛍️ Comprar mais na loja</button></p>',b=>{
+        b.querySelectorAll('[data-look]').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);K.drawCat(x,60,128,{dir:c.dataset.look,moving:false,phase:0,eq:p.eq},true)});
+        on(b,'[data-w]',el=>dress(...el.dataset.w.split('|')));
+        on(b,'[data-shop]',()=>pet('shop'));
+        if(focus)b.querySelector('[data-w="'+focus+'"]')?.setAttribute('data-first','');
+      },'wide');
+    };
+    async function dress(cat,k){
+      const done=await petTx20(P=>{if(k&&!P.own[cat]?.[k])return false;if((P.eq[cat]||'')===k)return false;P.eq[cat]=k;return true});
+      if(!V)return;
+      if(done!==false){fx5('confirm');V.net.now();announce('Visual trocado.')}
+      if(V.panel){const top=$v('#vlPanel .vl-body')?.scrollTop||0;paint(cat+'|'+k);const body=$v('#vlPanel .vl-body');if(body)body.scrollTop=top}
+    }
+    paint();
   }
   function muralPanel(){
     let n=0;try{n=Number(T3.diario?.pending?.())||0}catch(e){}
@@ -366,7 +412,7 @@
   const houseList=()=>{const f=friends();return f.length?'<ul class="vl-list">'+f.map(q=>'<li><span>🏠 <b>'+esc(q.n)+'</b></span><button type="button" class="btn small" data-house="'+esc(q.u)+'">Visitar</button></li>').join('')+'</ul>':'<p class="sub">Nenhuma casa de amigo disponível ainda. Ela aparece depois que a pessoa abre o próprio Perseus uma vez.</p>'};
   const bindHouses=b=>on(b,'[data-house]',el=>pet('visit',{visit:el.dataset.house}));
   function homePanel(){
-    panel('🏠 Portal da Casa','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🛏️ Entrar na minha casa</button></p><h3>👥 Casas dos amigos</h3>'+houseList(),b=>{on(b,'[data-home]',()=>pet('room'));bindHouses(b)});
+    panel('🏠 Portal da Casa',bars()+'<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🛏️ Entrar na minha casa</button><button type="button" class="btn" data-wear>👗 Guarda-Roupa</button></p><h3>👥 Casas dos amigos</h3>'+houseList(),b=>{on(b,'[data-home]',()=>pet('room'));on(b,'[data-wear]',wardrobe);bindHouses(b)});
   }
   function housesPanel(){panel('👥 Visitar casas',houseList(),bindHouses)}
   function playerPanel(q){
@@ -478,14 +524,15 @@
     const o=sceneOf(where).objs.find(q=>q.game===g);if(!o)return;
     go(where,o.door.slice(),()=>gamePanel(g,where==='cassino'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
   }
+  const SERVES={praca:'Ponto de encontro da mesa',mural:'Login, missões, conquistas e ranking',salao:'Fliperamas e o balcão das salas',cassino:'Mesas com aposta em Óbolos',dojo:'Card-Jitsu de treino',padaria:'Comida: repõe a Fome',spa:'Higiene, Energia e Diversão',boutique:'Guarda-roupa, loja, móveis e pacotes',casa:'Seu quarto e as casas dos amigos'};
   const PINS=[['praca',1100,850],['mural',870,660],['salao',1100,290],['cassino',1770,290],['dojo',430,290],['padaria',1500,1150],['spa',1815,1150],['boutique',1815,780],['casa',360,870]];
   async function mapPanel(){
     if(await T3.arcLoader.ensureCore()===false||!V)return;
     const games=list=>'<div class="vl-chips">'+list.map(g=>'<button type="button" class="btn small" data-mg="'+g+'">'+GAMES12[g].ico+' '+esc(GAMES12[g].short||GAMES12[g].name)+'</button>').join('')+'</div>';
-    const here=V.scene.id,all=readyGames();
+    const here=V.scene.id,all=readyGames(),low=lowNeeds(mine());
     panel('🗺️ Mapa da Vila','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🏠 Minha Casa</button><button type="button" class="btn" data-houses>👥 Visitar Casas</button></p>'+
-      '<div class="vl-map"><canvas width="880" height="600" aria-hidden="true"></canvas>'+PINS.map(([id,a,b])=>{const s=SPOTS.find(q=>q[0]===id);return'<button type="button" class="vl-pin" data-to="'+id+'" style="left:'+(a/22).toFixed(2)+'%;top:'+(b/15).toFixed(2)+'%" aria-label="Teleportar: '+s[2]+'"><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b></button>'}).join('')+'</div>'+
-      '<h3>📍 Lugares e lojas</h3><div class="vl-chips">'+SPOTS.map(s=>'<button type="button" class="btn small" data-to="'+s[0]+'">'+s[1]+' '+s[2]+'</button>').join('')+'</div>'+
+      '<div class="vl-map"><canvas width="880" height="600" aria-hidden="true"></canvas>'+PINS.map(([id,a,b])=>{const s=SPOTS.find(q=>q[0]===id);return'<button type="button" class="vl-pin'+(low[id]?' need':'')+'" data-to="'+id+'" style="left:'+(a/22).toFixed(2)+'%;top:'+(b/15).toFixed(2)+'%" aria-label="Teleportar: '+s[2]+(low[id]?' (o Perseus '+low[id].join(' e ')+')':'')+'"><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b></button>'}).join('')+'</div>'+
+      '<h3>📍 Lugares e serviços</h3><div class="vl-tiles">'+SPOTS.map(s=>'<button type="button" data-to="'+s[0]+'"'+(low[s[0]]?' class="need"':'')+'><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b><small>'+(low[s[0]]?'⚠ O Perseus '+low[s[0]].join(' e ')+'. ':'')+SERVES[s[0]]+'</small></button>').join('')+'</div>'+
       '<h3>🎰 Minigames no Cassino do Véu</h3>'+games(TABLEG.filter(g=>GAMES12[g]))+'<h3>🕹 Minigames no Salão Arcade</h3>'+games(all.filter(g=>!TABLEG.includes(g)))+
       '<h3>🥋 No Dojo</h3><div class="vl-chips"><button type="button" class="btn small" data-to="dojo">🥋 Card-Jitsu (treino)</button></div>',b=>{
       const c=b.querySelector('canvas'),x=c.getContext('2d'),sc=sceneOf('vila');x.scale(.4,.4);sc.paint(x);sc.objs.slice().sort((p,q)=>p.sort-q.sort).forEach(o=>o.draw(x));
@@ -509,7 +556,7 @@
     root.innerHTML='<canvas id="vlCv" tabindex="0" role="application" aria-label="Mapa da Vila. Clique para andar, ou use WASD e setas. E abre o lugar à frente."></canvas>'+
       '<header class="vl-top"><div class="vl-chip vl-where"><h1 id="vlName">Vila do Perseus</h1><span aria-label="Óbolos">🪙 <b id="vlCoins">0</b></span></div><nav aria-label="Atalhos da Vila">'+
       '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺️ <span>Mapa</span></button><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
-      '<button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav></header>'+
+      '<button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav>'+needsHtml()+'</header>'+
       '<button type="button" class="vl-btn vl-use" id="vlUse" hidden>⏎ Entrar: <span></span></button>'+
       '<div class="vl-bottom"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n])=>'<button type="button" class="vl-btn" data-em="'+e+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+
       '<form class="vl-say" id="vlSay"><label class="vl-sr" for="vlText">Dizer na Vila</label><input id="vlText" maxlength="60" autocomplete="off" placeholder="Diga algo…"><button type="submit" class="vl-btn">Falar</button></form></div>'+
@@ -531,6 +578,8 @@
     root.querySelector('#vlHelp').onclick=()=>helpPanel();
     root.querySelector('#vlExit').onclick=()=>close();
     root.querySelector('#vlUse').onclick=use;
+    on(root,'[data-need]',b=>teleport(NEEDS.find(n=>n[0]===b.dataset.need)[3]));
+    root.querySelector('#vlNeedMsg').onclick=e=>teleport(e.currentTarget.dataset.to);
     on(root,'[data-em]',b=>say(b.dataset.em));
     root.querySelector('#vlSay').onsubmit=e=>{e.preventDefault();const i=root.querySelector('#vlText');say(i.value);i.value='';V.cv.focus({preventScroll:true})};
     V.cv.addEventListener('pointerdown',e=>{
@@ -567,7 +616,7 @@
     let mg=null;try{mg=mgRootEl()}catch(e){}
     if(mg){V.obs=new MutationObserver(()=>{const c=covered();if(V&&V.run===c){setRun(!c);if(!c){purse();V.cv.focus({preventScroll:true})}}});V.obs.observe(mg,{attributes:true,attributeFilter:['class']})}
     V.purseT=setInterval(()=>{if(V&&V.run)purse()},1500);
-    setRun(!covered());V.cv.focus({preventScroll:true});
+    setRun(!covered());purse();try{T3.o7Check&&T3.o7Check()}catch(e){}V.cv.focus({preventScroll:true});
   }
   /* sai de vez: laço, canal, ouvintes, timers e canvases */
   function close(){

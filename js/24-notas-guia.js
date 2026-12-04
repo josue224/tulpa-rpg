@@ -19,7 +19,12 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🏘️ O Arcade agora fica dentro da Vila',w:'a',open:1,b:`<ul>
+  {t:'🐱 O Perseus agora mora na Vila, visto de todos os lados',w:'a',open:1,b:`<ul>
+   <li><b>Visual completo andando:</b> pelagem, textura, roupa, chapéu e acessório aparecem de frente, de costas e dos dois lados. Quem está na Vila vê o seu Perseus como ele está, e a troca aparece na hora.</li>
+   <li><b>Um lugar para cada coisa:</b> o menu leva à Vila. <b>Portal da Casa</b> (quarto, decoração, amigos), <b>Padaria</b> (comida), <b>Spa</b> (banho, descanso, brinquedos), <b>Boutique</b> (👗 Guarda-Roupa, loja, móveis, pacotes) e <b>Mural</b> (missões, conquistas, ranking).</li>
+   <li><b>Necessidades no canto da tela:</b> quatro medidores. Quando um fica baixo aparece o aviso; um toque leva direto ao lugar que resolve. O 🗺️ Mapa marca com <b>!</b> onde ir.</li>
+  </ul>`},
+  {t:'🏘️ O Arcade agora fica dentro da Vila',w:'a',b:`<ul>
 <li><b>Um caminho só.</b> O botão do Arcade saiu do menu, do topo, da barra da mesa, do Intervalo, do Modo Espectador e do quarto do Perseus: no lugar dele está a <b>🏘️ Vila do Perseus</b>.</li>
 <li><b>Para jogar:</b> entre no <b>Salão Arcade</b> (ou no <b>Cassino do Véu</b>) e toque numa máquina ou mesa. O <b>🗺️ Mapa</b> leva direto ao jogo.</li>
 <li><b>📋 Balcão do Salão:</b> abre a vitrine com as salas abertas, o ranking e as conquistas.</li>
@@ -429,7 +434,7 @@ const GUIDE11=[
   {t:'Bloco de notas (BN)',w:'a',b:'Cada pessoa tem o seu, guardado na ficha (o Mestre tem o dele). Escreva na aba 📝 Notas ou peça ao Perseus: “adiciona no BN: a senha da porta é 1904”.'},
  ]},
  {id:'perseus',ico:'🐱',name:'Perseus & comandos',items:[
-  {t:'Quarto, álbum e visitas',w:'a',b:'<b>Visitar o Perseus</b> abre o quarto: cuidar, <b>Decorar</b> (móveis e quadros com fotos), <b>Visitar</b> os amigos, <b>Cápsulas</b> (pacotes, álbum, venda e trocas) e <b>Diário</b> (login e missões). Óbolos nunca mudam as regras do RPG.'},
+  {t:'Quarto, álbum e visitas',w:'a',b:'Tudo do Perseus fica na <b>Vila do Perseus</b> (menu ou barra da Mesa). <b>Portal da Casa</b>: quarto, <b>Decorar</b> e casas dos amigos. <b>Padaria</b> e <b>Spa</b>: necessidades. <b>Boutique</b>: Guarda-Roupa, loja, <b>Cápsulas</b> (pacotes, álbum, venda e trocas) e Visual da Mesa. <b>Mural</b>: <b>Diário</b> (login e missões), conquistas e ranking. O 🗺️ Mapa leva a qualquer um. Óbolos nunca mudam as regras do RPG.'},
   {t:'Quem é o Perseus',w:'a',b:'O gato assistente. Explica regras, dá dicas e guias passo a passo e responde em linguagem natural. Dá para esconder em ⚙ Aparência → Perseus.'},
   {t:'Comandos úteis',w:'a',b:`<ul><li><b>“adiciona no BN: …”</b> guarda uma nota.</li><li><b>“o que tem no meu BN?”</b> ou <b>“busca no BN sobre a porta”</b> lê as notas.</li><li>${TM} <b>“toca a música para revelação da sala”</b> escolhe pelo momento da playlist.</li><li>Pergunte coisas como <b>“como funciona a névoa?”</b>, <b>“como rolar atributo puro?”</b> ou <b>“como funciona a call?”</b>.</li></ul>`},
   {t:'Quando ele não sabe',w:'a',b:'Reformule com outras palavras. Ele reconhece muitos termos (mapa, token, call, sussurro, intervalo, imagem, BN). Este guia tem a busca rápida no topo para o resto.'},

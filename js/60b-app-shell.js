@@ -77,7 +77,6 @@
     {id:'manual',   label:'Manual Vivo', short:'Manual', group:'a', key:'3', go:function(){if(needCamp()&&T3.manualOpen)T3.manualOpen()}},
     {id:'bancada',  label:'Bancada & Investigação', short:'Bancada', group:'a', key:'5', go:function(){if(needCamp()&&T3.bancada)T3.bancada.open()}},
     {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
-    {id:'perseus',  label:'Perseus',              group:'b', more:1,  go:function(){if(!needCamp())return;if(T3.petOpen)T3.petOpen('room')}, vis:arcOK},
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
     {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
     {id:'voltar',   label:'Campanhas',            group:'d', more:1,  go:function(){if(T3.back)T3.back()}}
@@ -307,7 +306,7 @@
       var btn=document.createElement('button');
       btn.type='button';btn.className='btn small';btn.id='mbMoreBtn60';
       btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','mbMore60');
-      btn.title='Música, imagens, Vila, Perseus e transmissão';btn.textContent='⋯ Mais';
+      btn.title='Música, imagens, Vila e transmissão';btn.textContent='⋯ Mais';
       btn.onclick=function(e){e.stopPropagation();moreSet(!moreOpen())};
       bar.appendChild(btn);bar.appendChild(pop);
       document.addEventListener('click',function(e){

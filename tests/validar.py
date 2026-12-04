@@ -357,7 +357,7 @@ def jogador(br, url, w, h, mob):
       chat:I('#mesaDock [data-pane=chat]'),barra:I('#mesaBar'),mover:canMove7(t),res:!!document.getElementById('pauseResume').getClientRects().length,min:!!document.getElementById('pauseMin').getClientRects().length,arc:!!document.getElementById('mgOpenBtn'),pet:!!document.getElementById('ptOpenBtn')}})()""")
     c.ok(d['mapa'] and d['comb'] and d['rol'] and d['cards'] and not d['mover'], 'jogador: mapa e controles táticos travados', str(d))
     c.ok(not d['chat'] and not d['barra'] and not d['res'] and not d['min'], 'jogador: chat e barra livres, sem encerrar/minimizar', str(d))
-    c.ok(d['arc'] and d['pet'], 'Arcade e Perseus seguem na tela do Intervalo', str(d))
+    c.ok(d['arc'] and not d['pet'], 'a Vila segue na tela do Intervalo, sem atalho solto do Perseus', str(d))
     c.js("document.querySelector('#mesaDock [data-dock=chat]').click()"); c.quadros(80)
     c.ok(c.js("(()=>{const t=document.getElementById('chatText');if(!t)return false;t.focus();return document.activeElement===t})()"), 'chat aceita digitação no Intervalo')
     c.js("document.activeElement.blur()")

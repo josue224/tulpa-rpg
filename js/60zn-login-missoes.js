@@ -177,10 +177,11 @@
   function badge(){
     try{
       const p=pending(),on=p.n>0;
-      mark(document.querySelector('.rl-item[data-id="perseus"]'),on,'Perseus');
-      mark(document.querySelector('[data-mid="perseus"]'),on,'Perseus');
-      mark(document.querySelector('.rl-more'),on,'Mais opções');
-      mark($('ptHubBtn'),on);mark($('ptOpenBtn'),on);
+      mark(document.querySelector('.rl-item[data-id="vila"]'),on,'Vila do Perseus');
+      mark($('arcBtn26'),on);mark($('mgOpenBtn'),on);
+      /* na Vila: o ponto fica no Mapa, no Mural e no álbum da Boutique */
+      mark(document.getElementById('vlMap'),on,'Mapa');mark(document.querySelector('#vlPanel .vl-pin[data-to="mural"]'),!!(p.login||p.ready));
+      mark(document.querySelector('#vlPanel [data-t="miss"]'),!!(p.login||p.ready));mark(document.querySelector('#vlPanel [data-t="pack"]'),!!p.trade);
       mark(document.querySelector('[data-ptab="miss"]'),!!(p.login||p.ready));
       mark(document.querySelector('[data-ptab="gacha"]'),!!p.trade);
       mark(document.querySelector('[data-g30="trade"]'),!!p.trade);

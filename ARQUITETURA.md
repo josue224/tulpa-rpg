@@ -34,7 +34,7 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
          → js/60g (Ficha: regras) → js/60h (Corpo a corpo) → js/60i (Tiroteio) → js/60j (Itens caídos) → js/60k (Manual: regras) → js/60l (Sincronização) → js/60m (Mapa em branco) → js/60n (Ações das especializações) → js/60o (Barricadas) → js/60p (Reconciliação do Manual) → js/60q (Exportar PDF) → js/60r (Bancada & Investigação) → js/60s (Quadro de Pesquisa + motor) → js/60t (Guia do Mestre) → js/60u (Manual Grimório) → js/61   (61 = inicialização, sempre por último)
          … → js/60y (Visão) → js/60z (Ajuda "?") → js/60za (Intervalo) → js/60zb (Áudio entre abas) → js/60zc (Música) → js/60zd (Mão levantada)
          → js/60ze (Palco de quem fala) → js/60zf (Rolagens, Recursos e menu do token) → js/60zg (Bestiário no mapa)
-         → js/60zk (Quarto do Perseus) → js/60zl (Colecionáveis) → js/60zm (Visitas, recados, fotos e trocas) → js/60zn (Login, missões e conquistas) → js/61
+         → js/60zk (Quarto do Perseus) → js/60zl (Colecionáveis) → js/60zm (Visitas, recados, fotos e trocas) → js/60zn (Login, missões e conquistas) → js/60zr (Perseus por lugar) → js/61
          (css/43 Vila e tela de carregamento)
          (CSS novos no fim da cascata: … css/29 → css/30 (Ajuda "?") → css/31 (Intervalo) → css/32 (Áudio/Música) → css/33 (Mão levantada) → css/34 (Defesa e aprimoramentos) → css/35 (Palco e atalhos da Mesa) → css/36 (Seleção de tokens no mapa) → css/37 (Arcade: som, bots, espectador, inclinação) → css/38 (Perseus: quarto, álbum, visitas, diário) → css/39 (Arcade: Blackjack e Stop!) → css/40 (Arcade: Código do Véu e Esboço Oculto) → css/41 (Arcade: Chama & Abismo e Sorvete Quebrado))
 
@@ -42,7 +42,7 @@ Sob demanda (sem <script>; o js/60d baixa cada arquivo uma única vez):
   NÚCLEO (1ª abertura do Arcade): js/60f → 29 → 30 → 31 → 34 → 50 → 60zh → 60zi → 60zj → 60zo (meta)
   MÓDULO DO JOGO (ao abrir, criar sala ou aceitar convite): 51 … 60, 60q-arcade-lote7, 60r-arcade-lote8,
      60s-arcade-lote9, 60t-arcade-lote10 (mapa jogo → arquivos em GAME, no js/60d)
-  VILA (ao entrar): js/60zp-vila-motor → js/60zq-vila-areas
+  VILA (ao entrar): js/60zp-vila-motor → js/60zs-vila-guarda-roupa → js/60zq-vila-areas
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -99,7 +99,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 
 Arquivos `01`–`08` são os scripts que já eram separados no original (cada um com seu próprio isolamento de erro). Arquivos `09`–`61` são as fatias do antigo closure.
 
-**Sem `<script>` no `index.html`** (o `60d` injeta sob demanda): o núcleo do Arcade, um módulo por jogo e a Vila (`60zp`, `60zq`). Veja a seção "Carga por jogo e Vila do Perseus".
+**Sem `<script>` no `index.html`** (o `60d` injeta sob demanda): o núcleo do Arcade, um módulo por jogo e a Vila (`60zp`, `60zs`, `60zq`). Veja a seção "Carga por jogo e Vila do Perseus".
 
 | Ordem | Arquivo | Linhas orig. | Tamanho | Conteúdo |
 |---|---|---|---|---|
@@ -712,3 +712,5 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 Abra o site com o console aberto (F12) e confira que **não aparece** nenhum `ReferenceError` / `is not defined` / `Identifier … already declared`. Depois: entrar, abrir uma campanha, abrir uma ficha (trocar de aba), rolar um dado, abrir a Visão de Mesa e o mapa, abrir o Manual, abrir o Arcade e a Galeria de Estéticas.
 
 **Arcade só pela Vila (04/12/2026).** Não há mais item Arcade no `60b` nem `T3.arcGo`; os antigos botões chamam `T3.vilaOpen()`. A vitrine abre pelo objeto `balcao` do Salão (`openHall`, `js/60zq`). `supabase/ENVIAR-AO-SUPABASE.sql` reúne as quatro migrações.
+
+**Perseus vestido na Vila (04/12/2026, `?v=2026120402`).** `kit20(b,{art,ox,oy,aw,ah,sz,P,view,eyes,paws,…})` (`js/33`) é o contexto de toda pintura de `SKX20` (`fur`, `wear`, `glow`, `alpha`), `HTX20` e `ACX20`; as peças originais também moram nessas tabelas e `ink20(img,light)` extrai o traço de qualquer arte. No `js/60zk`, `skin()` guarda `base` (detalhes de frente) e `top` (chapéu da própria pelagem). `js/60zs` (`T3.vilaWear.compose(pose,eq,img,altura)` → `{c,w,h,cx,foot}`) mapeia o espaço do rosto para frente, costas e lado e tem as tabelas `SKIN`, `HAT`, `ACC` e `TOP` por direção; o `js/60zp` só guarda o cache e desenha. A presença envia `eq:{sk,ht,ac}`. `js/60zr` (sempre carregado, depois do `60zn`) filtra as abas da janela do Perseus por lugar (`PLACES`) e faz o voltar cair na Vila. No `js/60zq`: `needs()`/`lowNeeds()` (HUD e mapa), `wardrobe()` (Boutique e Casa) e `SERVES` (textos do mapa).

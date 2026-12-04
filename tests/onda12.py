@@ -18,7 +18,7 @@ SHOTS = os.path.join(SAIDA, 'shots', 'onda12')
 CAPTURAS = '--capturas' in sys.argv
 SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''
 BAIXADOS = "performance.getEntriesByType('resource').map(e=>e.name.split('/js/')[1]).filter(Boolean).map(s=>'js/'+s.split('?')[0])"
-SOB_DEMANDA = "T3.arcLoader.queue.concat(['js/60zo-arcade-meta.js','js/60zp-vila-motor.js','js/60zq-vila-areas.js'])"
+SOB_DEMANDA = "T3.arcLoader.queue.concat(['js/60zo-arcade-meta.js','js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js'])"
 
 
 def foto(pg, nome):
@@ -220,6 +220,7 @@ def vila(br, url):
         ok(not st['run'] and not st['raf'] and not st['online'], '[%s] com o jogo aberto a Vila para e sai do canal' % tag, st)
         pg.eval("mgClose()")
         espera(pg, "T3.vila.state().run&&T3.vila.state().raf", '[%s] fechar o jogo devolve a Vila' % tag)
+        visual(pg, tag, w, mob)
         # casa pela Vila
         pg.eval("document.getElementById('vlHome').click()")
         espera(pg, "MG.open&&MG.view==='pet'&&!T3.vila.state().run", '[%s] Minha Casa abre o quarto' % tag)
@@ -231,6 +232,70 @@ def vila(br, url):
         espera(pg, "T3.vila.state()&&T3.vila.state().run&&document.querySelectorAll('#vilaRoot').length===1", '[%s] reabre uma vez só' % tag)
         pg.eval("T3.vila.close()")
         limpa(br, pg, tag)
+
+
+def visual(pg, tag, w, mob):
+    """Aparência nas quatro direções, guarda-roupa, necessidades na HUD e Perseus centralizado."""
+    pg.eval("T3.vila.teleport('praca')")
+    espera(pg, "T3.vila.state().scene==='vila'&&!T3.vila.state().busy", '[%s] volta à Praça' % tag, 20)
+    # cada pelagem, chapéu e acessório muda o desenho nas três poses (a direita é o lado espelhado)
+    r = pg.eval(r"""(()=>{const K=T3.vilaKit,falhas=[];
+      const px=(pose,eq)=>{const f=K.frame(pose,eq);return f.c.getContext&&f.c.getContext('2d').getImageData(0,0,f.c.width,f.c.height).data};
+      const diff=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])+Math.abs(a[i+3]-b[i+3])>40)n++;return n};
+      const itens=[...Object.keys(SHOP20.sk.items).filter(k=>k!=='orig').map(k=>({sk:k})),...Object.keys(SHOP20.ht.items).map(k=>({sk:'orig',ht:k})),...Object.keys(SHOP20.ac.items).map(k=>({sk:'orig',ac:k}))];
+      for(const pose of ['frente','costas','lado']){const base=px(pose,{sk:'orig'});
+        for(const e of itens){const d=px(pose,e);if(!d||diff(base,d)<12)falhas.push(pose+' '+JSON.stringify(e))}}
+      return{falhas,n:itens.length}})()""")
+    ok(r['falhas'] == [] and r['n'] >= 28, '[%s] %d peças aparecem de frente, de costas e de lado' % (tag, r['n']), r['falhas'])
+    # presença: só ids viajam, e a peça nova do outro é desenhada
+    pg.eval("T3.vila.receive({t:'p',u:'amigo2',n:'Vestida',s:'vila',x:T3.vila.state().x-130,y:T3.vila.state().y,d:'up',mv:0,eq:{sk:'noir',ht:'coroa',ac:'cachecol',img:'data:'+'x'.repeat(5000)}})")
+    q = pg.eval("T3.vila.state().peers.find(p=>p.u==='amigo2').eq")
+    ok(q == {'sk': 'noir', 'ht': 'coroa', 'ac': 'cachecol'}, '[%s] a presença guarda só os ids do visual' % tag, q)
+    pg.pause(300)
+    foto(pg, 'visual-praca-%d' % w)
+    # guarda-roupa
+    pg.eval("petTx20(P=>{P.own.sk.noir=1;P.own.ht.coroa=1;P.own.ac.cachecol=1;P.eq.sk='orig';P.eq.ht='';P.eq.ac='';return true})")
+    pg.eval("T3.vila.teleport('boutique')")
+    espera(pg, "T3.vila.state().panel&&!T3.vila.state().busy&&document.querySelector('#vlPanel [data-t=wear]')", '[%s] Boutique oferece o Guarda-Roupa' % tag)
+    pg.eval("document.querySelector('#vlPanel [data-t=wear]').click()")
+    espera(pg, "document.querySelectorAll('#vlPanel [data-look]').length===4", '[%s] o Guarda-Roupa mostra os quatro lados' % tag)
+    for k in ('sk|noir', 'ht|coroa', 'ac|cachecol'):
+        pg.eval("document.querySelector('#vlPanel [data-w=\"%s\"]').click()" % k)
+        espera(pg, "document.querySelector('#vlPanel [data-w=\"%s\"][aria-pressed=true]')" % k, '[%s] veste %s' % (tag, k))
+    ok(pg.eval("JSON.stringify([PET.eq.sk,PET.eq.ht,PET.eq.ac])") == '["noir","coroa","cachecol"]', '[%s] a troca é gravada no Perseus' % tag)
+    estouro(pg, tag + ' guarda-roupa')
+    contraste(pg, '#vlPanel *', tag + ' guarda-roupa')
+    foto(pg, 'guarda-roupa-%d' % w)
+    pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+    # necessidades na HUD
+    pg.eval("petTx20(P=>{P.bars.f=12;P.bars.h=80;P.bars.e=80;P.bars.d=80;return true})")
+    espera(pg, "document.querySelector('[data-need=f].low')&&!document.getElementById('vlNeedMsg').hidden", '[%s] a HUD avisa a fome' % tag, 6)
+    ok(pg.eval("document.querySelectorAll('.vl-need').length===4&&document.querySelectorAll('.vl-need.low').length===1&&/fome/.test(document.getElementById('vlNeedMsg').textContent)"), '[%s] só a necessidade baixa é marcada' % tag)
+    estouro(pg, tag + ' HUD')
+    contraste(pg, '#vilaRoot .vl-needs *', tag + ' HUD')
+    foto(pg, 'necessidades-%d' % w)
+    pg.eval("T3.vila.map()")
+    espera(pg, "document.querySelector('#vlPanel .vl-pin.need[data-to=padaria]')&&document.querySelector('#vlPanel .vl-tiles button.need[data-to=padaria]')", '[%s] o mapa marca onde resolver' % tag)
+    contraste(pg, '#vlPanel .vl-tiles *', tag + ' serviços')
+    foto(pg, 'mapa-necessidades-%d' % w)
+    pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+    pg.eval("document.getElementById('vlNeedMsg').click()")
+    espera(pg, "T3.vila.state().panel&&!T3.vila.state().busy&&document.querySelector('#vlPanel [data-buy=leite]')", '[%s] o aviso leva à Padaria' % tag)
+    pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+    # a janela do Perseus mostra só as abas do lugar e devolve a Vila
+    pg.eval("T3.vila.teleport('boutique')")
+    espera(pg, "T3.vila.state().panel&&!T3.vila.state().busy&&document.querySelector('#vlPanel [data-t=shop]')", '[%s] Boutique' % tag)
+    pg.eval("document.querySelector('#vlPanel [data-t=shop]').click()")
+    espera(pg, "MG.open&&MG.view==='pet'&&document.getElementById('ptVila')", '[%s] a loja abre por cima da Vila' % tag, 20)
+    abas = pg.eval("[...document.querySelectorAll('#mgMain [data-ptab]')].filter(b=>!b.hidden&&b.getClientRects().length).map(b=>b.dataset.ptab).sort().join()")
+    ok(abas == 'cos,deco,gacha,shop', '[%s] na Boutique só as abas dela' % tag, abas)
+    ok(pg.eval("/Boutique/.test(document.getElementById('mgTitle').textContent)"), '[%s] título do lugar' % tag)
+    estouro(pg, tag + ' loja na boutique')
+    foto(pg, 'janela-boutique-%d' % w)
+    pg.eval("document.getElementById('mgBack').click()")
+    espera(pg, "!MG.open&&T3.vila.state().run", '[%s] voltar devolve a Vila' % tag)
+    r = pg.eval("[!!document.querySelector('#appRail60 [data-id=perseus]'),!!document.getElementById('petBtn26'),!!document.getElementById('ptOpenBtn')]")
+    ok(r == [False, False, False], '[%s] não há mais entrada do Perseus fora da Vila' % tag, r)
 
 
 def telas(br, url):

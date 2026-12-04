@@ -48,7 +48,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Carregamento sob demanda (`js/60d-arcade-loader.js`)
 
-- Os arquivos do Arcade (`js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f`, `js/60zh`–`js/60zj`, `js/60zo`, `js/60q-arcade-lote7`, `js/60r-arcade-lote8`, `js/60s-arcade-lote9`, `js/60t-arcade-lote10`) e os da Vila (`js/60zp`, `js/60zq`) **não têm `<script>` no `index.html`**. **Não confundir** os lotes com `js/60q-manual-pdf.js`, `js/60r-bancada-investigacao.js`, `js/60s-quadro-investigacao.js` e `js/60t-guia-mestre.js`, que têm `<script>`.
+- Os arquivos do Arcade (`js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f`, `js/60zh`–`js/60zj`, `js/60zo`, `js/60q-arcade-lote7`, `js/60r-arcade-lote8`, `js/60s-arcade-lote9`, `js/60t-arcade-lote10`) e os da Vila (`js/60zp`, `js/60zs`, `js/60zq`) **não têm `<script>` no `index.html`**. **Não confundir** os lotes com `js/60q-manual-pdf.js`, `js/60r-bancada-investigacao.js`, `js/60s-quadro-investigacao.js` e `js/60t-guia-mestre.js`, que têm `<script>`.
 - **Três níveis:** NÚCLEO (`CORE`: `60f`, `29`, `30`, `31`, `34`, `50`, `60zh`–`60zj`, `60zo`) na 1ª abertura do Arcade; MÓDULO DO JOGO (`GAME`) só ao abrir, criar sala ou aceitar convite daquele jogo; VILA ao entrar. `T3.ensureArcadeLoaded()` ainda baixa tudo.
 - Jogo novo do Arcade: crie o arquivo, **acrescente à `QUEUE` e ao mapa `GAME` do `60d`** (não ao `index.html`) e rode `python tests/gerar_arcade_meta.py` (também ao mudar nome, descrição, modos ou conquista). `js/60zo-arcade-meta.js` é gerado: não edite à mão.
 - Um módulo de jogo só pode depender do núcleo e dos arquivos listados na linha dele em `GAME` (hoje só o lote 8 depende do lote 7). Confira com `tests/onda12.py --so carga`, que abre cada jogo isolado.
@@ -57,12 +57,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120401`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120402`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120401'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120402'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -251,17 +251,20 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Onde se grava:** o jogador **não grava** `campaign_store` nem (sem o SQL) `campaign_blobs`. Resumo do quarto em `characters.public_data.pt` (nunca imagem); social em `perseus_social` (com SQL) ou por pedido `psocreq` ao Mestre → `campaign_store` `psocial`; fotos em `campaign_blobs` `pfoto:<dono>:<1-4>` (WebP leve), nunca no `campaign_store` nem na ficha.
 - **Dia** = data local do aparelho; login só resgata se o dia for maior que o último. Missão ou conquista nunca depende de o Arcade estar carregado; todo texto vindo de outra pessoa é escapado e limitado.
 
-### Vila do Perseus (`js/60zp`, `js/60zq`, `css/43`)
+### Vila do Perseus (`js/60zp`, `js/60zs`, `js/60zq`, `js/60zr`, `css/43`)
+- **O Perseus mora na Vila:** menu, barra da Mesa e Intervalo levam a `T3.vilaOpen()`. Não crie botão que abra o quarto ou outra aba do Perseus fora dela (`T3.petOpen` continua como API das telas). A janela do Perseus mostra só as abas do lugar (`PLACES`, `js/60zr`) e tem o caminho de volta; aba nova entra num lugar.
+- **Aparência nas quatro direções:** a Vila veste as três poses com a **mesma pintura do quarto** (`SKX20`, `HTX20`, `ACX20`, via `kit20`, `js/33`); a direita é o lado espelhado. O `js/60zs` guarda só o mapa de cada pose e as variações de **costas** e **lado**. Pelagem, chapéu ou acessório novo: pinte só com `K.P`, `K.eyes`, `K.art`/`K.aw`/`K.ah` (nunca `SPR.img` fixo), ponha o chapéu embutido da pelagem em `top`, acrescente a variação no `js/60zs` e rode `tests/onda12.py` (confere cada peça nas três poses). Cor, textura e roupa vivem juntas no id da pelagem.
+- **HUD de necessidades** (abaixo de 35 avisa e leva ao lugar) e o mapa marcam onde resolver; aviso nunca só por cor.
 - Segue a **mesma regra de visibilidade do Arcade** (`canAccessArcade`); a call começando fecha a Vila.
 - **O Arcade só se alcança pela Vila** (máquinas, mesas, mapa e o 📋 Balcão do Salão, que abre a vitrine). Não crie botão que abra o Arcade direto em menu, Mesa, Intervalo ou quarto: o atalho é `T3.vilaOpen()`. Convite aceito continua abrindo o jogo.
 - **Economia única:** compras usam `PET` somente por `petTx20`. Visitas, trocas, loja, álbum e missões são as telas que já existiam; não crie cópias.
 - **Pare tudo quando não estiver à vista:** com o `#mgRoot` aberto não há laço nem canal; `close()` solta ouvintes e canvases.
-- **Presença** (`tulpa-vila-<campanha>`): só posição, pose, visual, emote e fala curta; nada é gravado; tudo que chega é limitado e desenhado em canvas ou escapado.
+- **Presença** (`tulpa-vila-<campanha>`): só posição, pose, visual (apenas os ids `sk`, `ht`, `ac`), emote e fala curta; nada é gravado; tudo que chega é limitado e desenhado em canvas ou escapado.
 - Lugar novo: objeto na cena, entrada em `SPOTS` e `PINS` (mapa) e verificação no `tests/onda12.py`.
 - Card-Jitsu do Dojo é treino local: sem Óbolos e fora das regras do RPG.
 
 ### Tulpa Arcade (`js/25`, `js/26`, `js/28` base; `js/29`–`js/31`, `js/34`, `js/50`–`js/60` sob demanda)
-- **Visibilidade:** a Vila (porta do Arcade) e "Visitar o Perseus" só aparecem com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
+- **Visibilidade:** a Vila (porta do Arcade e do Perseus) só aparece com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
 - **Contrato de jogo:**
   ```
   defineArcadeGame(id, {...GAMES12.id, make, setup, pad, modes, desc, rule, keys, touch})
@@ -519,6 +522,13 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Supabase (04/12/2026):** conferido o projeto de produção; mesa, mapa tático e tempo real já estavam aplicados e a Edge Function `perseus-ai` (v2) era igual à do repo. A pedido do Mestre foi aplicado `tulpa-perseus-social.sql`; tabela, funções, políticas, gatilho e tempo real conferidos. Nenhum teste com usuários reais. Novo `supabase/ENVIAR-AO-SUPABASE.sql` (tudo num arquivo).
   - Fora do repo: o SQL das tabelas e funções originais do projeto. Não aplicado (opcional, no fim do arquivo): tirar de quem não tem login o acesso a `set_current_map`.
   - **Teste manual:** (a) no celular, chegar a um jogo pela Vila e voltar; (b) os itens “com o SQL” do Perseus (passo 7 do ciclo 28/11); (c) conferir que o `GEMINI_API_KEY` responde.
+
+- **Perseus vestido na Vila e tudo dele lá dentro (`?v=2026120402`)**:
+  - **Visual:** pelagem (cor, textura e roupa), chapéu e acessório aparecem de frente, costas e nos dois lados, inclusive nos outros jogadores. Antes a Vila só recoloria o sprite e recortava o chapéu. A pintura do quarto virou compartilhada (`kit20`, `js/33`) e continua igual lá; novo `js/60zs-vila-guarda-roupa.js` (sob demanda) com as variações de costas e lado.
+  - **Centralização:** saíram o item Perseus do menu, o “Visitar o Perseus” da barra da Mesa e do Intervalo e o botão da vitrine. A Boutique ganhou **👗 Guarda-Roupa** (troca na hora, com os quatro lados) e “Visual da Mesa”; a janela do Perseus mostra só as abas do lugar (`js/60zr`).
+  - **HUD e mapa:** quatro medidores de necessidade com aviso que leva ao lugar; o mapa lista os serviços e marca com “!” onde resolver; o ponto de recompensa passou ao Mapa e ao Mural.
+  - **Decisões (confirmar com o Mestre):** não há seletor separado de cor ou textura (vêm junto da pelagem, como na loja); o aviso de necessidade começa abaixo de 35; Fome leva à Padaria e Higiene, Energia e Diversão ao Spa; o quarto continua sendo a janela de sempre, aberta pelo Portal da Casa.
+  - Sem SQL. Testado só no Edge headless com Supabase falso. **Teste manual:** (a) dois aparelhos reais na Vila com visuais diferentes, andando nas quatro direções e trocando de roupa com o outro olhando; (b) celular real: medidores, Guarda-Roupa e desempenho; (c) conferir se o desenho de costas e de lado de cada peça agrada.
 
 ### Pendente / próximos passos
 0. **Teste manual pós-login da Onda de estabilidade:** névoa nas 3 visões do Mestre e no jogador e Volley, Rinha e Abismo com convidado em outra rede.

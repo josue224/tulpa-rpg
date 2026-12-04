@@ -757,10 +757,7 @@ def diario(br, url):
         espera(pg, "T3.diario.pending().login===1", '[%s] há recompensa para resgatar' % tag)
         pg.eval("T3.diario.badge()")
         ok(pg.eval("document.querySelector('[data-ptab=\"miss\"]').classList.contains('o7-dot')"), '[%s] ponto discreto na aba' % tag)
-        if not mob:
-            ok(pg.eval("(()=>{const b=document.querySelector('.rl-item[data-id=\"perseus\"]');return b.classList.contains('o7-dot')&&/recompensa/.test(b.getAttribute('aria-label'))})()"), '[%s] ponto no menu, com texto para leitor de tela' % tag)
-        else:
-            ok(pg.eval("document.querySelector('.rl-more').classList.contains('o7-dot')"), '[%s] ponto no botão Mais' % tag)
+        ok(pg.eval("(()=>{const b=document.querySelector('.rl-item[data-id=\"vila\"]');return b.classList.contains('o7-dot')&&/recompensa/.test(b.getAttribute('aria-label'))})()"), '[%s] ponto no item da Vila, com texto para leitor de tela' % tag)
         abrir_pet(pg, 'miss')
         pg.eval("(()=>{const b=document.getElementById('o7claim');b.click();b.click();T3.diario.claimLogin();T3.diario.claimLogin()})()")
         pg.pause(400)

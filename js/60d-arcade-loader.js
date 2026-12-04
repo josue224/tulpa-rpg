@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120401';
+  var VER='2026120402';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -81,7 +81,7 @@
     elemental_duo:[f('60s')],ice_breaker:[f('60s')],
     diner:[f('60t')],pacman:[f('60t')]
   };
-  var VILA=['js/60zp-vila-motor.js','js/60zq-vila-areas.js'];
+  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js'];
 
   var TIPS=[
     'O Perseus recomenda: beba água entre uma partida e outra.',

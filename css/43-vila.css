@@ -46,6 +46,31 @@ body.vila-on{overflow:hidden}
 #vlStick{position:absolute;left:max(var(--sp-4),env(safe-area-inset-left));bottom:calc(132px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:color-mix(in srgb,var(--panel) 62%,transparent);border:2px solid var(--line);touch-action:none}
 #vlStick i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none}
 
+/* ---------- necessidades do Perseus ---------- */
+.vl-needs{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);pointer-events:none!important}
+.vl-needs>*{pointer-events:auto}
+#vilaRoot .vl-need{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);width:var(--touch,44px);height:var(--touch,44px);margin:0;padding:var(--sp-1);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);cursor:pointer}
+.vl-need>span{font-size:16px;line-height:1}
+.vl-need i{width:100%;height:6px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--text) 18%,transparent)}
+.vl-need em{display:block;height:100%;background:var(--accent)}
+/* baixo: borda grossa tracejada e "!", não só cor */
+#vilaRoot .vl-need.low{position:relative;border:2px dashed var(--text)}
+.vl-need.low::after,.vl-pin.need::after{content:"!";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#ffd36b;color:#1b1226;font:800 12px/18px var(--f-ui);text-align:center}
+#vilaRoot .vl-needmsg{border:2px dashed var(--text)}
+#vilaRoot .vl-tiles button.need{border:2px dashed var(--text)}
+
+/* ---------- guarda-roupa ---------- */
+.vl-looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
+.vl-looks figure{margin:0;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:var(--ae-brad,10px);padding:var(--sp-1)}
+.vl-looks canvas{display:block;width:100%;max-width:120px;height:auto;margin:0 auto}
+.vl-looks figcaption{font-size:var(--fs-xs,12px)}
+#vilaRoot .vl-wear[aria-pressed="true"]{border:2px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:800}
+.vl-wear[aria-pressed="true"]::after{content:" ✓"}
+
+/* ---------- a janela do Perseus por lugar ---------- */
+#mgRoot .pt-tabs[hidden],#mgRoot .pt-tab[hidden]{display:none}
+#mgRoot .pt-vila{min-height:var(--touch,44px)}
+
 /* ---------- janelas da Vila ---------- */
 .vl-panel{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(8,6,14,.55);user-select:text;-webkit-user-select:text}
 .vl-panel[hidden]{display:none}
@@ -62,6 +87,7 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
 .vl-body .sub,.vl-body small{color:inherit}
 .vl-body .btn{min-height:var(--touch,44px)}
 .vl-acts{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.vl-chips+.vl-acts{margin-top:var(--sp-4)}
 .vl-note{padding:var(--sp-2) var(--sp-3);border:1px dashed var(--line);border-radius:var(--ae-brad,10px)}
 .vl-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .vl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sp-2)}
@@ -119,6 +145,8 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
   .vl-body{padding:var(--sp-3)}
   .vl-bars,.vl-tiles{grid-template-columns:1fr}
   .vl-hand{gap:var(--sp-1)}
+  .vl-looks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vl-looks canvas{max-width:96px}
   .vl-map{aspect-ratio:22/15}
   #vilaRoot .vl-pin b{display:none}
   #vilaRoot .vl-pin{font-size:18px}
