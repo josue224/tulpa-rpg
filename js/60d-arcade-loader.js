@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120402';
+  var VER='2026120403';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -58,7 +58,15 @@
     /* depois do lote 7: usa a caixa cifrada dele */
     'js/60r-arcade-lote8.js',
     'js/60s-arcade-lote9.js',
-    'js/60t-arcade-lote10.js'
+    'js/60t-arcade-lote10.js',
+    'js/games/termo.js',
+    'js/games/slither.js',
+    'js/games/agar.js',
+    'js/games/buckshot.js',
+    'js/games/dama.js',
+    'js/games/tank_boom.js',
+    'js/games/battletabs.js',
+    'js/games/card_jitsu.js'
   ];
   var META='js/60zo-arcade-meta.js';
   /* núcleo: bases dos jogos antigos, utilitários que os outros usam e as camadas gerais */
@@ -79,7 +87,15 @@
     blackjack:[f('60q')],stop:[f('60q')],
     codenames:[f('60q'),f('60r')],gartic:[f('60q'),f('60r')],
     elemental_duo:[f('60s')],ice_breaker:[f('60s')],
-    diner:[f('60t')],pacman:[f('60t')]
+    diner:[f('60t')],pacman:[f('60t')],
+    termo:['js/games/termo.js'],
+    slither:['js/games/slither.js'],
+    agar:['js/games/agar.js'],
+    buckshot:['js/games/buckshot.js'],
+    dama:['js/games/dama.js'],
+    tank_boom:['js/games/tank_boom.js'],
+    battletabs:['js/games/battletabs.js'],
+    card_jitsu:['js/games/card_jitsu.js']
   };
   var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js'];
 

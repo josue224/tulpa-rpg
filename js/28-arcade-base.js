@@ -525,6 +525,14 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['ice_breaker','Sorvete Quebrado','🍧','Sopre e quebre fileiras de gelo e colha as frutas, sozinho ou em dupla.',['solo','pvp']],
   ['diner','Taverna do Perseus','🍲','Atenda fregueses sobrenaturais patinando pelo salão, sozinho ou em mutirão.',['solo','mesa']],
   ['pacman','Labirinto do Véu','👻','Colha as orbes, fuja dos 4 Espectros e dispute o Duelo de Pontos.',['solo','mesa']],
+  ['termo','Termo do Véu','🔤','Adivinhe a palavra de 5 letras em 6 tentativas, sozinho ou no duelo.',['solo','mesa']],
+  ['slither','Serpente Astral','🐍','Arena enorme: colha Essência, use o Boost e devore as rivais.',['solo','mesa']],
+  ['agar','Essência.io','🔮','Absorva Essência, divida a célula e cuidado com as Fendas.',['solo','mesa']],
+  ['buckshot','Roleta do Cartucho','🎯','Duelo de cartuchos contra o Dealer Perseus ou um rival, com itens dos Elementos.',['ai','pvp']],
+  ['dama','Dama do Véu','♟','Damas 8×8 com um Elemento para cada lado.',['ai','pvp']],
+  ['tank_boom','Tank! Tank! Boom! Boom!','💥','Arena de tanques com tiros que ricocheteiam e poderes dos Elementos.',['solo','mesa']],
+  ['battletabs','Frota Tática','⚓','Batalha naval em que cada navio canaliza um Elemento.',['ai','pvp']],
+  ['card_jitsu','Card-Jitsu do Dojo','🥋','Duelo de cartas dos 5 Elementos pelo Ciclo, com faixas do Dojo.',['ai','pvp']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

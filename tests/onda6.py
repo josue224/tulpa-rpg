@@ -20,8 +20,9 @@ SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''
 FALHAS, TOTAL, NOTAS = [], [0], []
 JOGOS = ['rhythm', 'fuga', 'julgamento', 'poco', 'trono', 'uno', 'clicker', 'rinha', 'corrida', 'doom', 'vazio', 'abismo',
          'sudoku', 'runner', 'blast', 'santuario', 'volley', 'voo', 'salto', 'coleta', 'eco', 'velha',
-         'blackjack', 'stop', 'codenames', 'gartic', 'elemental_duo', 'ice_breaker', 'diner', 'pacman']
-COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta', 'elemental_duo', 'ice_breaker', 'pacman']
+         'blackjack', 'stop', 'codenames', 'gartic', 'elemental_duo', 'ice_breaker', 'diner', 'pacman',
+         'termo', 'slither', 'agar', 'buckshot', 'dama', 'tank_boom', 'battletabs', 'card_jitsu']
+COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta', 'elemental_duo', 'ice_breaker', 'pacman', 'slither', 'agar']
 
 
 def ok(cond, nome, det=''):

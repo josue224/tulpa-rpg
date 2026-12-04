@@ -116,7 +116,7 @@
       box(x,cx-40,cy-30,80,22,5,'hsl('+hue+',40%,22%)',OUT,3);oval(x,cx-18,cy-19,6,6,'#ff5d73',OUT,2);oval(x,cx+4,cy-19,5,5,'#ffd36b',OUT,2);oval(x,cx+20,cy-19,5,5,'#69e6b0',OUT,2);
       const n=String(d.short||d.name);plate(x,n.length>17?n.slice(0,16)+'…':n,cx,cy+30,13)}};
   }
-  const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman'];
+  const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman','buckshot','dama','battletabs'],DOJOG=['card_jitsu'];
   function table(g,i,cx,cy){
     const d=GAMES12[g];
     return{id:'g:'+g,game:g,label:'Mesa de '+d.name,solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>gamePanel(g,true),draw(x){
@@ -131,14 +131,15 @@
       const desk={id:'balcao',label:'Balcão: salas abertas, ranking e conquistas',solid:{x:150,y:h-150,w:220,h:50},hit:[140,h-220,240,140],door:[260,h-70],sort:h-100,act:()=>openHall(),draw(x){
         oval(x,260,h-96,128,18,'rgba(0,0,0,.3)');box(x,150,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,162,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',260,h-182,15)}};
       return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)).concat(desk),DOORS.salao)},
-    cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600]];
+    cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600],[1090,600],[340,790],[600,790]];
       return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas de aposta em Óbolos',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])),DOORS.cassino)},
     dojo(){
       const sensei={id:'sensei',label:'Treinar Card-Jitsu',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
         oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'🥋 Sensei Perseus · Card-Jitsu',550,376,16)}};
       const belts={id:'faixas',label:'Quadro de Faixas',solid:{x:150,y:190,w:200,h:34},hit:[140,130,220,110],door:[250,262],sort:224,act:()=>dojoPanel('faixas'),draw(x){
         box(x,150,144,200,80,8,'#caa66d',OUT,4);BELTS.forEach((b,i)=>box(x,162+i*20,160,14,50,3,b[2],OUT,2));plate(x,'Faixas',250,140,15)}};
-      return room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','⛩ DOJO DO VÉU',[sensei,belts],DOORS.dojo)}
+      const mesa=GAMES12.card_jitsu&&GAMES12.card_jitsu.status!=='soon'?[table('card_jitsu',0,830,520)]:[];
+      return room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','⛩ DOJO DO VÉU · treino e duelo',[sensei,belts].concat(mesa),DOORS.dojo)}
   };
 
   /* ===================== estado ===================== */
@@ -254,7 +255,7 @@
       if(hide)x.globalAlpha=.55;x.drawImage(s.c,s.x,s.y,s.w,s.h);x.globalAlpha=1;s.o.live&&s.o.live(x,t)}}));
     const cats=[{u:null,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,phase:V.me.phase,eq:mine()?.eq,n:myName(),say:V.me.sayUntil>performance.now()?V.me.say:''}];
     V.net.peers.forEach(q=>{if(q.s===sc.id)cats.push({...q,say:q.sayUntil>performance.now()?q.say:''})});
-    cats.forEach(c=>list.push({y:c.y,f(){if(!seen(c.x-60,c.y-140,120,180))return;K.drawCat(x,c.x,c.y,c,still());nameTag(x,c.n,c.x,c.y,!c.u)}}));
+    cats.forEach(c=>list.push({y:c.y,f(){if(!seen(c.x-60,c.y-140,120,180))return;if(!c.u)dojoAura(x,c);K.drawCat(x,c.x,c.y,c,still());if(!c.u)dojoBelt(x,c);nameTag(x,c.n,c.x,c.y,!c.u)}}));
     list.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
     cats.forEach(c=>{if(c.say)bubble(x,c.say,c.x,c.y)});
     if(V.near&&!V.panel){const d=V.near.door,b=still()?0:Math.sin(t*5)*5;poly(x,[[d[0]-12,d[1]-132+b],[d[0]+12,d[1]-132+b],[d[0],d[1]-114+b]],'#ffd36b',OUT,3)}
@@ -460,9 +461,10 @@
 
   /* ---------- Dojo: Card-Jitsu de treino ---------- */
   const EL=[['Fé','🕯️'],['Natureza','🌿'],['Inexistência','🕳️'],['Ilusão','🌫️'],['Verdade','👁️']];
-  const BELTS=[[0,'Branca','#f4f1e8'],[1,'Amarela','#f4d03f'],[3,'Laranja','#f08a2c'],[6,'Verde','#3aa76d'],[10,'Azul','#3b78d8'],[15,'Vermelha','#d24141'],[21,'Roxa','#8456c9'],[28,'Marrom','#80512f'],[36,'Preta','#17141c']];
+  /* faixa por XP (o Card-Jitsu em sala e o treino rendem XP; sem xp salvo, vale vitórias × 10) */
+  const BELTS=[[0,'Branca','#f4f1e8'],[10,'Amarela','#f4d03f'],[30,'Laranja','#f08a2c'],[60,'Verde','#3aa76d'],[100,'Azul','#3b78d8'],[150,'Vermelha','#d24141'],[210,'Roxa','#8456c9'],[280,'Marrom','#80512f'],[360,'Preta','#17141c'],[500,'Mestre do Véu','#ffd36b']];
   const DK=()=>'tulpa_dojo_'+(uid3()||'anon');
-  const dojoLoad=()=>{const o=lsGet6(DK(),null)||{};return{w:Math.max(0,o.w|0),l:Math.max(0,o.l|0)}};
+  const dojoLoad=()=>{const o=lsGet6(DK(),null)||{};const w=Math.max(0,o.w|0);return{w,l:Math.max(0,o.l|0),xp:o.xp==null?w*10:Math.max(0,o.xp|0)}};
   const beltOf=w=>{let i=0;BELTS.forEach((b,k)=>{if(w>=b[0])i=k});return i};
   /* 1 = a ganha, -1 = b ganha, 0 = empate. Cada Elemento vence o seguinte do Ciclo. */
   function duel(a,b){if((a.el+1)%5===b.el)return 1;if((b.el+1)%5===a.el)return -1;return Math.sign(a.v-b.v)}
@@ -474,12 +476,19 @@
   const COLS=[['Ouro','#f2c14e'],['Mar','#4db6ac'],['Rubi','#e57373'],['Lilás','#b39ddb']];
   const card=()=>({el:Math.random()*5|0,v:2+(Math.random()*11|0),col:Math.random()*4|0});
   const cardHtml=(c,attr)=>'<'+(attr?'button type="button" '+attr:'span')+' class="vl-card" style="--cc:'+COLS[c.col][1]+'" aria-label="'+EL[c.el][0]+' '+c.v+', cor '+COLS[c.col][0]+'"><i aria-hidden="true">'+EL[c.el][1]+'</i><b>'+c.v+'</b><small>'+EL[c.el][0]+'</small><em>'+COLS[c.col][0]+'</em></'+(attr?'button':'span')+'>';
+  /* Cosmético do Dojo, só no seu próprio Perseus (a presença não carrega nada novo): faixa na cintura a partir da Amarela e aura elemental
+     a partir da Verde; a Preta e o Mestre do Véu ganham aura que percorre os 5 Elementos. */
+  const AURA=['#3fae5a','#7a5ab8','#d060e6','#e8b83c','#5aa7e8'];
+  const dojoBelt=(x,c)=>{const i=beltOf(dojoLoad().xp);if(i<1)return;const b=BELTS[i];x.fillStyle=b[2];x.fillRect(c.x-13,c.y-34,26,5);x.strokeStyle='#1c1410';x.lineWidth=1.5;x.strokeRect(c.x-13,c.y-34,26,5);x.fillRect(c.x+8,c.y-30,4,10)};
+  const dojoAura=(x,c)=>{const i=beltOf(dojoLoad().xp);if(i<3)return;const t=performance.now()/1000,mestre=i>=9,red=window.GFX60&&GFX60.reduced&&GFX60.reduced();
+    const n=i>=8?3:1;x.save();for(let k=0;k<n;k++){const col=i>=8?AURA[(Math.floor(t/(red?99:1.4))+k*2)%5]:AURA[(i+k)%5];x.globalAlpha=(mestre?.34:.22)-k*.05;x.strokeStyle=col;x.lineWidth=5-k;x.beginPath();x.ellipse(c.x,c.y+4,46+k*8+(red?0:Math.sin(t*2+k)*3),16+k*3,0,0,6.283);x.stroke();
+      x.fillStyle=col;x.globalAlpha=.1;x.fill()}x.restore()};
   function beltHtml(){
-    const s=dojoLoad(),i=beltOf(s.w),nx=BELTS[i+1];
-    return'<div class="vl-belt"><span class="vl-strip" style="--cc:'+BELTS[i][2]+'" aria-hidden="true"></span><div><b>Faixa '+BELTS[i][1]+'</b><small>'+s.w+' vitória(s) · '+s.l+' derrota(s)'+(nx?' · faltam '+(nx[0]-s.w)+' para a '+nx[1]:' · grau máximo')+'</small></div></div>';
+    const s=dojoLoad(),i=beltOf(s.xp),nx=BELTS[i+1];
+    return'<div class="vl-belt"><span class="vl-strip" style="--cc:'+BELTS[i][2]+'" aria-hidden="true"></span><div><b>Faixa '+BELTS[i][1]+'</b><small>'+s.w+' vitória(s) · '+s.l+' derrota(s)'+(nx?' · '+s.xp+' XP · faltam '+(nx[0]-s.xp)+' para a '+(nx[1]==='Mestre do Véu'?'':'Faixa ')+nx[1]:' · grau máximo')+'</small></div></div>';
   }
   function dojoPanel(view){
-    if(view==='faixas')return panel('🥋 Faixas do Dojo',beltHtml()+'<ul class="vl-list">'+BELTS.map(b=>'<li><span><span class="vl-strip sm" style="--cc:'+b[2]+'" aria-hidden="true"></span> Faixa '+b[1]+'</span><small>'+b[0]+' vitória(s)</small></li>').join('')+'</ul><p class="vl-acts"><button type="button" class="btn primary" data-train data-first>Treinar agora</button></p>',b=>on(b,'[data-train]',()=>dojoPanel()));
+    if(view==='faixas')return panel('🥋 Faixas do Dojo',beltHtml()+'<ul class="vl-list">'+BELTS.map(b=>'<li><span><span class="vl-strip sm" style="--cc:'+b[2]+'" aria-hidden="true"></span> '+(b[1]==='Mestre do Véu'?'':'Faixa ')+b[1]+'</span><small>'+b[0]+' XP</small></li>').join('')+'</ul><p class="vl-acts"><button type="button" class="btn primary" data-train data-first>Treinar agora</button></p>',b=>on(b,'[data-train]',()=>dojoPanel()));
     panel('🥋 Dojo do Véu · Card-Jitsu',beltHtml()+'<p>Treino contra o Sensei Perseus. Cada Elemento vence o seguinte do Ciclo: <b>Fé → Natureza → Inexistência → Ilusão → Verdade → Fé</b>. Nos outros pares, vence o número maior.</p><p>Ganha quem juntar três cartas vencedoras: de <b>três Elementos e três cores diferentes</b>, ou do <b>mesmo Elemento em três cores</b>.</p><p class="sub">O treino é só neste aparelho e não vale Óbolos.</p><p class="vl-acts"><button type="button" class="btn primary" data-start data-first>Começar treino</button></p>',b=>on(b,'[data-start]',()=>match()));
   }
   function match(){
@@ -497,13 +506,13 @@
     const play=i=>{
       if(M.over||!M.me[i])return;const a=M.me[i];
       /* o Sensei joga a melhor de duas cartas sorteadas; quanto maior a sua faixa, mais ele pensa */
-      let j=Math.random()*5|0;const tries=1+Math.floor(beltOf(dojoLoad().w)/3);
+      let j=Math.random()*5|0;const tries=1+Math.floor(beltOf(dojoLoad().xp)/3);
       for(let t=0;t<tries;t++){const q=Math.random()*5|0;if(M.cpu[q].v>M.cpu[j].v)j=q}
       const b=M.cpu[j],r=duel(a,b);M.last={a,b,r};
       if(r>0)M.w.push(a);if(r<0)M.l.push(b);
       M.me[i]=card();M.cpu[j]=card();
       const end=trio(M.w)?1:trio(M.l)?-1:0;
-      if(end){M.over=end;const s=dojoLoad();if(end>0)s.w++;else s.l++;lsSet6(DK(),s);fx5(end>0?'mgWin':'mgLose')}else fx5('confirm');
+      if(end){M.over=end;const s=dojoLoad();if(end>0){s.w++;s.xp+=10}else{s.l++;s.xp+=3}lsSet6(DK(),s);fx5(end>0?'mgWin':'mgLose')}else fx5('confirm');
       paint();$v('.vl-hand button:nth-child('+(i+1)+')')?.focus({preventScroll:true});
     };
     paint();
@@ -519,10 +528,10 @@
     go(s[3],s[3]==='vila'?DOORS[id]:null,s[4],'Teleporte · '+s[2]);
   }
   async function teleportGame(g){
-    const where=TABLEG.includes(g)?'cassino':'salao';
+    const where=TABLEG.includes(g)?'cassino':DOJOG.includes(g)?'dojo':'salao';
     if(await T3.arcLoader.ensureCore()===false||!V)return;
     const o=sceneOf(where).objs.find(q=>q.game===g);if(!o)return;
-    go(where,o.door.slice(),()=>gamePanel(g,where==='cassino'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
+    go(where,o.door.slice(),()=>gamePanel(g,where==='cassino'||where==='dojo'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
   }
   const SERVES={praca:'Ponto de encontro da mesa',mural:'Login, missões, conquistas e ranking',salao:'Fliperamas e o balcão das salas',cassino:'Mesas com aposta em Óbolos',dojo:'Card-Jitsu de treino',padaria:'Comida: repõe a Fome',spa:'Higiene, Energia e Diversão',boutique:'Guarda-roupa, loja, móveis e pacotes',casa:'Seu quarto e as casas dos amigos'};
   const PINS=[['praca',1100,850],['mural',870,660],['salao',1100,290],['cassino',1770,290],['dojo',430,290],['padaria',1500,1150],['spa',1815,1150],['boutique',1815,780],['casa',360,870]];
@@ -533,8 +542,8 @@
     panel('🗺️ Mapa da Vila','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🏠 Minha Casa</button><button type="button" class="btn" data-houses>👥 Visitar Casas</button></p>'+
       '<div class="vl-map"><canvas width="880" height="600" aria-hidden="true"></canvas>'+PINS.map(([id,a,b])=>{const s=SPOTS.find(q=>q[0]===id);return'<button type="button" class="vl-pin'+(low[id]?' need':'')+'" data-to="'+id+'" style="left:'+(a/22).toFixed(2)+'%;top:'+(b/15).toFixed(2)+'%" aria-label="Teleportar: '+s[2]+(low[id]?' (o Perseus '+low[id].join(' e ')+')':'')+'"><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b></button>'}).join('')+'</div>'+
       '<h3>📍 Lugares e serviços</h3><div class="vl-tiles">'+SPOTS.map(s=>'<button type="button" data-to="'+s[0]+'"'+(low[s[0]]?' class="need"':'')+'><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b><small>'+(low[s[0]]?'⚠ O Perseus '+low[s[0]].join(' e ')+'. ':'')+SERVES[s[0]]+'</small></button>').join('')+'</div>'+
-      '<h3>🎰 Minigames no Cassino do Véu</h3>'+games(TABLEG.filter(g=>GAMES12[g]))+'<h3>🕹 Minigames no Salão Arcade</h3>'+games(all.filter(g=>!TABLEG.includes(g)))+
-      '<h3>🥋 No Dojo</h3><div class="vl-chips"><button type="button" class="btn small" data-to="dojo">🥋 Card-Jitsu (treino)</button></div>',b=>{
+      '<h3>🎰 Minigames no Cassino do Véu</h3>'+games(TABLEG.filter(g=>GAMES12[g]))+'<h3>🕹 Minigames no Salão Arcade</h3>'+games(all.filter(g=>!TABLEG.includes(g)&&!DOJOG.includes(g)))+
+      '<h3>🥋 No Dojo</h3><div class="vl-chips"><button type="button" class="btn small" data-to="dojo">🥋 Card-Jitsu (treino)</button></div>'+games(DOJOG.filter(g=>GAMES12[g]&&GAMES12[g].status!=='soon'))+'',b=>{
       const c=b.querySelector('canvas'),x=c.getContext('2d'),sc=sceneOf('vila');x.scale(.4,.4);sc.paint(x);sc.objs.slice().sort((p,q)=>p.sort-q.sort).forEach(o=>o.draw(x));
       if(here==='vila'){oval(x,V.me.x,V.me.y,30,30,'#ff4d6d','#fff',10)}
       on(b,'[data-to]',el=>teleport(el.dataset.to));on(b,'[data-mg]',el=>teleportGame(el.dataset.mg));on(b,'[data-home]',()=>pet('room'));on(b,'[data-houses]',housesPanel);

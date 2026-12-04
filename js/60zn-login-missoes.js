@@ -65,6 +65,14 @@
    M('play_ib','Quebre gelo numa partida de Sorvete Quebrado','ice_breaker','play',1,25),
    M('play_diner','Atenda uma noite na Taverna do Perseus','diner','play',1,30),
    M('play_pm','Percorra o Labirinto do Véu uma vez','pacman','play',1,25),
+   M('play_termo','Adivinhe uma palavra no Termo do Véu','termo','play',1,25),
+   M('play_slither','Rasteje uma partida na Serpente Astral','slither','play',1,25),
+   M('play_agar','Absorva Essência numa partida de Essência.io','agar','play',1,25),
+   M('play_buck','Encare o Dealer na Roleta do Cartucho','buckshot','play',1,30),
+   M('play_dama','Jogue uma partida de Dama do Véu','dama','play',1,25),
+   M('play_tank','Entre na arena de Tank! Tank! Boom! Boom!','tank_boom','play',1,25),
+   M('play_frota','Comande uma Frota Tática','battletabs','play',1,30),
+   M('play_jitsu','Duele no Card-Jitsu do Dojo','card_jitsu','play',1,25),
    M('dist3','Jogue 3 jogos diferentes','*','distinct',3,40),
    M('sell3','Venda 3 figurinhas','pet','sell',3,20),
    M('flaw','Vença sem errar nem apanhar: Sudoku sem erro, Julgamento sem levar golpe ou receita da Coleta com 3 vidas','*','flaw',1,60),
@@ -237,7 +245,9 @@
     blackjack:['🎴','Frequentador do Feltro','Blackjack Ritual'],stop:['✍️','Caneta Veloz','Stop! do Véu'],
     codenames:['🗝️','Arquivista de Códigos','Código do Véu'],gartic:['🖼️','Caderno de Esboços','Esboço Oculto'],
     elemental_duo:['🛕','Peregrino dos Templos','Chama & Abismo'],ice_breaker:['🍧','Freguês do Gelo','Sorvete Quebrado'],
-    diner:['🧽','Gorjeta Certa','Taverna do Perseus'],pacman:['🕯️','Andarilho do Véu','Labirinto do Véu']};
+    diner:['🧽','Gorjeta Certa','Taverna do Perseus'],pacman:['🕯️','Andarilho do Véu','Labirinto do Véu'],
+    termo:['🔤','Dicionário do Véu','Termo do Véu'],slither:['🐍','Serpente Veterana','Serpente Astral'],agar:['🔮','Gota de Essência','Essência.io'],buckshot:['🎯','Nervos de Aço','Roleta do Cartucho'],
+    dama:['♟️','Estrategista do Véu','Dama do Véu'],tank_boom:['💥','Blindado do Véu','Tank! Tank! Boom! Boom!'],battletabs:['⚓','Lobo do Mar do Véu','Frota Tática'],card_jitsu:['🥋','Aprendiz do Dojo','Card-Jitsu do Dojo']};
   const x0=()=>(PET&&PET.x30)||{},num=v=>Number(v)||0;
   const owned=()=>T3.col?T3.col.distinct(x30()):0;
   const maxAf=()=>Math.max(0,...Object.values(x0().af||{}).map(num));

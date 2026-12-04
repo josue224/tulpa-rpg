@@ -52,7 +52,7 @@ def carga(br, url):
     ok(sorted(nucleo) == sorted(pg.eval('T3.arcLoader.core')), '[carga] só o núcleo é baixado', nucleo)
     ids = pg.eval("Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon')")
     ok(sorted(ids) == sorted(JOGOS), '[carga] vitrine completa só com o núcleo', ids)
-    ok(pg.eval("Object.keys(ACH).length") == 255, '[carga] 255 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
+    ok(pg.eval("Object.keys(ACH).length") == 296, '[carga] 296 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
     ok(pg.eval("!!document.getElementById('mgVilaBtn')"), '[carga] a vitrine tem o atalho da Vila')
     limpa(br, pg, 'carga')
 
@@ -156,7 +156,7 @@ def vila(br, url):
                 ok(pg.eval("PET.coins") == c - 5 and pg.eval("PET.bars.f") > 40, '[%s] comprar comida cobra e alimenta' % tag, (c, pg.eval("PET.coins"), pg.eval("PET.bars.f")))
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # interiores
-        for nome, n in [('salao', 32), ('cassino', 8), ('dojo', 3)]:
+        for nome, n in [('salao', 40), ('cassino', 11), ('dojo', 4)]:
             pg.eval("T3.vila.teleport(%r)" % nome)
             espera(pg, "T3.vila.state().scene===%r&&!T3.vila.state().busy" % nome, '[%s] entra em %s' % (tag, nome), 20)
             pg.pause(700)
@@ -206,7 +206,7 @@ def vila(br, url):
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # mapa
         pg.eval("T3.vila.map()")
-        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&document.querySelectorAll('#vlPanel [data-mg]').length===30", '[%s] mapa com 9 lugares e 30 minigames' % tag)
+        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&document.querySelectorAll('#vlPanel [data-mg]').length===38", '[%s] mapa com 9 lugares e 38 minigames' % tag)
         pg.pause(400)
         estouro(pg, tag + ' mapa')
         contraste(pg, '#vlPanel *', tag + ' mapa')

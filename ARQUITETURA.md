@@ -41,7 +41,7 @@ sed -i 's/?v=[^"]*"/?v=NOVO_TOKEN"/g' index.html   # ex.: NOVO_TOKEN = 20261123a
 Sob demanda (sem <script>; o js/60d baixa cada arquivo uma única vez):
   NÚCLEO (1ª abertura do Arcade): js/60f → 29 → 30 → 31 → 34 → 50 → 60zh → 60zi → 60zj → 60zo (meta)
   MÓDULO DO JOGO (ao abrir, criar sala ou aceitar convite): 51 … 60, 60q-arcade-lote7, 60r-arcade-lote8,
-     60s-arcade-lote9, 60t-arcade-lote10 (mapa jogo → arquivos em GAME, no js/60d)
+     60s-arcade-lote9, 60t-arcade-lote10, js/games/*.js (mapa jogo → arquivos em GAME, no js/60d)
   VILA (ao entrar): js/60zp-vila-motor → js/60zs-vila-guarda-roupa → js/60zq-vila-areas
 ```
 
@@ -637,6 +637,18 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 
 **Testes.** `tests/onda10.py` e `tests/onda10_robos.js` (solucionador A* sobre a física real, planos dos 6 templos e robô do Sorvete). Ganchos: `window.__edFeed(passo, instância)` e `window.__ibFeed`, chamados antes de cada passo.
 
+## Arcade: 8 jogos dos Elementos (`js/games/*.js`)
+
+Um arquivo por jogo, IIFE sem globais (cada um define o próprio guarda `window.__arc...` e registra conquistas em `ACH`/`REW20`/`PROG20`). Entram na `QUEUE` e no `GAME` do `js/60d`, nunca no `index.html`; `js/60zo-arcade-meta.js` é gerado por `tests/gerar_arcade_meta.py`.
+- `termo.js`: `T3.termoVeu={rate,words,norm,N}`; fila sem repetição em `localStorage tulpa_termo_<uid>`.
+- `slither.js` / `agar.js`: simulação no anfitrião, bots, grade espacial, `snap` (retrato) e `in` (comandos); botões `sl63`/`ag63`.
+- `buckshot.js`: estado público `P` e `G.shells` só no anfitrião; Lupa cifrada (`tstate k:'pk'`).
+- `dama.js`: regras puras (`T3.damaVeu={moves,init,apply,search}`); jogadas validadas pelo anfitrião (`tmove k:'mv'`).
+- `tank_boom.js`: passo variável no anfitrião; entrada do convidado `in {k:'d'}`; 5 poderes.
+- `battletabs.js`: frotas só no anfitrião; o convidado recebe a própria frota e as marcas públicas.
+- `card_jitsu.js`: mãos privadas; XP do Dojo na chave `tulpa_dojo_<uid>`; faixas em `BELT`.
+O anfitrião reenvia o estado a cada 2 s (`bcast`) para quem entra depois. Testes: `tests/onda13.py`.
+
 ## Arcade: lote 10, Taverna do Perseus e Labirinto do Véu (`js/60t-arcade-lote10.js`)
 
 IIFE; publica só `T3.lote10={pm,dn,ach}`. Os dois jogos têm simulação pura em passo fixo de 1/120 s, sem tela e sem rede.
@@ -659,7 +671,7 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 
 **Canal `tulpa-vila-<campanha>`** (broadcast, evento `v`): `{t:'hi'|'p'|'bye',u,n,s,x,y,d,mv,eq,say,sid}`; envio no máximo a cada 150 ms (2,5 s parado), some após 9 s sem notícia, valores limitados na chegada, sem nada gravado no banco.
 
-**Testes.** `tests/onda12.py` (cada um dos 30 jogos isolado em página nova, convite sem Arcade carregado, Vila em 1440 e 390 px, estéticas e outras telas).
+**Testes.** `tests/onda12.py` (cada um dos 38 jogos isolado em página nova, convite sem Arcade carregado, Vila em 1440 e 390 px, estéticas e outras telas).
 
 ## Checklist de validação (usado nas Ondas 1–5)
 
@@ -697,6 +709,7 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 | Código do Véu e Esboço Oculto | `js/60r-arcade-lote8.js`, `css/40` |
 | Chama & Abismo e Sorvete Quebrado | `js/60s-arcade-lote9.js`, `css/41` (testes: `tests/onda10.py`, `tests/onda10_robos.js`) |
 | Taverna do Perseus e Labirinto do Véu | `js/60t-arcade-lote10.js`, `css/42` (testes: `tests/onda11.py`) |
+| Termo do Véu, Serpente Astral, Essência.io, Roleta do Cartucho, Dama do Véu, Tank! Tank! Boom! Boom!, Frota Tática e Card-Jitsu do Dojo | `js/games/<id>.js` (um por jogo; testes: `tests/onda13.py`) |
 
 **Nunca precisa sincronizar (assets gigantes em base64):** `js/15`, `js/36`, `js/45`, `js/47` (~770 KB somados) — a menos que seja para trocar a imagem/arte.
 

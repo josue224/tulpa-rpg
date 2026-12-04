@@ -590,6 +590,8 @@
     ed61:{PadL:['esq','Andar à esquerda'],PadR:['dir','Andar à direita'],PadJ:['pular','Pular','Pular'],PadSwap:['trocar','Trocar de personagem','Trocar'],KeyR:['reiniciar','Reiniciar templo'],PadZoom:['olho','Aproximar ou ver o mapa inteiro','Zoom']},
     ib61:{...mv,Space:['brilho','Soprar gelo','Soprar']},
     pm62:{...mv},
+    sl63:{KeyW:['raio','Boost (mão esquerda)','Boost'],Space:['raio','Boost','Boost']},
+    ag63:{KeyW:['brilho','Ejetar Essência','Ejetar'],Space:['faisca','Dividir célula','Dividir']},
   };
   const AIM={ArrowLeft:1,ArrowUp:1,ArrowDown:1,ArrowRight:1};
   /* Layout de portátil: o que cada polegar alcança. l = canto esquerdo, r = canto direito; cada lado é uma
@@ -611,7 +613,9 @@
     co57:{l:[['lanes',['KeyA','KeyD']]],r:[['big',['ShiftLeft']]]},
     ed61:{l:[['lanes',['PadL','PadR']]],r:[['row',['PadZoom','KeyR','PadSwap']],['big',['PadJ']]]},
     ib61:{l:[['cross',['KeyW','KeyA','KeyS','KeyD']]],r:[['big',['Space']]]},
-    pm62:{l:[['lanes',['KeyA','KeyD']]],r:[['big',['KeyW']],['big',['KeyS']]]}
+    pm62:{l:[['lanes',['KeyA','KeyD']]],r:[['big',['KeyW']],['big',['KeyS']]]},
+    sl63:{l:[['big',['KeyW']]],r:[['big',['Space']]]},
+    ag63:{l:[['big',['KeyW']]],r:[['big',['Space']]]}
   };
   const CROSS=['u','l','d','r'];
   /* só muda os botões de lugar: os elementos (e o data-k) são os mesmos, antes de o padBind ligar os toques */
