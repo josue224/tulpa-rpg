@@ -43,6 +43,7 @@ Sob demanda (sem <script>; QUEUE do js/60d, nesta ordem, na 1ª abertura do Arca
          → js/60q-arcade-lote7 (Blackjack Ritual e Stop! do Véu)
          → js/60r-arcade-lote8 (Código do Véu e Esboço Oculto)
          → js/60s-arcade-lote9 (Chama & Abismo e Sorvete Quebrado)
+         → js/60t-arcade-lote10 (Taverna do Perseus e Labirinto do Véu)
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -91,6 +92,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 | 39 | `39-arcade-lote7.css` | novo | 9 KB | **Expansão do Arcade, Onda 1**: painel HTML (`.mg-ui.l7-panel`) do Blackjack e do Stop!, folha, votação, placar, duas colunas em tela larga e celular deitado. Só variáveis do tema. |
 | 40 | `40-arcade-lote8.css` | novo | 11 KB | **Expansão do Arcade, Onda 2**: painel HTML (`.mg-ui.l8-panel`) do Código do Véu e do Esboço Oculto, ferramentas da lousa, chat, álbum e galeria, escolha de papéis na sala, duas colunas em tela larga e celular deitado. |
 | 41 | `41-arcade-lote9.css` | novo | 3 KB | **Expansão do Arcade, Onda 3**: barra de botões do Chama & Abismo (`.mg-ui.l9-bar`, só sem controle de toque) e a tela de resultado dos dois jogos (`.l9-over`). Só variáveis do tema. |
+| 42 | `42-arcade-lote10.css` | novo | 5 KB | **Expansão do Arcade, Onda 4**: fila de ações e loja da Taverna (`.mg-ui.l10-queue`, `.mg-ui.l10-shop`), placar em linha própria na tela cheia, salão e fila lado a lado no celular deitado. Só variáveis do tema. |
 
 > `08-esteticas.css` é a camada estrutural da Galeria de Estéticas (`[data-aesthetic]`, botões gloss/gel, textura). As paletas/temas em si são montados pelo JS (`js/38-esteticas.js`).
 
@@ -98,7 +100,7 @@ Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` o
 
 Arquivos `01`–`08` são os scripts que já eram separados no original (cada um com seu próprio isolamento de erro). Arquivos `09`–`61` são as fatias do antigo closure.
 
-**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`, `60q-arcade-lote7`, `60r-arcade-lote8`, `60s-arcade-lote9`.
+**Sem `<script>` no `index.html`** (o `60d` injeta, nesta ordem, na 1ª abertura do Arcade): `60f`, `29`, `30`, `31`, `34`, `50`, `51`, `52`, `53`, `54`, `55`, `56`, `57`, `58`, `59`, `60`, `60zh`, `60zi`, `60zj`, `60q-arcade-lote7`, `60r-arcade-lote8`, `60s-arcade-lote9`, `60t-arcade-lote10`.
 
 | Ordem | Arquivo | Linhas orig. | Tamanho | Conteúdo |
 |---|---|---|---|---|
@@ -201,6 +203,7 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 60q | `60q-arcade-lote7.js` | novo | 81 KB | **Expansão do Arcade, Onda 1** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60q-manual-pdf.js`): `blackjack` e `stop`, com o banco de palavras do Stop! e 13 conquistas. Publica `T3.lote7`. Veja a seção abaixo. |
 | 60r | `60r-arcade-lote8.js` | novo | 135 KB | **Expansão do Arcade, Onda 2** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60r-bancada-investigacao.js`): `codenames` e `gartic`, com o banco de palavras e a rede de associações, a lousa e 16 conquistas. Publica `T3.lote8`. Veja a seção abaixo. |
 | 60s | `60s-arcade-lote9.js` | novo | 112 KB | **Expansão do Arcade, Onda 3** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60s-quadro-investigacao.js`): `elemental_duo` e `ice_breaker`, com as simulações puras de passo fixo, 6 templos, 8 fases, o Infinito por semente e 16 conquistas. Publica `T3.lote9`. Veja a seção abaixo. |
+| 60t | `60t-arcade-lote10.js` | novo | 88 KB | **Expansão do Arcade, Onda 4** (IIFE, fim da fila do `60d`; **outro arquivo** que o `60t-guia-mestre.js`): `diner` e `pacman`, com as simulações puras de passo fixo, 4 labirintos, 5 dias, Infinito e 16 conquistas. Publica `T3.lote10`. Veja a seção abaixo. |
 | 61 | `61-init.js` | 23605–23608 | 0.5 KB | Inicialização final: Exporta tulpaPubSummary, completa T3 com Object.assign e dispara initTheme/renderSheetTabs/initNav/initPerseus/render. |
 
 ## Motor de regras: atributos e vertentes (Onda 8, `js/10`)
@@ -635,6 +638,18 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 
 **Testes.** `tests/onda10.py` e `tests/onda10_robos.js` (solucionador A* sobre a física real, planos dos 6 templos e robô do Sorvete). Ganchos: `window.__edFeed(passo, instância)` e `window.__ibFeed`, chamados antes de cada passo.
 
+## Arcade: lote 10, Taverna do Perseus e Labirinto do Véu (`js/60t-arcade-lote10.js`)
+
+IIFE; publica só `T3.lote10={pm,dn,ach}`. Os dois jogos têm simulação pura em passo fixo de 1/120 s, sem tela e sem rede.
+
+**Labirinto do Véu (`T3.lote10.pm`).** Grade 19×21; cada labirinto é escrito pela metade esquerda (10 colunas, com o centro) e espelhado. Túnel na linha 9. `MAZES` (4), `parse`, `validate(i)` (simetria, alcance, sem beco, um Selo por canto, túnel), `create`, `step(S,direção)`, `pack`/`unpack` (retrato do Modo Espectador) e `accept` (limites dos relatos do duelo). Espectros: Brasa (direto), Agouro (4 ladrilhos à frente), Delírio (alterna entre caçar e vagar) e Vigia (patrulha e ataca a menos de 6). Ondas de Dispersão e Perseguição pausam durante o Selo; o sorteio de cada labirinto depende só da semente e do número dele.
+Rede do duelo: cada aparelho simula o próprio labirinto; `pms` (relato, ~200 ms), `pmf` (final, reenviado até aparecer confirmado no placar) e `pmt` (placar do anfitrião, com `t0` e semente). O anfitrião recusa pontos que descem ou sobem depressa demais, marca como fora quem some por 12 s, encerra até 7 s depois do tempo e é o único que chama `C.finish`. Espectador: adaptador `pacman` no `js/60zi`.
+
+**Taverna do Perseus (`T3.lote10.dn`).** Cena 480×640 (balcão, 6 mesas, porta). `create`, `step`, `cmd(S,garçom,{op:'seat'|'go'|'cancel'|'clear'})`, `buy`, `start`, `leave`; `qpos`/`spos`/`tpos` dão os pontos de clique. Estados da mesa: `free`, `seating`, `read`, `order`, `wait`, `eat`, `dirty`. Metas por dificuldade em `PER` (óbolos por freguês), estrelas em `STAR`. Campanha solo guarda caixa e melhorias em `prog38().dn`; no Mutirão e no Infinito o caixa é da partida.
+Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (reenviado até o `ak` confirmar, aceito só em ordem) e recebem `dns` (retrato ~10 por segundo). `dns` e `pmt` também montam a partida de quem perdeu o `start`.
+
+**HTML fora do palco:** `.mg-ui.l10-queue` (fila) e `.mg-ui.l10-shop` (loja). **Testes.** `tests/onda11.py`. Ganchos: `window.__pmFeed(passo, instância)` e `window.__dnFeed`, chamados antes de cada passo.
+
 ## Checklist de validação (usado nas Ondas 1–5)
 
 - Rodar a Mesa, a ficha, o Manual, as Alterações e o Arcade em desktop (1440×900) e celular (390×844), com várias estéticas (`prefs.theme='ae:<id>'`), e confirmar: sem rolagem horizontal, sem erro no console, contraste ≥ 4,5:1 no texto da navegação e do cabeçalho, foco de teclado visível.
@@ -670,6 +685,7 @@ Os três arquivos entram no fim da `QUEUE` do `60d` e só envolvem as funções 
 | Blackjack Ritual e Stop! do Véu | `js/60q-arcade-lote7.js`, `css/39` |
 | Código do Véu e Esboço Oculto | `js/60r-arcade-lote8.js`, `css/40` |
 | Chama & Abismo e Sorvete Quebrado | `js/60s-arcade-lote9.js`, `css/41` (testes: `tests/onda10.py`, `tests/onda10_robos.js`) |
+| Taverna do Perseus e Labirinto do Véu | `js/60t-arcade-lote10.js`, `css/42` (testes: `tests/onda11.py`) |
 
 **Nunca precisa sincronizar (assets gigantes em base64):** `js/15`, `js/36`, `js/45`, `js/47` (~770 KB somados) — a menos que seja para trocar a imagem/arte.
 

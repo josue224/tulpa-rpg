@@ -146,7 +146,7 @@ mgHub=function(){
   const m=$('mgMain');if(!m)return;
   const b=boardGet(),ready=Object.entries(GAMES12).filter(([,g])=>g.status!=='soon'),soon=Object.entries(GAMES12).filter(([,g])=>g.status==='soon');
   const nAch=Object.keys(ACH).filter(k=>ARC.ach[k]).length;
-  const card=([id,g])=>{const soonG=g.status==='soon',rec=b.rec[id];return`<article class="mg-card ${soonG?'soon':''}"><div class="mg-ico" aria-hidden="true">${g.ico}</div><div class="mg-txt"><h3>${g.name}${soonG?' <span class="mg-soon">Em breve</span>':''}</h3><p>${g.desc}</p>${rec?`<p class="mg-rec">🏆 Recorde de hoje: <b>${rec.s}</b> · ${esc(rec.n)}</p>`:''}</div><div class="mg-cbtn">${(g.modes||[]).map(md=>`<button type="button" class="btn small ${md==='mesa'||md==='pvp'?'primary':''}" data-arc="${id}|${md}" ${md==='solo'||md==='ai'?`data-solo="${id}"`:md==='mesa'?`data-multi="${id}"`:''} ${soonG?'aria-disabled="true"':''}>${md==='solo'&&g.solo?g.solo:md==='pvp'&&g.pvpLabel?g.pvpLabel:MODE15[md]}</button>`).join('')}</div></article>`};
+  const card=([id,g])=>{const soonG=g.status==='soon',rec=b.rec[id];return`<article class="mg-card ${soonG?'soon':''}"><div class="mg-ico" aria-hidden="true">${g.ico}</div><div class="mg-txt"><h3>${g.name}${soonG?' <span class="mg-soon">Em breve</span>':''}</h3><p>${g.desc}</p>${rec?`<p class="mg-rec">🏆 Recorde de hoje: <b>${rec.s}</b> · ${esc(rec.n)}</p>`:''}</div><div class="mg-cbtn">${(g.modes||[]).map(md=>`<button type="button" class="btn small ${md==='mesa'||md==='pvp'?'primary':''}" data-arc="${id}|${md}" ${md==='solo'||md==='ai'?`data-solo="${id}"`:md==='mesa'?`data-multi="${id}"`:''} ${soonG?'aria-disabled="true"':''}>${md==='solo'&&g.solo?g.solo:md==='pvp'&&g.pvpLabel?g.pvpLabel:md==='mesa'&&g.mesaLabel?g.mesaLabel:MODE15[md]}</button>`).join('')}</div></article>`};
   m.innerHTML=`<div class="mg-hub"><div class="mg-gdrow"><span>🎚 Dificuldade do jogo</span>${gdChips(gdGet(),'data-gd')}<button type="button" class="btn small mg-achbtn" id="mgAchBtn">🏆 Conquistas <b>${nAch}/${Object.keys(ACH).length}</b></button><span class="sub">Muda velocidade, física e desafios. A IA do Perseus tem a dificuldade dela, escolhida antes da partida.</span></div><div class="mg-games"><div class="mg-grid">${ready.map(card).join('')}</div>${soon.length?`<h3 class="mg-soonh">Em breve no Arcade</h3><div class="mg-grid">${soon.map(card).join('')}</div>`:''}</div><aside class="mg-side"><div id="mgRooms"></div><div class="mg-board" id="mgBoardHub"></div></aside></div>`;
   $$('[data-arc]',m).forEach(btn=>btn.onclick=()=>{
     const [id,md]=btn.dataset.arc.split('|'),g=GAMES12[id];
@@ -523,6 +523,8 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['gartic','Esboço Oculto','🖍️','Desenhe e adivinhe: Gartic Clássico, Telefone Sem Fio e Rascunho Rápido.',['solo','mesa']],
   ['elemental_duo','Chama & Abismo','🔥','Plataforma de quebra-cabeça em 6 templos, sozinho ou em dupla.',['solo','pvp']],
   ['ice_breaker','Sorvete Quebrado','🍧','Sopre e quebre fileiras de gelo e colha as frutas, sozinho ou em dupla.',['solo','pvp']],
+  ['diner','Taverna do Perseus','🍲','Atenda fregueses sobrenaturais patinando pelo salão, sozinho ou em mutirão.',['solo','mesa']],
+  ['pacman','Labirinto do Véu','👻','Colha as orbes, fuja dos 4 Espectros e dispute o Duelo de Pontos.',['solo','mesa']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

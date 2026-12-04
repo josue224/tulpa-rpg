@@ -164,7 +164,7 @@ def carga(br, url):
     ok('js/60s-quadro-investigacao.js' in html, '[carga] o Quadro (outro 60s) continua no index.html')
     ld = open(os.path.join(RAIZ, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()
     fila = ld[ld.index('var QUEUE'):ld.index('];', ld.index('var QUEUE'))]
-    ok(fila.index('60f-arcade-gfx') < fila.index('60s-arcade-lote9') and fila.index('60r-arcade-lote8') < fila.index('60s-arcade-lote9') and fila.rstrip().endswith("'js/60s-arcade-lote9.js'"), '[carga] o lote entra no fim da fila')
+    ok(fila.index('60f-arcade-gfx') < fila.index('60s-arcade-lote9') and fila.index('60r-arcade-lote8') < fila.index('60s-arcade-lote9'), '[carga] o lote entra depois dos anteriores, no fim da fila da época')
     pg = br.page()
     abrir_app(pg, url, 'player', 1440, 900, False)
     r = pg.eval("[!window.T3.lote9,['elemental_duo','ice_breaker'].map(g=>GAMES12[g]&&GAMES12[g].status),!!document.querySelector('script[src*=\"60s-arcade-lote9\"]')]")
@@ -873,7 +873,10 @@ def ib_fases(br, url):
         if st['c'] >= 5:
             break
     ok(melhor['c'] >= 4, '[ib fases] Infinito: o robô atravessa 4 fases ou mais na mesma partida', melhor)
-    if not pg.eval("!!MG.over"):
+    # se o robô parou bem na troca de fase, o limite zerado cai na fase já vencida: zera de novo na seguinte
+    for _ in range(6):
+        if pg.eval("!!MG.over"):
+            break
         pg.eval("(()=>{window.__ibFeed=null;MG.g.keys().clear();MG.g.sim().limit=0;MG.g.run(600)})()")
     r = pg.eval("MG.over")
     ok(bool(r) and r['l9']['mode'] == 'inf' and r['l9']['cleared'] == melhor['c'] and 'fase' in r['title'], '[ib fases] a corrida termina com o total de fases', r)

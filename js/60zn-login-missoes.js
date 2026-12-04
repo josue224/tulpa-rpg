@@ -63,6 +63,8 @@
    M('play_gartic','Desenhe numa partida de Esboço Oculto','gartic','play',1,25),
    M('play_ed','Atravesse um templo do Chama & Abismo','elemental_duo','play',1,30),
    M('play_ib','Quebre gelo numa partida de Sorvete Quebrado','ice_breaker','play',1,25),
+   M('play_diner','Atenda uma noite na Taverna do Perseus','diner','play',1,30),
+   M('play_pm','Percorra o Labirinto do Véu uma vez','pacman','play',1,25),
    M('dist3','Jogue 3 jogos diferentes','*','distinct',3,40),
    M('sell3','Venda 3 figurinhas','pet','sell',3,20),
    M('flaw','Vença sem errar nem apanhar: Sudoku sem erro, Julgamento sem levar golpe ou receita da Coleta com 3 vidas','*','flaw',1,60),
@@ -233,7 +235,8 @@
     eco:['👂','Ouvido Absoluto','Eco da Memória'],velha:['❌','Riscador de Mesas','Jogo da Velha Teosófico'],
     blackjack:['🎴','Frequentador do Feltro','Blackjack Ritual'],stop:['✍️','Caneta Veloz','Stop! do Véu'],
     codenames:['🗝️','Arquivista de Códigos','Código do Véu'],gartic:['🖼️','Caderno de Esboços','Esboço Oculto'],
-    elemental_duo:['🛕','Peregrino dos Templos','Chama & Abismo'],ice_breaker:['🍧','Freguês do Gelo','Sorvete Quebrado']};
+    elemental_duo:['🛕','Peregrino dos Templos','Chama & Abismo'],ice_breaker:['🍧','Freguês do Gelo','Sorvete Quebrado'],
+    diner:['🧽','Gorjeta Certa','Taverna do Perseus'],pacman:['🕯️','Andarilho do Véu','Labirinto do Véu']};
   const x0=()=>(PET&&PET.x30)||{},num=v=>Number(v)||0;
   const owned=()=>T3.col?T3.col.distinct(x30()):0;
   const maxAf=()=>Math.max(0,...Object.values(x0().af||{}).map(num));

@@ -55,7 +55,7 @@ const MS30=[
   {id:'caps',t:'Abra 1 cápsula de figurinhas',g:'pet',k:'caps',n:1,r:20},
   {id:'visit',t:'Deixe um carinho no Perseus de alguém',g:'pet',k:'like',n:1,r:25},
 ];
-const BETG30=['volley','rhythm','uno','rinha','velha','fuga','runner','vazio','corrida','blackjack','stop','codenames','gartic'];
+const BETG30=['volley','rhythm','uno','rinha','velha','fuga','runner','vazio','corrida','blackjack','stop','codenames','gartic','pacman'];
 const BETV30=[0,10,25,50,100];
 
 /* ---------- estado salvo ---------- */

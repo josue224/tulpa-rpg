@@ -127,6 +127,12 @@
         return swap(G,{i:v.i,L,S,lt:v.lt||0,fin:false,best:null,parts:[],flash:0,shown:-1e9,gh:without(G.gh,u)},fn)
       }
     },
+    /* Labirinto do Véu: o retrato é o labirinto inteiro de quem se acompanha */
+    pacman:{
+      done:g=>!!g.st().out,gone:(g,u)=>!!g.st().gh[u]?.dead,score:v=>`${v.sc||0} pts`,
+      frame:g=>g.specFrame(),lerp:[],ghost:()=>null,
+      draw(g,u,v,fn){g.spec=v;try{return fn()}finally{g.spec=null}}
+    },
     /* a Corrida já recebe a posição de todos: basta levar a câmera até quem se acompanha */
     corrida:{
       done:g=>{const S=g.st();return !!S.me.done&&!S.finAll&&!S.inter},gone:(g,u)=>!!g.st().gh[u]?.done,score:(v,g,u)=>'em corrida',

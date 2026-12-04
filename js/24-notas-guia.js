@@ -19,7 +19,22 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🕹 Arcade: Chama & Abismo e Sorvete Quebrado',w:'a',open:1,b:`<ul>
+  {t:'🕹 Arcade: 8 jogos novos (agora com Taverna do Perseus e Labirinto do Véu)',w:'a',open:1,b:`<ul>
+<li><b>O Arcade ganhou 8 jogos e chegou a 30.</b> Abra o Arcade: cada cartão tem o modo sozinho (ou contra o Perseus) e o modo em grupo.</li>
+<li><b>🍲 Taverna do Perseus (novo).</b> O Perseus patina pelo salão atendendo fantasmas, vampiros, lobisomens, bruxas, múmias e diabretes. <b>Arraste o freguês</b> da porta até uma mesa, toque na mesa para <b>anotar o pedido</b>, pegue o prato no balcão, <b>entregue</b> na mesa do mesmo número e <b>recolha a gorjeta</b>.</li>
+<li><b>Fila de ações.</b> Toque em várias mesas e pratos em sequência: o Perseus cumpre na ordem. A fila fica embaixo do salão; toque numa ação para cancelar. No teclado: ${KB11('1','2','3','4','5','6')} mesas, ${KB11('Q','W','E','R','T','Y')} balcão, ${KB11('S')} senta e ${KB11('Backspace')} desfaz.</li>
+<li><b>Campanha de 5 dias</b> com meta, estrelas, combos de entrega rápida e <b>loja de melhorias</b> (patins, bandeja dupla, mesas, vitrola e fogão). Há o <b>Infinito</b> e o <b>Mutirão</b>: até 4 garçons na mesma taverna, cada um com a própria fila (o anfitrião compra e abre). O caixa da taverna é só do jogo.</li>
+<li><b>👻 Labirinto do Véu (novo).</b> Colha as orbes de essência fugindo de 4 Espectros, cada um com um jeito de caçar. Os <b>4 Selos de Poder</b> os deixam azuis: bana em sequência por 200, 400, 800 e 1.600. <b>Relíquias</b> aparecem no centro e os túneis laterais atravessam o mapa.</li>
+<li><b>Modos.</b> <b>Arcade Clássico</b> (4 labirintos, cada vez mais rápidos) e <b>Duelo de Pontos</b> para até 6: mesma semente, 3 vidas, 2, 3 ou 5 minutos e placar ao vivo; quem fica sem vidas assiste. Controles: setas, WASD, direcional na tela ou deslizar o dedo; dá para pedir a curva antes da esquina.</li>
+<li><b>🎴 Blackjack Ritual.</b> O 21 do Véu, sozinho ou em mesa de até 6, com o Modo Ritual (Espiar, Trocar mão e Pacto).</li>
+<li><b>✋ Stop! do Véu.</b> Letra sorteada, seis categorias e o grito de STOP!, contra o Perseus ou na mesa com votação.</li>
+<li><b>🕵️ Código do Véu.</b> Mestre Espião dá a dica, Agentes revelam, e ninguém quer abrir a Entidade.</li>
+<li><b>🖍️ Esboço Oculto.</b> Gartic Clássico, Telefone Sem Fio e Rascunho Rápido.</li>
+<li><b>🔥 Chama & Abismo.</b> Seis templos de plataforma e quebra-cabeça, sozinho ou em dupla.</li>
+<li><b>🍧 Sorvete Quebrado.</b> Erga e quebre fileiras de gelo e colha as frutas: Campanha, Infinito e dupla.</li>
+<li><b>Mais:</b> conquistas novas nos 8 jogos (255 no total), trilha própria, missões do dia e aposta amistosa onde há disputa (começa em 0).</li>
+<li>👑 <b>Mestre:</b> os jogos abrem no Arcade como os outros; nada mudou nas regras do RPG e não há SQL para rodar.</li></ul>`},
+  {t:'🕹 Arcade: Chama & Abismo e Sorvete Quebrado',w:'a',b:`<ul>
 <li><b>🔥 Chama & Abismo.</b> Seis templos de plataforma e quebra-cabeça. A <b>Chama</b> atravessa o fogo e morre na água; o <b>Abismo</b> atravessa a água e morre no fogo; o <b>lodo do Vazio</b> derruba os dois. Junte as gemas da cor de cada um e leve os dois às portas ao mesmo tempo.</li>
 <li><b>Mecanismos.</b> Botões valem enquanto alguém está em cima; alavancas ficam puxadas (passe na direção da seta); portões e plataformas mostram o mesmo desenho do botão que os comanda; os portões gêmeos pedem os dois botões ao mesmo tempo.</li>
 <li><b>Controles.</b> Sozinho: ${KB11('A','D')} ou setas andam, ${KB11('W')} ${KB11('↑')} ${KB11('Espaço')} pulam e ${KB11('Tab')} troca de personagem (ou o botão). No modo <b>Duas mãos</b>, WASD move a Chama e as setas movem o Abismo juntos. ${KB11('R')} duas vezes reinicia e ${KB11('Z')} aproxima a câmera (no celular, o botão Zoom). ${KB11('Shift','Tab')} continua navegando pelos botões.</li>

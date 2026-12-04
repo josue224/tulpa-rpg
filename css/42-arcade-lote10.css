@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Arcade · Lote 10 — Taverna do Perseus e Labirinto do Véu (js/60t-arcade-lote10.js)
+   A fila de ações e a loja da Taverna são painéis HTML (.mg-ui) fora do palco,
+   nunca sobre o jogo. Só variáveis do tema; escala 4/8 px; alvos >= 48 px.
+   ========================================================================== */
+#mgRoot .mg-game.l10 .mg-stage{min-height:0;overflow:hidden}
+/* em tela cheia o placar ganha a própria linha, entre os botões do topo, sem cobrir o jogo */
+body.mg-ov #mgRoot .mg-game.l10 .mg-hud{position:static;grid-column:1/-1;min-height:44px;padding:0 156px 0 52px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* arrastar no jogo não rola a página nem seleciona texto */
+#mgRoot .mg-game.l10 canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ---------- fila de ações ---------- */
+#mgRoot .l10-queue{
+  flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--sp-1,4px);
+  box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:var(--sp-1,4px) var(--sp-2,8px);
+}
+#mgRoot .l10-queue[hidden],#mgRoot .l10-shop[hidden]{display:none}
+#mgRoot .l10-q{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-width:0;min-height:48px;padding:var(--sp-1,4px);box-sizing:border-box;margin:0;
+  font:inherit;font-size:var(--fs-2xs,11px);font-weight:700;line-height:var(--lh-tight,1.22);text-align:center;
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid var(--accent,#ffd36b);border-radius:var(--shell-r,10px);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+#mgRoot button.l10-q{cursor:pointer}
+#mgRoot .l10-q.empty{border:1px dashed var(--line,#3b3048)}
+html body[class] #mgRoot .l10-q i,html body[class] #mgRoot .l10-q span,html body[class] #mgRoot .l10-q em{color:var(--text,#f4ead6)}
+#mgRoot .l10-q i{font-style:normal;font-weight:500}
+#mgRoot .l10-q span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mgRoot .l10-q em{position:absolute;top:0;right:var(--sp-1,4px);font-style:normal}
+#mgRoot .l10-clear{border-color:var(--line,#3b3048)}
+#mgRoot .l10-clear:disabled{border-style:dashed;cursor:default}
+#mgRoot button.l10-q:not(:disabled):hover{background:color-mix(in srgb,var(--accent,#ffd36b) 20%,var(--panel,#1d1628))}
+#mgRoot button.l10-q:focus-visible,#mgRoot .l10-up:focus-visible{outline:3px solid var(--accent,#ffd36b);outline-offset:2px}
+
+/* ---------- loja entre os dias ---------- */
+#mgRoot .l10-shop{
+  flex:0 1 auto;min-height:0;max-height:56%;overflow-y:auto;overscroll-behavior:contain;
+  box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:var(--sp-1,4px) var(--sp-2,8px) var(--sp-2,8px);
+}
+html body[class] #mgRoot .l10-title{
+  margin:0 0 var(--sp-1,4px);padding:var(--sp-1,4px) var(--sp-3,12px);text-align:center;font-size:var(--fs-sm,13px);
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);border:1px solid var(--line,#3b3048);border-radius:var(--shell-r,10px);
+}
+html body[class] #mgRoot .l10-title b{color:var(--text,#f4ead6)}
+#mgRoot .l10-ups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2,8px)}
+#mgRoot .l10-up{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin:0;
+  min-width:0;min-height:64px;padding:var(--sp-1,4px) var(--sp-2,8px);box-sizing:border-box;cursor:pointer;
+  font:inherit;font-size:var(--fs-sm,13px);line-height:var(--lh-tight,1.22);text-align:center;
+  background:var(--panel,#1d1628);color:var(--text,#f4ead6);
+  border:1px solid color-mix(in srgb,var(--accent,#ffd36b) 60%,var(--line,#3b3048));border-radius:var(--shell-r,10px);
+  touch-action:manipulation;
+}
+html body[class] #mgRoot .l10-up b,html body[class] #mgRoot .l10-up small,html body[class] #mgRoot .l10-up span{color:var(--text,#f4ead6)}
+#mgRoot .l10-up small{font-size:var(--fs-2xs,11px);font-weight:400}
+#mgRoot .l10-up span{font-size:var(--fs-2xs,11px);font-weight:700}
+#mgRoot .l10-up:disabled{cursor:default;border-style:dashed;border-color:var(--line,#3b3048)}
+#mgRoot .l10-up:not(:disabled):hover{background:color-mix(in srgb,var(--accent,#ffd36b) 20%,var(--panel,#1d1628))}
+#mgRoot .l10-go{background:color-mix(in srgb,var(--accent,#ffd36b) 18%,var(--panel,#1d1628));border:2px solid var(--accent,#ffd36b)}
+
+/* ---------- fim de partida: o resultado ocupa o lugar dos controles ---------- */
+#mgRoot .mg-game.l10.l10-over .l10-queue,
+#mgRoot .mg-game.l10.l10-over .l10-shop,
+#mgRoot .mg-game.l10.l10-over .mg-pad,
+#mgRoot .mg-game.l10.l10-over .mg-keys{display:none}
+#mgRoot .mg-game.l10.l10-over .mg-stage{flex:1 1 0;height:auto;min-height:320px}
+body.mg-ov #mgRoot .mg-game.l10.l10-over .mg-stage,
+body.mg-ov #mgRoot .mg-game.hand60.l10.l10-over .mg-stage{grid-column:1/-1;grid-row:2/-1;min-height:0}
+
+@media (max-width:860px){
+  #mgRoot .l10-queue{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #mgRoot .l10-shop{max-height:60%}
+  #mgRoot .l10-ups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mgRoot .l10-up{min-height:56px}
+  #mgRoot .l10-up small{display:none}
+}
+/* celular deitado: o salão é alto, então a fila e a loja vão para o lado dele */
+@media (max-height:560px) and (orientation:landscape){
+  #mgRoot .mg-game.l10-dn,
+  body.mg-ov #mgRoot .mg-game.l10-dn{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,36%);grid-template-rows:auto minmax(0,1fr);height:100%}
+  #mgRoot .mg-game.l10-dn .mg-hud{grid-column:1/-1;grid-row:1}
+  #mgRoot .mg-game.l10-dn .mg-stage{grid-column:1;grid-row:2;height:auto}
+  #mgRoot .mg-game.l10-dn .l10-queue{grid-column:2;grid-row:2;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mgRoot .mg-game.l10-dn .l10-shop{grid-column:2;grid-row:2;align-self:stretch;max-height:100%}
+  #mgRoot .mg-game.l10-dn .l10-ups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mgRoot .l10-up{min-height:48px}
+  #mgRoot .l10-up small{display:none}
+  #mgRoot .mg-game.l10-dn.l10-over .mg-stage,
+  body.mg-ov #mgRoot .mg-game.l10-dn.l10-over .mg-stage{grid-column:1/-1}
+}

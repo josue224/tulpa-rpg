@@ -10,7 +10,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026112905';
+  var VER='2026120301';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -46,7 +46,8 @@
     'js/60q-arcade-lote7.js',
     /* depois do lote 7: usa a caixa cifrada dele */
     'js/60r-arcade-lote8.js',
-    'js/60s-arcade-lote9.js'
+    'js/60s-arcade-lote9.js',
+    'js/60t-arcade-lote10.js'
   ];
 
   var loaded=false;
