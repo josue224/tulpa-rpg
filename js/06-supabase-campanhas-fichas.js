@@ -106,7 +106,7 @@
  };
  const setSheetSaveStatus=msg=>{
    const n=$id('saveStatus');
-   if(n)n.textContent=msg;
+   if(n){n.textContent=msg;const w=n.closest('.status');if(w)w.classList.toggle('err',/^Erro/.test(msg))}
  };
  const updateCampaignBadge=()=>{
    const n=$id('tulpaCampaignBadge');

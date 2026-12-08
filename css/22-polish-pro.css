@@ -221,3 +221,12 @@ body:has(#mgRoot:not(.hide):not([hidden]))::after,body:has(#mgRoot:not(.hide):no
   html body :is(.btn,.pbtn,.mt-chip,.sh-chip,.pill,.portal-card,.campaign-item):hover,
   html body :is(.btn,.pbtn,.mt-chip,.sh-chip):active{transform:none}
 }
+
+/* estado de salvamento: erro visível além da cor, e backup avançado discreto */
+.top-actions .status.err{color:var(--text);font-weight:700}
+.top-actions .status.err .dot{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
+.top-actions .status.err #saveStatus::before{content:"⚠ "}
+.t3-backup{margin-top:var(--sp-4);border-top:1px solid var(--border-subtle,var(--line));padding-top:var(--sp-3)}
+.t3-backup summary{cursor:pointer;min-height:var(--touch,44px);display:flex;align-items:center;font-size:var(--fs-sm,13px)}
+.t3-backup-act{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+.t3-backup-act .btn{min-height:var(--touch,44px)}

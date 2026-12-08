@@ -38,7 +38,7 @@
       a:['4-2-4-6-','5-3-1---','2-4-5-4-','6---4---'],b:['9-7-9-b-','a-8-7---','6-5-6-7-','8---4---']},
     blackjack:{n:'Veludo e Óbolos',bpm:86,raiz:58,modo:'harm',prog:[0,3,4,3],swing:.28,cut:4000,
       bat:{k:'x.......x..x....',r:'....x.......x...',h:'x..xx..xx..xx..x'},baixo:['upright','0...2...3...4...'],acomp:['ep','..x.......x..x..'],sino:'brass',
-      a:['4.2.0.2.','3---5-4-','6.4.2.4.','5---4---'],b:['9.7.5.7.','8---a-9-','b.9.7.5.','7-------']},
+      a:['2.4.5.4.','2---7-6-','5.4.2.0.','2---4---'],b:['7.9.8.7.','5---9-7-','a.9.7.5.','4-------']},
     stop:{n:'Pena Apressada',bpm:126,raiz:50,modo:'dor',prog:[0,3,4,6],cut:5600,
       bat:{k:'x.......x.......',r:'x...x...x...x...',h:'..x...x...x...x.',z:'x.x.x.x.x.x.x.x.'},baixo:['bass','0...0...2...3...'],acomp:['harp','0.2.1.3.0.2.1.3.'],sino:'flute',
       a:['0.2.4.2.','3.5.7.5.','4.6.8.6.','6-4-2-0-'],b:['7.9.b.9.','a.8.6.8.','9.7.5.7.','8---4-0-']},
@@ -108,6 +108,18 @@
     card_jitsu:{n:'Tambores do Dojo',bpm:118,raiz:56,modo:'phrd',prog:[0,1,4,0],cut:5200,
       bat:{k:'x..x..x.x..x..x.',s:'....x.......x...',t:'..........x.x...'},baixo:['upright','0..0..1.0..0..4.'],acomp:['marimba','0.2.0.2.1.3.1.3.'],sino:'flute',
       a:['4.5.4.2.','0-------','4.5.7.5.','4-2-0---'],b:['7.9.7.5.','4-5-7---','9.b.9.7.','7---4---']},
+    vila:{n:'Praça do Perseus',bpm:104,raiz:60,modo:'ion',prog:[0,4,5,3],swing:.18,cut:6200,vol:.9,
+      bat:{k:'x.......x.......',c:'....x.......x...',z:'x.x.x.x.x.x.x.x.'},baixo:['upright','0...4...5...3...'],acomp:['pluck','0.2.1.2.0.2.1.2.'],sino:'marimba',
+      a:['4.5.7.5.','9-7-5---','4.5.7.9.','7-5-4---'],b:['9.7.9.b.','a-9-7---','7.9.7.5.','4-2-0---']},
+    salao:{n:'Fliperama do Véu',bpm:128,raiz:57,modo:'mix',prog:[0,3,4,3],swing:.06,cut:7000,vol:.85,
+      bat:{k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},baixo:['sawbass','0.0.0.3.0.0.4.3.'],acomp:['chip','0.1.2.1.0.1.2.1.'],sino:'square',
+      a:['0.2.4.5.','7-5-4---','5.7.9.7.','5-4-2---'],b:['7.9.b.9.','a-9-7---','9.b.9.7.','5---0---']},
+    cassino:{n:'Lounge do Véu',bpm:88,raiz:55,modo:'dor',prog:[0,3,1,4],swing:.3,cut:4200,vol:.9,
+      bat:{k:'x.......x..x....',r:'....x.......x...',h:'x..xx..xx..xx..x'},baixo:['upright','0...2...3...4...'],acomp:['ep','x.....x...x.....'],sino:'brass',
+      a:['4.2.0.2.','3---5-4-','6.4.2.4.','5---4---'],b:['9.7.5.7.','8---a-9-','b.9.7.5.','7-------']},
+    dojo:{n:'Jardim do Dojo',bpm:84,raiz:58,modo:'phrd',prog:[0,0,3,4],swing:.04,cut:4800,vol:.9,
+      bat:{t:'x.......x...x...',r:'....x.......x...'},baixo:['upright','0.......4.......'],acomp:['harp','0.2.1.2.0.2.1.2.'],sino:'flute',
+      a:['4---2-0-','1---0---','4---5-4-','2---0---'],b:['7---5-4-','5---4---','7---9-7-','5---4---']},
     rhythm:{n:'Chamado do Ritual',bpm:108,raiz:57,modo:'dor',prog:[0,3,0,6],cut:6000,
       bat:{k:'x..x....x.x.....',s:'....x.......x..x',h:'x.xxx.xxx.xxx.xx'},baixo:['sawbass','0..0..3.0..0.2..'],acomp:['organ','..x...x...x...x.'],sino:'square',
       a:['0.0.2.3.','4-3-2-0.','0.0.2.4.','6-4-3---'],b:['7-6-4-6-','7.7.9.7.','6-4-3-2-','3---0---']},
@@ -464,7 +476,12 @@
   /* ---------- quem toca o quê ---------- */
   const OWN={rhythm:1,fuga:1};
   const arcOpen=()=>!!document.querySelector('#mgRoot.show');
+  /* Vila do Perseus à vista (o js/60zq põe body.vila-on e data-scene); o Arcade por cima tem prioridade */
+  const vilaRoot=()=>document.getElementById('vilaRoot');
+  const vilaOn=()=>!arcOpen()&&document.body.classList.contains('vila-on')&&!!vilaRoot()&&!vilaRoot().classList.contains('off');
+  const active=()=>arcOpen()||vilaOn();
   function wanted(){
+    if(vilaOn()){const sc=vilaRoot().dataset.scene||'vila';return THEMES[sc]?{id:sc,gain:1,delay:.08}:null}
     if(!arcOpen())return null;
     const v=MG.view,g=MG.room&&GAMES12[MG.room.g]?MG.room.g:null;
     if(v==='game'){
@@ -479,10 +496,12 @@
     return{id:'hub',gain:1};
   }
   function sync(){
-    const open=arcOpen();
+    const open=active();
     if(typeof musicHold6==='function')musicHold6(open);
     if(!open){stopTrack(.25);if(O.timer){clearInterval(O.timer);O.timer=0}O.lastSync=0;closePop();return}
     if(!O.timer)O.timer=setInterval(tick,40);
+    /* política de autoplay: só um gesto destrava; tentar de novo é inofensivo */
+    if(A5.ctx&&A5.ctx.state==='suspended')try{A5.ctx.resume().catch(()=>{})}catch(e){}
     applyLevel();
     const w=wanted();
     if(!w||!P.on)stopTrack(w?.2:.15);else playTrack(w.id,w);
@@ -505,9 +524,9 @@
     paintBtn();
   }
   function paintBtn(){
-    const b=document.getElementById('mgOst');if(b){
+    const b=document.getElementById('mgOst')||document.getElementById('vlOst');if(b){
       const off=!level(),k=off?'off':'on';
-      if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(k);const l=off?'Som do Arcade (trilha silenciada)':'Som do Arcade';b.setAttribute('aria-label',l);b.title=l}
+      if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(k);const l=(b.id==='vlOst'?'Música da Vila':'Som do Arcade')+(off?' (silenciada)':'');b.setAttribute('aria-label',l);b.title=l}
     }
     paintPop();
   }
@@ -524,28 +543,30 @@
     set(note,'textContent',txt);set(un,'hidden',!muted);
   }
   function openPop(){
-    const root=document.getElementById('mgRoot');if(!root||document.getElementById('ostPop'))return;
+    const root=arcOpen()?document.getElementById('mgRoot'):vilaRoot();if(!root||document.getElementById('ostPop'))return;
     const p=document.createElement('div');p.id='ostPop';p.className='ost60';p.setAttribute('role','dialog');p.setAttribute('aria-label','Som do Arcade');
     p.innerHTML=`<div class="ost-row"><span id="ostOnL">Trilha do Arcade</span><button type="button" class="ost-sw" id="ostOn" role="switch" aria-labelledby="ostOnL" aria-checked="true">Ligada</button></div>
       <label class="ost-row ost-col" for="ostVol"><span>Volume da trilha</span><input type="range" id="ostVol" min="0" max="100" step="5" value="${P.vol}"></label>
       ${navigator.vibrate?'<div class="ost-row"><span id="ostVibL">Vibração nos botões</span><button type="button" class="ost-sw" id="ostVib" role="switch" aria-labelledby="ostVibL" aria-checked="true">Ligada</button></div>':''}
       <p class="ost-note" id="ostNote" role="status"></p>
       <button type="button" class="btn small" id="ostUnmute" hidden>Tirar a música do mudo</button>
-      <p class="ost-sub">A música da mesa fica em silêncio enquanto o Arcade está aberto, só neste aparelho. A call continua normal.</p>`;
+      <p class="ost-sub">A música da mesa fica em silêncio enquanto o Arcade ou a Vila estão abertos, só neste aparelho. A call continua normal.</p>`;
     root.append(p);
     p.querySelector('#ostOn').onclick=()=>{set({on:!P.on})};
     p.querySelector('#ostVol').oninput=e=>set({vol:+e.target.value});
     const vib=p.querySelector('#ostVib');if(vib)vib.onclick=()=>set({vib:!P.vib});
     p.querySelector('#ostUnmute').onclick=()=>{if(typeof muteMusic6==='function')muteMusic6(false);sync()};
-    document.getElementById('mgOst')?.setAttribute('aria-expanded','true');
+    document.getElementById('mgOst')?.setAttribute('aria-expanded','true');document.getElementById('vlOst')?.setAttribute('aria-expanded','true');
     paintPop();p.querySelector('#ostOn').focus({preventScroll:true});
   }
   function closePop(back){
     const p=document.getElementById('ostPop');if(!p)return false;p.remove();
-    const b=document.getElementById('mgOst');if(b){b.setAttribute('aria-expanded','false');if(back)b.focus({preventScroll:true})}
+    const b=document.getElementById('mgOst')||document.getElementById('vlOst');
+    document.getElementById('vlOst')?.setAttribute('aria-expanded','false');
+    if(b){b.setAttribute('aria-expanded','false');if(back)b.focus({preventScroll:true})}
     return true;
   }
-  document.addEventListener('pointerdown',e=>{if(document.getElementById('ostPop')&&!e.target.closest?.('#ostPop,#mgOst'))closePop()},true);
+  document.addEventListener('pointerdown',e=>{if(document.getElementById('ostPop')&&!e.target.closest?.('#ostPop,#mgOst,#vlOst'))closePop()},true);
   /* Esc com o painel aberto fecha só o painel */
   {const _back=mgBack;mgBack=function(){if(closePop(true))return;return _back.apply(this,arguments)}}
   function set(o){
@@ -570,7 +591,8 @@
   {const _o=mgShowOver;mgShowOver=function(){const out=_o.apply(this,arguments);try{sync()}catch(e){console.warn('[OST]',e)}return out}}
   window.addEventListener('tulpa:musicvol',()=>{applyLevel();paintBtn()});
 
-  T3.ost={themes:THEMES,play:playTrack,stop:stopTrack,stage,schedule,scheduleStage,chain,sync,set,level,wanted,
+  /* a Vila avisa quando abre, troca de cena ou fecha; o botão ♪ dela abre o mesmo painel */
+  T3.ost={togglePop(){document.getElementById('ostPop')?closePop(true):openPop()},closePop,vilaOn,themes:THEMES,play:playTrack,stop:stopTrack,stage,schedule,scheduleStage,chain,sync,set,level,wanted,
     prefs:()=>({...P}),
     state:()=>({open:arcOpen(),id:O.track&&O.track.id,idx:O.track?O.track.idx:0,start:O.track?O.track.start:0,gain:O.master?O.master.gain.value:null,level:level(),timer:!!O.timer}),
     /* registro dos instantes agendados, para medir a sincronia nos testes */

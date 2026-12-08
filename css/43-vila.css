@@ -138,3 +138,9 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
   #tulpaCarga .tc-cat img,#tulpaCarga .tc-cat i,.vl-sheet{animation:none}
   #vilaRoot .vl-btn{transition-duration:0s}
 }
+
+/* música da Vila: botão ♪ e painel de som (o painel vem do js/60zh) */
+#vilaRoot #vlOst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vilaRoot #vlOst[data-k="off"]{opacity:.8}
+#vilaRoot .ost60{z-index:9;position:absolute;right:var(--sp-2);top:calc(env(safe-area-inset-top,0px) + 68px)}
+#vilaRoot .ost-sw:focus-visible,#vilaRoot .ost60 input:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}

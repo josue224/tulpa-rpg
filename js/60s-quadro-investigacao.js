@@ -1484,6 +1484,11 @@
     return sb().from('campaign_rolls').insert(row).then(function(r){if(r&&r.error)throw r.error;return true});
   }
 
+  /* camada das Bancadas (js/60zt): imagem, documento do Mestre e token no Quadro compartilhado */
+  function extTypes(base){
+    try{var X=T3.bancadasX;if(X&&X.typesFor)return Object.assign({},base,X.typesFor('shared',function(){return BQ.inst}))}catch(e){console.warn('[quadro] tipos extras',e)}
+    return base;
+  }
   function ensure(){
     var c=cid();if(!c||!window.T3||!T3.quadroEngine)return null;
     if(BQ.inst&&BQ.camp===c)return BQ.inst;
@@ -1491,7 +1496,7 @@
     BQ.camp=c;BQ.A=mkAdapter();
     var A=BQ.A;
     BQ.inst=T3.quadroEngine.create(null,{
-      id:'pesquisa',title:'Quadro de Pesquisa',nodeTypes:NODE_TYPES,connTypes:CONN_TYPES,defaultConn:'fio',templates:TEMPLATES,
+      id:'pesquisa',title:'Quadro de Pesquisa',nodeTypes:extTypes(NODE_TYPES),connTypes:CONN_TYPES,defaultConn:'fio',templates:TEMPLATES,
       adapter:{load:A.load,save:A.save,subscribe:A.subscribe},
       readOnly:function(){return !cid()},dblAdd:'note',viewKey:'tulpa_quad_v_'+c+'_'+me(),maxNodes:600,
       toast:toast_
@@ -1522,7 +1527,8 @@
     var wait=Promise.race([inst.whenReady(),new Promise(function(_,rej){setTimeout(function(){rej(new Error('quadro não carregou'))},15000)})]);
     return wait.then(function(){
       if(BQ.A.done.indexOf(row.id)>=0)return;
-      inst.applyOps(dt.ops);
+      var ops=dt.ops;try{if(T3.bancadasX)ops=T3.bancadasX.vet('shared',ops,row.roller_id)}catch(e){console.warn('[quadro] filtro',e)}
+      inst.applyOps(ops);
       BQ.A.done.push(row.id);if(BQ.A.done.length>800)BQ.A.done=BQ.A.done.slice(-800);
       inst.requestSave();
     }).catch(function(e){console.warn('[quadro] pedido',e)}).then(function(){delete INFL[row.id]});
@@ -1583,6 +1589,7 @@
 
   T3.quadro={
     open:function(){if(T3.bancada)T3.bancada.open(undefined,'quadro')},
+    base:function(){return{nodes:NODE_TYPES,conns:CONN_TYPES,templates:TEMPLATES}},
     instance:function(){return BQ.inst},ensure:ensure,pin:function(doc){var i=ensure();if(i)i.whenReady().then(function(){pinRef(doc)})}
   };
 })();

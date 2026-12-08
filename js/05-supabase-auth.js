@@ -42,9 +42,8 @@
 
  const el=id=>document.getElementById(id);
  const setCloudStatus=(msg,ok=false)=>{
-   let n=el('tulpaCloudStatus');
-   if(!n){n=document.createElement('span');n.id='tulpaCloudStatus';n.className='pill';document.querySelector('.top-actions')?.prepend(n)}
-   n.textContent=msg;n.style.borderColor=ok?'#397b65':'#8a7042';n.style.color=ok?'#9ce0c0':'#e6c58b';
+   /* a pílula "Nuvem conectada / Tempo real conectado" saiu: repetia o indicador de sincronização (js/60l) e o estado de salvamento da ficha (#saveStatus). */
+   window.tulpaCloudMsg=msg;window.tulpaCloudOk=!!ok;
  };
  const showAuthError=err=>{
    console.error('[Tulpa/Supabase]',err);

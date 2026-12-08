@@ -306,6 +306,11 @@ function openSettings(){
     prefs[key]=v;savePrefs();applyPrefs();T3.perseusApply?.();if(key==='sound')T3.fx?.('confirm');
     $$('button',b.parentElement).forEach(x=>x.classList.toggle('on',x===b));
   });
+  /* backup avançado: só a ficha aberta, como arquivo. Não é necessário no dia a dia. */
+  const bk=document.createElement('details');bk.className='t3-backup';
+  bk.innerHTML='<summary>Backup da ficha (avançado)</summary><p class="sub">Sua ficha já é salva sozinha: na nuvem, dentro de uma campanha, ou neste aparelho. Use isto só para guardar uma cópia em arquivo ou levar a ficha para outro lugar. <b>Importar substitui a ficha aberta.</b></p><div class="t3-backup-act"><button type="button" class="btn small" id="bkExp">Baixar cópia (.json)</button><button type="button" class="btn small" id="bkImp">Importar de arquivo…</button></div>';
+  $('modalBody').appendChild(bk);
+  $('bkExp').onclick=()=>window.tulpaExportSheet&&window.tulpaExportSheet();$('bkImp').onclick=()=>window.tulpaImportSheet&&window.tulpaImportSheet();
 }
 T3.openSettings=openSettings;
 function initTheme(){

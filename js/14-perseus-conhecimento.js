@@ -153,7 +153,7 @@ kb('tema','Tema escuro e celular',['tema escuro','modo escuro','escuro','claro',
 kb('voltar','Botão Voltar',['voltar','tela anterior','botao voltar','como volto'],
  'O botão <b>← Voltar</b> (topo da tela) leva à tela anterior, inclusive entre as abas da ficha. O botão <b>Central</b> volta ao início.');
 kb('salvar','Salvar, exportar e importar',['salvar','exportar','importar','backup','perdi a ficha','salva sozinho','nuvem','perdi minha ficha','perdi a ficha','ficha sumiu','sumiu minha ficha','recuperar ficha'],
- 'Dentro de uma campanha a ficha <b>salva sozinha na nuvem</b>. O botão <b>Exportar</b> baixa um arquivo de segurança e <b>Importar</b> restaura. Faça um backup antes de mexer em coisas grandes. (Sim, eu sou o gato que fala de backup.)');
+ 'Dentro de uma campanha a ficha <b>salva sozinha na nuvem</b>. Se quiser uma cópia em arquivo, há o <b>Backup da ficha</b> (avançado) em ⚙ Aparência. <b>Importar</b> substitui a ficha aberta, então só use com cuidado. (Sim, eu sou o gato que fala de backup.)');
 kb('seu-personagem-teria','Criação livre (“Seu Personagem Teria”)',['criacao livre','seu personagem teria','sem regras','liberdade','criar do zero','custom'],
  'O manual permite criar sem seguir os limites: você define atributos, perícias e talentos que <b>um humano daquele personagem teria</b>, desde que faça sentido. Combine com o Mestre; o app aceita bônus manuais nas perícias e talentos personalizados.',
  {go:[G('talents','#customTalent')]});
