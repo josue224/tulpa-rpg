@@ -45,6 +45,16 @@ const GUIDE11=[
 <li><b>Outras pessoas</b> na Vila aparecem andando. Toque no Perseus de alguém para <b>visitar a casa, convidar para um jogo ou propor troca</b>. Há emotes e falas curtas.</li>
 <li><b>Arcade mais leve.</b> Cada jogo é baixado só quando você o abre, com uma tela de carregamento. Jogar sozinho não conecta ninguém; o grupo só entra quando você cria uma sala ou aceita um convite.</li>
 </ul>`},
+  {t:'🕹 Arcade: 8 jogos dos Elementos (Termo, Serpente, Essência.io, Roleta, Dama, Tank, Frota e Card-Jitsu)',w:'a',b:`<ul>
+<li><b>O Arcade chegou a 38 jogos.</b> Cada um é baixado só quando você o abre. Eles estão no <b>Salão Arcade</b> da Vila; as mesas de aposta (Roleta do Cartucho, Dama do Véu e Frota Tática) também estão no <b>Cassino</b> e o Card-Jitsu tem mesa no <b>Dojo</b>. O 🗺️ Mapa leva a cada um.</li>
+<li><b>🔤 Termo do Véu.</b> Descubra a palavra de 5 letras em 6 tentativas (pode digitar sem acento). Clássico, Sequência Infinita e Duelo com a mesma palavra. O teclado tem cores de alto contraste ou o tema dos Elementos.</li>
+<li><b>🐍 Serpente Astral e 🔮 Essência.io.</b> Arenas grandes contra bots ou em sala. Escolha uma Afinidade elemental antes de entrar; orbes raras dos Sub-elementos dão poderes por alguns segundos.</li>
+<li><b>🎯 Roleta do Cartucho.</b> Duelo de cartuchos contra o Dealer Perseus (3 fases) ou um rival: a contagem de reais e vazios aparece a cada recarga, e itens dos Elementos viram o jogo.</li>
+<li><b>♟ Dama do Véu.</b> Damas 8×8 com captura obrigatória; cada lado escolhe um Elemento e a promoção ganha o selo do Sub-elemento.</li>
+<li><b>💥 Tank! Tank! Boom! Boom!</b> Arena de tanques com tiros que ricocheteiam, paredes quebráveis e poderes: Raio de Sol, Rajada da Verdade, Mina de Desrealização, Escudo de Fé e Passo de Ilusão. No celular, dois analógicos na tela.</li>
+<li><b>⚓ Frota Tática.</b> Batalha naval em que cada navio usa um Elemento (sonar, cruz de Sol, linha do Vazio, ataque furtivo duplo e tiro rápido), com recarga.</li>
+<li><b>🥋 Card-Jitsu do Dojo.</b> Cartas dos 5 Elementos pelo Ciclo, com cartas de Sub-elemento e vitória por 3 Elementos ou por 3 cores. Rende XP de <b>faixa do Dojo</b> (até a Preta e o Mestre do Véu); a faixa e uma aura elemental aparecem no seu Perseus na Vila.</li>
+</ul>`},
   {t:'🕹 Arcade: 8 jogos novos (agora com Taverna do Perseus e Labirinto do Véu)',w:'a',b:`<ul>
 <li><b>O Arcade ganhou 8 jogos e chegou a 30.</b> Abra o Arcade: cada cartão tem o modo sozinho (ou contra o Perseus) e o modo em grupo.</li>
 <li><b>🍲 Taverna do Perseus (novo).</b> O Perseus patina pelo salão atendendo fantasmas, vampiros, lobisomens, bruxas, múmias e diabretes. <b>Arraste o freguês</b> da porta até uma mesa, toque na mesa para <b>anotar o pedido</b>, pegue o prato no balcão, <b>entregue</b> na mesa do mesmo número e <b>recolha a gorjeta</b>.</li>

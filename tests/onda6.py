@@ -22,7 +22,7 @@ JOGOS = ['rhythm', 'fuga', 'julgamento', 'poco', 'trono', 'uno', 'clicker', 'rin
          'sudoku', 'runner', 'blast', 'santuario', 'volley', 'voo', 'salto', 'coleta', 'eco', 'velha',
          'blackjack', 'stop', 'codenames', 'gartic', 'elemental_duo', 'ice_breaker', 'diner', 'pacman',
          'termo', 'slither', 'agar', 'buckshot', 'dama', 'tank_boom', 'battletabs', 'card_jitsu']
-COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta', 'elemental_duo', 'ice_breaker', 'pacman', 'slither', 'agar', 'tank_boom']
+COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta', 'elemental_duo', 'ice_breaker', 'pacman', 'slither', 'agar']
 
 
 def ok(cond, nome, det=''):

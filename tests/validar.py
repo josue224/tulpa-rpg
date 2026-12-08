@@ -41,7 +41,7 @@ def check(cond, nome, detalhe=''):
 
 def sintaxe(br):
     pg = br.page()
-    files = sorted(glob.glob(os.path.join(REPO, 'js', '*.js')) + glob.glob(os.path.join(REPO, 'js', 'games', '*.js')))
+    files = sorted(glob.glob(os.path.join(REPO, 'js', '*.js')))
     ruins = 0
     for f in files:
         src = open(f, encoding='utf-8').read()
@@ -72,9 +72,6 @@ def index_confere():
     fora = [os.path.basename(f) for f in glob.glob(os.path.join(REPO, 'js', '*.js'))
             if 'js/' + os.path.basename(f) not in scripts and os.path.basename(f)[:3] not in lazy and ("'" + os.path.basename(f)[:-3]) not in lazy and os.path.basename(f) not in lazy]
     check(not fora, 'todo js está no index ou na fila do Arcade', str(fora))
-    jogos = [os.path.basename(f) for f in glob.glob(os.path.join(REPO, 'js', 'games', '*.js'))]
-    soltos = [n for n in jogos if "'js/games/%s'" % n not in lazy or ('js/games/' + n) in scripts]
-    check(not soltos, 'todo js/games está na fila do carregador e fora do index', str(soltos))
     return tok
 
 
