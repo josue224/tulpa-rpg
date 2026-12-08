@@ -19,7 +19,15 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🐱 O Perseus agora mora na Vila, visto de todos os lados',w:'a',open:1,b:`<ul>
+  {t:'🕹 Arcade: 8 minigames novos e Card-Jitsu com faixas no Dojo',w:'a',open:1,b:`<ul>
+   <li><b>🔤 Termo do Véu</b> (Salão): palavra de 5 letras, digitada com ou sem acento. Clássico, Sequência Infinita e Duelo por convite com a mesma palavra. As palavras não se repetem enquanto houver palavra nova.</li>
+   <li><b>🐍 Serpente Astral</b> e <b>🫧 Essência.io</b> (Salão): arenas contra bots ou em sala. Na Serpente, segure para o Boost; na Essência, <b>Espaço</b> divide e <b>W</b> ejeta massa (no celular, botões na tela).</li>
+   <li><b>💣 Tank! Tank! Boom! Boom!</b> (Salão): tiros que ricocheteiam, tijolos que quebram e poderes. WASD e mouse; no celular, um polegar anda e o outro mira.</li>
+   <li><b>🔫 Roleta do Cartucho</b>, <b>⚪ Dama do Véu</b> e <b>🚢 Frota Tática</b> (Cassino): contra o Perseus ou 1v1 por convite, com aposta amistosa em Óbolos.</li>
+   <li><b>🥷 Card-Jitsu do Dojo</b>: fale com o Sensei. Fogo vence Neve, Neve vence Água, Água vence Fogo. Cada duelo dá XP: a <b>Faixa Verde</b> libera a Faixa do Dojo e a <b>Faixa Preta</b>, o traje Ninja do Perseus. Quem já tinha vitórias no treino antigo leva 100 XP por vitória.</li>
+   <li><b>Mapa:</b> todos os oito têm teleporte. Cada jogo só é baixado quando você o abre. São 40 conquistas novas e 8 missões diárias.</li>
+  </ul>`},
+  {t:'🐱 O Perseus agora mora na Vila, visto de todos os lados',w:'a',b:`<ul>
    <li><b>Visual completo andando:</b> pelagem, textura, roupa, chapéu e acessório aparecem de frente, de costas e dos dois lados. Quem está na Vila vê o seu Perseus como ele está, e a troca aparece na hora.</li>
    <li><b>Um lugar para cada coisa:</b> o menu leva à Vila. <b>Portal da Casa</b> (quarto, decoração, amigos), <b>Padaria</b> (comida), <b>Spa</b> (banho, descanso, brinquedos), <b>Boutique</b> (👗 Guarda-Roupa, loja, móveis, pacotes) e <b>Mural</b> (missões, conquistas, ranking).</li>
    <li><b>Necessidades no canto da tela:</b> quatro medidores. Quando um fica baixo aparece o aviso; um toque leva direto ao lugar que resolve. O 🗺️ Mapa marca com <b>!</b> onde ir.</li>

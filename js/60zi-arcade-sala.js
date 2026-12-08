@@ -23,7 +23,7 @@
   window.__arcSala60zi=true;
 
   /* ================= bots ================= */
-  const BOTG={uno:1,volley:1,codenames:1},BKEY='tulpa_arc_bots';
+  const BOTG={uno:1,volley:1,codenames:1,slither:1,agar:1,tank_boom:1},BKEY='tulpa_arc_bots';
   const botPref=()=>{try{return localStorage.getItem(BKEY)!=='0'}catch(e){return true}};
   const botSave=v=>{try{localStorage.setItem(BKEY,v?'1':'0')}catch(e){}};
 
@@ -50,6 +50,7 @@
     let info;
     if(r.g==='uno')info=on?(n<4?`Com ${n} ${n===1?'pessoa':'pessoas'}, ${4-n===1?'1 Perseus completa':(4-n)+' Perseus completam'} a mesa até 4.`:'A mesa já tem gente suficiente: nenhum Perseus entra.'):`Só as pessoas da sala jogam (de 2 a 6). Quem sair no meio deixa a mesa.`;
     else if(r.g==='codenames')info=on?'Papéis sem ninguém ficam com o Perseus, inclusive o de quem sair.':r.opt?.m==='dupla'?'Só pessoas: se alguém da dupla sair, a partida termina.':'Só pessoas: os quatro papéis precisam de gente (de 4 a 6 na sala).';
+    else if(r.g==='slither'||r.g==='agar'||r.g==='tank_boom')info=on?'Perseus bots enchem a arena junto com as pessoas da sala.':'Só as pessoas da sala entram na arena.';
     else{const a=Math.ceil(n/2),b=Math.floor(n/2);info=on?(a!==b?'Os times ficam desiguais: 1 Perseus completa o time menor.':'Os times estão iguais: nenhum Perseus entra.'):(n<2?'Sem bots, são precisas pelo menos 2 pessoas.':`Times só com pessoas: ${a} × ${b}. Se um time ficar sem ninguém, o outro vence.`)}
     box.innerHTML=`<div class="bots60-row"><span id="bots60L">Preencher vagas com Bots</span>${host?`<button type="button" class="ost-sw" id="bots60Sw" role="switch" aria-checked="${on}" aria-labelledby="bots60L">${on?'Ligado':'Desligado'}</button>`:`<b class="bots60-st">${on?'Ligado':'Desligado'}</b>`}</div><p class="sub" id="bots60Info">${info}</p>`;
     list.after(box);

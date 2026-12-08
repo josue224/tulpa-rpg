@@ -154,7 +154,7 @@
   var $id=function(i){return document.getElementById(i)},q=function(s){return document.querySelector(s)};
 
   var PANES={combate:'Combate',rolagens:'Rolagens',chat:'Chat',docs:'Documentos',musica:'Música',notas:'Notas'};
-  var SHEET=['overview','attributes','skills','vocation','track','talents','inventory','states','mind','combat','rest','docs','records'];
+  var SHEET=['skills','inventory','rest','docs']; /* só as abas com mecânica não óbvia; as demais se explicam sozinhas */
   var SPOTS=[
     function(){ /* título e ajuda da Mesa */
       var bar=$id('mesaBar');if(!bar||$id('ajMesaT'))return;

@@ -525,6 +525,14 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['ice_breaker','Sorvete Quebrado','🍧','Sopre e quebre fileiras de gelo e colha as frutas, sozinho ou em dupla.',['solo','pvp']],
   ['diner','Taverna do Perseus','🍲','Atenda fregueses sobrenaturais patinando pelo salão, sozinho ou em mutirão.',['solo','mesa']],
   ['pacman','Labirinto do Véu','👻','Colha as orbes, fuja dos 4 Espectros e dispute o Duelo de Pontos.',['solo','mesa']],
+  ['termo','Termo do Véu','🔤','Descubra a palavra de 5 letras: clássico, sequência ou duelo.',['solo','mesa']],
+  ['slither','Serpente Astral','🐍','Coma orbes, cresça e faça as rivais baterem no seu corpo.',['solo','mesa']],
+  ['agar','Essência.io','🫧','Absorva essência e células menores; divida, ejete e fuja.',['solo','mesa']],
+  ['buckshot','Roleta do Cartucho','🔫','Cartuchos reais e de festim numa mesa sombria.',['ai','pvp']],
+  ['dama','Dama do Véu','⚪','Damas clássicas com captura obrigatória e Dama de voo longo.',['ai','pvp']],
+  ['tank_boom','Tank! Tank! Boom! Boom!','💣','Tanques com tiros que ricocheteiam e poderes no chão.',['solo','mesa']],
+  ['battletabs','Frota Tática','🚢','Batalha naval com habilidades e recarga por turnos.',['ai','pvp']],
+  ['card_jitsu','Card-Jitsu do Dojo','🥷','Fogo, Água e Neve: cartas, poderes e faixas do Dojo.',['ai','pvp']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

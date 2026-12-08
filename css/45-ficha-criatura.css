@@ -1,0 +1,5 @@
+.bst-num{width:4.5em;min-height:var(--touch,44px);text-align:center;font:inherit;font-weight:700;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.hist60{display:inline-flex;gap:var(--sp-1,4px);margin-left:var(--sp-2,8px)}
+.hist60 .btn{min-width:var(--touch,44px);min-height:var(--touch,44px)}
+.hist60 .btn:disabled{opacity:.45}
+.awk-rev{margin-top:var(--sp-2,8px)}

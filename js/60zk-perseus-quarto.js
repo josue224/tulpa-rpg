@@ -138,6 +138,16 @@
     fur(K){K.tint('#2fd0b0');cloth(K,b=>{const g=b.createLinearGradient(K.ox,K.oy,K.ox+K.sz,K.oy+K.sz);[['0','rgba(120,255,200,.2)'],['.35','rgba(130,200,255,.75)'],['.65','rgba(200,140,255,.8)'],['1','rgba(255,150,210,.55)']].forEach(([o,c])=>g.addColorStop(+o,c));b.fillStyle=g;b.fillRect(0,0,128,128)})},
     wear(x,K){[[.20,.62,.03],[.66,.70,.024],[.40,.86,.02],[.70,.20,.018],[.22,.16,.022]].forEach(([u,v,r])=>star(x,...K.P(u,v),K.sz*r,'#fffbe0'))}});
 
+  skin('ninja',{n:'Perseus Ninja do Dojo',ico:'🥷',p:0,excl:'Faixa Preta do Dojo',d:'Exclusiva do Card-Jitsu: traje da noite, máscara e a Faixa Preta.'},{halo:true,gear:true,dark:true,
+    fur(K){K.tint('#7a7690');K.tint('#4a4660','multiply');cloth(K,b=>body(b,K,[[0,.52],[1,.52],[1,1.05],[0,1.05]],'#17141f'))},
+    wear(x,K){
+      body(x,K,[[.28,.53],[.58,.53],[.44,.70]],'#2a2436','#08060c',1.4);line(x,K,[[.30,.54],[.52,.78]],'#4a4260',2);line(x,K,[[.57,.54],[.35,.78]],'#4a4260',2);
+      body(x,K,[[.18,.78],[.72,.78],[.72,.85],[.18,.85]],'#0b0a10','#ffd36b',1.2);body(x,K,[[.52,.84],[.60,.84],[.64,.98],[.56,.99]],'#0b0a10','#ffd36b',1);
+      body(x,K,[[.15,.44],[.73,.44],[.64,.55],[.24,.55]],'#17141f','#08060c',1.4);
+    },
+    top(x,K){body(x,K,[[.14,.17],[.74,.17],[.75,.25],[.13,.25]],'#17141f','#08060c',1.4);body(x,K,[[.74,.19],[.92,.14],[.86,.22],[.93,.31],[.75,.24]],'#b3262e','#2a060a',1.2);const[a,b]=K.P(.445,.21);el(x,a,b,K.sz*.055,K.sz*.03,'#c9cdd8','#3a3e4a',1.4)
+    }});
+
   /* =================== chapéus e acessórios novos =================== */
   const hat=(id,item,fn)=>{SHOP20.ht.items[id]=item;HTX20[id]=fn};
   const acc=(id,item,fn)=>{SHOP20.ac.items[id]=item;ACX20[id]=fn};
@@ -146,6 +156,7 @@
   hat('flores',{n:'Coroa de Flores',ico:'🌸',p:75,d:'Colhidas do lado de lá, sem perguntar.'},(x,K)=>{line(x,K,[[.20,.17],[.32,.11],[.44,.095],[.58,.11],[.70,.17]],'#3a7a3a',3.4);[[.22,.155,'#ff8fb1'],[.33,.11,'#ffd36b'],[.45,.09,'#c58bff'],[.57,.11,'#7fe3ff'],[.68,.155,'#ff8fb1']].forEach(([u,v,c])=>{const [a,b]=K.P(u,v),r=K.sz*.028;for(let i=0;i<5;i++)el(x,a+Math.cos(i*TAU/5)*r,b+Math.sin(i*TAU/5)*r,r*.8,r*.8,c);el(x,a,b,r*.55,r*.55,'#fff4b0')})});
   hat('headphones',{n:'Fones de Ritmo',ico:'🎧',p:85,d:'Para o Ritual Rhythm. Ou para ignorar o Mestre.'},(x,K)=>{x.strokeStyle='#201a30';x.lineWidth=K.sz*.045;x.beginPath();x.moveTo(...K.P(.09,.30));x.quadraticCurveTo(...K.P(.44,-.07),...K.P(.80,.28));x.stroke();[[.09,.31],[.80,.29]].forEach(([u,v])=>{el(x,...K.P(u,v),K.sz*.058,K.sz*.09,'#c0392b','#200a08',1.6);dot(x,K,u,v,.024,'#ffd36b')})});
   hat('laurel',{n:'Coroa de Estrelas',ico:'🌟',p:0,excl:'Prêmio do Dia 7',d:'Exclusiva do login diário: sete dias viram sete estrelas.'},(x,K)=>{line(x,K,[[.17,.19],[.28,.09],[.44,.055],[.61,.09],[.72,.19]],'#d8a83c',2);x.shadowColor='#ffd36b';x.shadowBlur=7;[[.17,.19,.028],[.23,.125,.032],[.33,.08,.038],[.445,.055,.052],[.56,.08,.038],[.66,.125,.032],[.72,.19,.028]].forEach(([u,v,r])=>star(x,...K.P(u,v),K.sz*r,'#ffe9a8'))});
+  hat('faixaninja',{n:'Faixa do Dojo',ico:'🎽',p:0,excl:'Faixa Verde do Dojo',d:'Exclusiva do Card-Jitsu: uma faixa na testa e muita concentração.'},(x,K)=>{body(x,K,[[.14,.17],[.74,.17],[.75,.235],[.13,.235]],'#2f7d55','#0c2a18',1.4);body(x,K,[[.74,.19],[.91,.15],[.86,.22],[.92,.29],[.75,.23]],'#2f7d55','#0c2a18',1.2);star(x,...K.P(.445,.202),K.sz*.028,'#ffe9a8')});
   acc('monoculo',{n:'Monóculo do Perito',ico:'🧐',p:70,d:'Aumenta pistas e o ego.'},(x,K)=>{const [a,b]=K.P(...K.eyes[1]),r=K.sz*.072;el(x,a,b,r,r,'rgba(180,230,255,.14)','#d8a83c',2.2);ln(x,[[a+r*.6,b+r*.75],[a+r*1.5,b+r*3.2]],'#d8a83c',1.4)});
   acc('cachecol',{n:'Cachecol Listrado',ico:'🧣',p:65,d:'Para as noites frias do Véu.'},(x,K)=>{body(x,K,[[.16,.48],[.44,.55],[.74,.48],[.75,.56],[.44,.64],[.15,.56]],'#c0392b','#40100a',1.4);body(x,K,[[.56,.57],[.68,.55],[.72,.80],[.60,.82]],'#c0392b','#40100a',1.4);[[.30,.53,.30,.60],[.55,.55,.55,.62],[.58,.66,.70,.64],[.59,.74,.71,.72]].forEach(([a,b,c,d])=>line(x,K,[[a,b],[c,d]],'#f4e0b0',2.4))});
   acc('medalha',{n:'Medalha de Bom Gato',ico:'🏅',p:80,d:'Concedida por ele mesmo.'},(x,K)=>{line(x,K,[[.30,.50],[.445,.66],[.59,.50]],'#2a4aa0',3.2);const [a,b]=K.P(.445,.69);el(x,a,b,K.sz*.058,K.sz*.058,'#f2c230','#6a4200',1.6);star(x,a,b,K.sz*.036,'#fff6d0')});

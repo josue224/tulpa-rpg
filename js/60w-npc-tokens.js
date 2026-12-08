@@ -126,7 +126,7 @@
       '<div class="field"><label for="npPub">Nota pública (os jogadores veem)</label><textarea id="npPub" maxlength="400">'+esc2(f.pub)+'</textarea></div>'+
       '<div class="field"><label for="npSec">Nota secreta do Mestre (só você vê)</label><textarea id="npSec" maxlength="800">'+esc2(f.sec)+'</textarea></div>'+
       '<fieldset><legend>Visibilidade</legend>'+chips('npVis',[['0','Visível no mapa'],['1','Oculto dos jogadores']],f.hid?'1':'0')+'</fieldset>'+
-      '<p class="sub">NPC de interpretação: sem Vital, Defesa nem iniciativa. Para um inimigo que luta, use o Bestiário.</p>'+
+      '<p class="sub">NPC de interpretação: sem Vital, Defesa nem iniciativa. Para um inimigo que luta, use o Bestiário; para um NPC com ficha e status, crie pela Visão de Personagens.</p>'+
       '<div class="cr-row cr-end"><button type="button" class="btn" id="npCancel">Cancelar</button><button type="submit" class="btn primary" id="npOk">'+(edit?'Salvar':'Criar Token')+'</button></div></form>';
     document.body.appendChild(wrap);
     var prev=$('#npPrev',wrap),form=$('form',wrap);

@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120402';
+  var VER='2026120404';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -58,12 +58,25 @@
     /* depois do lote 7: usa a caixa cifrada dele */
     'js/60r-arcade-lote8.js',
     'js/60s-arcade-lote9.js',
-    'js/60t-arcade-lote10.js'
+    'js/60t-arcade-lote10.js',
+    /* um arquivo por jogo; comum e dojo-faixas vêm antes de quem os usa */
+    'js/games/comum.js',
+    'js/games/termo-palavras.js',
+    'js/games/termo.js',
+    'js/games/slither.js',
+    'js/games/agar.js',
+    'js/games/buckshot.js',
+    'js/games/dama.js',
+    'js/games/tank-boom.js',
+    'js/games/battletabs.js',
+    'js/games/dojo-faixas.js',
+    'js/games/card-jitsu.js'
   ];
   var META='js/60zo-arcade-meta.js';
   /* núcleo: bases dos jogos antigos, utilitários que os outros usam e as camadas gerais */
   var CORE=[QUEUE[0],QUEUE[1],QUEUE[2],QUEUE[3],QUEUE[4],QUEUE[5],QUEUE[16],QUEUE[17],QUEUE[18],META];
   var f=function(p){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].indexOf('js/'+p+'-')===0)return QUEUE[i];throw new Error('módulo '+p)};
+  var jg=function(){return[].map.call(arguments,function(n){var s='js/games/'+n+'.js';if(QUEUE.indexOf(s)<0)throw new Error('módulo '+n);return s})};
   /* jogo -> módulos além do núcleo, na ordem. Jogo que não está aqui já vem pronto no núcleo. */
   var GAME={
     vazio:[f('51')],runner:[f('51')],
@@ -79,9 +92,12 @@
     blackjack:[f('60q')],stop:[f('60q')],
     codenames:[f('60q'),f('60r')],gartic:[f('60q'),f('60r')],
     elemental_duo:[f('60s')],ice_breaker:[f('60s')],
-    diner:[f('60t')],pacman:[f('60t')]
+    diner:[f('60t')],pacman:[f('60t')],
+    termo:jg('comum','termo-palavras','termo'),slither:jg('comum','slither'),agar:jg('comum','agar'),
+    buckshot:jg('comum','buckshot'),dama:jg('comum','dama'),tank_boom:jg('comum','tank-boom'),
+    battletabs:jg('comum','battletabs'),card_jitsu:jg('comum','dojo-faixas','card-jitsu')
   };
-  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js'];
+  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/games/dojo-faixas.js','js/60zq-vila-areas.js'];
 
   var TIPS=[
     'O Perseus recomenda: beba água entre uma partida e outra.',

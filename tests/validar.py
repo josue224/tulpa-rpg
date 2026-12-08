@@ -41,7 +41,7 @@ def check(cond, nome, detalhe=''):
 
 def sintaxe(br):
     pg = br.page()
-    files = sorted(glob.glob(os.path.join(REPO, 'js', '*.js')))
+    files = sorted(glob.glob(os.path.join(REPO, 'js', '*.js')) + glob.glob(os.path.join(REPO, 'js', 'games', '*.js')))
     ruins = 0
     for f in files:
         src = open(f, encoding='utf-8').read()
@@ -72,6 +72,9 @@ def index_confere():
     fora = [os.path.basename(f) for f in glob.glob(os.path.join(REPO, 'js', '*.js'))
             if 'js/' + os.path.basename(f) not in scripts and os.path.basename(f)[:3] not in lazy and ("'" + os.path.basename(f)[:-3]) not in lazy and os.path.basename(f) not in lazy]
     check(not fora, 'todo js está no index ou na fila do Arcade', str(fora))
+    jogos = [os.path.basename(f) for f in glob.glob(os.path.join(REPO, 'js', 'games', '*.js'))]
+    soltos = [n for n in jogos if "'js/games/%s'" % n not in lazy or ('js/games/' + n) in scripts]
+    check(not soltos, 'todo js/games está na fila do carregador e fora do index', str(soltos))
     return tok
 
 
@@ -254,10 +257,10 @@ def desktop(br, url):
     c.rail('ficha', ['.topbar', '#sheetHead60', '.side', '.main'])
     c.parado('ficha')
     c.ajuda('ficha', 'ficha'); c.fechar_ajuda()
-    c.js("document.querySelector('.side [data-tab=combat]').click()"); c.ajuda('f-combat', 'aba Combate'); c.fechar_ajuda()
+    c.js("document.querySelector('.side [data-tab=inventory]').click()"); c.ajuda('f-inventory', 'aba Inventário'); c.fechar_ajuda()
     c.js("render()"); c.quadros(20)
-    c.espera("document.querySelector('#tab-combat .aj-btn[data-aj=f-combat]')", '"?" de volta na ficha', 3)
-    c.ok(c.js("document.querySelectorAll('#tab-combat .aj-btn[data-aj=f-combat]').length===1"), '"?" sobrevive ao redesenho da ficha')
+    c.espera("document.querySelector('#tab-inventory .aj-btn[data-aj=f-inventory]')", '"?" de volta na ficha', 3)
+    c.ok(c.js("document.querySelectorAll('#tab-inventory .aj-btn[data-aj=f-inventory]').length===1"), '"?" sobrevive ao redesenho da ficha')
     c.ok(not c.pg.errors, 'sem erros de console', ' | '.join(c.pg.errors[:5]))
     c.pg.br.call('Target.closeTarget', {'targetId': c.pg.tid})
 

@@ -52,7 +52,7 @@ def carga(br, url):
     ok(sorted(nucleo) == sorted(pg.eval('T3.arcLoader.core')), '[carga] só o núcleo é baixado', nucleo)
     ids = pg.eval("Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon')")
     ok(sorted(ids) == sorted(JOGOS), '[carga] vitrine completa só com o núcleo', ids)
-    ok(pg.eval("Object.keys(ACH).length") == 255, '[carga] 255 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
+    ok(pg.eval("Object.keys(ACH).length") == 295, '[carga] 295 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
     ok(pg.eval("!!document.getElementById('mgVilaBtn')"), '[carga] a vitrine tem o atalho da Vila')
     limpa(br, pg, 'carga')
 
@@ -156,7 +156,7 @@ def vila(br, url):
                 ok(pg.eval("PET.coins") == c - 5 and pg.eval("PET.bars.f") > 40, '[%s] comprar comida cobra e alimenta' % tag, (c, pg.eval("PET.coins"), pg.eval("PET.bars.f")))
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # interiores
-        for nome, n in [('salao', 32), ('cassino', 8), ('dojo', 3)]:
+        for nome, n in [('salao', 36), ('cassino', 11), ('dojo', 3)]:
             pg.eval("T3.vila.teleport(%r)" % nome)
             espera(pg, "T3.vila.state().scene===%r&&!T3.vila.state().busy" % nome, '[%s] entra em %s' % (tag, nome), 20)
             pg.pause(700)
@@ -185,28 +185,24 @@ def vila(br, url):
         pg.eval("T3.vila.teleport('dojo')")
         espera(pg, "T3.vila.state().scene==='dojo'&&!T3.vila.state().busy", '[%s] volta ao Dojo' % tag, 20)
         pg.pause(700)
-        # dojo: partida inteira
+        # dojo: o Sensei abre o Card-Jitsu
         s = pg.eval("T3.vila.screen(550,270)")
         (pg.tap if mob else pg.click)(s[0], s[1])
-        espera(pg, "T3.vila.state().panel&&document.querySelector('#vlPanel [data-start]')", '[%s] clicar no Sensei leva até ele e abre o treino' % tag, 8)
+        espera(pg, "T3.vila.state().panel&&document.querySelector('#vlPanel [data-how=ai]')&&document.querySelector('#vlPanel [data-how=room]')", '[%s] clicar no Sensei leva até ele e oferece o duelo' % tag, 8)
+        estouro(pg, tag + ' dojo')
         contraste(pg, '#vlPanel *', tag + ' dojo')
-        pg.eval("document.querySelector('#vlPanel [data-start]').click()")
-        for i in range(60):
-            if not pg.eval("!!document.querySelector('#vlPanel [data-c]')"):
-                break
-            pg.eval("document.querySelector('#vlPanel [data-c=\"%d\"]').click()" % (i % 5))
-            if i == 2:
-                estouro(pg, tag + ' treino')
-                contraste(pg, '#vlPanel *', tag + ' treino')
-                foto(pg, 'cardjitsu-%d' % w)
-        ok(pg.eval("!!document.querySelector('#vlPanel [data-again]')"), '[%s] o treino termina com vencedor' % tag)
-        ok(pg.eval("(()=>{const s=JSON.parse(localStorage.getItem('tulpa_dojo_'+uid3()));return s.w+s.l})()") == 1, '[%s] o resultado conta para a faixa' % tag)
-        ok(pg.eval("T3.vila.duel({el:0,v:2},{el:1,v:12})===1&&T3.vila.duel({el:0,v:2},{el:4,v:12})===-1&&T3.vila.duel({el:0,v:9},{el:2,v:4})===1"), '[%s] regra do ciclo' % tag)
-        ok(pg.eval("T3.vila.trio([{el:0,col:0},{el:1,col:1},{el:2,col:2}])&&!T3.vila.trio([{el:0,col:0},{el:1,col:0},{el:2,col:0}])&&T3.vila.trio([{el:3,col:0},{el:3,col:1},{el:3,col:2}])"), '[%s] condições de vitória' % tag)
-        pg.eval("document.querySelector('#vlPanel .vl-x').click()")
+        foto(pg, 'dojo-painel-%d' % w)
+        pg.eval("document.querySelector('#vlPanel [data-belts]').click()")
+        espera(pg, "document.querySelectorAll('#vlPanel .vl-list li').length===9", '[%s] o quadro mostra as nove faixas' % tag)
+        contraste(pg, '#vlPanel *', tag + ' faixas')
+        pg.eval("document.querySelector('#vlPanel [data-train]').click()")
+        pg.eval("document.querySelector('#vlPanel [data-how=ai]').click()")
+        espera(pg, "MG.open&&T3.arcLoader.ready('card_jitsu')&&!T3.vila.state().run", '[%s] o duelo abre no Arcade e a Vila para' % tag, 20)
+        pg.eval("mgClose()")
+        espera(pg, "T3.vila.state().run&&T3.vila.state().raf", '[%s] voltar do Dojo devolve a Vila' % tag)
         # mapa
         pg.eval("T3.vila.map()")
-        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&document.querySelectorAll('#vlPanel [data-mg]').length===30", '[%s] mapa com 9 lugares e 30 minigames' % tag)
+        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&document.querySelectorAll('#vlPanel [data-mg]').length===38", '[%s] mapa com 9 lugares e 38 minigames' % tag)
         pg.pause(400)
         estouro(pg, tag + ' mapa')
         contraste(pg, '#vlPanel *', tag + ' mapa')

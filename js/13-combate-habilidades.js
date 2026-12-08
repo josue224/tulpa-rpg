@@ -576,7 +576,8 @@ async function resolveFor(aid,tid,defRow){
       if(E.isDying(dT)||E.isDead(dT)){res={...res,extraDef:0};out.notes.push('Sem condições de contra-atacar.')}
       else mutateChar(ch,d=>{d.retalExtra=1;d.retalTarget=a.attackerId;d.retalCounter=true});
     }
-  }else if(res.extraDef){const dk=TURN.key||('r'+(camp3()?.combat?.round||0));const rg=(CB.retalGiven=CB.retalGiven||{}),rk=ch.id+'|'+dk;if(dT.retalKey!==dk&&!rg[rk]&&!(Number(dT.retalExtra)>0)){rg[rk]=1;mutateChar(ch,d=>{d.retalKey=dk;d.retalExtra=1;d.retalTarget=a.attackerId})}else{res={...res,extraDef:0};out.notes.push('Retaliação já usada neste turno: sem nova ação extra.')}}
+  }else if(res.extraDef&&cantAct13(dT)){res={...res,extraDef:0};out.notes.push('Sem condições de retaliar.')}
+  else if(res.extraDef){const dk=TURN.key||('r'+(camp3()?.combat?.round||0));const rg=(CB.retalGiven=CB.retalGiven||{}),rk=ch.id+'|'+dk;if(dT.retalKey!==dk&&!rg[rk]&&!(Number(dT.retalExtra)>0)){rg[rk]=1;mutateChar(ch,d=>{d.retalKey=dk;d.retalExtra=1;d.retalTarget=a.attackerId})}else{res={...res,extraDef:0};out.notes.push('Retaliação já usada neste turno: sem nova ação extra.')}}
   if(cov&&canDefend&&!blk&&!sh)out.notes.push(`Cobertura: +${cov} na defesa.`);
   if(sdf&&!blk&&dd.mode!=='mergulho'&&(sdf.parts.length||sdf.ignored))out.notes.push(`DF ${DF} = ${sdf.base}${sdf.parts.map(x=>` + ${x.label} ${x.v}`).join('')}${sdf.ignored?' (a mira ignorou a Cobertura Parcial)':''}.`);
   /* espingarda: empurrão quando o tiro supera a DF */
@@ -615,6 +616,8 @@ function processTurnStart(ch){
   if(log.length){toast(nm(ch)+': '+log.join(' · '));insertRow(ch,'Início do turno',{detail:{cmb:'log',text:`${nm(ch)} — ${log.join(' · ')}`}}).catch(()=>{})}
 }
 const isDown=c=>!!c&&(isDyingCh(c)||isDeadCh(c));
+/* quem está Morrendo, Morto, Desistente, Desmaiado ou sem poder agir não ataca, não retalia e não ganha ação extra */
+const cantAct13=d=>{if(!d)return false;try{const m=E.computeMods(d);return !!(E.isDying(d)||E.isDead(d)||m.flags.has('semAgir')||stIds(d).some(i=>i==='desistente'||i==='desmaiado'))}catch(e){return false}};
 function allDown(){const o=camp3()?.combat?.order||[];return o.length>0&&o.every(x=>{const c=charById(x.characterId);return !c||isDown(c)})}
 function autoSkip(){
   if(role3()!=='master')return;
@@ -667,7 +670,7 @@ function spend(ch,kind='std'){
 /* ---------- ataque ---------- */
 async function startAttack(ch,{retal=false}={}){
   const d=ch.id===activeCharacterId?data:ch.data,m=E.computeMods(d);
-  if(m.flags.has('semAgir')||m.flags.has('semAtacar')){toast('Neste estado você não pode atacar.');return}
+  if(m.flags.has('semAgir')||m.flags.has('semAtacar')||cantAct13(d)){toast('Neste estado você não pode atacar.');return}
   if(retal){if(retalOf(ch)<=0){toast('Você não tem ação de retaliação.');return}}
   else if(actionsLeft(ch)<=0){toast('Você já usou sua ação neste turno.');return}
   const counter=retal&&!!d.retalCounter;
@@ -691,6 +694,15 @@ async function startAttack(ch,{retal=false}={}){
   });
 }
 async function performAttack(ch,w,targetIds,{surprise=false,retal=false,noSpend=false,extra=null,shot=null}={}){
+  const d=ch.id===activeCharacterId?data:ch.data;
+  /* trava de economia: incapacitado não ataca; sem ação ou retaliação sobrando, nada de ataque extra; um ataque por vez */
+  if(cantAct13(d)){toast('Neste estado você não pode atacar.');return}
+  if(!noSpend&&curEntry()){if(retal?retalOf(ch)<=0:actionsLeft(ch)<=0){toast(retal?'Você não tem ação de retaliação.':'Você já usou sua ação neste turno.');return}}
+  if(!noSpend&&CB.atkBusy&&CB.atkBusy[ch.id])return;
+  if(!noSpend)(CB.atkBusy=CB.atkBusy||{})[ch.id]=1;
+  try{return await performAttack13(ch,w,targetIds,{surprise,retal,noSpend,extra,shot})}finally{if(!noSpend&&CB.atkBusy)delete CB.atkBusy[ch.id]}
+}
+async function performAttack13(ch,w,targetIds,{surprise=false,retal=false,noSpend=false,extra=null,shot=null}={}){
   const d=ch.id===activeCharacterId?data:ch.data;
   /* munição opcional: armas de Distância marcadas gastam 1 "Munição solta" por ataque */
   if(w._ammo){const am=E.ensureInv(d).items.find(i=>/muni[çc][ãa]o/i.test(i.name)&&i.loc!=='chao'&&(Number(i.qty)||0)>0);if(!am){toast('Sem munição! Adicione "Munição solta" no inventário (Equipamentos) para recarregar.');return}}

@@ -118,23 +118,6 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
 .vl-belt>div{display:flex;flex-direction:column}
 .vl-strip{display:inline-block;width:56px;height:14px;border-radius:4px;background:var(--cc);border:2px solid var(--text);vertical-align:middle}
 .vl-strip.sm{width:32px;height:10px;margin-right:var(--sp-2)}
-.vl-piles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
-.vl-piles>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);padding:var(--sp-2);border:1px solid var(--line);border-radius:var(--ae-brad,10px)}
-.vl-piles b{flex-basis:100%;font-size:var(--fs-sm,13px)}
-.vl-won{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--cc);border:2px solid #17121f}
-.vl-arena{display:flex;align-items:center;justify-content:center;gap:var(--sp-4);min-height:140px;text-align:center}
-.vl-arena>div{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1)}
-.vl-arena p{margin:0}
-.vl-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
-/* carta: fundo claro fixo com tinta escura, para ler em qualquer estética */
-#vilaRoot .vl-card{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:112px;margin:0;padding:var(--sp-2) 2px;background:#fffaf0;color:#1b1226;border:3px solid var(--cc);border-top-width:12px;border-radius:10px;font-family:var(--f-ui)}
-.vl-arena .vl-card{width:88px}
-#vilaRoot button.vl-card{cursor:pointer;transition:transform var(--mo-fast,120ms)}
-#vilaRoot button.vl-card:hover,#vilaRoot button.vl-card:focus-visible{transform:translateY(-6px)}
-.vl-card i{font-style:normal;font-size:24px}
-.vl-card b{font-size:22px;line-height:1}
-.vl-card small,.vl-card em{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-style:normal;color:#1b1226}
-
 @media (max-width:860px){
   .vl-top nav span{display:none}
   .vl-top .vl-mapbtn span{display:inline}
@@ -144,7 +127,6 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
   .vl-panel{padding:var(--sp-2);align-items:flex-end}
   .vl-body{padding:var(--sp-3)}
   .vl-bars,.vl-tiles{grid-template-columns:1fr}
-  .vl-hand{gap:var(--sp-1)}
   .vl-looks{grid-template-columns:repeat(2,minmax(0,1fr))}
   .vl-looks canvas{max-width:96px}
   .vl-map{aspect-ratio:22/15}
@@ -154,5 +136,5 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
 @media (prefers-reduced-motion:reduce){
   #tulpaCarga,#tulpaCarga.on,#tulpaCarga .tc-bar i{transition-duration:0s;transition-delay:0s}
   #tulpaCarga .tc-cat img,#tulpaCarga .tc-cat i,.vl-sheet{animation:none}
-  #vilaRoot .vl-btn,#vilaRoot button.vl-card{transition-duration:0s}
+  #vilaRoot .vl-btn{transition-duration:0s}
 }
