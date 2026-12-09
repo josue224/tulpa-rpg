@@ -138,7 +138,7 @@
     const exit={id:'sair',label:'Voltar à Vila',solid:null,hit:[w/2-90,h-110,180,110],door:[w/2,h-70],sort:0,act:()=>go('vila',back),draw(x){box(x,w/2-80,h-70,160,70,[18,18,0,0],'#2a1830','#ffd36b',3);plate(x,'⬇ Voltar à Vila',w/2,h-78,17)}};
     const sc={id,name,w,h,spawn:[w/2,h-120],objs:objs.concat(exit),
       paint(x){x.fillStyle=floor[0];x.fillRect(0,0,w,h);for(let i=0;i<w/80;i++)for(let j=0;j<h/80;j++)if((i+j)%2){x.fillStyle=floor[1];x.fillRect(i*80,j*80,80,80)}
-        x.fillStyle=wall;x.fillRect(0,0,w,130);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,130,w,12);plate(x,deco,w/2,56,28)}};
+        x.fillStyle=wall;x.fillRect(0,0,w,130);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,130,w,12);plate(x,deco,w/2,92,28)}};
     sc.solids=objs.map(o=>o.solid).filter(Boolean).concat([{x:0,y:0,w,h:120}]);
     return sc;
   }
@@ -159,18 +159,55 @@
       oval(x,cx-44,cy-16,9,6,'#ffd36b',OUT,2);oval(x,cx+46,cy-24,9,6,'#ffd36b',OUT,2);const n=String(d.short||d.name);plate(x,n.length>18?n.slice(0,17)+'…':n,cx,cy+48,14)}};
   }
   const readyGames=()=>Object.keys(GAMES12).filter(g=>GAMES12[g].status!=='soon');
+  /* ---------- setores das salas: cada um com tapete e placa ---------- */
+  const SALAO=[
+    {t:'🏃 CORRIDA E PULO',c:'#9ff3ff',g:['rhythm','fuga','runner','vazio','corrida','voo','salto','elemental_duo','coleta']},
+    {t:'⚔ AÇÃO E ARENA',c:'#ff9fb8',g:['doom','julgamento','rinha','abismo','tank_boom','slither','agar','pacman','volley','ice_breaker']},
+    {t:'🧩 RACIOCÍNIO E CALMA',c:'#c9b6ff',g:['sudoku','blast','termo','eco','dama','velha','battletabs','santuario','trono','poco','clicker']},
+    {t:'🎲 MESA E GRUPO',c:'#ffe27a',g:['uno','blackjack','buckshot','card_jitsu','stop','codenames','gartic','diner']}];
+  const CASSINO=[
+    {t:'🃏 CARTAS E MESA',c:'#69e6b0',x:270,g:['blackjack','uno','stop','velha','dama']},
+    {t:'⚔ DUELOS',c:'#ffb36b',x:830,g:['rinha','volley','pacman','buckshot','battletabs']}];
+  function rug(x,a,b,w,h,c){x.save();x.globalAlpha=.1;box(x,a,b,w,h,26,c);x.globalAlpha=.55;box(x,a,b,w,h,26,null,c,4);x.restore()}
   const BUILD={
     vila:vilaScene,
-    salao(){const list=readyGames(),cols=6,rows=Math.ceil(list.length/cols),w=1560,h=250+rows*210+190;
-      const desk={id:'balcao',label:'Balcão: salas abertas, ranking e conquistas',solid:{x:150,y:h-150,w:220,h:50},hit:[140,h-220,240,140],door:[260,h-70],sort:h-100,act:()=>openHall(),draw(x){
-        oval(x,260,h-96,128,18,'rgba(0,0,0,.3)');box(x,150,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,162,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',260,h-182,15)}};
-      return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)).concat(desk),DOORS.salao)},
-    cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600],[1090,600],[340,790],[600,790]];
-      const casa={id:'casa-apostas',label:'Casa de Apostas: mesas PvP e jogos da Casa',solid:{x:880,y:700,w:270,h:70},hit:[860,620,310,230],door:[1015,840],sort:770,act:()=>openCasa(),draw(x){
-        oval(x,1015,784,150,26,'rgba(0,0,0,.34)');box(x,880,690,270,92,14,'#2a1240',OUT,4);box(x,894,702,242,26,8,'#ffd36b',OUT,3);
-        text(x,'🎰 CASA DE APOSTAS',1015,716,15,'#2a1240',900);[['📈',925],['💣',975],['🔮',1025],['🎲',1075],['🃏',1125]].forEach(([e,cx])=>text(x,e,cx,752,24,'#fff'));
-        plate(x,'Casa de Apostas · 7 jogos',1015,666,15)}};
-      return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas PvP e Casa de Apostas (só Óbolos, só entre pessoas)',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])).concat(casa),DOORS.cassino)},
+    salao(){
+      /* jogo sem setor (novo no Arcade) entra no menor deles, para nunca sumir do Salão */
+      const ready=readyGames(),sec=SALAO.map(s=>({t:s.t,c:s.c,g:s.g.filter(g=>ready.includes(g))}));
+      ready.filter(g=>!sec.some(s=>s.g.includes(g))).forEach(g=>sec.slice().sort((p,q)=>p.g.length-q.g.length)[0].g.push(g));
+      const w=1500,objs=[],decor=[];let top=170,i=0;
+      for(let r=0;r<sec.length;r+=2){
+        const pair=sec.slice(r,r+2),hh=Math.max(1,...pair.map(s=>Math.ceil(s.g.length/4)))*200+20;
+        pair.forEach((s,side)=>{
+          const left=side?832:24,mid=left+322;decor.push({s,left,mid,top,hh});
+          s.g.forEach((g,k)=>{
+            const row=Math.floor(k/4),inRow=Math.min(4,s.g.length-row*4); /* fileira incompleta fica centralizada */
+            objs.push(cabinet(g,i++,mid+(k%4-(inRow-1)/2)*164,top+160+row*200));
+          });
+        });
+        top+=hh+30;
+      }
+      const h=top+210;
+      const desk={id:'balcao',label:'Balcão: salas abertas, ranking e conquistas',solid:{x:430,y:h-150,w:220,h:50},hit:[420,h-220,240,140],door:[540,h-70],sort:h-100,act:()=>openHall(),draw(x){
+        oval(x,540,h-96,128,18,'rgba(0,0,0,.3)');box(x,430,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,442,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',540,h-182,15)}};
+      const sc=room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE',objs.concat(desk),DOORS.salao);
+      const base=sc.paint;sc.paint=x=>{base(x);decor.forEach(d=>{rug(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top+6,20)})};
+      return sc},
+    cassino(){
+      const casa={id:'casa-apostas',label:'Casa de Apostas: mesas PvP e jogos da Casa',solid:{x:415,y:200,w:270,h:70},hit:[395,130,310,220],door:[550,340],sort:270,act:()=>openCasa(),draw(x){
+        oval(x,550,284,150,26,'rgba(0,0,0,.34)');box(x,415,190,270,92,14,'#2a1240',OUT,4);box(x,429,202,242,26,8,'#ffd36b',OUT,3);
+        text(x,'🎰 CASA DE APOSTAS',550,216,15,'#2a1240',900);[['📈',460],['💣',510],['🔮',560],['🎲',610],['🃏',660]].forEach(([e,cx])=>text(x,e,cx,252,24,'#fff'));
+        plate(x,'Casa de Apostas · 7 jogos',550,170,15)}};
+      /* duas colunas por setor (2 · 2 · 1), corredor livre do balcão à saída */
+      const tables=[];let i=0;
+      CASSINO.forEach(s=>s.g.filter(g=>GAMES12[g]).forEach((g,k,l)=>{
+        const row=Math.floor(k/2),alone=k===l.length-1&&k%2===0;
+        tables.push(table(g,i++,s.x+(alone?0:(k%2?100:-100)),430+row*180));
+      }));
+      const sc=room('cassino','Cassino do Véu',1100,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · só Óbolos',tables.concat(casa),DOORS.cassino);
+      const base=sc.paint;sc.paint=x=>{base(x);box(x,505,290,90,610,14,'#7a1f3d','#ffd36b',3);
+        CASSINO.forEach(s=>{rug(x,s.x-210,336,420,536,s.c);plate(x,s.t,s.x,338,20)})};
+      return sc},
     dojo(){
       const sensei={id:'sensei',label:'Treinar Card-Jitsu',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
         oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'🥋 Sensei Perseus · Card-Jitsu',550,376,16)}};

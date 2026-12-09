@@ -208,7 +208,7 @@ def vila(br, url):
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # mapa
         pg.eval("T3.vila.map()")
-        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&document.querySelectorAll('#vlPanel [data-mg]').length===38", '[%s] mapa com 9 lugares e 38 minigames' % tag)
+        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&new Set([...document.querySelectorAll('#vlPanel [data-mg]')].map(b=>b.dataset.mg)).size===38", '[%s] mapa com 9 lugares e 38 minigames' % tag)
         pg.pause(400)
         estouro(pg, tag + ' mapa')
         contraste(pg, '#vlPanel *', tag + ' mapa')

@@ -59,12 +59,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120403`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120903`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120403'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120903'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -267,6 +267,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Presença** (`tulpa-vila-<campanha>`): só posição, pose, visual (apenas os ids `sk`, `ht`, `ac`), emote e fala curta; nada é gravado; tudo que chega é limitado e desenhado em canvas ou escapado.
 - Lugar novo: objeto na cena, entrada em `SPOTS` e `PINS` (mapa) e verificação no `tests/onda12.py`.
 - Card-Jitsu do Dojo é treino local: sem Óbolos e fora das regras do RPG.
+- **Setores** (`SALAO` e `CASSINO` no `js/60zq`): o Salão tem quatro setores e o Cassino dois, com a Casa de Apostas no alto e o corredor livre até a saída. Jogo novo entra na lista do seu setor (sem isso o Salão o põe no menor); mesa PvP nova entra em `TABLEG` **e** em `CASSINO`. A planta é a mesma em todo aparelho (a presença manda coordenadas): não mude posições conforme a tela.
 
 ### Tulpa Arcade (`js/25`, `js/26`, `js/28` base; `js/29`–`js/31`, `js/34`, `js/50`–`js/60` sob demanda)
 - **Visibilidade:** a Vila (porta do Arcade e do Perseus) só aparece com a **call inativa, no Modo Intervalo ou fora do mapa principal**.
