@@ -100,3 +100,15 @@ export function unmount(){
   if(st.pend){const p=st.pend;st.pend=null;p.tk.pay(p.payout,'saída')}
   sc&&sc.dispose();sc=null;const c=st.css;st=null;A=null;K=null;c&&c.remove();
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: números marcados e risco (o sorteio acontece e é pago no ato). */
+export function getState(){return st?{bet:betNow(),risk:st.risk,pick:[...st.pick]}:null}
+export function restoreState(s){
+  if(!st||!s||typeof s!=='object')return;
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  if(s.risk==='classic'||s.risk==='high')st.risk=s.risk;
+  if(Array.isArray(s.pick))st.pick=new Set([...new Set(s.pick.filter(n=>Number.isInteger(n)&&n>=1&&n<=NUM))].slice(0,10));
+  resetMarks();paint();
+}
+export function thaw(){}

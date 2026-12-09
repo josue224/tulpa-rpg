@@ -110,3 +110,13 @@ export function unmount(){
   st.balls.forEach(b=>{if(!b.done){b.done=true;b.tk.pay(b.tk.amount*b.mult,'Canaleta '+K.fmtX(b.mult))}});
   st.balls=[];sc&&sc.dispose();sc=null;st=null;A=null;K=null;
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: só as escolhas da mesa. Esferas em queda já têm resultado sorteado e são pagas ao sair. */
+export function getState(){return st?{bet:betNow(),risk:st.risk,rows:st.rows}:null}
+export function restoreState(s){
+  if(!st||!s||typeof s!=='object')return;
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  if(RISK[s.risk])st.risk=s.risk;if([8,12,16].includes(s.rows))st.rows=s.rows;sync();
+}
+export function thaw(){}

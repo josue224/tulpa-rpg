@@ -80,3 +80,14 @@ export function unmount(){
   if(st.pend){const p=st.pend;st.pend=null;p.tk.pay(p.payout,'saída')}
   sc&&sc.dispose();sc=null;const c=st.css;st=null;A=null;K=null;c&&c.remove();
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: só as escolhas da mesa (o dado é sorteado e pago no ato). */
+export function getState(){return st?{bet:betNow(),mode:st.mode,t:st.t}:null}
+export function restoreState(s){
+  if(!st||!s||typeof s!=='object')return;
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  if(s.mode==='under'||s.mode==='over')st.mode=s.mode;
+  if(Number.isFinite(s.t))st.t=s.t;paint();
+}
+export function thaw(){}

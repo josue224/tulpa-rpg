@@ -78,3 +78,30 @@ export function unmount(){
   st.phase='done';sc&&sc.dispose();sc=null;
   const c=st.css;st=null;A=null;K=null;c&&c.remove();
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: guarda só as casas já abertas. As minas NUNCA são guardadas: ao retomar, são
+   sorteadas de novo entre as casas ainda fechadas (a mesma informação que a pessoa tem). */
+export function getState(){
+  if(!st)return null;
+  const o={bet:betNow(),m:clampM()};
+  if(st.phase==='play'&&st.ticket)o.run={m:st.m,open:[...st.open]};
+  return o;
+}
+export function restoreState(s,o){
+  if(!st||!s||typeof s!=='object')return;
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  if(Number.isInteger(s.m)&&s.m>=1&&s.m<=24)st.mIn.value=String(s.m);
+  const r=s.run;if(!r||!o||!o.ticket||st.phase!=='idle')return false;
+  const m=r.m,open=Array.isArray(r.open)?[...new Set(r.open.filter(i=>Number.isInteger(i)&&i>=0&&i<N))]:null;
+  if(!Number.isInteger(m)||m<1||m>24||!open||open.length>=N-m)return false;
+  st.ticket=o.ticket;st.m=m;st.open=new Set(open);
+  st.mines=new Set(K.shuffle([...Array(N).keys()].filter(i=>!st.open.has(i))).slice(0,m));
+  st.phase='play';
+  st.cells.forEach((b,i)=>{
+    const name='Casa '+'ABCDE'[i%5]+(Math.floor(i/5)+1);
+    if(st.open.has(i)){b.dataset.s='safe';b.textContent='💎';b.disabled=true;b.setAttribute('aria-label',name+': segura')}
+    else{b.disabled=false;b.textContent='';delete b.dataset.s;b.setAttribute('aria-label',name+', fechada')}});
+  st.bar.lock(true);st.mIn.disabled=true;st.bet.disabled=true;st.cash.disabled=!st.open.size;paintInfo();return true;
+}
+export function thaw(){}

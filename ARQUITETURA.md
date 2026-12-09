@@ -42,7 +42,7 @@ Sob demanda (sem <script>; o js/60d baixa cada arquivo uma única vez):
   NÚCLEO (1ª abertura do Arcade): js/60f → 29 → 30 → 31 → 34 → 50 → 60zh → 60zi → 60zj → 60zo (meta)
   MÓDULO DO JOGO (ao abrir, criar sala ou aceitar convite): 51 … 60, 60q-arcade-lote7, 60r-arcade-lote8,
      60s-arcade-lote9, 60t-arcade-lote10, js/games/*.js (mapa jogo → arquivos em GAME, no js/60d)
-  VILA (ao entrar): js/60zp-vila-motor → js/60zs-vila-guarda-roupa → js/60zq-vila-areas
+  VILA (ao entrar): js/60zp-vila-motor → js/60zs-vila-guarda-roupa → js/60zq-vila-areas → js/60zz-guarda-memoria
 ```
 
 Os `<link rel="stylesheet">` ficam no `<body>`, na posição de cada `<style>` original, para manter a cascata idêntica (inclusive em relação a estilos que o JS injeta no `<head>`).
@@ -729,3 +729,10 @@ Abra o site com o console aberto (F12) e confira que **não aparece** nenhum `Re
 **Arcade só pela Vila (04/12/2026).** Não há mais item Arcade no `60b` nem `T3.arcGo`; os antigos botões chamam `T3.vilaOpen()`. A vitrine abre pelo objeto `balcao` do Salão (`openHall`, `js/60zq`). `supabase/ENVIAR-AO-SUPABASE.sql` reúne as quatro migrações.
 
 **Perseus vestido na Vila (04/12/2026, `?v=2026120402`).** `kit20(b,{art,ox,oy,aw,ah,sz,P,view,eyes,paws,…})` (`js/33`) é o contexto de toda pintura de `SKX20` (`fur`, `wear`, `glow`, `alpha`), `HTX20` e `ACX20`; as peças originais também moram nessas tabelas e `ink20(img,light)` extrai o traço de qualquer arte. No `js/60zk`, `skin()` guarda `base` (detalhes de frente) e `top` (chapéu da própria pelagem). `js/60zs` (`T3.vilaWear.compose(pose,eq,img,altura)` → `{c,w,h,cx,foot}`) mapeia o espaço do rosto para frente, costas e lado e tem as tabelas `SKIN`, `HAT`, `ACC` e `TOP` por direção; o `js/60zp` só guarda o cache e desenha. A presença envia `eq:{sk,ht,ac}`. `js/60zr` (sempre carregado, depois do `60zn`) filtra as abas da janela do Perseus por lugar (`PLACES`) e faz o voltar cair na Vila. No `js/60zq`: `needs()`/`lowNeeds()` (HUD e mapa), `wardrobe()` (Boutique e Casa) e `SERVES` (textos do mapa).
+
+
+## Vila: mesas PvP, tutoriais e Guarda-Memória
+- `js/60zx-casa-pvp.js` (núcleo do Arcade): `T3.casaPvp` (games, tables, create, join, settled, interrupt, leaving, snapshot).
+- `js/60zy-tutoriais.js` (núcleo): `T3.tuto` (open, close, seen, mark).
+- `js/60zz-guarda-memoria.js` (com a Vila): `T3.gm` (save, get, clear, offer, discard, restore).
+- `css/47-casa-pvp.css`. Teste: `tests/onda17.py`.

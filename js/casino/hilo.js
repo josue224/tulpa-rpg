@@ -121,3 +121,27 @@ export function unmount(){
   if(st.ticket){const t=st.ticket;st.ticket=null;t.pay(0,'abandonada')}
   sc&&sc.dispose();sc=null;const c=st.css;st=null;A=null;K=null;c&&c.remove();
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: carta atual e sequência já vistas. O baralho restante NUNCA é guardado:
+   ao retomar, refaz-se o baralho sem as cartas que a pessoa já viu. */
+const okCard=c=>c&&Number.isInteger(c.r)&&c.r>=1&&c.r<=13&&Number.isInteger(c.s)&&c.s>=0&&c.s<=3;
+export function getState(){
+  if(!st)return null;
+  const o={bet:betNow()};
+  if(st.phase==='play'&&st.ticket)o.run={card:st.card,trail:st.trail.map(x=>({c:x.c,skip:!!x.skip})),total:st.total,wins:st.wins,skips:st.skips};
+  return o;
+}
+export function restoreState(s,o){
+  if(!st||!s||typeof s!=='object')return;
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  const r=s.run;if(!r||!o||!o.ticket||st.phase!=='idle')return false;
+  if(!okCard(r.card)||!Array.isArray(r.trail)||!r.trail.every(x=>x&&okCard(x.c)))return false;
+  const total=Number(r.total),wins=r.wins|0,skips=r.skips|0;
+  if(!(total>=1&&total<=1e6)||wins<0||wins>52||skips<0||skips>MAXSKIP)return false;
+  const seen=new Set([r.card,...r.trail.map(x=>x.c)].map(c=>c.r+':'+c.s));
+  st.ticket=o.ticket;st.card={r:r.card.r,s:r.card.s};st.trail=r.trail.map(x=>({c:{r:x.c.r,s:x.c.s},skip:!!x.skip}));st.total=total;st.wins=wins;st.skips=skips;
+  st.deck=newDeck().filter(c=>!seen.has(c.r+':'+c.s));st.phase='play';
+  st.bar.lock(true);st.start.disabled=true;st.res.textContent='';paint();return true;
+}
+export function thaw(){}

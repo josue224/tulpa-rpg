@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120806';
+  var VER='2026120901';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -66,11 +66,13 @@
     'js/games/dama.js',
     'js/games/tank_boom.js',
     'js/games/battletabs.js',
-    'js/games/card_jitsu.js'
+    'js/games/card_jitsu.js',
+    'js/60zx-casa-pvp.js',
+    'js/60zy-tutoriais.js'
   ];
   var META='js/60zo-arcade-meta.js';
   /* núcleo: bases dos jogos antigos, utilitários que os outros usam e as camadas gerais */
-  var CORE=[QUEUE[0],QUEUE[1],QUEUE[2],QUEUE[3],QUEUE[4],QUEUE[5],QUEUE[16],QUEUE[17],QUEUE[18],META];
+  var CORE=[QUEUE[0],QUEUE[1],QUEUE[2],QUEUE[3],QUEUE[4],QUEUE[5],QUEUE[16],QUEUE[17],QUEUE[18],META,'js/60zx-casa-pvp.js','js/60zy-tutoriais.js'];
   var f=function(p){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].indexOf('js/'+p+'-')===0)return QUEUE[i];throw new Error('módulo '+p)};
   /* jogo -> módulos além do núcleo, na ordem. Jogo que não está aqui já vem pronto no núcleo. */
   var GAME={
@@ -97,7 +99,7 @@
     battletabs:['js/games/battletabs.js'],
     card_jitsu:['js/games/card_jitsu.js']
   };
-  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js'];
+  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js'];
 
   var TIPS=[
     'O Perseus recomenda: beba água entre uma partida e outra.',

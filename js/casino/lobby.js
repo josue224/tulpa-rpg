@@ -60,6 +60,16 @@ const CSS=`
 .ca-seg{display:flex;gap:6px}.ca-seg button{flex:1}.ca-seg button[aria-pressed=true]{background:var(--ca-vio);border-color:#e1d2ff;color:#fff}
 .ca-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ca-note{font-size:12px;color:var(--ca-mut);margin:0}
+
+.ca-tabs{display:flex;gap:8px;flex-wrap:wrap}.ca-tabs button{flex:1 1 150px}.ca-tabs button[aria-pressed=true]{background:linear-gradient(180deg,var(--ca-gold),var(--ca-gold2));color:#2a1700;border-color:#ffe9a8}
+.ca-root .ca-help{flex:0 0 44px;border-radius:99px;font-weight:900;color:var(--ca-gold);border-color:var(--ca-gold)}
+.cp-list{display:flex;flex-direction:column;gap:8px}.cp-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;border:1px solid var(--ca-line);border-radius:10px;background:var(--ca-bg)}
+.cp-row .cp-g{display:flex;flex-direction:column;flex:1 1 150px;min-width:0}.cp-row small{color:var(--ca-mut)}
+.cp-h{margin:12px 0 6px;font-size:14px;color:var(--ca-gold)}.cp-online{margin-top:8px}.cp-recent li{flex:1 1 100%;font-size:13px}
+.cp-notice{border-color:var(--ca-bad)!important;margin-top:8px}
+.ca-cd{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(14,7,22,.78);border-radius:12px}
+.ca-cd b{font-size:clamp(64px,18vw,120px);color:var(--ca-gold);line-height:1;font-variant-numeric:tabular-nums}.ca-cd span{color:var(--ca-txt);font-weight:700}
+.ca-stage{position:relative}
 @media (max-width:700px){.ca-two{grid-template-columns:minmax(0,1fr)}.ca-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media (prefers-reduced-motion:reduce){.ca-root *{transition-duration:0s!important;animation-duration:0s!important}}
 `;
@@ -154,19 +164,53 @@ function paintHead(){
   const rows=api.history().slice(0,5);
   headEls.last.replaceChildren(...(rows.length?rows:[null]).map(r=>r?h('li',{class:r.net>0?'ca-pos':r.net<0?'ca-neg':''},(GAMES.find(g=>g.id===r.game)?.ico||'🎰')+' '+(r.net>0?'▲ ':r.net<0?'▼ ':'● ')+signed(r.net)):h('li',{text:'Últimas 5 jogadas: nenhuma ainda'})));
 }
+/* ---------- abas: Jogos da Casa (solo, contra a banca) e Mesas PvP (só entre pessoas) ---------- */
+let view='games',tabsEl=null,pvpDraft={g:'',bet:25,max:2},pvpSc=null,cdT=null;
+function setTabs(){
+  if(!tabsEl)return;
+  tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)));
+}
+function mkTabs(){
+  tabsEl=h('div',{class:'ca-tabs',role:'group','aria-label':'Áreas da Casa de Apostas'},
+    h('button',{type:'button','data-v':'games',onclick:()=>{if(guard())return;goTab('games')}},'🎰 Jogos da Casa'),
+    h('button',{type:'button','data-v':'pvp',onclick:()=>{if(guard())return;goTab('pvp')}},'🏆 Mesas PvP'),
+    h('button',{type:'button','data-v':'help',class:'ca-help',onclick:()=>api.tuto('casa-pvp'),'aria-label':'Como funciona a Casa de Apostas'},'?'));
+  return tabsEl;
+}
+const guard=()=>{if(api.hold()){api.toast('🎰 Termine a rodada antes de trocar de área: sair agora perde a aposta.');return true}return false};
+async function goTab(v){
+  token++;await closeGame();if(!root)return;
+  if(pvpSc){pvpSc.dispose();pvpSc=null}
+  view=v;setTabs();v==='pvp'?showPvp():showLobby();
+}
 function showLobby(){
-  stage.replaceChildren(h('p',{class:'ca-note'},'Escolha um jogo. A aposta sai do seu saldo de Óbolos na hora e o prêmio volta na resolução. Óbolos são moeda fora das regras do RPG.'),
+  view='games';setTabs();
+  stage.replaceChildren(h('p',{class:'ca-note'},'Jogos da Casa: você aposta contra a banca. A aposta sai do seu saldo de Óbolos na hora e o prêmio volta na resolução. Óbolos são moeda fora das regras do RPG.'),
     h('div',{class:'ca-grid',role:'list'},GAMES.map(g=>h('button',{type:'button',class:'ca-card',role:'listitem',onclick:()=>openGame(g.id)},
       h('span',{class:'ca-ico','aria-hidden':'true'},g.ico),h('strong',{},g.name),h('span',{},g.desc),h('em',{},g.tag)))));
   stage.querySelector('.ca-card')?.focus({preventScroll:true});
 }
 async function closeGame(){
-  const g=cur;cur=null;curId='';
+  const g=cur;cur=null;curId='';clearTimeout(cdT);cdT=null;
   try{if(g&&g.unmount)await g.unmount()}catch(e){console.warn('[casa] unmount',e)}
-  [...scopes].forEach(s=>s.dispose());scopes.clear();
+  [...scopes].forEach(s=>{if(s!==pvpSc)s.dispose()});
   try{api&&api.forfeit()}catch(e){}
 }
-async function openGame(id){
+/* contagem 3-2-1 antes de soltar a rodada retomada; tudo fica congelado atrás */
+function countdown(host){
+  return new Promise(res=>{
+    const ov=h('div',{class:'ca-cd',role:'status','aria-live':'assertive'});host.append(ov);
+    let n=3;const tick=()=>{
+      if(!root||!ov.isConnected){res();return}
+      ov.replaceChildren(h('b',{text:String(n)}),h('span',{text:'Retomando… prepare-se'}));api.sfx('tick');
+      if(n===0){ov.remove();res();return}
+      n--;cdT=setTimeout(tick,1000);
+    };
+    /* 3, 2, 1 em 3 s exatos; o "0" só fecha o overlay */
+    tick();
+  });
+}
+async function openGame(id,rs){
   if(!root)return;
   if(api.hold()){api.toast('🎰 Termine a rodada antes de trocar de jogo: sair agora perde a aposta.');return}
   const my=++token,meta=GAMES.find(g=>g.id===id);if(!meta)return;
@@ -178,29 +222,159 @@ async function openGame(id){
   if(my!==token||!root)return;
   const box=h('div',{class:'ca-stage',role:'region','aria-label':meta.name});
   const back=h('button',{type:'button',onclick:()=>goBack(),'aria-label':'Voltar ao lobby'},'← Lobby');
-  stage.replaceChildren(h('div',{class:'ca-gamehead'},back,h('h4',{text:meta.ico+' '+meta.name})),box);
+  const how=h('button',{type:'button',class:'ca-help','aria-label':'Como jogar '+meta.name,title:'Como jogar',onclick:()=>openHow(id)},'?');
+  stage.replaceChildren(h('div',{class:'ca-gamehead'},back,h('h4',{text:meta.ico+' '+meta.name}),how),box);
   cur=mod;curId=id;
   try{await mod.mount(box,Object.assign(Object.create(api),{kit}))}
-  catch(e){console.warn('[casa] mount',id,e);api.toast('Esse jogo falhou ao abrir.');await closeGame();showLobby()}
+  catch(e){console.warn('[casa] mount',id,e);api.toast('Esse jogo falhou ao abrir.');await closeGame();showLobby();return}
+  if(rs){
+    /* retomada do Guarda-Memória: restaura congelado, conta 3-2-1 e só então solta */
+    let tk=null,adopted=true;
+    try{
+      if(rs.ticket)tk=api.resume(rs.ticket);
+      if(mod.restoreState){const r=mod.restoreState(rs.game,{ticket:tk});if(tk)adopted=r!==false}
+    }catch(e){console.warn('[casa] restaurar',e);adopted=!tk}
+    /* estado ilegível: o lance volta inteiro (nunca se perde por defeito do checkpoint) */
+    if(tk&&!adopted){try{await tk.pay(tk.amount,'devolvida (retomada)');api.toast('Não deu para retomar a rodada: seu lance voltou.')}catch(e){}}
+    if(tk&&adopted&&my===token){await countdown(box);if(my===token&&root)try{mod.thaw&&mod.thaw()}catch(e){console.warn('[casa] thaw',e)}}
+    else try{mod.thaw&&mod.thaw()}catch(e){}
+  }else if(!api.tutoSeen(id)){openHow(id,true)}
+}
+/* tutorial: abre pausando a rodada e retoma suave ao fechar */
+function openHow(id,auto){
+  const m=cur;
+  api.tuto(id,{auto:!!auto,pause:()=>{try{m&&m.pause&&m.pause()}catch(e){}},resume:()=>{try{m&&m.resume&&m.resume()}catch(e){}}});
 }
 async function goBack(){
   if(api.hold()){api.toast('🎰 Termine a rodada antes de voltar: sair agora perde a aposta.');return}
   token++;await closeGame();if(root)showLobby();
 }
+
+/* ---------- Mesas PvP ---------- */
+function validBet(raw,api){
+  const s=String(raw).trim();
+  if(!/^\d{1,6}$/.test(s))return{err:'Digite um lance inteiro de Óbolos (de 1 a 100.000).'};
+  const n=Number(s);
+  if(!Number.isSafeInteger(n)||n<1)return{err:'O lance mínimo é 1 Óbolo.'};
+  if(n>100000)return{err:'O lance máximo por mesa é 🪙 100.000.'};
+  if(n>api.getBalance())return{err:'Saldo insuficiente: você tem 🪙 '+fmt(api.getBalance())+'.'};
+  return{n};
+}
+async function showPvp(){
+  view='pvp';setTabs();
+  const P=api.pvp;
+  if(!P){stage.replaceChildren(h('p',{class:'ca-note'},'As Mesas PvP não carregaram. Feche e abra a Casa de novo.'));return}
+  stage.replaceChildren(h('p',{class:'ca-note',role:'status'},'Abrindo o salão de mesas…'));
+  const ok=await P.ensure();
+  if(!root||view!=='pvp')return;
+  if(!ok){stage.replaceChildren(h('p',{class:'ca-note'},'Não deu para abrir o salão de mesas agora. Tente de novo em instantes.'));return}
+  const sc=pvpSc=scope();
+  const games=P.games();if(!pvpDraft.g||!games.some(g=>g.id===pvpDraft.g))pvpDraft.g=(opts.game&&games.some(g=>g.id===opts.game)?opts.game:games[0]&&games[0].id)||'';
+  const gsel=h('select',{id:'cp-g','aria-describedby':'cp-gd'},games.map(g=>h('option',{value:g.id,selected:g.id===pvpDraft.g},g.ico+' '+g.name)));
+  const gd=h('p',{class:'ca-note',id:'cp-gd'});
+  const bet=h('input',{type:'text',inputmode:'numeric',autocomplete:'off',id:'cp-b',value:String(pvpDraft.bet),'aria-describedby':'cp-bm'});
+  const msg=h('div',{class:'ca-msg',id:'cp-bm',role:'status','aria-live':'polite'});
+  const chips=h('div',{class:'ca-quick'},[10,25,50,100].map(v=>h('button',{type:'button',onclick:()=>{bet.value=String(v);pvpDraft.bet=v;msg.textContent='';api.sfx('click');paintForm()}},String(v))));
+  const sizeSeg=h('div',{class:'ca-seg',role:'group','aria-label':'Número de jogadores'});
+  const create=h('button',{type:'button',class:'ca-primary',onclick:()=>doCreate()},'Criar mesa de aposta');
+  const potInfo=h('p',{class:'ca-note',role:'status','aria-live':'polite'});
+  const list=h('div',{class:'cp-list',role:'list','aria-label':'Mesas abertas'});
+  const online=h('div',{class:'cp-online'}),recent=h('ul',{class:'ca-last cp-recent','aria-label':'Histórico recente do salão'});
+  const notice=h('div',{class:'ca-panel cp-notice',hidden:true,role:'alert'},
+    h('b',{text:'🤖 Aqui não se aposta contra o Perseus'}),
+    h('p',{class:'ca-note',text:'Na Casa de Apostas os Óbolos só vão a jogo contra outras pessoas. Contra o Perseus ou bots, jogue na Área Casual: é de graça e rende conquistas.'}),
+    h('div',{class:'ca-row'},h('button',{type:'button',class:'ca-primary',onclick:()=>api.toCasual(pvpDraft.g)},'🎮 Ir à Área Casual'),h('button',{type:'button',onclick:()=>{notice.hidden=true}},'Entendi')));
+  const perseus=h('button',{type:'button',onclick:()=>{notice.hidden=false;api.sfx('error');notice.scrollIntoView&&notice.scrollIntoView({block:'nearest'})}},'🤖 Jogar contra o Perseus');
+  function curGame(){return games.find(g=>g.id===gsel.value)||games[0]}
+  function paintForm(){
+    const g=curGame();if(!g)return;pvpDraft.g=g.id;
+    gd.textContent=g.desc+' · '+(g.max>2?'de 2 a '+g.max+' jogadores':'1 contra 1');
+    if(pvpDraft.max<2||pvpDraft.max>g.max)pvpDraft.max=Math.min(2,g.max);
+    sizeSeg.replaceChildren(...(g.max>2?Array.from({length:g.max-1},(_,i)=>i+2):[2]).map(n=>h('button',{type:'button','aria-pressed':String(n===pvpDraft.max),onclick:()=>{pvpDraft.max=n;api.sfx('click');paintForm()}},n===2?'1v1':'até '+n)));
+    const v=validBet(bet.value,api);
+    potInfo.textContent=v.n?('Cada jogador coloca 🪙 '+fmt(v.n)+'. Com '+pvpDraft.max+' jogadores o pote é de 🪙 '+fmt(v.n*pvpDraft.max)+': quem vencer leva tudo.'):'';
+  }
+  sc.on(gsel,'change',()=>{pvpDraft.g=gsel.value;paintForm()});
+  sc.on(bet,'input',()=>{const v=bet.value.replace(/\D/g,'').slice(0,6);if(v!==bet.value)bet.value=v;msg.textContent='';if(v)pvpDraft.bet=Number(v);paintForm()});
+  let busy=false;
+  async function doCreate(){
+    if(busy)return;const v=validBet(bet.value,api);
+    if(!v.n){msg.className='ca-msg';msg.textContent=v.err;api.sfx('error');return}
+    busy=true;create.disabled=true;
+    try{await P.create({g:gsel.value,bet:v.n,max:pvpDraft.max})}
+    catch(e){console.warn('[casa] mesa',e);api.toast('Não deu para criar a mesa agora.');busy=false;create.disabled=false}
+  }
+  let sig='';
+  function paintLive(){
+    if(!root||view!=='pvp')return;
+    const t=P.tables(),on=P.online(),rc=P.recent(),bal=api.getBalance();
+    const sg=JSON.stringify([t.map(x=>[x.id,x.n,x.bet,x.max]),on,rc.map(x=>x.t),bal]);
+    if(sg===sig)return;sig=sg;
+    list.replaceChildren(...(t.length?t.map(x=>{
+      const g=games.find(q=>q.id===x.g)||{ico:'🎲',name:x.g},poor=bal<x.bet;
+      return h('div',{class:'cp-row',role:'listitem'},
+        h('span',{class:'cp-g'},h('b',{text:g.ico+' '+g.name}),h('small',{text:'de '+x.hn})),
+        h('span',{class:'ca-chip'},'Lance ',h('b',{text:'🪙 '+fmt(x.bet)})),
+        h('span',{class:'ca-chip'},'Vagas ',h('b',{text:x.n+'/'+x.max})),
+        h('span',{class:'ca-chip'},'Pote ',h('b',{text:'🪙 '+fmt(x.bet*x.n)})),
+        h('button',{type:'button',class:'ca-primary',disabled:poor,title:poor?'Você precisa de 🪙 '+fmt(x.bet):'Entrar na mesa',onclick:()=>P.join(x.id)},poor?'Sem saldo':'Entrar'));
+    }):[h('p',{class:'ca-note',text:'Nenhuma mesa aberta agora. Crie a sua acima e chame alguém da Vila.'})]));
+    online.replaceChildren(h('span',{class:'ca-lbl',text:'🟢 Online na Vila agora ('+on.length+')'}),h('p',{class:'ca-note',text:on.length?on.join(' · '):'Ninguém mais por aqui. Abra uma mesa e avise a campanha.'}));
+    recent.replaceChildren(...(rc.length?rc:[null]).map(r=>r?h('li',{},'🏆 '+r.t):h('li',{text:'Nada por enquanto: a primeira vitória do salão fica aqui.'})));
+  }
+  paintForm();
+  stage.replaceChildren(
+    h('p',{class:'ca-note'},'Mesas PvP: todos colocam o mesmo lance fixo e o vencedor leva o pote inteiro. Só entre pessoas: nada de apostar contra o Perseus.'),
+    h('div',{class:'ca-two'},
+      h('div',{class:'ca-panel ca-bet'},
+        h('label',{class:'ca-lbl',for:'cp-g'},'Jogo competitivo'),gsel,gd,
+        h('label',{class:'ca-lbl',for:'cp-b'},'Lance fixo por jogador (Óbolos)'),bet,chips,msg,
+        h('span',{class:'ca-lbl'},'Jogadores'),sizeSeg,potInfo,create,perseus,notice),
+      h('div',{class:'ca-panel'},h('h4',{class:'cp-h',text:'🎲 Salão de Mesas Abertas'}),list,online,h('h4',{class:'cp-h',text:'📜 Histórico recente do Salão'}),recent)));
+  paintLive();sc.every(paintLive,1200);
+  const offC=api.on('change',()=>{sig='';paintLive()});const d=sc.dispose;sc.dispose=function(){offC();d()};
+  gsel.focus({preventScroll:true});
+}
+
+/* ---------- ciclo de vida e Guarda-Memória ---------- */
+export function getState(){
+  if(!root)return null;
+  let game=null;try{game=cur&&cur.getState?cur.getState():null}catch(e){console.warn('[casa] estado',e)}
+  return{v:view,id:curId||'',game,pvp:{g:pvpDraft.g,bet:pvpDraft.bet,max:pvpDraft.max}};
+}
+async function restoreFrom(rs,tickets,cd){
+  if(rs&&rs.pvp&&typeof rs.pvp==='object'){
+    const b=Number(rs.pvp.bet);if(Number.isSafeInteger(b)&&b>0&&b<=100000)pvpDraft.bet=b;
+    if(typeof rs.pvp.g==='string')pvpDraft.g=rs.pvp.g.slice(0,20);
+    const m=Number(rs.pvp.max);if(Number.isInteger(m)&&m>=2&&m<=8)pvpDraft.max=m;
+  }
+  if(rs&&rs.v==='games'&&rs.id&&GAMES.some(g=>g.id===rs.id)){
+    const tk=(tickets||[]).find(t=>t&&t.game===rs.id)||null;
+    await openGame(rs.id,{game:rs.game,ticket:tk});return true;
+  }
+  if(rs&&rs.v==='pvp'){view='pvp';await showPvp();return true}
+  return false;
+}
 export function mount(host,a,o){
-  unmount();api=a;opts=o||{};
+  unmount();api=a;opts=o||{};view='games';
   if(!document.getElementById('casaCss')){const s=document.createElement('style');s.id='casaCss';s.textContent=CSS;document.head.appendChild(s)}
   root=h('div',{class:'ca-root'});stage=h('div',{class:'ca-stage'});
-  root.append(sessionHead(),stage);host.replaceChildren(root);
-  off=[api.on('change',paintHead)];paintHead();showLobby();
+  root.append(sessionHead(),mkTabs(),stage);host.replaceChildren(root);
+  off=[api.on('change',paintHead)];paintHead();
+  if(opts.restore){
+    showLobby();
+    restoreFrom(opts.restore,opts.tickets,opts.countdown).then(ok=>{if(!ok&&root&&view==='games')showLobby()}).catch(e=>{console.warn('[casa] retomada',e);if(root)showLobby()});
+  }else if(opts.tab==='pvp'){showPvp()}
+  else showLobby();
 }
 export function unmount(){
   token++;
-  const g=cur;cur=null;curId='';
+  const g=cur;cur=null;curId='';clearTimeout(cdT);cdT=null;
   try{g&&g.unmount&&g.unmount()}catch(e){console.warn('[casa] unmount',e)}
-  [...scopes].forEach(s=>s.dispose());scopes.clear();
+  [...scopes].forEach(s=>s.dispose());scopes.clear();pvpSc=null;
   try{api&&api.forfeit()}catch(e){}
+  try{api&&api.pvp&&api.pvp.idle()}catch(e){}
   off.forEach(f=>{try{f()}catch(e){}});off=[];
   if(root){root.remove();root=null}
-  stage=null;api=null;headEls={};
+  stage=null;api=null;headEls={};tabsEl=null;
 }

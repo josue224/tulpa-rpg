@@ -153,7 +153,7 @@
   const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman','buckshot','dama','battletabs'],DOJOG=['card_jitsu'];
   function table(g,i,cx,cy){
     const d=GAMES12[g];
-    return{id:'g:'+g,game:g,label:'Mesa de '+d.name,solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>gamePanel(g,true),draw(x){
+    return{id:'g:'+g,game:g,label:'Mesa PvP · '+d.name,solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>openCasa({tab:'pvp',game:g}),draw(x){
       oval(x,cx,cy+36,96,24,'rgba(0,0,0,.34)');box(x,cx-14,cy-6,28,46,6,'#4a2c18',OUT,3);oval(x,cx,cy-14,90,46,'#6b3a1e',OUT,4);oval(x,cx,cy-18,76,36,i%2?'#1f7a55':'#7a2140',OUT,3);
       x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎲',cx,cy-22);
       oval(x,cx-44,cy-16,9,6,'#ffd36b',OUT,2);oval(x,cx+46,cy-24,9,6,'#ffd36b',OUT,2);const n=String(d.short||d.name);plate(x,n.length>18?n.slice(0,17)+'…':n,cx,cy+48,14)}};
@@ -166,11 +166,11 @@
         oval(x,260,h-96,128,18,'rgba(0,0,0,.3)');box(x,150,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,162,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',260,h-182,15)}};
       return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)).concat(desk),DOORS.salao)},
     cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600],[1090,600],[340,790],[600,790]];
-      const casa={id:'casa-apostas',label:'Casa de Apostas: Crash, Mines, Plinko, Dice, Keno, Roleta e Hi-Lo',solid:{x:880,y:700,w:270,h:70},hit:[860,620,310,230],door:[1015,840],sort:770,act:()=>openCasa(),draw(x){
+      const casa={id:'casa-apostas',label:'Casa de Apostas: mesas PvP e jogos da Casa',solid:{x:880,y:700,w:270,h:70},hit:[860,620,310,230],door:[1015,840],sort:770,act:()=>openCasa(),draw(x){
         oval(x,1015,784,150,26,'rgba(0,0,0,.34)');box(x,880,690,270,92,14,'#2a1240',OUT,4);box(x,894,702,242,26,8,'#ffd36b',OUT,3);
         text(x,'🎰 CASA DE APOSTAS',1015,716,15,'#2a1240',900);[['📈',925],['💣',975],['🔮',1025],['🎲',1075],['🃏',1125]].forEach(([e,cx])=>text(x,e,cx,752,24,'#fff'));
         plate(x,'Casa de Apostas · 7 jogos',1015,666,15)}};
-      return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas de aposta em Óbolos',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])).concat(casa),DOORS.cassino)},
+      return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas PvP e Casa de Apostas (só Óbolos, só entre pessoas)',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])).concat(casa),DOORS.cassino)},
     dojo(){
       const sensei={id:'sensei',label:'Treinar Card-Jitsu',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
         oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'🥋 Sensei Perseus · Card-Jitsu',550,376,16)}};
@@ -200,6 +200,7 @@
   function freeBake(){if(!V)return;if(V.bg){V.bg.width=V.bg.height=1;V.bg=null}(V.sprites||[]).forEach(s=>{s.c.width=s.c.height=1});V.sprites=[];V.baked=null}
   function enter(id,pos){
     const sc=sceneOf(id);V.scene=sc;bake(sc);
+    sc.objs.forEach(o=>{if(o.act&&!o.__gm){o.__gm=1;const a=o.act;o.act=function(){if(V)V.lastAct=o.id;return a.apply(this,arguments)}}});
     const p=pos||sc.spawn;V.me.x=p[0];V.me.y=p[1];V.me.path=[];V.me.goal=null;V.dust.length=0;V.sparks.length=0;V.cam=null;
     V.root.querySelector('#vlName').textContent=sc.name;V.root.dataset.scene=id;musicSync();
     announce('Você está em: '+sc.name);V.net.now();
@@ -333,7 +334,7 @@
   function closePanel(quiet){
     if(!V||!V.panel)return;
     if(!quiet&&V.hold&&V.hold()){toast('🎰 Termine a rodada antes de sair: sair agora perde a aposta.');return}
-    V.panel=false;if(V.onClose){const f=V.onClose;V.onClose=null;V.hold=null;try{f()}catch(e){console.warn('[casa] saída',e)}}const p=$v('#vlPanel');p.hidden=true;p.innerHTML='';
+    V.panel=false;V.lastAct=null;if(V.onClose){const f=V.onClose;V.onClose=null;V.hold=null;V.casaGet=null;try{f()}catch(e){console.warn('[casa] saída',e)}}const p=$v('#vlPanel');p.hidden=true;p.innerHTML='';
     clearTimeout(V.dojoT);
     if(!quiet){const b=V.back;(b&&b.isConnected&&V.root.contains(b)?b:V.cv).focus({preventScroll:true})}
   }
@@ -500,9 +501,9 @@
     if(m.includes('solo'))b.push(['solo','🎯 Jogar sozinho']);
     if(m.includes('ai'))b.push(['ai','🤖 Contra o Perseus']);
     if(multi(d))b.push(['room','👥 Criar sala e convidar']);
-    panel((d.ico||'🎮')+' '+esc(d.name),'<p>'+(d.desc||'')+'</p>'+(casino||bet?'<p class="vl-note">🪙 '+(bet?'Aposta amistosa em Óbolos nas salas com outras pessoas. Começa em 0.':'')+(g==='blackjack'?' As fichas da mesa são do jogo.':'')+'</p>':'')+
-      '<p class="vl-acts">'+b.map(([k,l],i)=>'<button type="button" class="btn'+(i?'':' primary')+'" data-how="'+k+'"'+(i?'':' data-first')+'>'+l+'</button>').join('')+'</p><p class="sub">Sozinho ou contra o Perseus o jogo roda só no seu aparelho. Só uma sala conecta outras pessoas.</p>',body=>
-      on(body,'[data-how]',el=>playGame(g,el.dataset.how)));
+    panel((d.ico||'🎮')+' '+esc(d.name),'<p>'+(d.desc||'')+'</p>'+(bet?'<p class="vl-note">🎮 Área Casual: sem Óbolos em jogo.'+(g==='blackjack'?' As fichas da mesa são só do jogo.':'')+' Para apostar contra outras pessoas, use a Mesa PvP do Cassino do Véu.</p>':'')+
+      '<p class="vl-acts">'+b.map(([k,l],i)=>'<button type="button" class="btn'+(i?'':' primary')+'" data-how="'+k+'"'+(i?'':' data-first')+'>'+l+'</button>').join('')+'</p><p class="sub">Sozinho ou contra o Perseus o jogo roda só no seu aparelho. Só uma sala conecta outras pessoas.</p><p class="vl-acts"><button type="button" class="btn small" data-tuto>❓ Como jogar</button></p>',body=>{
+      on(body,'[data-how]',el=>playGame(g,el.dataset.how));on(body,'[data-tuto]',()=>{T3.tuto&&T3.tuto.open(g)})});
   }
 
   /* ---------- Dojo: Card-Jitsu de treino ---------- */
@@ -573,13 +574,14 @@
     const s=SPOTS.find(q=>q[0]===id);if(!s)return;
     go(s[3],s[3]==='vila'?DOORS[id]:null,s[4],'Teleporte · '+s[2]);
   }
-  async function teleportGame(g){
-    const where=TABLEG.includes(g)?'cassino':DOJOG.includes(g)?'dojo':'salao';
+  async function teleportGame(g,pvp){
+    /* o mapa leva ao fliperama (casual) pelo Salão; a mesa PvP é a do Cassino */
+    const where=DOJOG.includes(g)?'dojo':(pvp&&TABLEG.includes(g))?'cassino':'salao';
     if(await T3.arcLoader.ensureCore()===false||!V)return;
     const o=sceneOf(where).objs.find(q=>q.game===g);if(!o)return;
-    go(where,o.door.slice(),()=>gamePanel(g,where==='cassino'||where==='dojo'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
+    go(where,o.door.slice(),()=>where==='cassino'?openCasa({tab:'pvp',game:g}):gamePanel(g,where==='dojo'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
   }
-  const SERVES={praca:'Ponto de encontro da mesa',mural:'Login, missões, conquistas e ranking',salao:'Fliperamas e o balcão das salas',cassino:'Mesas com aposta em Óbolos e a Casa de Apostas',dojo:'Card-Jitsu de treino',padaria:'Comida: repõe a Fome',spa:'Higiene, Energia e Diversão',boutique:'Guarda-roupa, loja, móveis e pacotes',casa:'Seu quarto e as casas dos amigos'};
+  const SERVES={praca:'Ponto de encontro da mesa',mural:'Login, missões, conquistas e ranking',salao:'Fliperamas e o balcão das salas',cassino:'Casa de Apostas: mesas PvP e jogos da Casa, só em Óbolos',dojo:'Card-Jitsu de treino',padaria:'Comida: repõe a Fome',spa:'Higiene, Energia e Diversão',boutique:'Guarda-roupa, loja, móveis e pacotes',casa:'Seu quarto e as casas dos amigos'};
   const PINS=[['praca',1100,850],['mural',870,660],['salao',1100,290],['cassino',1770,290],['dojo',430,290],['padaria',1500,1150],['spa',1815,1150],['boutique',1815,780],['casa',360,870]];
   async function mapPanel(){
     if(await T3.arcLoader.ensureCore()===false||!V)return;
@@ -588,11 +590,11 @@
     panel('🗺️ Mapa da Vila','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🏠 Minha Casa</button><button type="button" class="btn" data-houses>👥 Visitar Casas</button></p>'+
       '<div class="vl-map"><canvas width="880" height="600" aria-hidden="true"></canvas>'+PINS.map(([id,a,b])=>{const s=SPOTS.find(q=>q[0]===id);return'<button type="button" class="vl-pin'+(low[id]?' need':'')+'" data-to="'+id+'" style="left:'+(a/22).toFixed(2)+'%;top:'+(b/15).toFixed(2)+'%" aria-label="Teleportar: '+s[2]+(low[id]?' (o Perseus '+low[id].join(' e ')+')':'')+'"><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b></button>'}).join('')+'</div>'+
       '<h3>📍 Lugares e serviços</h3><div class="vl-tiles">'+SPOTS.map(s=>'<button type="button" data-to="'+s[0]+'"'+(low[s[0]]?' class="need"':'')+'><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b><small>'+(low[s[0]]?'⚠ O Perseus '+low[s[0]].join(' e ')+'. ':'')+SERVES[s[0]]+'</small></button>').join('')+'</div>'+
-      '<h3>🎰 Minigames no Cassino do Véu</h3>'+games(TABLEG.filter(g=>GAMES12[g]))+'<h3>🕹 Minigames no Salão Arcade</h3>'+games(all.filter(g=>!TABLEG.includes(g)&&!DOJOG.includes(g)))+
+      '<h3>🎰 Mesas PvP no Cassino do Véu (apostas em Óbolos)</h3><div data-pvp>'+games(TABLEG.filter(g=>GAMES12[g]))+'</div><h3>🕹 Salão Arcade (Área Casual, sem Óbolos)</h3>'+games(all.filter(g=>!DOJOG.includes(g)))+
       '<h3>🥋 No Dojo</h3><div class="vl-chips"><button type="button" class="btn small" data-to="dojo">🥋 Card-Jitsu (treino)</button></div>'+games(DOJOG.filter(g=>GAMES12[g]&&GAMES12[g].status!=='soon'))+'',b=>{
       const c=b.querySelector('canvas'),x=c.getContext('2d'),sc=sceneOf('vila');x.scale(.4,.4);sc.paint(x);sc.objs.slice().sort((p,q)=>p.sort-q.sort).forEach(o=>o.draw(x));
       if(here==='vila'){oval(x,V.me.x,V.me.y,30,30,'#ff4d6d','#fff',10)}
-      on(b,'[data-to]',el=>teleport(el.dataset.to));on(b,'[data-mg]',el=>teleportGame(el.dataset.mg));on(b,'[data-home]',()=>pet('room'));on(b,'[data-houses]',housesPanel);
+      on(b,'[data-to]',el=>teleport(el.dataset.to));on(b,'[data-mg]',el=>teleportGame(el.dataset.mg,el.closest('[data-pvp]')?'pvp':''));on(b,'[data-home]',()=>pet('room'));on(b,'[data-houses]',housesPanel);
     },'wide');
   }
   function helpPanel(){
@@ -676,6 +678,7 @@
     if(mg){V.obs=new MutationObserver(()=>{const c=covered();if(V&&V.run===c){setRun(!c);if(!c){purse();V.cv.focus({preventScroll:true})}}});V.obs.observe(mg,{attributes:true,attributeFilter:['class']})}
     V.purseT=setInterval(()=>{if(V&&V.run)purse()},1500);
     musicInit();setRun(!covered());purse();try{T3.o7Check&&T3.o7Check()}catch(e){}V.cv.focus({preventScroll:true});
+    setTimeout(()=>{try{if(V&&T3.gm)T3.gm.offer()}catch(e){console.warn('[gm] oferta',e)}},450);
   }
   /* ===================== Casa de Apostas =====================
      Lobby e 7 jogos são módulos ES em js/casino/*.js, baixados por import() só
@@ -683,7 +686,14 @@
      passa por esta ponte: saldo = PET.coins, sempre por petTx20. A rodada é um
      "bilhete": o débito sai no início e o crédito só uma vez (pay), na
      resolução ou no cashout. Sem SQL, nada vai à mesa. */
-  const CASA={log:[],net:0,tk:new Set(),subs:new Set()};
+  const CASA={log:[],net:0,tk:new Set(),subs:new Set(),freeze:false,used:new Set()};
+  /* Livro de rodadas abertas (só o valor do lance, nunca resultado): é com ele que a retomada confere o lance
+     do Guarda-Memória, para um checkpoint editado não inventar Óbolos nem repetir um pagamento. */
+  const LED=()=>'tulpa_casa_led_'+(uid3()||'anon');
+  const ledGet=()=>{const o=lsGet6(LED(),null);return o&&typeof o==='object'?o:{}};
+  const ledPut=o=>lsSet6(LED(),o);
+  (function ledClean(){try{const o=ledGet(),lim=Date.now()-3*864e5;let ch=false;for(const k in o)if(!(o[k]&&o[k].t>lim)){delete o[k];ch=true}if(ch)ledPut(o)}catch(e){}})();
+
   const casaInt=n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0&&n<=1e9;
   const casaBal=()=>{try{petLoad20();return Math.max(0,Math.floor(Number(PET.coins)||0))}catch(e){return 0}};
   const casaTell=()=>{try{purse()}catch(e){}CASA.subs.forEach(f=>{try{f()}catch(e){}})};
@@ -711,6 +721,20 @@
     error:t=>S5.error(t)
   };
   function casaSfx(k,m){try{if(!vol5())return;const c=actx();if(!c||!CSFX[k])return;CSFX[k](c.currentTime+.01,m)}catch(e){}}
+  function mkTicket(game,n,safe,tid){
+    let done=false;
+    const t={id:tid,game,amount:n,safe,get done(){return done},
+      async pay(total,label){
+        /* rodada congelada pelo Guarda-Memória não é "abandonada": segue viva no checkpoint */
+        if(CASA.freeze&&label==='abandonada')return 0;
+        if(done)return 0;done=true;CASA.tk.delete(t);
+        const l=ledGet();if(l[tid]){delete l[tid];ledPut(l)}
+        total=Math.max(0,Math.min(1e9,Math.floor(Number(total)||0)));
+        if(total>0)await casaCredit(total);
+        CASA.log.unshift({game,bet:n,payout:total,net:total-n,label:String(label||'').slice(0,40),t:Date.now()});CASA.log.length=Math.min(CASA.log.length,60);
+        CASA.net+=total-n;casaTell();return total}};
+    CASA.tk.add(t);return t;
+  }
   function casaApi(){
     const api={
       getBalance:casaBal,
@@ -719,21 +743,44 @@
       /* aposta de uma rodada: devolve o bilhete ou null (valor inválido ou sem saldo) */
       async bet(n,game,o){
         if(!casaInt(n)){casaSfx('error');return null}
-        if(!(await casaDebit(n))){casaSfx('error');toast('🪙 Saldo insuficiente para essa aposta.');return null}
-        let done=false;const t={game,amount:n,safe:!!(o&&o.safe),get done(){return done},
-          async pay(total,label){
-            if(done)return 0;done=true;CASA.tk.delete(t);
-            total=Math.max(0,Math.min(1e9,Math.floor(Number(total)||0)));
-            if(total>0)await casaCredit(total);
-            CASA.log.unshift({game,bet:n,payout:total,net:total-n,label:String(label||'').slice(0,40),t:Date.now()});CASA.log.length=Math.min(CASA.log.length,60);
-            CASA.net+=total-n;casaTell();return total}};
-        CASA.tk.add(t);return t;
+        if(CASA.busyBet)return null;/* clique duplo: só uma aposta por vez */
+        CASA.busyBet=true;
+        try{
+          if(!(await casaDebit(n))){casaSfx('error');toast('🪙 Saldo insuficiente para essa aposta.');return null}
+          const tid='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+          if(!(o&&o.safe)){const l=ledGet();l[tid]={a:n,g:String(game).slice(0,16),t:Date.now()};ledPut(l)}
+          return mkTicket(game,n,!!(o&&o.safe),tid);
+        }finally{CASA.busyBet=false}
       },
+      /* Guarda-Memória: congela a rodada em vez de perdê-la ao desmontar o jogo */
+      freeze(){CASA.freeze=true},
+      thaw(){CASA.freeze=false},
+      frozenTickets(){return[...CASA.tk].filter(t=>!t.safe&&!t.done).map(t=>({id:t.id,game:t.game,amount:t.amount}))},
+      release(){CASA.tk.clear();CASA.freeze=false},
+      /* retoma uma rodada congelada sem debitar de novo; confere o livro e só funciona uma vez por rodada */
+      resume(td){
+        if(!td||typeof td.id!=='string'||CASA.used.has(td.id))return null;
+        const l=ledGet(),e=l[td.id];
+        if(!e||e.a!==td.amount||e.g!==td.game||!casaInt(e.a))return null;
+        CASA.used.add(td.id);return mkTicket(e.g,e.a,false,td.id);
+      },
+      /* "Entrar normalmente": a rodada congelada vale como abandonada. O lance já estava debitado: não volta, não se repete */
+      discard(td){
+        if(!td||typeof td.id!=='string')return false;
+        const l=ledGet(),e=l[td.id];if(!e)return false;
+        delete l[td.id];ledPut(l);
+        CASA.log.unshift({game:e.g,bet:e.a,payout:0,net:-e.a,label:'abandonada',t:Date.now()});CASA.log.length=Math.min(CASA.log.length,60);CASA.net-=e.a;casaTell();return true;
+      },
+      get pvp(){return window.T3&&T3.casaPvp||null},
+      toCasual(g){closePanel(true);if(g)teleportGame(g);else teleport('salao')},
+      tuto:(id,o)=>T3.tuto&&T3.tuto.open(id,o),
+      tutoSeen:id=>!!(T3.tuto&&T3.tuto.seen(id)),
+      tutoMark:id=>{T3.tuto&&T3.tuto.mark(id)},
       history:game=>CASA.log.filter(r=>!game||r.game===game).slice(),
       net:()=>CASA.net,
       hold:()=>[...CASA.tk].some(t=>!t.safe),
       /* rodada abandonada ao sair: perde a aposta (os jogos instantâneos pagam antes) */
-      forfeit(){[...CASA.tk].forEach(t=>t.pay(0,'abandonada'))},
+      forfeit(){if(CASA.freeze)return;[...CASA.tk].forEach(t=>t.pay(0,'abandonada'))},
       on(_e,fn){CASA.subs.add(fn);return()=>CASA.subs.delete(fn)},
       sfx:casaSfx,
       toast:m=>toast(m),
@@ -742,8 +789,8 @@
     return api;
   }
   let casaBusy=false;
-  async function openCasa(){
-    if(!V||casaBusy||V.panel)return;casaBusy=true;
+  async function openCasa(opt){
+    if(!V||casaBusy||V.panel)return;casaBusy=true;opt=opt&&typeof opt==='object'&&!opt.target?opt:{};
     const C=T3.carga;C.show({t:'Casa de Apostas',s:'Abrindo o salão privado',p:.4});
     try{
       const ver=(T3.arcLoader&&T3.arcLoader.version)||'';
@@ -752,26 +799,49 @@
       const api=casaApi();
       panel('🎰 Casa de Apostas','<div class="ca-host"></div>',b=>{
         V.hold=()=>api.hold();V.onClose=()=>{try{mod.unmount()}finally{api.forfeit()}};
-        mod.mount(b.querySelector('.ca-host'),api,{ver});
+        V.casaGet=()=>mod.getState?mod.getState():null;
+        V.lastAct='casa-apostas';
+        mod.mount(b.querySelector('.ca-host'),api,{ver,tab:opt.tab,game:opt.game,restore:opt.restore||null,tickets:opt.tickets||null,countdown:!!opt.countdown});
       },'wide vl-casa');
     }catch(e){console.warn('[casa] abrir',e);toast('Não deu para abrir a Casa de Apostas agora.')}
     finally{C.hide(300);casaBusy=false}
   }
-  T3.casaApostas={open:openCasa,api:casaApi};
+  T3.casaApostas={open:openCasa,api:casaApi,closePanel:q=>closePanel(q)};
 
   /* sai de vez: laço, canal, ouvintes, timers e canvases */
-  function close(){
+  function close(reason){
     if(!V)return;const v=V;
-    if(v.onClose){const f=v.onClose;v.onClose=null;v.hold=null;try{f()}catch(e){}}
+    /* Guarda-Memória: guarda onde a pessoa estava (e congela rodada de aposta) antes de desmontar tudo */
+    try{if(window.T3&&T3.gm)T3.gm.save(typeof reason==='string'?reason:'manual')}catch(e){console.warn('[gm] salvar',e)}
+    if(v.onClose){const f=v.onClose;v.onClose=null;v.hold=null;v.casaGet=null;try{f()}catch(e){}}
     setRun(false);v.net.leave();v.ac.abort();v.obs&&v.obs.disconnect();clearInterval(v.purseT);clearTimeout(v.dojoT);
     freeBake();v.cv.width=v.cv.height=1;v.root.remove();document.body.classList.remove('vila-on');
     V=null;K.release();musicSync();
     const p=v.prev;if(p&&p.isConnected)try{p.focus({preventScroll:true})}catch(e){}
   }
-  onState6(()=>{if(V&&!T3.canAccessArcade()){close();toast('📞 A call começou. De volta à mesa!')}});
-  M6.hooks.leave.push(()=>close());
+  onState6(()=>{if(V&&!T3.canAccessArcade()){close('forcado');toast('📞 A call começou. De volta à mesa!')}});
+  M6.hooks.leave.push(()=>close('saida'));
 
-  T3.vila={open,close,casa:openCasa,teleport,teleportGame,say,duel,trio,go:(id,pos)=>go(id,pos),map:()=>mapPanel(),use,play:playGame,
+  /* Guarda-Memória (js/60zz): estado atual da Vila e como voltar a ele */
+  function gmCapture(){
+    if(!V||!V.scene)return null;
+    let casa=null;try{casa=V.casaGet?V.casaGet():null}catch(e){console.warn('[gm] casa',e)}
+    const o=V.panel&&V.lastAct?V.scene.objs.find(q=>q.id===V.lastAct):null;
+    return{scene:V.scene.id,sceneName:V.scene.name,x:Math.round(V.me.x),y:Math.round(V.me.y),dir:V.me.dir,act:V.panel?V.lastAct||null:null,actLabel:o?String(o.label||''):'',panel:!!V.panel,casa};
+  }
+  const SCENES_OK=id=>['vila','salao','cassino','dojo'].includes(id);
+  async function gmRestore(s,extra){
+    if(!V||!s||!SCENES_OK(s.scene))return false;
+    let pos=[Number(s.x),Number(s.y)];const sc=sceneOf(s.scene);
+    if(!pos.every(Number.isFinite)||K.blockedAt(sc,pos[0],pos[1]))pos=null;
+    await go(s.scene,pos,()=>{
+      if(s.dir)V.me.dir=s.dir;
+      if(s.act){const o=V.scene.objs.find(q=>q.id===s.act&&q.act);
+        if(o){if(s.act==='casa-apostas')openCasa({restore:s.casa,tickets:extra&&extra.tickets,countdown:!!(extra&&extra.countdown)});else o.act()}}
+    },'Retomando de onde você parou');
+    return true;
+  }
+  T3.vila={open,close:r=>close(r),gmCapture,gmRestore,ui:{panel:(t,h,b,c)=>panel(t,h,b,c),closePanel:q=>closePanel(q),toast:m=>toast(m)},casa:openCasa,teleport,teleportGame,say,duel,trio,go:(id,pos)=>go(id,pos),map:()=>mapPanel(),use,play:playGame,
     state:()=>V?{scene:V.scene?.id,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,run:V.run,raf:V.raf,panel:V.panel,online:V.net.on,peers:[...V.net.peers.values()],near:V.near?.id||null,busy:V.busy}:null,
     objects:()=>V?V.scene.objs.map(o=>({id:o.id,door:o.door,hit:o.hit})):[],
     walk:(x,y)=>V&&walkTo([x,y]),

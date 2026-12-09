@@ -227,7 +227,7 @@ const touch12=()=>document.body.classList.contains('t3-mobile')||!!window.matchM
 function mgHub(){
   MG.view='hub';mgStop();mgTitle('🎮 Mini-Games de Intervalo');
   const m=$('mgMain');if(!m)return;
-  m.innerHTML=`<div class="mg-hub"><div class="mg-gdrow"><span>🎚 Dificuldade do jogo</span>${gdChips(gdGet(),'data-gd')}<span class="sub">Muda velocidade, física e armadilhas de todos os jogos. A IA do Perseus tem a dela.</span></div><div class="mg-grid">${Object.entries(GAMES12).map(([id,g])=>`<article class="mg-card"><div class="mg-ico" aria-hidden="true">${g.ico}</div><div class="mg-txt"><h3>${g.name}</h3><p>${g.desc}</p></div><div class="mg-cbtn"><button type="button" class="btn small" data-solo="${id}">${g.solo}</button><button type="button" class="btn small primary" data-multi="${id}">👥 Sala até 6</button></div></article>`).join('')}</div><aside class="mg-side"><div id="mgRooms"></div><div class="mg-board" id="mgBoardHub"></div></aside></div>`;
+  m.innerHTML=`<div class="mg-hub"><p class="sub mg-casual" role="note">🎮 Área Casual: diversão, treino e conquistas, sem Óbolos em jogo. Apostas só nas Mesas PvP da Casa de Apostas.</p><div class="mg-gdrow"><span>🎚 Dificuldade do jogo</span>${gdChips(gdGet(),'data-gd')}<span class="sub">Muda velocidade, física e armadilhas de todos os jogos. A IA do Perseus tem a dela.</span></div><div class="mg-grid">${Object.entries(GAMES12).map(([id,g])=>`<article class="mg-card"><div class="mg-ico" aria-hidden="true">${g.ico}</div><div class="mg-txt"><h3>${g.name}</h3><p>${g.desc}</p></div><div class="mg-cbtn"><button type="button" class="btn small" data-solo="${id}">${g.solo}</button><button type="button" class="btn small primary" data-multi="${id}">👥 Sala até 6</button></div></article>`).join('')}</div><aside class="mg-side"><div id="mgRooms"></div><div class="mg-board" id="mgBoardHub"></div></aside></div>`;
   $$('[data-solo]',m).forEach(b=>b.onclick=()=>GAMES12[b.dataset.solo].ai?mgDiffPick(b.dataset.solo):mgCreate(b.dataset.solo,false));
   $$('[data-multi]',m).forEach(b=>b.onclick=()=>mgCreate(b.dataset.multi,true));
   $$('[data-gd]',m).forEach(b=>b.onclick=()=>{gdSet(b.dataset.gd);mgHub()});
@@ -235,7 +235,7 @@ function mgHub(){
 }
 function roomsRender(){
   const e=$('mgRooms');if(!e)return;const now=Date.now();
-  const list=Object.values(MG.rooms).filter(x=>now-x.seen<9000&&x.r.st==='lobby'&&x.r.players.length<(x.r.max||MG_MAX)&&!x.r.players.some(p=>p.u===uid3()));
+  const list=Object.values(MG.rooms).filter(x=>now-x.seen<9000&&x.r.st==='lobby'&&!x.r.casa&&x.r.players.length<(x.r.max||MG_MAX)&&!x.r.players.some(p=>p.u===uid3()));
   const h=list.length?`<h3>Salas abertas</h3><ul class="mg-rooms">${list.map(({r})=>`<li><span>${GAMES12[r.g].ico} <b>${GAMES12[r.g].name}</b><br><span class="sub">de ${esc(r.hn)} · ${r.players.length}/${r.max||MG_MAX}</span></span><button type="button" class="btn small primary" data-join="${r.id}">Entrar</button></li>`).join('')}</ul>`:'<h3>Salas abertas</h3><p class="sub">Nenhuma sala aberta agora. Abra uma e convide a mesa.</p>';
   if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;$$('[data-join]',e).forEach(b=>b.onclick=()=>mgJoinRoom(b.dataset.join))}
 }
@@ -309,7 +309,7 @@ function mgInvShow(p){
 /* ---------- partida ---------- */
 function mgStartHost(){
   const r=MG.room;if(!r||r.host!==uid3())return;
-  const seed=(Math.random()*2**31)>>>0,t0=Date.now()+(r.mode==='multi'?3200:1600);
+  const seed=(Math.random()*2**31)>>>0,t0=Date.now()+(MG.gmDelay||(r.mode==='multi'?3200:1600));MG.gmDelay=0;
   r.st='play';mgPublish();
   if(r.mode==='multi')mgSend('start',{id:r.id,r,seed,t0});
   mgStartLocal(r,seed,t0);

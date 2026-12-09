@@ -55,7 +55,8 @@ const MS30=[
   {id:'caps',t:'Abra 1 cápsula de figurinhas',g:'pet',k:'caps',n:1,r:20},
   {id:'visit',t:'Deixe um carinho no Perseus de alguém',g:'pet',k:'like',n:1,r:25},
 ];
-const BETG30=['volley','rhythm','uno','rinha','velha','fuga','runner','vazio','corrida','blackjack','stop','codenames','gartic','pacman','dama','buckshot','battletabs','card_jitsu'];
+/* jogos competitivos que a Casa de Apostas aceita em mesa PvP (só entre pessoas; cooperativos ficam de fora) */
+const BETG30=['volley','rhythm','uno','rinha','velha','fuga','runner','vazio','corrida','blackjack','stop','codenames','gartic','pacman','dama','buckshot','battletabs','card_jitsu','termo','slither','agar','tank_boom','julgamento','poco','voo','salto','coleta','eco','abismo'];
 const BETV30=[0,10,25,50,100];
 
 /* ---------- estado salvo ---------- */
@@ -147,20 +148,16 @@ function missTab30(){}
 {const _pf30=petEat20;petEat20=function(){const out=_pf30.apply(this,arguments);try{progress30('feed')}catch(e){}return out}}
 
 /* ---------- 🎰 apostas amigáveis ---------- */
-const betOk30=r=>!!r&&r.mode==='multi'&&BETG30.includes(r.g);
+/* Óbolos só valem em mesa da Casa de Apostas (room.casa): a Área Casual nunca aposta */
+const betOk30=r=>!!r&&r.mode==='multi'&&!!r.casa&&BETG30.includes(r.g);
 {const _lb30=mgLobby;mgLobby=function(){
   const out=_lb30.apply(this,arguments);
   try{
     const r=MG.room,m=$('mgMain');if(!r||!m)return out;
     /* títulos ao lado do nome */
     $$('.mg-players li',m).forEach((li,i)=>{const p=r.players[i];if(!p||li.querySelector('.tt30'))return;const tt=TT30[cosOf30(p.u).tt];if(tt)li.querySelector('b')?.insertAdjacentHTML('afterend',`<span class="tt30">${esc(tt.n)}</span>`)});
-    if(!betOk30(r))return out;
-    const host=r.host===uid3(),bet=Number(r.bet)||0,pot=bet*r.players.length;petLoad20();
-    const box=document.createElement('div');box.className='x30-bet';
-    box.innerHTML=`<p class="mgb-h">🎰 Aposta amigável (Óbolos do Arcade)</p>${host?`<div class="mg-diff mini" role="group" aria-label="Valor da aposta">${BETV30.map(v=>`<button type="button" class="mg-dchip${v===bet?' on':''}" data-bet30="${v}">${v?'🪙 '+v:'Sem aposta'}</button>`).join('')}</div>`:''}
-      <p class="sub">${bet?`Cada um aposta <b>🪙 ${bet}</b>. Pote: <b>🪙 ${pot}</b>. ${GAMES12[r.g]?.top3&&r.players.length>=3?'Pódio: 1º leva 60%, 2º 30% e 3º 10%.':'Quem vencer leva tudo; empate devolve.'}`:'Sem aposta nesta sala.'}${bet&&PET.coins<bet?` <b class="x30-warn">Você tem só 🪙 ${PET.coins}: vai jogar fora do pote.</b>`:''}</p>`;
-    (m.querySelector('.mg-rule')||m.querySelector('.mg-lbtn'))?.after(box);
-    $$('[data-bet30]',box).forEach(b=>b.onclick=()=>{MG.room.bet=Number(b.dataset.bet30)||0;mgPublish();mgLobby()});
+    if(r.casa)return out;/* a sala de espera da Casa (js/60zx) desenha o lance, o pote e o Pronto */
+    (m.querySelector('.mg-rule')||m.querySelector('.mg-lbtn'))?.after(Object.assign(document.createElement('p'),{className:'sub x30-casual',textContent:'🎮 Área Casual: sem Óbolos em jogo. Para apostar contra outras pessoas, use as Mesas PvP da Casa de Apostas (Cassino do Véu).'}));
   }catch(e){console.warn('[T30] aposta',e)}
   return out;
 }}
@@ -185,19 +182,19 @@ const betOk30=r=>!!r&&r.mode==='multi'&&BETG30.includes(r.g);
     const key=PS30.cur,b=key&&PS30.betDone[key];
     if(b&&!b.settled){b.settled=true;const id=key.split(':')[0],paid=PS30.paid[id]||{},x=x30();
       const payers=Object.keys(paid).filter(u=>paid[u]),pot=b.bet*Math.max(payers.length,1);
-      const wins=(res.rows||[]).filter(q=>q.w&&paid[q.u]);let line='';
-      const top3=!!GAMES12[g]?.top3&&payers.length>=3,podium=top3?(res.rows||[]).filter(q=>paid[q.u]&&q.s>0).slice(0,3):[];
-      if(b.ok&&top3){const i=podium.findIndex(q=>q.u===uid3());
-        if(!podium.length){PET.coins+=b.bet;line=`🎰 Ninguém pontuou: sua aposta de 🪙 ${b.bet} voltou.`}
-        else if(i>=0){const sh=[.6,.3,.1].slice(0,podium.length),tot=sh.reduce((a,v)=>a+v,0),prize=Math.floor(pot*sh[i]/tot);PET.coins+=prize;PET.st.earned=(PET.st.earned||0)+prize-b.bet;line=`🎰 ${i+1}º lugar no pote: +🪙 ${prize}!`;fx5('coin20')}
-        else line=`🎰 Fora do pódio (−🪙 ${b.bet}). Revanche?`;
-        delete x.bets[key];save30();petHeader20?.();
-      }else if(b.ok){
-        if(!wins.length){PET.coins+=b.bet;line=`🎰 Ninguém do pote venceu: sua aposta de 🪙 ${b.bet} voltou.`}
-        else if(wins.some(q=>q.u===uid3())){const prize=Math.floor(pot/wins.length);PET.coins+=prize;PET.st.earned=(PET.st.earned||0)+prize-b.bet;line=`🎰 Você levou o pote: +🪙 ${prize}!`;fx5('coin20')}
-        else line=`🎰 Perdeu a aposta (−🪙 ${b.bet}). Revanche?`;
+      const wins=(res.rows||[]).filter(q=>q.w&&paid[q.u]);let line='',net=0,prize=0;
+      if(b.ok){
+        if(!wins.length){PET.coins+=b.bet;line=`🎰 Empate sem vencedor: seu lance de 🪙 ${b.bet} foi devolvido.`;prize=b.bet}
+        else if(wins.some(q=>q.u===uid3())){
+          /* pote dividido por igual; as sobras vão uma a uma aos vencedores em ordem de id (todos os aparelhos fazem a mesma conta) */
+          const ws=wins.map(q=>q.u).sort(),base=Math.floor(pot/ws.length),extra=pot-base*ws.length;
+          prize=base+(ws.indexOf(uid3())<extra?1:0);PET.coins+=prize;net=prize-b.bet;PET.st.earned=(PET.st.earned||0)+net;
+          line=wins.length>1?`🤝 Empate entre vencedores: você recebeu 🪙 ${prize} do pote de 🪙 ${pot} (lucro líquido ${net>=0?'+':''}${net}).`:`🏆 Você levou o pote de 🪙 ${pot}! Lucro líquido +${net} Óbolos.`;fx5('coin20');
+        }else{net=-b.bet;line=`🎰 Perdeu o lance (−🪙 ${b.bet}). Revanche com o mesmo lance?`}
         delete x.bets[key];save30();petHeader20?.();
       }else line=wins.length?`🎰 ${esc(wins.map(q=>q.n).join(', '))} levou o pote de 🪙 ${pot}.`:'';
+      b.pot=pot;b.net=net;b.prize=prize;
+      try{T3.casaPvp&&T3.casaPvp.settled({room:MG.room,g,res,pot,bet:b.bet,net,prize,ok:b.ok,wins:wins.map(q=>q.n),paidN:payers.length})}catch(e){console.warn('[casa] liquidação',e)}
       const card=$('mgOver')?.querySelector('.mg-ocard');if(card&&line)card.querySelector('.mg-rank')?.insertAdjacentHTML('afterend',`<p class="x30-betres">${line}</p>`);
     }
   }catch(e){console.warn('[T30] fim de jogo',e)}

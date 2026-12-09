@@ -151,3 +151,16 @@ export function unmount(){
   if(st.pend){const p=st.pend;st.pend=null;p.tk.pay(p.payout,'saída')}
   sc&&sc.dispose();sc=null;const c=st.css;st=null;A=null;K=null;c&&c.remove();
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: fichas posicionadas (ainda não debitadas: o débito é no giro). */
+export function getState(){return st?{bet:betNow(),order:st.order.map(([k,v])=>[k,v])}:null}
+export function restoreState(s){
+  if(!st||!s||typeof s!=='object')return;
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  if(Array.isArray(s.order)&&!st.busy&&!st.pend){
+    const ord=s.order.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0].length<24&&Number.isSafeInteger(x[1])&&x[1]>0&&x[1]<=1e6).slice(0,200);
+    st.bets=new Map();st.order=[];ord.forEach(([k,v])=>{st.bets.set(k,(st.bets.get(k)||0)+v);st.order.push([k,v])});refresh();
+  }
+}
+export function thaw(){}

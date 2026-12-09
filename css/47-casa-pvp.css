@@ -1,0 +1,43 @@
+/* ===================================================================
+   Casa de Apostas · Mesas PvP, tutoriais e Guarda-Memória
+   Cores próprias do salão (roxo escuro + dourado/âmbar), com contraste >= 4,5:1.
+   =================================================================== */
+#mgRoot .mg-casual{grid-column:1/-1;margin:0;padding:var(--sp-2,8px) var(--sp-3,12px);border:1px dashed rgba(244,234,214,.45);border-radius:10px;color:#f4ead6;background:rgba(255,255,255,.05)}
+/* sala de espera da mesa de aposta */
+.cp-wait{display:flex;flex-direction:column;gap:var(--sp-3,12px);margin:var(--sp-3,12px) 0;padding:var(--sp-4,16px);border-radius:14px;border:1px solid #c98f1e;background:linear-gradient(180deg,#1f1130,#150b20);color:#f6edff}
+.cp-wait h3{margin:0;font-size:1.05rem;color:#f4c95d}
+.cp-wait .cp-sub{margin:0;color:#cdbce3;font-size:.85rem}
+.cp-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--sp-2,8px)}
+.cp-nums>div{padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:10px;background:#2b1a42;border:1px solid #4a3069}
+.cp-nums small{display:block;color:#cdbce3;font-size:.75rem}.cp-nums b{font-size:1.1rem;color:#f4c95d;font-variant-numeric:tabular-nums}
+.cp-warn{margin:0;padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:10px;background:#5a1830;border:1px solid #ff8c9a;color:#ffe6ea}
+.cp-edit{display:flex;flex-direction:column;gap:var(--sp-2,8px)}
+.cp-edit label{font-weight:700;color:#cdbce3;font-size:.85rem}
+.cp-chips,.cp-in{display:flex;gap:var(--sp-2,8px);flex-wrap:wrap}.cp-in input{flex:1 1 120px;min-height:var(--touch,44px);padding:6px 10px;border-radius:10px;border:1px solid #4a3069;background:#0e0716;color:#f6edff;font:inherit}
+.cp-msg{min-height:1.2em;font-size:.85rem;color:#ff8c9a}
+.cp-ready{min-height:var(--touch,44px);font-weight:800}
+.cp-ready.on{background:#2e7d55!important;border-color:#7be3a0!important;color:#fff!important;animation:cpPulse 1.8s ease-in-out infinite}
+.cp-tick{margin-left:auto;font-size:.8rem;color:#cdbce3}.cp-tick.ok{color:#7be3a0;font-weight:700}
+.cp-nobots{margin:0}
+/* pote durante a partida: faixa fina fora do palco, sem cobrir o jogo */
+.cp-pot{flex:0 0 auto;text-align:center;padding:4px var(--sp-3,12px);font-weight:800;font-size:.85rem;letter-spacing:.02em;color:#2a1700;background:linear-gradient(90deg,#f4c95d,#ffe08a,#f4c95d);border-radius:99px;margin:0 auto var(--sp-1,4px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* resultado */
+.cp-res{display:flex;flex-direction:column;align-items:center;gap:2px;margin:var(--sp-2,8px) 0;padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:12px;background:#2b1a42;border:1px solid #c98f1e;color:#f6edff;animation:cpPop .5s cubic-bezier(.2,1.2,.3,1) both}
+.cp-res b{font-size:1.1rem}.cp-res.win b{color:#7be3a0}.cp-res.lose b{color:#ff8c9a}.cp-res.draw b{color:#f4c95d}
+@keyframes cpPulse{0%,100%{box-shadow:0 0 0 0 rgba(123,227,160,.55)}50%{box-shadow:0 0 0 8px rgba(123,227,160,0)}}
+@keyframes cpPop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+/* tutorial */
+.tt-back{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;padding:var(--sp-4,16px);background:rgba(8,6,14,.72)}
+.tt-box{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:16px;border:1px solid #c98f1e;background:#1a0f2a;color:#f6edff;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;animation:cpPop .25s ease-out both}
+.tt-box header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2,8px);padding:var(--sp-3,12px) var(--sp-4,16px);border-bottom:1px solid #4a3069}
+.tt-box h2{margin:0;font-size:1.05rem;color:#f4c95d}
+.tt-x{min-width:var(--touch,44px);min-height:var(--touch,44px);border-radius:10px;border:1px solid #4a3069;background:#2b1a42;color:#f6edff;font-size:1rem;cursor:pointer}
+.tt-body{padding:var(--sp-3,12px) var(--sp-4,16px);overflow:auto;display:flex;flex-direction:column;gap:var(--sp-3,12px)}
+.tt-body section{padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:10px;background:#2b1a42;border:1px solid #4a3069}
+.tt-body h3{margin:0 0 4px;font-size:.9rem;color:#f4c95d}.tt-body p{margin:0;line-height:1.45;font-size:.92rem;color:#f6edff}
+.tt-body .tt-note{color:#cdbce3;font-size:.8rem}
+.tt-box footer{padding:var(--sp-3,12px) var(--sp-4,16px);border-top:1px solid #4a3069;display:flex;justify-content:flex-end}
+.tt-ok{min-height:var(--touch,44px);padding:6px var(--sp-4,16px);border-radius:10px;border:1px solid #ffe9a8;background:linear-gradient(180deg,#f4c95d,#c98f1e);color:#2a1700;font-weight:800;cursor:pointer}
+.tt-ok:focus-visible,.tt-x:focus-visible{outline:3px solid #f4c95d;outline-offset:2px}
+#mgHow{font-weight:900}
+@media (prefers-reduced-motion:reduce){.cp-ready.on,.cp-res,.tt-box{animation:none}}

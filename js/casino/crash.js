@@ -107,3 +107,31 @@ export function unmount(){
   if(st.ticket){const t=st.ticket;st.ticket=null;t.pay(0,'abandonada')}
   st.phase='done';sc&&sc.dispose();sc=null;st=null;A=null;K=null;
 }
+const betNow=()=>{try{return st.bar.value()}catch(e){return 0}};
+
+/* Guarda-Memória: só o que a pessoa já vê (multiplicador atual). O ponto de colapso NUNCA é guardado:
+   ao retomar, sorteia-se um novo condicionado a ter sobrevivido até aqui (P(colapso ≥ x | vivo em m) = m/x). */
+export function getState(){
+  if(!st)return null;
+  const base={bet:betNow(),auto:st.el.autoIn.value.slice(0,8),hist:st.hist.slice(0,10)};
+  if(st.phase==='run'&&st.ticket)base.run={m:Math.min(1000,Math.max(1,Math.floor(st.m*100)/100)),auto:st.auto||0};
+  return base;
+}
+export function restoreState(s,o){
+  if(!st||!s||typeof s!=='object')return;
+  if(Array.isArray(s.hist)){st.hist=s.hist.map(Number).filter(x=>Number.isFinite(x)&&x>=1&&x<=1000).slice(0,10);paintHist()}
+  if(Number.isSafeInteger(s.bet)&&s.bet>0)st.bar.set(s.bet);
+  if(typeof s.auto==='string'&&/^\d{1,4}([.,]\d{1,2})?$/.test(s.auto))st.el.autoIn.value=s.auto;
+  const r=s.run;if(!r||!o||!o.ticket||st.phase!=='idle')return false;
+  const m=Math.min(1000,Math.max(1,Number(r.m)||1)),auto=Number(r.auto)||0;
+  st.ticket=o.ticket;st.auto=auto>=1.01&&auto<=1000?auto:0;st.m=m;st.lastTick=m;
+  st.point=Math.max(m,Math.min(1000,Math.floor(m/(1-K.rand())*100)/100));
+  st.phase='frozen';st.bar.lock(true);st.el.autoIn.disabled=true;st.el.bet.disabled=true;st.el.cash.disabled=true;
+  paintM();draw();return true;
+}
+export function thaw(){
+  if(!st||st.phase!=='frozen')return;
+  st.phase='run';st.el.cash.disabled=false;st.t0=performance.now()-Math.log(Math.max(1,st.m))/RATE*1000;st.stopRaf=sc.raf(frame);
+}
+export function pause(){if(st&&st.phase==='run'&&!st.pausedAt){st.pausedAt=performance.now();st.stopRaf&&st.stopRaf()}}
+export function resume(){if(st&&st.pausedAt){st.t0+=performance.now()-st.pausedAt;st.pausedAt=0;st.stopRaf=sc.raf(frame)}}
