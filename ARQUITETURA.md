@@ -736,3 +736,5 @@ Abra o site com o console aberto (F12) e confira que **não aparece** nenhum `Re
 - `js/60zy-tutoriais.js` (núcleo): `T3.tuto` (open, close, seen, mark).
 - `js/60zz-guarda-memoria.js` (com a Vila): `T3.gm` (save, get, clear, offer, discard, restore).
 - `css/47-casa-pvp.css`. Teste: `tests/onda17.py`.
+
+- `js/60zza-nuvem-pessoal.js` (antes do 61): nuvem pessoal. Guarda na nuvem o que era só do aparelho: Perseus do Mestre (`pet`), progresso do Arcade (`arc2`, `tulpa_arc2_<uid>`) e Dojo (`dojo`). Mestre: `campaign_store` chave `pessoal:<uid>`, kind `pessoal`, `audience=[uid]`; jogador: `d.pessoal` na ficha (o Perseus do jogador segue em `d.perseus`). Três vias com a última versão sincronizada (`tulpa_np_last_*`); só aparelho mudou sobe, só nuvem mudou desce, os dois mudaram mescla; Perseus vale o maior `rev`. `T3.nuvemPessoal.sync()`. Sem SQL.
