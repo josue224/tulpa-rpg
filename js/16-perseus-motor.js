@@ -122,8 +122,8 @@ function reviewSheet(){
   else O(`Perícias extras: ${used}/${lim}`);
   if(d.stage>=3&&!(d.awakened===true||(d.awakened==null&&!!d.track)||d.freeMode))O('Ainda não <b>despertou</b>: segue subindo de Estágio sem Trilha até o ✨ Despertar acontecer na história.');
   else if(d.stage>=3){
-    if(!d.archetype)B('Você está no Estágio 3+ e ainda não escolheu <b>arquétipo</b>.',G('track','#archSelect'));
-    else if(!d.track)B(`Arquétipo <b>${esc(d.archetype)}</b> escolhido, mas falta a <b>trilha</b>.`,G('track','#trackSelect'));
+    if(!d.archetype&&!d.baseElement)B('Você está no Estágio 3+ e ainda não escolheu <b>Elemento Base</b> e <b>arquétipo</b>.',G('track','#archSelect'));
+    else if(!d.track)B(`Arquétipo <b>${esc(d.archetype||'—')}</b>${d.baseElement?` e Elemento <b>${esc(d.baseElement)}</b> escolhidos`:' escolhido'}, mas falta a <b>trilha</b>.`,G('track','#trackSelect'));
     else O(`Trilha: <b>${esc(d.track)}</b> (${esc(d.archetype)})`);
   }
   const qw=E.quickWeapons(d);

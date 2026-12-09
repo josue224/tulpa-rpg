@@ -25,10 +25,10 @@ kb('anos-servico','Anos de serviço (o tal do +V)',['anos de servico','+v','valo
  'O <b>+V</b> da vocação depende dos <b>anos de serviço</b>: começando na área = <b>+5</b>; após 10 anos = <b>+10</b>; após 40 anos = <b>+15</b>. O campo fica na <b>Visão geral</b>.',
  {go:[G('overview','#serviceYears')],rel:['vocacao']});
 kb('arquetipo','Arquétipo',['arquetipo','lutador','genio','ritualista','estagio 3','escolher arquetipo'],
- 'No <b>Estágio 3</b> você escolhe um arquétipo: <b>Lutador</b> (linha de frente, armas), <b>Gênio</b> (versátil, resolve problemas) ou <b>Ritualista</b> (domina rituais, mas todo poder tem preço). Cada um tem <b>6 trilhas</b>.',
+ 'O <b>arquétipo</b> é a identidade do personagem e vale com qualquer Elemento: <b>Lutador</b> (linha de frente, proficiência com armas), <b>Gênio</b> (investigação e pesquisa: +1d20 em Investigação e Pesquisa) ou <b>Ritualista</b> (rituais versáteis: a Dissonância Elemental custa menos e não abala a Lucidez). Ele não limita a trilha: quem libera as trilhas é o <b>Elemento Base</b>.',
  {go:[G('track','#archSelect')],rel:['trilha','dica-build']});
 kb('trilha','Trilhas e poderes',['trilha','trilhas','poderes','estagio 5','estagio 8','estagio 10','habilidades de trilha'],
- 'A trilha é a sua especialização. Ela concede <b>um poder novo nos Estágios 3, 5, 8 e 10</b>, pagos com <b>Essência (ES)</b>. Ela só é liberada depois do <b>✨ Despertar</b> (botão na aba <b>Arquétipo &amp; Trilha</b>, usado quando o Despertar acontece na história). Ao despertar, o personagem recebe na hora os poderes dos estágios que já alcançou.',
+ 'A trilha é a sua especialização. Ela concede <b>um poder novo nos Estágios 3, 5, 8 e 10</b>, pagos com <b>Essência (ES)</b>. Ela só é liberada depois do <b>✨ Despertar</b> (botão na aba <b>Arquétipo &amp; Trilha</b>, usado quando o Despertar acontece na história). No Despertar você escolhe o <b>Elemento Base</b> (Fé, Natureza, Inexistência, Ilusão ou Verdade), o arquétipo e a <b>trilha desse Elemento</b>, e recebe na hora os poderes dos estágios que já alcançou. Os rituais do seu Elemento Base (e dos Sub-Elementos dele) são livres; os outros geram <b>Dissonância Elemental</b>: custo de Essência ×{{r:dissCustoMult}} (×{{r:dissCustoRitualista}} para Ritualistas) e {{r:dissLuc}} de Lucidez perdida (Ritualistas não perdem).',
  {go:[G('track','#trackSelect')],rel:['arquetipo','talentos','essencia']});
 kb('talentos','Talentos e habilidades',['talento','talentos','habilidade','usar talento','ativar talento','bonus de talento','usar habilidade'],
  'Talentos custam <b>Essência</b> e <b>não gastam seu turno</b>, mas só <b>um por turno</b> em combate. Se ele dá bônus em perícia, o bônus some <b>depois da primeira rolagem</b> que o usa. Talentos pessoais valem só para você; os de aliado perguntam quem recebe.',
@@ -49,7 +49,7 @@ kb('lucidez','Lucidez',['lucidez','sanidade','mente','lucidez zero','lucidez zer
  '<b>Lucidez</b> é a sua sanidade. Quando chega a <b>0</b> dispara o <b>Protocolo de Colapso</b>: rola 1d6, e 4–6 pode virar <b>Êxtase</b> enquanto 1–3 vira <b>Penalidade</b>. A aba <b>Lucidez &amp; Trauma</b> guarda tudo isso.',
  {go:[G('mind','#mindBody')],rel:['colapso','extase','trauma']});
 kb('colapso','Protocolo de Colapso',['colapso','protocolo de colapso','primeiro colapso','segundo colapso','terceiro colapso','penalidade de lucidez','sanidade zera','sanidade zerar','lucidez zera','lucidez chega a zero','perdi toda a lucidez'],
- '<b>1º Colapso:</b> 1d6, 4–6 Êxtase, 1–3 Penalidade nível 1; Lucidez volta para metade do máximo. <b>2º:</b> 4–6 mantém, 1–3 sobe a Penalidade; Lucidez volta para 1/3. <b>3º:</b> Penalidade 2+ vira <b>Trauma Permanente</b>; em Êxtase rola de novo. O app faz as contas e pede o d6. Você só precisa chorar.',
+ '<b>1º Colapso:</b> 1d6, 4–6 Êxtase, 1–3 Penalidade nível 1; Lucidez volta para metade do máximo. <b>2º:</b> 4–6 mantém, 1–3 sobe a Penalidade; Lucidez volta para 1/3. <b>3º:</b> Penalidade 2+ vira <b>Trauma Permanente</b>; em Êxtase rola de novo. Cada Grau de Colapso também <b>reduz a Lucidez máxima em {{r:colapsoLucMax}}</b>: quem já desabou enlouquece mais fácil. O app faz as contas e pede o d6. Você só precisa chorar.',
  {go:[G('mind','#mdCollapse')],rel:['extase','trauma','regras-casa']});
 kb('extase','Êxtase',['extase','bonus de extase','furia','precisao','sobrevida','desistencia'],
  '<b>Êxtase</b> é uma onda de clareza com <b>um bônus à sua escolha</b> (Fúria, Precisão, Escudo, Reflexo, Desarme, Sobrevida, Visão, Persuasão, Memória, Foco…) até o fim da cena. Cada dano de Lucidez nele pede 1d6: 1–3 acaba o Êxtase. Ou escolha <b>Desistência</b> (incapacitado até o fim da cena, sem Trauma).',
@@ -115,7 +115,7 @@ kb('criar-item','Criar e dar itens',['criar item','novo item','item personalizad
  'Em <b>Inventário › Adicionar item › ＋ Criar item novo</b> qualquer pessoa (jogador ou Mestre) cria arma, proteção ou objeto, com nome, peso e efeitos. O item entra na lista <b>★ Meus itens e da campanha</b>. Com o botão <b>🎁 Dar</b> você entrega um item a outro personagem.',
  {go:[G('inventory','#addKind')],rel:['equipar']});
 kb('descanso','Descanso (Cena de Trégua)',['descanso','tregua','cena de tregua','dormir','patamar','recuperar lucidez','recuperar essencia','descansar'],
- 'A <b>Trégua</b> (1 a 4 horas sem combate) recupera só <b>Essência e Lucidez</b>, nunca Vital. O Mestre define o <b>Patamar</b> do ambiente (1 a 3); dor, mente turva e ações preparatórias ajustam o patamar final. É só marcar as opções e clicar em <b>Realizar o descanso</b>.',
+ 'A <b>Trégua</b> (1 a 4 horas sem combate) devolve só <b>um fio de Essência</b> e <b>quase nenhuma Lucidez</b>, nunca Vital (ver alguém morrer não se apaga com um cochilo; Lucidez de verdade vem do Patamar 3, de Ancorar Aliado e de apoio psicológico). O Mestre define o <b>Patamar</b> do ambiente (1 a 3); dor, mente turva (e Graus de Colapso) e ações preparatórias ajustam o patamar final. Com <b>Essência 0</b> o personagem entra em <b>Alma Esvaziada</b>: −1d20 em tudo e perde Vital por rodada. É só marcar as opções e clicar em <b>Realizar o descanso</b>.',
  {go:[G('rest','#restBody')],rel:['acoes-preparatorias','sintese-cirurgica']});
 kb('acoes-preparatorias','Ações preparatórias',['acoes preparatorias','fortificar','ancorar aliado','vigilia','sedacao quimica','montar vigilia'],
  'Antes de dormir cada um faz <b>1 ação preparatória</b>: <b>Fortificar Perímetro</b> (sobe o ambiente de 1 para 2), <b>Ancorar Aliado</b> (anula 1 ponto de penalidade de Lucidez), <b>Montar Vigília</b> (evita emboscada, mas você descansa pior), <b>Sedação Química</b> (ignora penalidade de Lucidez, deixa Torpor) ou <b>Síntese Cirúrgica</b>.',
@@ -181,7 +181,7 @@ const TOURS={
   {h:'Atributos',t:'Distribua <b>7 pontos</b> entre os 8 atributos (mínimo 1, máximo 3). Cada ponto = 1 d20. Dica: não deixe Destreza no 1.',go:G('attributes','#attributes')},
   {h:'Vocação',t:'Escolha o que ele fazia antes da Teosofia e clique em <b>Confirmar vocação</b>. Dá <b>+V em 3 perícias</b> e 2 talentos.',go:G('vocation','#vocSelect')},
   {h:'Perícias extras',t:'Escolha as <b>8 perícias extras</b> (+5 cada) que combinam com a história do personagem. Todas as outras começam em 0.',go:G('skills','#extraSkillsLabel')},
-  {h:'Arquétipo e trilha',t:'A Trilha só chega com o <b>✨ Despertar</b>, quando ele acontece na história. Até lá o personagem sobe de Estágio normalmente. Depois de despertar, escolha Lutador, Gênio ou Ritualista e uma trilha.',go:G('track','#archSelect')},
+  {h:'Arquétipo e trilha',t:'A Trilha só chega com o <b>✨ Despertar</b>, quando ele acontece na história. Até lá o personagem sobe de Estágio normalmente. Ao despertar, escolha o Elemento Base, o arquétipo (Lutador, Gênio ou Ritualista) e uma trilha do Elemento.',go:G('track','#archSelect')},
   {h:'Talentos',t:'Veja os talentos da vocação e da trilha. Eles gastam <b>Essência</b>, mas não gastam turno.',go:G('talents','#vocationTalents')},
   {h:'Equipamento',t:'Adicione uma <b>arma</b>, uma <b>proteção</b> (vista no corpo) e, se quiser, uma mochila. Isso define sua Defesa e seus ataques.',go:G('inventory','#addList')},
   {h:'Toques finais',t:'Escreva a <b>crônica, conexões e anotações</b> no fim de Registros. Pronto! Peça <i>“revisar minha ficha”</i> e eu confiro se esqueceu algo.',go:G('records','#notes')}]},
@@ -194,7 +194,7 @@ const TOURS={
   {h:'Cair e salvar',t:'Em 0 de Vital você fica <b>Morrendo</b> (3 turnos). Aliados usam <b>Sutura Bruta</b> ou <b>Síntese Cirúrgica</b> para salvar.',go:G('rest','#restBody')}]},
  'lucidez-trauma':{title:'Lucidez, Êxtase e Trauma',steps:[
   {h:'Lucidez',t:'Sua Lucidez é a sanidade. Perdeu tudo? Dispara o <b>Protocolo de Colapso</b>.',go:G('mind','#mindBody')},
-  {h:'Colapso',t:'Role 1d6: <b>4–6 Êxtase</b>, <b>1–3 Penalidade</b>. Cada colapso devolve menos Lucidez que o anterior.',go:G('mind','#mdCollapse')},
+  {h:'Colapso',t:'Role 1d6: <b>4–6 Êxtase</b>, <b>1–3 Penalidade</b>. Cada colapso devolve menos Lucidez que o anterior e diminui a Lucidez máxima.',go:G('mind','#mdCollapse')},
   {h:'Êxtase',t:'Escolha um bônus até o fim da cena. Danos de Lucidez em Êxtase pedem 1d6; ou escolha <b>Desistência</b>.',go:G('mind','#mdBonus')},
   {h:'Trauma',t:'No terceiro colapso (ou Penalidade 2+) vira <b>Trauma Permanente</b>: descreva a cena e ela fica salva nas Anotações.',go:G('mind','#mdAddTrauma')}]},
  'mestre':{title:'Dicas para o Mestre',steps:[
@@ -210,13 +210,13 @@ const TAB_TIPS={
  attributes:['Cada ponto de atributo é <b>1 d20</b>. Não deixe a Destreza em 1.','No Estágio 1 o máximo por atributo é 3.'],
  skills:['Clique no 🎲 para rolar. Perícia treinada = vocação ou extra (+5).','Não escolha perícia só pelo bônus. (Vai escolher.)'],
  vocation:['A vocação dá +V em 3 perícias e 2 talentos. Escolha pela história.','Anos de serviço mudam o +V (5/10/15).'],
- track:['Arquétipo vem no Estágio 3; a trilha dá poder nos estágios 3, 5, 8 e 10.'],
+ track:['No Despertar: Elemento Base → trilha desse Elemento; a trilha dá poder nos estágios 3, 5, 8 e 10.'],
  talents:['Talento não gasta turno, mas gasta <b>Essência</b>. Um por turno em combate.','Bônus de perícia some depois da primeira rolagem.'],
  inventory:['Arma nas mãos, cintura ou bandoleira = saque rápido. Vista proteções para subir a DF.','Falta item? Use <b>＋ Criar item novo</b>.'],
  states:['Aplique o estado e o app faz o resto. Remova com o ×.'],
  mind:['Lucidez 0 = Protocolo de Colapso. O app cuida das contas.'],
  combat:['DF = {{r:db}} + proteções vestidas + Destreza (sem proteção Pesada). Resultados: esquiva, bloqueio, normal, violento e retaliação.'],
- rest:['Trégua recupera ES e Lucidez, nunca Vital. Para Vital: Sutura Bruta ou Síntese Cirúrgica.'],
+ rest:['Trégua devolve pouquíssima ES e Lucidez, nunca Vital. Para Vital: Sutura Bruta ou Síntese Cirúrgica.'],
  records:['Rituais: <b>Aprender</b> primeiro, depois <b>Conjurar</b>. Anote a crônica no fim da página.']
 };
 const CHIPS={

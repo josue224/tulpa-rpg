@@ -89,9 +89,9 @@ function parseSkillBonuses(desc){
   return out;
 }
 function durationOf(item){const d=(item.desc||'').toLowerCase();let m=d.match(/(?:por|durante)\s+(\d+)\s+rodadas?/);if(m)return{type:'rounds',left:+m[1]};if(/por uma rodada|por 1 rodada|no próximo turno|próximo turno/.test(d))return{type:'rounds',left:1};if(/por uma cena|durante a cena|na cena|até o fim da cena/.test(d))return{type:'scene',left:0};return{type:'once',left:0}}
-function findAbility(id,d=data){const [src,i]=id.split(':');if(src==='voc')return vocations.find(v=>v.name===d.vocation)?.talents[+i];const t=tracks.find(x=>x.name===d.track&&x.archetype===d.archetype);return(t?.stages.filter(s=>s.stage<=d.stage)||[])[+i]}
+function findAbility(id,d=data){const [src,i]=id.split(':');if(src==='voc')return vocations.find(v=>v.name===d.vocation)?.talents[+i];const t=tracks.find(x=>x.name===d.track&&(d.baseElement||x.archetype===d.archetype));return(t?.stages.filter(s=>s.stage<=d.stage)||[])[+i]}
 function listAbilities(){
-  const v=vocations.find(x=>x.name===data.vocation),t=tracks.find(x=>x.name===data.track&&x.archetype===data.archetype);
+  const v=vocations.find(x=>x.name===data.vocation),t=tracks.find(x=>x.name===data.track&&(data.baseElement||x.archetype===data.archetype));
   return[...(v?v.talents.map((x,i)=>({id:'voc:'+i,item:x,src:'Vocação · '+v.name})):[]),...(t?t.stages.filter(s=>s.stage<=data.stage).map((x,i)=>({id:'track:'+i,item:x,src:'Trilha · '+t.name})):[])];
 }
 /* Essência + Combustão Vital */

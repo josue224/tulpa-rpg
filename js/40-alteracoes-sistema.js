@@ -59,7 +59,7 @@ function applyTrack29(){
     if(!t){const b=B.track.find(x=>tkey29(x)===key);if(!b&&!o.add)return;t=cl29(b||{name,archetype:arch,desc:'',stages:[3,5,8,10].map(s=>({stage:s,name:'',desc:''}))});tracks.push(t)}
     if(o.name!=null)t.name=o.name;if(o.desc!=null)t.desc=o.desc;if(o.archetype)t.archetype=o.archetype;
     if(Array.isArray(o.stages)){t.stages=t.stages||[];o.stages.forEach((s,i)=>{if(!s)return;const cur=t.stages[i]||(t.stages[i]={stage:[3,5,8,10][i],name:'',desc:''});if(s.name!=null)cur.name=s.name;if(s.desc!=null)cur.desc=s.desc})}
-    if(data&&data.track===name&&data.archetype===arch&&o.name&&o.name!==name){data.track=o.name;ch=true}
+    if(data&&data.track===name&&(data.baseElement||data.archetype===arch)&&o.name&&o.name!==name){data.track=o.name;ch=true}
   });
   return ch;
 }
@@ -736,7 +736,7 @@ function gmInline29(){
   /* vocação */
   const vp=$('vocPreview');if(vp&&!vp.querySelector('.gm29-bar')){const nm0=$('vocSelect')?.value;const bar=document.createElement('div');bar.className='gm29-bar';bar.innerHTML=(nm0&&vocations.some(v=>v.name===nm0)?gmBtns29('voc',vocKey29(nm0),nm0):'')+gmAdd29('voc','Nova vocação');vp.prepend(bar);bindGm29(bar)}
   /* trilha */
-  const tp=$('trackPreview');if(tp&&!tp.querySelector('.gm29-bar')){const a=$('archSelect')?.value,n=$('trackSelect')?.value;const bar=document.createElement('div');bar.className='gm29-bar';bar.innerHTML=(a&&n&&tracks.some(t=>t.archetype===a&&t.name===n)?gmBtns29('track',trkKey29(a,n),n):'')+gmAdd29('track','Nova trilha');tp.prepend(bar);bindGm29(bar)}
+  const tp=$('trackPreview');if(tp&&!tp.querySelector('.gm29-bar')){const n=$('trackSelect')?.value,a=(tracks.find(x=>x.name===n)||{}).archetype||$('archSelect')?.value;const bar=document.createElement('div');bar.className='gm29-bar';bar.innerHTML=(a&&n&&tracks.some(t=>t.archetype===a&&t.name===n)?gmBtns29('track',trkKey29(a,n),n):'')+gmAdd29('track','Nova trilha');tp.prepend(bar);bindGm29(bar)}
   /* rituais */
   const rc=$('ritualCatalog');if(rc){$$('.ritual-card',rc).forEach(card=>{if(card.querySelector('.gm29'))return;const n=card.querySelector('h4')?.textContent;const r=RITUALS.find(x=>x.name===n);if(!r||String(r.id).startsWith('custom-'))return;const h=card.querySelector('.inline')||card;h.insertAdjacentHTML('beforeend',gmBtns29('ritual',r.id,r.name));bindGm29(card)});
     const head=rc.closest('.panel')?.querySelector('.panel-head');if(head&&!head.querySelector('.gm29-add')){head.insertAdjacentHTML('beforeend',gmAdd29('ritual','Novo ritual'));bindGm29(head)}}

@@ -189,7 +189,7 @@ function awkCard27(){
   c.className='panel awk27';
   c.innerHTML=`<div class="awk27-hero"><span class="awk27-ico big" aria-hidden="true">✨</span><div><h2>Despertar</h2>
     <p>Este personagem <b>ainda não despertou</b>. Ele continua subindo de Estágio normalmente, só que <b>sem Trilha</b>.</p>
-    <p class="sub">Quando o Despertar acontecer na história, o jogador ou o Mestre toca no botão. A escolha de Arquétipo e Trilha é liberada e ele recebe na hora os poderes dos estágios que já alcançou${st>=3?` (está no Estágio ${st})`:''} e dos próximos.</p></div></div>
+    <p class="sub">Quando o Despertar acontecer na história, o jogador ou o Mestre toca no botão. A escolha do Elemento Base, do Arquétipo e da Trilha é liberada e ele recebe na hora os poderes dos estágios que já alcançou${st>=3?` (está no Estágio ${st})`:''} e dos próximos.</p></div></div>
     <div class="inline"><button type="button" class="btn primary awk27-btn" id="awkBtn27">✨ Despertar</button><span class="sub">Estágio atual: <b>${st}</b></span></div>`;
   $('awkBtn27').onclick=awkAsk27;
 }

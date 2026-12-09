@@ -149,7 +149,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - Rituais em 3 níveis: **Base 5 ES · Avançada 10 ES · Próspera 20 ES**.
 - Ciclo Elemental: **Fé → Natureza → Inexistência → Ilusão → Verdade → Fé**. 5 Sub-Elementos: Sol, Desrealização, Pofenia, Confabulação, Metáfora.
 - Todas as perícias começam em 0. **Não existe a perícia História** (o Arqueólogo fica com Investigação).
-- Trilhas só liberam depois que o personagem ativa o **Despertar**, não automaticamente no Estágio 3.
+- Trilhas só liberam depois que o personagem ativa o **Despertar**, não automaticamente no Estágio 3. No Despertar escolhe-se o **Elemento Base** (`data.baseElement`, um dos 5 primordiais) e uma Trilha **desse Elemento** (`TRACK_ELEMENT`, `js/09`; 24 trilhas, 5/5/5/5/4); o Arquétipo (`data.archetype`) é identidade livre e não filtra a Trilha (lookups de trilha casam por nome quando há `baseElement`). Camada em `js/60zw-despertar-elemental.js`.
+- **Trégua dura, Colapso e Essência 0 (Rodada 3):** `REST_TABLE` (`js/09`) devolve ES 0/1/1d4/1d6 e Lucidez 0/0/1/1d4+⌊PER·`treguaPorPer`⌋; cada Grau de Colapso tira `colapsoLucMax` da Lucidez máxima (`E.collapseLucLoss` em `E.maxStats`) e 2+ Colapsos fazem a Trégua cair 2 Patamares; ES 0 liga o estado `almavazia` (`E.essenceSync`, só depois de a ficha ter tido ES). Ritual fora do Elemento Base e dos Sub-Elementos dele = Dissonância (`dissCustoMult`, `dissCustoRitualista`, `dissLuc` em `REGRA_DEFS`; o dano de Lucidez passa por `E.applyLucidityDamage`). Fichas despertadas antigas ganham o Elemento Base da Trilha que já tinham. Teste: `tests/onda15.py`.
 
 ### Trava de turno (`js/39`, `canMove7`)
 - No **Modo Intervalo** o `js/60za` acrescenta um bloqueio para jogadores em `canMove7` e `keyOk10` (só aperta; o Mestre não é afetado).

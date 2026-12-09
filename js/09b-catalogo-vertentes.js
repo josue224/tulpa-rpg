@@ -204,7 +204,11 @@ const REGRA_DEFS=(()=>{
   R('curaPorInt','Inteligência','Cura de Sutura Bruta e Síntese: por ponto de INT',1,0,5);
   R('furtDTBase','Percepção','DT contra aproximação furtiva: base',10,0,30);
   R('furtPorPer','Percepção','DT contra aproximação furtiva: por ponto de PER',1,0,5);
-  R('treguaPorPer','Percepção','Lucidez recuperada na Trégua: por ponto de PER',1,0,5);
+  R('treguaPorPer','Percepção','Lucidez extra no Patamar 3 da Trégua: por ponto de PER (arredondado para baixo)',0.5,0,5,{step:0.5});
+  R('colapsoLucMax','Colapso e Elementos','Lucidez máxima perdida por Grau de Colapso',2,0,10);
+  R('dissCustoMult','Colapso e Elementos','Ritual fora do Elemento Base: multiplicador do custo de ES',2,1,5,{step:0.5});
+  R('dissCustoRitualista','Colapso e Elementos','Ritual fora do Elemento Base (Arquétipo Ritualista): multiplicador do custo de ES',1.5,1,5,{step:0.5});
+  R('dissLuc','Colapso e Elementos','Ritual fora do Elemento Base: dano de Lucidez (Ritualista não sofre)',2,0,10);
   R('esPorPre','Presença','Essência máxima: por ponto de PRE',1,0,10);
   R('blindPorPre','Presença','1º dano de Lucidez da cena: redução por ponto de PRE',1,0,5);
   R('blindMin','Presença','Dano de Lucidez que sempre passa pela blindagem',1,0,10);

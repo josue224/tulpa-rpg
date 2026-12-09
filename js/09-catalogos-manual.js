@@ -109,6 +109,7 @@ ST('agonia','Agonia / Morrendo','sistema','Os tecidos internos estão rompidos.'
 ST('vulneravel','Vulnerável','sistema','Você se expôs ao agir sem cobertura.','−1 em Destreza até o início do seu próximo turno.',{attrDice:{'Destreza':-1},untilTurn:true}),
 ST('alerta','Em Alerta','sistema','Sentidos focados no ambiente.','+1 em Destreza, somente para Reflexo e Esquiva. Termina ao ser atacado ou no início do seu próximo turno (pode ativar de novo).',{skillDice:{'Esquiva':1,'Reflexo':1},untilTurn:true}),
 ST('morto','Morto','sistema','O corpo não resistiu.','Fora de combate definitivamente (o Mestre decide o destino do personagem).',{flags:['semAgir','semMover','semDefender']}),
+ST('almavazia','Alma Esvaziada','sistema','Sem Essência, a alma começa a se desfazer.','Essência em 0: −1d20 em todos os testes e perde 1 Vital por rodada (ignora resistência). Some quando recupera qualquer Essência.',{allDice:-1,dot:{fixed:1,label:'Alma esvaziada'}}),
 ST('desistente','Desistente (Colapso)','sistema','Você desistiu do Êxtase e a mente apagou.','Incapacitado até o fim da cena; Lucidez fica em 0 sem recuperar pontos.',{flags:['semAgir']}),
 ST('emotivo','Emotivo','sistema','Memória forte do passado.','Teste de Resistência falhou: fica emotivo por uma rodada.',{}),
 ST('segurando','Segurando','sistema','Você mantém alguém preso com uma das mãos.','Metade do deslocamento e 1 mão ocupada enquanto segurar. Soltar é livre.',{flags:['segurando']})
@@ -209,6 +210,45 @@ const NEW_TRACKS=[
 ];
 NEW_TRACKS.forEach(t=>{if(!ORIGINAL_TRACKS.some(x=>x.name===t.name))ORIGINAL_TRACKS.push(JSON.parse(JSON.stringify(t)))});
 const TRACK_ARCH_FIX={'Operador Neural':'Gênio','Canalizador das Sombras':'Ritualista','Bombardeiro Mental':'Lutador'};
+
+/* ---- Rodada 3 · Despertar elemental: cada Trilha pertence a um Elemento Primordial ----
+   O Arquétipo (Lutador, Gênio, Ritualista) é a identidade do personagem e não filtra mais a Trilha;
+   o Elemento Base escolhido no Despertar é que libera as Trilhas. 24 trilhas: 5 + 5 + 5 + 5 + 4. */
+const ELEMENTOS_PRIM=['Fé','Natureza','Inexistência','Ilusão','Verdade'];
+const TRACK_ELEMENT={
+ 'Guarda da Fé':'Fé','Corpo Votivo':'Fé','Liturgista do Sol':'Fé','Arquiteto do Pensamento':'Fé','Lâmina Psíquica':'Fé',
+ 'Colosso Psíquico':'Natureza','Caçador do Véu':'Natureza','Punho Astral':'Natureza','Caçador Psíquico':'Natureza','Mestre das Correntes Etéreas':'Natureza',
+ 'Canalizador das Sombras':'Inexistência','Entropista':'Inexistência','Chamado do Abismo':'Inexistência','Cartógrafo do Nada':'Inexistência','Bombardeiro Mental':'Inexistência',
+ 'Tecelão do Véu':'Ilusão','Dominador Mental':'Ilusão','Agente Psíquico':'Ilusão','Manipulador de Probabilidades':'Ilusão','Engenheiro de Ruído':'Ilusão',
+ 'Arsenal Mental':'Verdade','Analista de Campo':'Verdade','Arquivista do Impossível':'Verdade','Operador Neural':'Verdade'};
+/* por que cada Trilha pertence ao seu Elemento (sabor temático; o efeito mecânico não muda) */
+const TRACK_ELEMENT_WHY={
+ 'Guarda da Fé':'A fé como bastião: proteger os outros é o ato de crer.',
+ 'Corpo Votivo':'O corpo oferecido como promessa; a dor é o voto que a fé cobra e protege.',
+ 'Liturgista do Sol':'Rito e luz: a fé que cura e queima. Os rituais de Sol (Fé + Natureza) são naturais para ele.',
+ 'Arquiteto do Pensamento':'Crença numa ordem maior: cada passo do plano já estava escrito, e ele apenas o lê (Providência).',
+ 'Lâmina Psíquica':'A arma consagrada: a fé do duelista é a lâmina que não hesita (Espada do Pensamento).',
+ 'Colosso Psíquico':'O corpo que cresce como a terra: pele de aço, raiz firme, ninguém o move.',
+ 'Caçador do Véu':'Instinto de predador: rastreia o que atravessa o véu como quem segue um rastro na mata.',
+ 'Punho Astral':'Força bruta e primal moldada pela Aura; o golpe é o de um animal que nunca foi domado.',
+ 'Caçador Psíquico':'O olho da caça: marca a presa no éter e a persegue até o fim.',
+ 'Mestre das Correntes Etéreas':'Raízes, redes e laços vivos: o que une os seres como a seiva une a floresta.',
+ 'Canalizador das Sombras':'O vazio que se condensa em sombra: o que não existe também pode agarrar.',
+ 'Entropista':'Decadência e ruína: tudo o que existe volta a não existir.',
+ 'Chamado do Abismo':'Convoca o que mora onde nada existe; os lacaios são ausências com forma.',
+ 'Cartógrafo do Nada':'Mapas de lugares que não existem: caminhar pelo nada é a sua geografia.',
+ 'Bombardeiro Mental':'A explosão que apaga: o dano é de Inexistência, o que sobra é o vazio.',
+ 'Tecelão do Véu':'Mestre da aparência: cria e desfaz cenários que só existem para quem acredita.',
+ 'Dominador Mental':'Impõe uma realidade na mente do outro, a ilusão mais íntima que existe.',
+ 'Agente Psíquico':'Invade e reescreve a percepção alheia: o inimigo vê o que ele quiser.',
+ 'Manipulador de Probabilidades':'Distorce as chances como quem ilude o acaso: a sorte é só mais uma aparência.',
+ 'Engenheiro de Ruído':'Sinal, eco e interferência: engana ouvidos e aparelhos com o que não está lá.',
+ 'Arsenal Mental':'Precisão pura: a arma como extensão exata da vontade (a verdade do alvo).',
+ 'Analista de Campo':'Lê o campo como dados: encontra a falha, a fraqueza, o que realmente é.',
+ 'Arquivista do Impossível':'Cataloga o inexplicável até que ele confesse o que é.',
+ 'Operador Neural':'Sistemas, sinais e máquinas só obedecem a quem entende como de fato funcionam.'};
+/* Sub-Elementos aceitos sem penalidade por quem tem o Elemento Base (os dois elementos de origem) */
+const subsDoElemento=el=>(typeof SUBEL_BASE!=='undefined'?SUBEL_BASE:[]).filter(s=>s.a===el||s.b===el).map(s=>s.name);
 
 /* Novas vocações (última página do manual) */
 const NEW_VOCATIONS=[
@@ -384,10 +424,10 @@ const RITUAL_FULL=[
 
 /* Descanso: tabela de recuperação por Patamar final */
 const REST_TABLE={
-0:{label:'Insatisfatório',es:'1d4',luc:'1',consequence:'Recebe Exaurido (−1d20 no primeiro teste).'},
-1:{label:'Raso',es:'1d6+E',luc:'1d4+I',consequence:'Nenhuma penalidade adicional; mantém condições.'},
-2:{label:'Reparador',es:'2d6+E',luc:'2d6+I',consequence:'Remove condições passageiras.'},
-3:{label:'Pleno',es:'3d8+E',luc:'2d8+I',consequence:'Mente revigorada: +1d20 no primeiro teste.'}
+0:{label:'Insatisfatório',es:'0',luc:'0',consequence:'Recebe Exaurido (−1d20 no primeiro teste).'},
+1:{label:'Raso',es:'1',luc:'0',consequence:'Nenhuma penalidade adicional; mantém condições.'},
+2:{label:'Reparador',es:'1d4',luc:'1',consequence:'Remove condições passageiras.'},
+3:{label:'Pleno',es:'1d6',luc:'1d4+I',consequence:'Mente revigorada: +1d20 no primeiro teste.'}
 };
 const PASSING_STATUSES=['ansioso','tenso','enjoado','sonolento','exausto','exaurido','torpor','estigmas','emotivo','euforico','apatia','confuso','amedrontado'];
 

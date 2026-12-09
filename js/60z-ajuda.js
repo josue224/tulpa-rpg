@@ -83,7 +83,7 @@
     'f-attributes':{t:'Atributos',h:function(){return '<p>Os atributos definem quantos dados você rola e dão benefícios diretos, mostrados junto de cada um. O botão de dado rola o atributo puro.</p>'}},
     'f-skills':{t:'Perícias e especializações',h:function(){return '<p>Alterne entre <b>Perícias</b> e <b>Especializações</b>. Toque no dado para rolar; o atributo pode ser trocado antes do teste. A explicação de cada uma está no Manual Vivo.</p>'}},
     'f-vocation':{t:'Vocação',h:function(){return '<p>O que o personagem fazia antes da Teosofia. Selecione para ver perícias e talentos e confirme a escolha.</p>'}},
-    'f-track':{t:'Arquétipo e trilha',h:function(){return '<p>A trilha é liberada quando o personagem ativa o <b>Despertar</b>. As habilidades vêm conforme o estágio.</p>'}},
+    'f-track':{t:'Arquétipo e trilha',h:function(){return '<p>No <b>Despertar</b> o personagem escolhe o <b>Elemento Base</b> e uma trilha desse Elemento; o arquétipo é só a identidade dele. As habilidades vêm conforme o estágio, e o Elemento Base decide quais rituais custam o preço normal.</p>'}},
     'f-talents':{t:'Talentos',h:function(){return '<p>Ativar um talento pede confirmação e desconta a Essência. Desativar não devolve o custo.</p>'}},
     'f-inventory':{t:'Inventário e carga',h:function(){return '<p>Seus itens, onde cada um está e a carga. Itens largados ou desarmados no mapa aparecem aqui conforme o que aconteceu na mesa.</p>'}},
     'f-states':{t:'Estados',h:function(){return '<p>Condições que afetam o personagem e alteram os testes automaticamente.</p>'}},

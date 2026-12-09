@@ -22,7 +22,7 @@ function mergeCatalog(){
   /* Manual Oficial (Edição Revisada): Percepção é atributo, a perícia das vocações é Observação; História virou Pesquisa */
   [vocations,ORIGINAL_VOCATIONS,NEW_VOCATIONS].forEach(list=>list.forEach(v=>{if(Array.isArray(v.skills))v.skills=v.skills.map(s=>s==='Percepção'?'Observação':s==='História'?'Pesquisa':s);if(v.name==='Negociador Internacional')(v.talents||[]).forEach(t=>{if(t&&typeof t.desc==='string')t.desc=t.desc.replace(/História/g,'Pesquisa')})}));
   vocations.forEach(v=>{const nv=NEW_VOCATIONS.find(x=>x.name===v.name);if(nv)v.talents.forEach((t,i)=>{if(nv.talents[i]?.effects&&!t.effects)t.effects=nv.talents[i].effects;if(nv.talents[i]?.noBonus)t.noBonus=true})});
-  if(data.archetype&&data.track){const t=tracks.find(x=>x.name===data.track);if(t&&t.archetype!==data.archetype)data.archetype=t.archetype}
+  if(data.archetype&&data.track&&!data.baseElement){const t=tracks.find(x=>x.name===data.track);if(t&&t.archetype!==data.archetype)data.archetype=t.archetype} /* com Elemento Base o Arquétipo é livre (Rodada 3) */
 }
 (function(){const keep=RITUALS.filter(r=>String(r.id).startsWith('custom-'));RITUALS.length=0;RITUAL_FULL.forEach(r=>RITUALS.push(r));keep.forEach(r=>RITUALS.push(r))})();
 

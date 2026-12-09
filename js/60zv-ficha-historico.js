@@ -63,13 +63,13 @@
   });
   /* Reverter o Despertar */
   function revertAwaken(){
-    var n=data.name||'Este personagem',hadTrack=!!data.track;
-    openModal('REVERTER DESPERTAR',n,'<p>O personagem volta a <b>não ter despertado</b>.'+(hadTrack?' A Trilha e o Arquétipo escolhidos serão retirados e a Essência gasta nos talentos da Trilha volta.':'')+'</p><div class="notice">Dá para despertar de novo depois. Também funciona com Desfazer (←).</div>','Reverter Despertar',function(){
+    var n=data.name||'Este personagem',hadTrack=!!(data.track||data.baseElement);
+    openModal('REVERTER DESPERTAR',n,'<p>O personagem volta a <b>não ter despertado</b>.'+(hadTrack?' O Elemento Base, a Trilha e o Arquétipo escolhidos serão retirados e a Essência gasta nos talentos da Trilha volta.':'')+'</p><div class="notice">Dá para despertar de novo depois. Também funciona com Desfazer (←).</div>','Reverter Despertar',function(){
       var refund=0;
       try{var t=track();var el=t?t.stages.filter(function(s){return s.stage<=data.stage}):[];(data.activeTalents||[]).forEach(function(id){if(String(id).indexOf('track:')===0){var s=el[+String(id).split(':')[1]];if(s)refund+=Number(s.cost)||0}})}catch(e){}
       data.activeTalents=(data.activeTalents||[]).filter(function(id){return String(id).indexOf('track:')!==0});
       if(refund){var mx=E.maxStats(data);data.essence=Math.min(Number(mx&&mx.es)||Infinity,(Number(data.essence)||0)+refund)}
-      data.awakened=false;delete data.awakenStage;delete data.awakenedAt;data.track='';data.archetype='';
+      data.awakened=false;delete data.awakenStage;delete data.awakenedAt;data.track='';data.archetype='';data.baseElement='';
       closeModal();save();toast('Despertar revertido.'+(refund?' +'+refund+' ES devolvidos.':''));
     });
   }

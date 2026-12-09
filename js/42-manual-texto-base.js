@@ -8,6 +8,12 @@
    =================================================================== */
 const MAN31_TITLE='TULPA RPG — Manual Oficial';
 const MAN31_SUB='Edição Revisada & Consolidada · Regras Base, Combate Tático, Exploração e Catálogos Completos';
+/* Rodada 3: tabela Elemento × Trilhas lida dos mesmos dados do sistema (TRACK_ELEMENT, js/09) */
+const ELEM_TBL31=[['Elemento Base','Trilhas (Arquétipo de origem)','Sub-Elementos livres','Total']].concat(ELEMENTOS_PRIM.map(el=>{
+  const ns=Object.keys(TRACK_ELEMENT).filter(n=>TRACK_ELEMENT[n]===el);
+  const arq=n=>TRACK_ARCH_FIX[n]||(ORIGINAL_TRACKS.find(t=>t.name===n)||{}).archetype||'';
+  return[el,ns.map(n=>n+' ('+arq(n)+')').join(' · '),subsDoElemento(el).join(' e '),String(ns.length)];
+}));
 const MAN31=[
 {id:'intro',h:'Apresentação',secs:[
  {id:'intro.0',h:'',b:[
@@ -34,7 +40,7 @@ const MAN31=[
  ]},
  {id:'c1.4',h:'1.4 O Despertar e a Liberação de Trilhas',b:[
   ['c1.4.p1','O Arquétipo e a Trilha **não são concedidos automaticamente ao atingir o Estágio 3**. O personagem continua evoluindo normalmente seus atributos, perícias e estatísticas vitais, porém sem Trilha, até vivenciar o **Despertar** na narrativa.'],
-  ['c1.4.p2','Quando o Despertar ocorre (registrado pelo Mestre ou jogador com o estágio em que aconteceu), a escolha de Arquétipo e Trilha é liberada. O personagem recebe imediatamente os poderes de todos os marcos de Trilha já alcançados (Estágios 3, 5, 8 e 10) e desbloqueia os seguintes conforme progredir.']
+  ['c1.4.p2','Quando o Despertar ocorre (registrado pelo Mestre ou jogador com o estágio em que aconteceu), o personagem escolhe o **Elemento Base** (Fé, Natureza, Inexistência, Ilusão ou Verdade), o **Arquétipo** e a **Trilha** que pertence ao seu Elemento. Recebe imediatamente os poderes de todos os marcos de Trilha já alcançados (Estágios 3, 5, 8 e 10) e desbloqueia os seguintes conforme progredir. O Elemento Base só muda revertendo o Despertar.']
  ]},
  {id:'c1.5',h:'1.5 Modo Criação Livre ("Seu Personagem Teria")',b:[
   ['c1.5.p1','Para mesas que desejam liberdade total mantendo apenas a coerência humana, o modo "Seu Personagem Teria" remove os limites estruturais de progressão: permite pontos de atributo ilimitados (até o teto de 10 por atributo), quantas perícias +5/+10/+15 forem coerentes com a história e escolha imediata de Arquétipo e Trilha em qualquer estágio (o personagem já conta como Desperto).']
@@ -63,8 +69,13 @@ const MAN31=[
 ]},
 {id:'c3',h:'3. Arquétipos e Trilhas',secs:[
  {id:'c3.0',h:'',b:[
-  ['c3.p1','O Arquétipo define o treinamento e o papel principal do agente após o Despertar. Cada um dos três arquétipos — **Lutador** (linha de frente e combate direto), **Gênio** (estratégia, análise e versatilidade) e **Ritualista** (domínio dos elementos e forças paranormais) — possui exatamente **6 Trilhas**, com poderes nos Estágios 3, 5, 8 e 10. Talentos em área sem raio explícito utilizam **6 m** como padrão.'],
+  ['c3.p1','O Arquétipo é a identidade do agente e **não limita a Trilha**: **Lutador** (linha de frente: proficiência automática com armas), **Gênio** (investigação e pesquisa: +1d20 em Investigação e Pesquisa) e **Ritualista** (rituais versáteis: a Dissonância Elemental custa menos e não abala a Lucidez) combinam com qualquer Elemento. Quem escolhe a Trilha é o **Elemento Base**: são 24 Trilhas, distribuídas entre os cinco Elementos (5 · 5 · 5 · 5 · 4), com poderes nos Estágios 3, 5, 8 e 10. Trilhas do mesmo Arquétipo do personagem ganham a marca de Afinidade. Talentos em área sem raio explícito utilizam **6 m** como padrão.'],
   ['c3.p2','*Arsenal Mental:* o custo padrão é 5 / 10 / 20 ES; o Mestre pode autorizar a variante reduzida (1 / 2 / 4 ES) por ficha. A **Arma Favorita** (Estágio 10 de Arsenal Mental e de Lâmina Psíquica) ganha +1 dado de dano e reduz a margem de crítico em 2 permanentemente (ex.: 19–20 torna-se 17–20).']
+ ]},
+ {id:'c3.0',h:'3.0 Trilhas por Elemento Base',b:[
+  ['c3.0.p1','O Elemento Base é escolhido no Despertar e libera as Trilhas abaixo. O personagem **domina os rituais do seu Elemento Base** e dos dois Sub-Elementos que nascem dele (ex.: Fé domina Sol e Metáfora). Conjurar qualquer outro ritual é possível, mas gera **Dissonância Elemental**: o custo de Essência é **×{{r:dissCustoMult}}** (×{{r:dissCustoRitualista}} para Ritualistas) e a conjuração custa **{{r:dissLuc}} de Lucidez** (Ritualistas não perdem Lucidez). O dano de Lucidez passa pela Blindagem de PRE como qualquer outro.'],
+  {tb:ELEM_TBL31},
+  ['c3.0.p2','As Trilhas mantêm o princípio mecânico de sempre; o Elemento dá a elas identidade e lógica temática (veja o campo "Por que este Elemento" ao escolher a Trilha na ficha).']
  ]},
  {id:'c3.1',h:'3.1 Trilhas de Lutador',b:[{live:'track',arch:'Lutador'}]},
  {id:'c3.2',h:'3.2 Trilhas de Gênio',b:[{live:'track',arch:'Gênio'}]},
@@ -74,6 +85,7 @@ const MAN31=[
  {id:'c4.1',h:'4.1 Protocolo de Colapso',b:[
   ['c4.1.p1','Quando a Lucidez de um personagem chega a 0, dispara-se o **Protocolo de Colapso**:'],
   ['c4.1.l1','- **1º Colapso:** role 1d6. Em 4–6, entra em Êxtase; em 1–3, recebe Penalidade Nível 1. A Lucidez é restaurada para ⌊Máx ÷ 2⌋.\n- **2º Colapso:** role 1d6. Em 4–6, mantém o Êxtase (ou resiste sem aumentar a Penalidade); em 1–3, encerra o Êxtase e a Penalidade sobe +1. A Lucidez é restaurada para ⌊Máx ÷ 3⌋.\n- **3º Colapso:** se estiver em Penalidade Nível 2 ou superior (sem Êxtase), adquire um Trauma Permanente imediatamente. Caso esteja em Êxtase, role 1d6: 4–6 mantém o Êxtase; 1–3 converte em Trauma Permanente. A Lucidez permanece em 0.'],
+  ['c4.1.p1b','**Graus de Colapso (efeito cumulativo):** cada Colapso sofrido (até 3) reduz de forma permanente a **Lucidez máxima** em **{{r:colapsoLucMax}}** (nunca abaixo de 1). Quanto mais o personagem desaba, menor é o chão em que a mente se apoia; só o Mestre pode zerar os Graus (reinício do Colapso na ficha). Dois ou mais Colapsos também fazem a Trégua virar Mente Estilhaçada (−2 Patamares).'],
   ['c4.1.p2','**Efeito da Penalidade de Lucidez (Nível N):** impõe −N dados (d20) em todos os testes ligados aos atributos mentais (Inteligência, Percepção, Presença, Carisma e Aparência).'],
   ['c4.1.p3','**Manutenção do Êxtase e Desistência:** enquanto estiver em Êxtase, todo novo dano de Lucidez exige 1d6 (1–3 encerra o Êxtase). O jogador pode optar por Desistência: encerra o Êxtase, mantém Lucidez em 0 sem adquirir Trauma e entra no estado Desistente (incapacitado até o fim da cena).']
  ]},
@@ -163,12 +175,14 @@ const MAN31=[
   ['c6.2.l1','- **Sutura Bruta (Ação Padrão):** alcance adjacente, consome 1 carga de Suprimento de Emergência, DT {{r:suturaDT}}. Qualquer personagem pode executar usando Inteligência + Medicina, Inteligência pura ou Destreza pura. **Sucesso:** concede 2d6 + Inteligência de VT Temporário (+1d6 se tirar 20+) e suspende Sangrando até o fim da cena. **Falha:** 1d4 de VT Temporário. Estabiliza alvos em Morrendo. Pontos de VT Temporário não acumulam (vale o maior) e somem ao fim da cena; sofrer um crítico ou esforço extremo rasga os pontos, deixando Ferida Exposta (+3 na DT cirúrgica).\n- **Síntese Cirúrgica (Ação Preparatória de Trégua ou Ação Padrão em Combate):** exige treino em Medicina e 1 carga de Kit Cirúrgico/Médico. Em combate, deixa o operador Vulnerável. DT {{r:sinteseDT}} (ou DT {{r:sinteseDTGrave}} se houver Ferida Exposta ou se o paciente estiver Morrendo). Patamar 0–1 impõe −1d20; Patamar 3 concede +1d20; autocirurgia impõe −1d20. **Sucesso:** restaura 2d8 + Inteligência + Estágio de VT Permanente e remove Sangrando ou Ferida Exposta. **Sucesso Cirúrgico (DT +5):** restaura 3d8 + Inteligência + Estágio e anula Agonia Física naquela Trégua. **Falha:** restaura 1d6 + Inteligência e instala Infecção Tecidual (−1d20 em Constituição e Força). Estabiliza alvos em Morrendo. Na Trégua, operar reduz a recuperação de ES e Lucidez do médico em −1 Patamar. As especializações de Medicina somam suas curas (seção 1.9).']
  ]},
  {id:'c6.3',h:'6.3 Repouso e Recuperação: Cenas de Trégua',b:[
-  ['c6.3.p1','Uma Cena de Trégua dura de 1 a 4 horas sem combate e recupera exclusivamente **Essência e Lucidez**. Calcula-se o **Patamar Final** (limitado entre 0 e 3) somando o Patamar Base do Ambiente (1 Hostil/Precário · 2 Protegido/Improvisado · 3 Refúgio Seguro) aos modificadores individuais:'],
-  ['c6.3.l1','- **Agonia Física (−1 Patamar):** Vital ≤ 10 ou estar sob Sangrando, Infecção Tecidual ou Ferida Exposta (anulado por Sucesso Cirúrgico).\n- **Mente Turva (−1 Patamar):** Lucidez entre 9 e 15, ou já ter sofrido algum Colapso.\n- **Mente Estilhaçada (−2 Patamares):** Lucidez ≤ 8. Exige teste de Intuição DT 15; na falha, recupera 0 de Lucidez, 1 ES e faz barulho ao despertar.'],
-  {tb:[['Patamar Final','Classificação','Essência (ES)','Lucidez (Intuição = Percepção)','Consequência ao Despertar'],['0','Insatisfatório','1d4','1 ponto fixo','Recebe estado Exaurido (−1d20 no 1º teste).'],['1','Raso','1d6 + Estágio','1d4 + Percepção','Mantém condições atuais.'],['2','Reparador','2d6 + Estágio','2d6 + Percepção','Remove condições passageiras*.'],['3','Pleno','3d8 + Estágio','2d8 + Percepção','Remove condições passageiras* e concede +1d20 no 1º teste.']]},
+  ['c6.3.p1','Uma Cena de Trégua dura de 1 a 4 horas sem combate e devolve apenas **um fio de Essência** e **quase nenhuma Lucidez**: ver alguém morrer não se apaga com um cochilo. Ela nunca recupera Vital. Calcula-se o **Patamar Final** (limitado entre 0 e 3) somando o Patamar Base do Ambiente (1 Hostil/Precário · 2 Protegido/Improvisado · 3 Refúgio Seguro) aos modificadores individuais:'],
+  ['c6.3.l1','- **Agonia Física (−1 Patamar):** Vital ≤ 10 ou estar sob Sangrando, Infecção Tecidual ou Ferida Exposta (anulado por Sucesso Cirúrgico).\n- **Mente Turva (−1 Patamar):** Lucidez entre 9 e 15, ou já ter sofrido um Colapso.\n- **Mente Estilhaçada (−2 Patamares):** Lucidez ≤ 8 ou dois ou mais Colapsos. Com Lucidez ≤ 8 exige teste de Intuição DT 15; na falha, recupera 0 de Lucidez, no máximo 1 ES e faz barulho ao despertar.\n- **Lucidez só volta de verdade com ajuda:** descanso em Refúgio Seguro (Patamar 3), Ancorar Aliado e apoio psicológico (que funciona até para uma mente estilhaçada).'],
+  {tb:[['Patamar Final','Classificação','Essência (ES)','Lucidez','Consequência ao Despertar'],['0','Insatisfatório','0','0','Recebe estado Exaurido (−1d20 no 1º teste).'],['1','Raso','1','0','Mantém condições atuais.'],['2','Reparador','1d4','1','Remove condições passageiras*.'],['3','Pleno','1d6','1d4 + bônus de Percepção†','Remove condições passageiras* e concede +1d20 no 1º teste.']]},
+  ['c6.3.p2c','†Bônus de Percepção da Trégua: **{{r:treguaPorPer}}** por ponto de PER, arredondado para baixo, somado só no Patamar 3.'],
+  ['c6.3.p2b','**Essência zerada é perigo de morte:** com 0 ES o personagem entra em **Alma Esvaziada** (−1d20 em todos os testes e perde 1 Vital por rodada, ignorando resistência) até recuperar qualquer Essência. A Combustão Vital paga a falta de ES com Vital e leva exatamente a esse abismo: cada ponto gasto pesa.'],,
   ['c6.3.p2','*Condições passageiras removidas nos Patamares 2 e 3: Ansioso, Tenso, Enjoado, Sonolento, Exausto, Exaurido, Torpor, Estigmas de Sobrecarga, Emotivo, Eufórico, Apatia, Confuso e Amedrontado.'],
   ['c6.3.p3','**Ações Preparatórias de Trégua (1 por personagem):** Fortificar Perímetro (Inteligência ou Força DT 15 eleva ambiente de 1 para 2); Ancorar Aliado (Intuição ou Arte DT 15 anula 1 ponto de penalidade de Lucidez); Montar Vigília (evita emboscadas; vigia sofre −1 Patamar de ES e 0 Lucidez); Sedação Química (ignora penalidades de Lucidez, mas aplica Torpor na cena seguinte); Síntese Cirúrgica (opera ferimentos).'],
-  {box:'Exemplo prático de Cena de Trégua',id:'c6.3.ex',t:'Um agente de Estágio 3 (Percepção 2) descansa em um quarto escuro e destrancado (Patamar Base 1) com 12 de Lucidez (Mente Turva: −1) e 18 VT (sem Agonia). Seu Patamar Final cairia para 0. Com um aliado usando Fortificar Perímetro (elevando a sala para Patamar 2) e outro usando Ancorar Aliado (anulando o −1), o agente descansa no Patamar 2 (Reparador), recuperando 2d6 + 3 ES e 2d6 + 2 Lucidez.'}
+  {box:'Exemplo prático de Cena de Trégua',id:'c6.3.ex',t:'Um agente de Estágio 3 (Percepção 2) descansa em um quarto escuro e destrancado (Patamar Base 1) com 12 de Lucidez (Mente Turva: −1) e 18 VT (sem Agonia). Seu Patamar Final cairia para 0. Com um aliado usando Fortificar Perímetro (elevando a sala para Patamar 2) e outro usando Ancorar Aliado (anulando o −1), o agente descansa no Patamar 2 (Reparador), recuperando 1d4 de Essência e 1 de Lucidez: um descanso bom, e mesmo assim pouco.'}
  ]}
 ]},
 {id:'c7',h:'7. Furtividade, Exploração, Portas e Acústica',secs:[
@@ -237,7 +251,7 @@ const MAN31=[
    Toda edição do Mestre guarda "br" (a revisão-base sobre a qual foi feita); sem "br" vale 1.
    Só os trechos listados aqui disparam aviso (js/60p). Não acrescente trecho que só ganhou
    texto novo: blocos criados do zero não têm edição anterior para contradizer. */
-const BASE_REV31=3;
+const BASE_REV31=4;
 const BASE_CHG31={
   'c1.2.p1':2,   /* perícias começam em 0 */
   'c5.4.l1':2,'c5.5.l1':2,'c5.7.p1':2,'c5.9.p1':2,  /* ataque, defesa, bloqueio, cobertura, reações */
@@ -246,5 +260,7 @@ const BASE_CHG31={
   'c10.2.l1':2,  /* bestiário e personalização */
   'live:turn':2, /* economia do turno (Reação por rodada) */
   /* revisão 3: Defesa Base fixa e aprimoramentos de armas com contrapartida */
-  'c5.4.f1':3,'c9.3.p1':3,'c9.w2.p':3
+  'c5.4.f1':3,'c9.3.p1':3,'c9.w2.p':3,
+  /* revisão 4 (Rodada 3): Trégua dura, Graus de Colapso, Despertar elemental */
+  'c6.3.p1':4,'c6.3.l1':4,'c6.3.ex':4,'c1.4.p2':4,'c3.p1':4
 };

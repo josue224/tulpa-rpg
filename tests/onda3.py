@@ -144,7 +144,7 @@ def motor(br, url):
     ok(all(x in r['html'] for x in ('Benefício', 'Contrapartida', 'Supressor / Silenciador', 'Mecânica DT 17')), 'tabela do Manual com benefício e contrapartida')
     ok(r['a'] == ['Fio do Mestre', ''] and r['s'] == ['Outra contrapartida', .35] and r['l'] and r['volta'] == 'Fio Afiado', 'edição do Mestre (antiga e nova) sem perder o efeito', r)
     ok(r['k'] and r['prompt'], 'Perseus lê o catálogo vivo e a Defesa Base fixa', r)
-    ok(j("BASE_REV31===3&&BASE_CHG31['c5.4.f1']===3&&BASE_CHG31['c9.w2.p']===3&&BASE_CHG31['c9.3.p1']===3"), 'revisão do texto base registrada')
+    ok(j("BASE_REV31>=3&&BASE_CHG31['c5.4.f1']===3&&BASE_CHG31['c9.w2.p']===3&&BASE_CHG31['c9.3.p1']===3"), 'revisão do texto base registrada')
     ok(not j("JSON.stringify(RITUAL_FULL||[]).includes(' DB ')") if j("typeof RITUAL_FULL!=='undefined'") else True, 'nenhum ritual fala em alterar a DB')
     fecha(br, pg, 'motor')
 

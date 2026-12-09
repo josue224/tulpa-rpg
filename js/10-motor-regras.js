@@ -267,10 +267,11 @@ E.restPatamar=(d,{base=1,vigilia=false,sedacao=false,ancorado=false,autocirurgia
   const vt=Number(d.vital)||0,bad=(d.statuses||[]).some(s=>['sangrando','infeccao','feridaexposta'].includes(s.id));
   if((vt<=10||bad)&&!d.agoniaAnulada){p-=1;notes.push('Agonia Física: −1 Patamar.')}else if(d.agoniaAnulada)notes.push('Síntese Cirúrgica perfeita: Agonia Física anulada.')
   const luc=Number(d.lucidity)||0;let mind=0,intTest=false;
-  if(luc<=8){mind=-2;intTest=true}else if(luc<=15||(Number(d.collapseCount)||0)>0)mind=-1;
+  const gc=Number(d.collapseCount)||0;
+  if(luc<=8){mind=-2;intTest=true}else if(gc>=2)mind=-2;else if(luc<=15||gc>0)mind=-1; /* quem já desabou duas vezes nunca descansa com a mente limpa */
   if(sedacao){mind=0;intTest=false;notes.push('Sedação Química: ignora penalidades de Lucidez (aplica Torpor na cena seguinte).')}
   if(ancorado&&mind<0){mind+=1;notes.push('Ancorar Aliado: anula 1 ponto de penalidade.')}
-  if(mind){notes.push(`${luc<=8?'Mente Estilhaçada':'Mente Turva'}: ${mind} Patamar.`)}
+  if(mind){notes.push(`${mind<=-2?'Mente Estilhaçada':'Mente Turva'}: ${mind} Patamar.`)}
   p+=mind;
   let esP=p,lucP=p;
   if(vigilia){esP-=1;notes.push('Vigília: recuperação de Essência −1 Patamar (sem Lucidez).')}
@@ -285,7 +286,7 @@ E.restRoll=(d,patamarEs,patamarLuc,{intuicao=d?.attributes?E.restLucBonus(d):1,s
   const dr=(expr)=>{const mm=expr.match(/^(\d+d\d+)(?:\+(E|I))?$/);if(!mm)return{total:+expr,rolls:[],mod:0};const r=E.rollExpr(mm[1],rng);const add=mm[2]==='E'?stage:mm[2]==='I'?intuicao:0;return{rolls:r.rolls,mod:add,total:r.total+add}};
   const esR=dr(T[patamarEs].es),lucR=dr(T[patamarLuc].luc);
   es=esR.total;luc=lucR.total;
-  if(intFailed){es=1;luc=0;det.push('Falhou em Intuição (DT 15): 0 de Lucidez e 1 de ES; desperta alertando ameaças.')}
+  if(intFailed){es=Math.min(es,1);luc=0;det.push('Falhou em Intuição (DT 15): 0 de Lucidez e no máximo 1 de ES; desperta alertando ameaças.')}
   if(noLuc){luc=0}
   return{es,luc,esR,lucR,det,esLabel:T[patamarEs].label,lucLabel:T[patamarLuc].label};
 };
@@ -366,7 +367,7 @@ E.attrBenefits=name=>{
     'Destreza':()=>[`Defesa (DF): ${por(r('dfPorDes'),'DES')}, sem proteção Pesada e sem excesso de carga.`,`Armas corpo a corpo Leves e Briga ágil podem usar DES no dano no lugar de FOR (${por(r('danoPorDes'),'DES')}).`],
     'Constituição':()=>[`Vital máximo: ${por(r('vtPorCon'),'CON')}.`,`Bloqueio reduz o dano em ${f(r('bloqPorCon'))} por ponto de CON (sempre passa ao menos ${f(r('bloqueioMinimo'))}).`,`Combustão Vital: até ${f(r('combBase'))} + ${vezes(r('combPorCon'))}CON de ES por turno.`],
     'Inteligência':()=>[`Perícias treinadas (+5) extras: ${f(r('periciaPorInt'))} por ponto de INT acima de ${f(r('periciaIntBase'))}.`,`Cura de Sutura Bruta e Síntese Cirúrgica: ${por(r('curaPorInt'),'INT')}.`],
-    'Percepção':()=>[`DT contra aproximação furtiva = ${f(r('furtDTBase'))} + ${vezes(r('furtPorPer'))}PER.`,`Lucidez recuperada na Cena de Trégua: ${por(r('treguaPorPer'),'PER')}.`],
+    'Percepção':()=>[`DT contra aproximação furtiva = ${f(r('furtDTBase'))} + ${vezes(r('furtPorPer'))}PER.`,`Lucidez extra no Patamar 3 da Trégua: ${por(r('treguaPorPer'),'PER')} (arredondado para baixo).`],
     'Presença':()=>[`Essência máxima: ${por(r('esPorPre'),'PRE')}.`,`O 1º dano de Lucidez da cena é reduzido em ${f(r('blindPorPre'))} por ponto de PRE (sempre passa ao menos ${f(r('blindMin'))}). A blindagem volta no fim da cena.`],
     'Carisma':()=>[`Acalmar, negociar ou liderar em diálogo contínuo (Persuasão, Liderança) e ancorar um aliado na Trégua: ${por(r('socialPorCar'),'CAR')}.`],
     'Aparência':()=>[`Só na 1ª rolagem social contra quem acabou de ver o personagem: ${por(r('socialPorApa'),'APA')}. Depois valem CAR e a perícia.`]
@@ -413,11 +414,22 @@ E.defenseDex=d=>{
   return{value:E.attr(d,'Destreza')*E.regra('dfPorDes'),allowed:true,why:''};
 };
 /* CON / PRE: máximos = tabela do estágio + atributo. table opcional (padrão: STAGES) */
+/* Graus de Colapso: cada Colapso sofrido (até 3) diminui a Lucidez máxima, nunca abaixo de 1 */
+E.collapseLucLoss=d=>E.isCreature(d)?0:Math.min(3,Math.max(0,Number(d?.collapseCount)||0))*E.regra('colapsoLucMax');
 E.maxStats=(d,table)=>{
   const T=table||(typeof STAGES!=='undefined'?STAGES:C.STAGES),row=T[d?.stage]||T[1];
   if(E.isCreature(d))return{...row};
-  if(!d?.attributes||d._publico)return{...row,vt:Number(d?.vtMax)||row.vt,es:Number(d?.esMax)||row.es};
-  return{...row,vt:row.vt+E.attr(d,'Constituição')*E.regra('vtPorCon'),es:row.es+E.attr(d,'Presença')*E.regra('esPorPre')};
+  const luc=Math.max(1,row.luc-E.collapseLucLoss(d));
+  if(!d?.attributes||d._publico)return{...row,luc,vt:Number(d?.vtMax)||row.vt,es:Number(d?.esMax)||row.es};
+  return{...row,luc,vt:row.vt+E.attr(d,'Constituição')*E.regra('vtPorCon'),es:row.es+E.attr(d,'Presença')*E.regra('esPorPre')};
+};
+/* Essência zerada é perigo de morte: o estado Alma Esvaziada entra sozinho (só depois de a ficha ter tido Essência) */
+E.essenceSync=d=>{ /* (altera d) devolve true se mudou algo */
+  if(!d||E.isCreature(d)||d._publico||!Array.isArray(d.statuses))return false;
+  const es=Number(d.essence)||0,has=d.statuses.some(s=>s&&s.id==='almavazia');
+  if(es>0){let ch=false;if(!d.esSeen){d.esSeen=true;ch=true}if(has){d.statuses=d.statuses.filter(s=>!(s&&s.id==='almavazia'));ch=true}return ch}
+  if(d.esSeen&&!has){d.statuses.push({id:'almavazia',at:Date.now()});return true}
+  return false;
 };
 /* (altera d) depois de mudar atributo ou estágio: quem estava cheio continua cheio; o resto só é limitado */
 E.syncMax=(d,before)=>{
@@ -443,7 +455,7 @@ E.limitsFor=d=>{const base=E.tierLimits?E.tierLimits(d?.stage):{five:0,ten:0,fif
 E.medicineBonus=d=>E.attr(d,'Inteligência')*E.regra('curaPorInt');
 /* PER: DT contra aproximação furtiva e Lucidez na Trégua */
 E.stealthDT=d=>E.regra('furtDTBase')+E.attr(d,'Percepção')*E.regra('furtPorPer');
-E.restLucBonus=d=>E.attr(d,'Percepção')*E.regra('treguaPorPer');
+E.restLucBonus=d=>Math.floor(E.attr(d,'Percepção')*E.regra('treguaPorPer')); /* só entra no Patamar 3 (tabela de Trégua) */
 /* PRE: blindagem do 1º dano de Lucidez da cena (reduz PRE, mínimo 1). d.lucShieldUsed guarda o uso. */
 E.shieldValue=d=>_A(d,'Presença')*E.regra('blindPorPre');
 E.shieldReady=d=>!d?.lucShieldUsed&&E.shieldValue(d)>0;

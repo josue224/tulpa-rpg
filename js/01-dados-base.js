@@ -13,7 +13,7 @@ function stageStats(){return STAGES[data.stage]||STAGES[1]}
 function attrMax(){return data.stage>=2?4:3}
 function attrPointsLeft(){return 7+stageStats().attr-(Object.values(data.attributes).reduce((a,b)=>a+(Number(b)||1),0)-8)}
 function vocation(){return vocations.find(v=>v.name===data.vocation)||null}
-function track(){return tracks.find(t=>t.name===data.track&&t.archetype===data.archetype)||null}
+function track(){return tracks.find(t=>t.name===data.track&&(data.baseElement||t.archetype===data.archetype))||null}
 function vocBonus(skill){const v=vocation();if(!v||!v.skills.includes(skill))return 0;const y=Number(data.serviceYears)||0;return y>=40?15:y>=10?10:5}
 function activeSkillBonus(skill){let bonus=0;for(const id of data.activeTalents||[]){const [src,index]=id.split(":");let item;if(src==="voc")item=vocation()?.talents[+index];else{const eligible=track()?.stages.filter(s=>s.stage<=data.stage)||[];item=eligible[+index]}if(!item)continue;const re=new RegExp("\\+(\\d+)\\s+(?:temporários?\\s+)?em\\s+"+skill.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&"),"i");const m=item.desc.match(re);if(m)bonus+=Number(m[1])}return bonus}
 function skillBonus(skill){const extra=(data.extraSkills||[]).filter(x=>x===skill).length*5;return (data.skillOverrides?.[skill]||0)+extra+vocBonus(skill)+activeSkillBonus(skill)}
