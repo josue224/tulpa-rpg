@@ -158,7 +158,7 @@ def vila(br, url):
                 ok(pg.eval("PET.coins") == c - 5 and pg.eval("PET.bars.f") > 40, '[%s] comprar comida cobra e alimenta' % tag, (c, pg.eval("PET.coins"), pg.eval("PET.bars.f")))
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # interiores
-        for nome, n in [('salao', 40), ('cassino', 11), ('dojo', 4)]:
+        for nome, n in [('salao', 40), ('cassino', 12), ('dojo', 4)]:
             pg.eval("T3.vila.teleport(%r)" % nome)
             espera(pg, "T3.vila.state().scene===%r&&!T3.vila.state().busy" % nome, '[%s] entra em %s' % (tag, nome), 20)
             pg.pause(700)

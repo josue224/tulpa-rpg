@@ -166,7 +166,11 @@
         oval(x,260,h-96,128,18,'rgba(0,0,0,.3)');box(x,150,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,162,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',260,h-182,15)}};
       return room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE · escolha uma máquina',list.map((g,i)=>cabinet(g,i,180+(i%cols)*240,290+Math.floor(i/cols)*210)).concat(desk),DOORS.salao)},
     cassino(){const pos=[[210,330],[470,330],[730,330],[990,330],[340,600],[600,600],[860,600],[1090,600],[340,790],[600,790]];
-      return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas de aposta em Óbolos',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])),DOORS.cassino)},
+      const casa={id:'casa-apostas',label:'Casa de Apostas: Crash, Mines, Plinko, Dice, Keno, Roleta e Hi-Lo',solid:{x:880,y:700,w:270,h:70},hit:[860,620,310,230],door:[1015,840],sort:770,act:()=>openCasa(),draw(x){
+        oval(x,1015,784,150,26,'rgba(0,0,0,.34)');box(x,880,690,270,92,14,'#2a1240',OUT,4);box(x,894,702,242,26,8,'#ffd36b',OUT,3);
+        text(x,'🎰 CASA DE APOSTAS',1015,716,15,'#2a1240',900);[['📈',925],['💣',975],['🔮',1025],['🎲',1075],['🃏',1125]].forEach(([e,cx])=>text(x,e,cx,752,24,'#fff'));
+        plate(x,'Casa de Apostas · 7 jogos',1015,666,15)}};
+      return room('cassino','Cassino do Véu',1200,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · mesas de aposta em Óbolos',TABLEG.filter(g=>GAMES12[g]).map((g,i)=>table(g,i,...pos[i])).concat(casa),DOORS.cassino)},
     dojo(){
       const sensei={id:'sensei',label:'Treinar Card-Jitsu',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
         oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'🥋 Sensei Perseus · Card-Jitsu',550,376,16)}};
@@ -327,7 +331,9 @@
     (p.querySelector('[data-first]')||p.querySelector('.vl-body button:not([disabled])')||p.querySelector('.vl-x')).focus({preventScroll:true});
   }
   function closePanel(quiet){
-    if(!V||!V.panel)return;V.panel=false;const p=$v('#vlPanel');p.hidden=true;p.innerHTML='';
+    if(!V||!V.panel)return;
+    if(!quiet&&V.hold&&V.hold()){toast('🎰 Termine a rodada antes de sair: sair agora perde a aposta.');return}
+    V.panel=false;if(V.onClose){const f=V.onClose;V.onClose=null;V.hold=null;try{f()}catch(e){console.warn('[casa] saída',e)}}const p=$v('#vlPanel');p.hidden=true;p.innerHTML='';
     clearTimeout(V.dojoT);
     if(!quiet){const b=V.back;(b&&b.isConnected&&V.root.contains(b)?b:V.cv).focus({preventScroll:true})}
   }
@@ -573,7 +579,7 @@
     const o=sceneOf(where).objs.find(q=>q.game===g);if(!o)return;
     go(where,o.door.slice(),()=>gamePanel(g,where==='cassino'||where==='dojo'),'Teleporte · '+(GAMES12[g].short||GAMES12[g].name));
   }
-  const SERVES={praca:'Ponto de encontro da mesa',mural:'Login, missões, conquistas e ranking',salao:'Fliperamas e o balcão das salas',cassino:'Mesas com aposta em Óbolos',dojo:'Card-Jitsu de treino',padaria:'Comida: repõe a Fome',spa:'Higiene, Energia e Diversão',boutique:'Guarda-roupa, loja, móveis e pacotes',casa:'Seu quarto e as casas dos amigos'};
+  const SERVES={praca:'Ponto de encontro da mesa',mural:'Login, missões, conquistas e ranking',salao:'Fliperamas e o balcão das salas',cassino:'Mesas com aposta em Óbolos e a Casa de Apostas',dojo:'Card-Jitsu de treino',padaria:'Comida: repõe a Fome',spa:'Higiene, Energia e Diversão',boutique:'Guarda-roupa, loja, móveis e pacotes',casa:'Seu quarto e as casas dos amigos'};
   const PINS=[['praca',1100,850],['mural',870,660],['salao',1100,290],['cassino',1770,290],['dojo',430,290],['padaria',1500,1150],['spa',1815,1150],['boutique',1815,780],['casa',360,870]];
   async function mapPanel(){
     if(await T3.arcLoader.ensureCore()===false||!V)return;
@@ -671,9 +677,92 @@
     V.purseT=setInterval(()=>{if(V&&V.run)purse()},1500);
     musicInit();setRun(!covered());purse();try{T3.o7Check&&T3.o7Check()}catch(e){}V.cv.focus({preventScroll:true});
   }
+  /* ===================== Casa de Apostas =====================
+     Lobby e 7 jogos são módulos ES em js/casino/*.js, baixados por import() só
+     quando a pessoa abre a Casa (o lobby) ou escolhe um jogo. Toda a economia
+     passa por esta ponte: saldo = PET.coins, sempre por petTx20. A rodada é um
+     "bilhete": o débito sai no início e o crédito só uma vez (pay), na
+     resolução ou no cashout. Sem SQL, nada vai à mesa. */
+  const CASA={log:[],net:0,tk:new Set(),subs:new Set()};
+  const casaInt=n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0&&n<=1e9;
+  const casaBal=()=>{try{petLoad20();return Math.max(0,Math.floor(Number(PET.coins)||0))}catch(e){return 0}};
+  const casaTell=()=>{try{purse()}catch(e){}CASA.subs.forEach(f=>{try{f()}catch(e){}})};
+  async function casaDebit(n){
+    if(!casaInt(n))return false;let ok=false;
+    await petTx20(p=>{const b=Math.floor(Number(p.coins)||0);if(b<n)return false;p.coins=b-n;ok=true;return true});
+    casaTell();return ok;
+  }
+  async function casaCredit(n){
+    if(!casaInt(n))return false;
+    await petTx20(p=>{p.coins=Math.floor(Number(p.coins)||0)+n;return true});
+    casaTell();return true;
+  }
+  const CSFX={
+    chip:t=>{n5(t,.05,{freq:3200,q:4,gain:.14});o5('triangle',1500,t,.05,{gain:.04,wet:.1})},
+    tick:t=>o5('square',1800,t,.025,{gain:.02,wet:.05}),
+    up:(t,m)=>o5('triangle',Math.min(1800,380+(Number(m)||1)*70),t,.09,{gain:.045,wet:.15}),
+    win:t=>[523,659,784,1047].forEach((f,i)=>o5('triangle',f,t+i*.07,.22,{gain:.06})),
+    big:t=>S5.crit(t),
+    lose:t=>o5('sawtooth',220,t,.3,{to:110,gain:.05,wet:.2}),
+    boom:t=>{n5(t,.35,{freq:900,to:90,type:'lowpass',gain:.3,wet:.3});o5('sine',120,t,.4,{to:40,gain:.22,wet:.2})},
+    spin:t=>n5(t,.55,{freq:400,to:2600,q:1,gain:.06,wet:.3}),
+    flip:t=>n5(t,.08,{freq:2400,q:2,gain:.1}),
+    click:t=>S5.click(t),
+    error:t=>S5.error(t)
+  };
+  function casaSfx(k,m){try{if(!vol5())return;const c=actx();if(!c||!CSFX[k])return;CSFX[k](c.currentTime+.01,m)}catch(e){}}
+  function casaApi(){
+    const api={
+      getBalance:casaBal,
+      debit:casaDebit,
+      credit:casaCredit,
+      /* aposta de uma rodada: devolve o bilhete ou null (valor inválido ou sem saldo) */
+      async bet(n,game,o){
+        if(!casaInt(n)){casaSfx('error');return null}
+        if(!(await casaDebit(n))){casaSfx('error');toast('🪙 Saldo insuficiente para essa aposta.');return null}
+        let done=false;const t={game,amount:n,safe:!!(o&&o.safe),get done(){return done},
+          async pay(total,label){
+            if(done)return 0;done=true;CASA.tk.delete(t);
+            total=Math.max(0,Math.min(1e9,Math.floor(Number(total)||0)));
+            if(total>0)await casaCredit(total);
+            CASA.log.unshift({game,bet:n,payout:total,net:total-n,label:String(label||'').slice(0,40),t:Date.now()});CASA.log.length=Math.min(CASA.log.length,60);
+            CASA.net+=total-n;casaTell();return total}};
+        CASA.tk.add(t);return t;
+      },
+      history:game=>CASA.log.filter(r=>!game||r.game===game).slice(),
+      net:()=>CASA.net,
+      hold:()=>[...CASA.tk].some(t=>!t.safe),
+      /* rodada abandonada ao sair: perde a aposta (os jogos instantâneos pagam antes) */
+      forfeit(){[...CASA.tk].forEach(t=>t.pay(0,'abandonada'))},
+      on(_e,fn){CASA.subs.add(fn);return()=>CASA.subs.delete(fn)},
+      sfx:casaSfx,
+      toast:m=>toast(m),
+      still
+    };
+    return api;
+  }
+  let casaBusy=false;
+  async function openCasa(){
+    if(!V||casaBusy||V.panel)return;casaBusy=true;
+    const C=T3.carga;C.show({t:'Casa de Apostas',s:'Abrindo o salão privado',p:.4});
+    try{
+      const ver=(T3.arcLoader&&T3.arcLoader.version)||'';
+      const mod=await import(new URL('js/casino/lobby.js?v='+encodeURIComponent(ver),document.baseURI).href);
+      if(!V)return;
+      const api=casaApi();
+      panel('🎰 Casa de Apostas','<div class="ca-host"></div>',b=>{
+        V.hold=()=>api.hold();V.onClose=()=>{try{mod.unmount()}finally{api.forfeit()}};
+        mod.mount(b.querySelector('.ca-host'),api,{ver});
+      },'wide vl-casa');
+    }catch(e){console.warn('[casa] abrir',e);toast('Não deu para abrir a Casa de Apostas agora.')}
+    finally{C.hide(300);casaBusy=false}
+  }
+  T3.casaApostas={open:openCasa,api:casaApi};
+
   /* sai de vez: laço, canal, ouvintes, timers e canvases */
   function close(){
     if(!V)return;const v=V;
+    if(v.onClose){const f=v.onClose;v.onClose=null;v.hold=null;try{f()}catch(e){}}
     setRun(false);v.net.leave();v.ac.abort();v.obs&&v.obs.disconnect();clearInterval(v.purseT);clearTimeout(v.dojoT);
     freeBake();v.cv.width=v.cv.height=1;v.root.remove();document.body.classList.remove('vila-on');
     V=null;K.release();musicSync();
@@ -682,7 +771,7 @@
   onState6(()=>{if(V&&!T3.canAccessArcade()){close();toast('📞 A call começou. De volta à mesa!')}});
   M6.hooks.leave.push(()=>close());
 
-  T3.vila={open,close,teleport,teleportGame,say,duel,trio,go:(id,pos)=>go(id,pos),map:()=>mapPanel(),use,play:playGame,
+  T3.vila={open,close,casa:openCasa,teleport,teleportGame,say,duel,trio,go:(id,pos)=>go(id,pos),map:()=>mapPanel(),use,play:playGame,
     state:()=>V?{scene:V.scene?.id,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,run:V.run,raf:V.raf,panel:V.panel,online:V.net.on,peers:[...V.net.peers.values()],near:V.near?.id||null,busy:V.busy}:null,
     objects:()=>V?V.scene.objs.map(o=>({id:o.id,door:o.door,hit:o.hit})):[],
     walk:(x,y)=>V&&walkTo([x,y]),

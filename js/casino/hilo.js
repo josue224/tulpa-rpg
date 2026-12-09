@@ -1,0 +1,123 @@
+/* Hi-Lo · Cartas da Fortuna — baralho de 52 sem reposição, A baixo e K alto, empate vale.
+   Multiplicador do passo = 0,97 / probabilidade exata com as cartas que ainda restam. */
+let sc=null,A=null,K=null,st=null;
+const HOUSE=.97,RANK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUIT=['♠','♥','♦','♣'],SUITN=['espadas','copas','ouros','paus'],MAXSKIP=3;
+const newDeck=()=>K.shuffle([...Array(52).keys()].map(i=>({r:(i%13)+1,s:Math.floor(i/13)})));
+function odds(deck,c){
+  const N=deck.length;let hi=0,lo=0;
+  for(const x of deck){if(x.r>=c.r)hi++;if(x.r<=c.r)lo++}
+  const f=n=>{const p=N?n/N:0;return{p,m:p>0?HOUSE/p:0}};
+  return{hi:f(hi),lo:f(lo),N};
+}
+function cardEl(c,cls){
+  return K.h('div',{class:'ch-card '+(cls||'')+(c.s===1||c.s===2?' red':''),role:'img','aria-label':RANK[c.r-1]+' de '+SUITN[c.s]},K.h('b',{text:RANK[c.r-1]}),K.h('span',{'aria-hidden':'true',text:SUIT[c.s]}));
+}
+export function mount(box,api){
+  A=api;K=api.kit;sc=K.scope();const{h}=K;
+  st={phase:'idle',deck:[],card:null,trail:[],total:1,wins:0,skips:0,ticket:null,busy:false,pend:false};
+  const bar=K.betBar(A,sc,{start:10});
+  const start=h('button',{type:'button',class:'ca-primary',onclick:()=>begin()},'Apostar e jogar');
+  const hiB=h('button',{type:'button',onclick:()=>guess(true)}),loB=h('button',{type:'button',onclick:()=>guess(false)});
+  const skipB=h('button',{type:'button',onclick:()=>skip()},'Pular carta');
+  const cash=h('button',{type:'button',class:'ca-primary',disabled:true,onclick:()=>cashout()},'Retirar');
+  const curEl=h('div',{class:'ch-cur'});
+  const trail=h('div',{class:'ch-trail',role:'list','aria-label':'Sequência de cartas'});
+  const info=h('p',{class:'ca-note',role:'status','aria-live':'polite'});
+  const res=h('div',{class:'ca-result',role:'status','aria-live':'polite'});
+  if(!document.getElementById('casaHiloCss')){const s=document.createElement('style');s.id='casaHiloCss';s.textContent=`
+.ch-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:118px;border-radius:12px;background:#fbf4e4;color:#1a1a24;border:2px solid #c98f1e;font-size:30px;line-height:1.05;flex:none}
+.ch-card.red{color:#b3142f}.ch-card b{font-size:34px}.ch-card.sm{width:52px;height:74px;font-size:18px}.ch-card.sm b{font-size:21px}.ch-card.ghost{opacity:.5}
+.ch-cur{display:flex;justify-content:center;padding:8px}.ch-trail{display:flex;gap:6px;overflow-x:auto;padding:6px 0;min-height:86px}
+.ch-order{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:12px;color:#cdbce3;margin:6px 0}.ch-order span{padding:1px 6px;border-radius:6px;background:#150b20;border:1px solid #4a3069}.ch-order span[data-on=true]{background:#f4c95d;color:#2a1700;font-weight:800}
+.ch-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ca-root .ch-opts button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ch-opts small{font-weight:400}`;document.head.appendChild(s);st.css=s}
+  const order=h('div',{class:'ch-order','aria-label':'Ordem das cartas: A é a menor e K a maior'},...RANK.map((r,i)=>h('span',{'data-i':i,'aria-hidden':'true',text:r})));
+  Object.assign(st,{bar,start,hiB,loB,skipB,cash,curEl,trailEl:trail,info,res,order});
+  box.append(h('div',{class:'ca-two'},
+    h('div',{class:'ca-panel ca-bet'},bar.el,start,cash,skipB,K.histStrip(A,'hilo',sc)),
+    h('div',{class:'ca-panel'},order,curEl,h('div',{class:'ch-opts'},hiB,loB),info,h('span',{class:'ca-lbl'},'Sequência'),trail,res)));
+  deal();
+}
+function deal(){st.deck=newDeck();st.card=st.deck.pop();st.trail=[];st.total=1;st.wins=0;st.skips=0;paint()}
+function optLabel(b,name,o,play){
+  const ok=play&&o.p>0&&o.m>=1;
+  b.disabled=!ok;b.replaceChildren(K.h('span',{text:name}),K.h('small',{text:o.p>0?(o.p*100).toFixed(1)+'% · '+(o.m>0?o.m.toFixed(2)+'×':'—'):'impossível'}));
+  b.setAttribute('aria-label',name+': chance '+(o.p*100).toFixed(1)+' por cento, multiplicador '+o.m.toFixed(2)+(play&&o.p>0&&o.m<1?', sem lucro, indisponível':''));
+}
+function paint(){
+  const play=st.phase==='play',o=odds(st.deck,st.card);
+  st.curEl.replaceChildren(cardEl(st.card));
+  st.order.querySelectorAll('span').forEach(s=>s.dataset.on=String(+s.dataset.i===st.card.r-1));
+  optLabel(st.hiB,'Maior ou igual ▲',o.hi,play);optLabel(st.loB,'Menor ou igual ▼',o.lo,play);
+  st.trailEl.replaceChildren(...st.trail.map(x=>h2(x)));st.trailEl.scrollLeft=st.trailEl.scrollWidth;
+  st.cash.disabled=!(play&&st.wins>0&&!st.pend);
+  const left=MAXSKIP-st.skips;
+  st.skipB.disabled=st.pend||(play&&left<=0);
+  st.skipB.textContent=play?'Pular carta ('+left+' restante'+(left===1?'':'s')+', sem multiplicar)':'Pular carta (grátis)';
+  st.info.textContent=play?'Multiplicador acumulado: '+K.fmtX(st.total)+' · retirar agora: 🪙 '+K.fmt(Math.floor(st.ticket.amount*st.total))+' · '+o.N+' cartas no baralho.':'Escolha o valor e aposte. Você pode pular a carta de graça antes.';
+}
+const h2=x=>K.h('div',{role:'listitem'},cardEl(x.c,'sm'+(x.skip?' ghost':'')));
+
+async function begin(){
+  if(st.busy||st.phase!=='idle')return;
+  const n=st.bar.read();if(!n)return;
+  st.busy=true;
+  try{
+    const tk=await A.bet(n,'hilo');if(!tk)return;
+    if(sc.dead){tk.pay(0,'abandonada');return}
+    st.ticket=tk;st.phase='play';st.trail=[];st.total=1;st.wins=0;st.skips=0;
+    st.bar.lock(true);st.start.disabled=true;st.res.textContent='';st.res.className='ca-result';A.sfx('chip');paint();
+  }finally{st.busy=false}
+}
+function draw(){
+  if(!st.deck.length)return null;return st.deck.pop();
+}
+function skip(){
+  if(st.pend)return;
+  if(st.phase==='idle'){A.sfx('flip');deal();return}
+  if(st.skips>=MAXSKIP)return;
+  const nx=draw();if(!nx){cashoutOrEnd();return}
+  st.skips++;st.trail.push({c:st.card,skip:true});st.card=nx;A.sfx('flip');paint();
+}
+async function guess(hi){
+  if(st.phase!=='play'||st.pend)return;
+  const o=odds(st.deck,st.card),opt=hi?o.hi:o.lo;
+  if(!(opt.p>0&&opt.m>=1))return;
+  st.pend=true;st.hiB.disabled=st.loB.disabled=st.skipB.disabled=st.cash.disabled=true;
+  const nx=draw(),prev=st.card,win=hi?nx.r>=prev.r:nx.r<=prev.r;
+  A.sfx('flip');
+  if(!K.still())await new Promise(r=>sc.after(r,380));
+  if(sc.dead||!st)return;
+  if(win){
+    st.total*=opt.m;st.wins++;st.trail.push({c:prev});st.card=nx;st.pend=false;A.sfx('up',1+st.wins*.7);
+    if(!st.deck.length){await cashout(true);return}
+    paint();
+  }else{
+    st.phase='done';const tk=st.ticket;st.ticket=null;st.card=nx;
+    tk.pay(0,'Errou na '+(st.wins+1)+'ª carta');
+    st.pend=false;finish(false,'❌ A carta foi '+RANK[nx.r-1]+SUIT[nx.s]+'. Sequência perdida.');A.sfx('lose');
+  }
+}
+function cashoutOrEnd(){if(st.wins>0)cashout(true);else{const tk=st.ticket;st.ticket=null;st.phase='done';tk.pay(tk.amount,'Baralho acabou');finish(false,'O baralho acabou. Aposta devolvida.')}}
+async function cashout(){
+  if(st.phase!=='play'||!st.wins||st.ticket==null)return;
+  st.phase='done';const tk=st.ticket,mu=st.total;st.ticket=null;st.pend=true;
+  const paid=await tk.pay(tk.amount*mu,'Retirou em '+K.fmtX(mu));
+  if(!st||sc.dead)return;st.pend=false;
+  finish(true,'✅ Retirou em '+K.fmtX(mu)+' · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-tk.amount)+')');A.sfx(mu>=5?'big':'win');
+}
+function finish(win,msg){
+  st.trail.push({c:st.card});st.phase='idle';
+  const t=st.trail.slice();
+  st.res.textContent=msg;st.res.className='ca-result '+(win?'win':'lose');
+  st.bar.lock(false);st.start.disabled=false;
+  st.deck=newDeck();const last=st.card;st.card=last;st.skips=0;st.total=1;st.wins=0;
+  /* próxima rodada: baralho novo, a carta mostrada vira a carta inicial dele */
+  st.deck=st.deck.filter(x=>!(x.r===last.r&&x.s===last.s));
+  st.trail=[];paint();
+  st.trailEl.replaceChildren(...t.map(x=>h2(x)));
+}
+export function unmount(){
+  if(!st)return;
+  if(st.ticket){const t=st.ticket;st.ticket=null;t.pay(0,'abandonada')}
+  sc&&sc.dispose();sc=null;const c=st.css;st=null;A=null;K=null;c&&c.remove();
+}
