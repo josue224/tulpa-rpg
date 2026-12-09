@@ -77,7 +77,7 @@
   renderTracks=function(){
     var out=_rt.apply(this,arguments);
     try{var c=document.getElementById('awk27');
-      if(c&&data.awakened===true&&!c.querySelector('.awk-rev')){var b=document.createElement('button');b.type='button';b.className='btn small awk-rev';b.textContent='↩ Reverter Despertar';b.onclick=revertAwaken;c.appendChild(b)}}catch(e){}
+      if(c&&!data.freeMode&&(data.awakened===true||(data.awakened==null&&!!data.track))&&!c.querySelector('.awk-rev')){var b=document.createElement('button');b.type='button';b.className='btn small awk-rev';b.textContent='↩ Reverter Despertar';b.onclick=revertAwaken;c.appendChild(b)}}catch(e){}
     return out;
   };
 })();
