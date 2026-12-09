@@ -362,7 +362,7 @@ function paintOver10(x,v,g,isM){
   paintFixtures10(x,v,g,isM,vs);
   paintEditor10(x,v,g,isM);
   paintLaser10(x,v);
-  if(TAC10.placing&&TAC10.hover){const ch=charById(TAC10.placing),[sx,sy]=[TAC10.hover.sx,TAC10.hover.sy],r=g.cell*v.s*.46;x.save();x.globalAlpha=.75;x.beginPath();x.arc(sx,sy,r,0,TAU10);x.fillStyle='rgba(240,200,90,.25)';x.fill();x.setLineDash([5,4]);x.lineWidth=2;x.strokeStyle='#f0c85a';x.stroke();x.setLineDash([]);x.font='600 12px "IBM Plex Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='top';x.fillStyle='#fff';x.fillText(nm(ch),sx,sy+r+4);x.restore()}
+  if(TAC10.placing&&TAC10.hover){const ch=charById(TAC10.placing),[sx,sy]=[TAC10.hover.sx,TAC10.hover.sy],r=g.cell*v.s*.46;x.save();x.globalAlpha=.75;x.beginPath();x.arc(sx,sy,r,0,TAU10);x.fillStyle='rgba(240,200,90,.25)';x.fill();x.setLineDash([5,4]);x.lineWidth=2;x.strokeStyle='#f0c85a';x.stroke();x.setLineDash([]);x.font='600 12px "IBM Plex Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='top';x.fillStyle='#fff';x.fillText(TAC10.placeLbl||nm(ch),sx,sy+r+4);x.restore()}
 }
 
 /* áreas acesas por lâmpadas: recortam a escuridão (só onde o jogador enxerga) e ganham um tom quente */
@@ -724,7 +724,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey){if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&isGM6()&&MAP7.tool==='edit'&&keyOk10(e)){e.preventDefault();geoUndo10()}return}
   if(!keyOk10(e))return;
   const c=e.code;
-  if(c==='Escape'){if(TAC10.placing){TAC10.placing=null;MAP7.tool='move';mapTools7()}TAC10.chain=null;TAC10.poly=null;TAC10.doorA=null;mapDraw7();return}
+  if(c==='Escape'){if(TAC10.placing){TAC10.placing=null;TAC10.placeFn=null;MAP7.tool='move';mapTools7()}TAC10.chain=null;TAC10.poly=null;TAC10.doorA=null;mapDraw7();return}
   if(c==='Enter'&&isGM6()&&MAP7.tool==='edit'){e.preventDefault();if(TAC10.edit==='room')polyClose10();else chainEnd10();return}
   if(c==='KeyL'&&isGM6()){MOV10.laserKey=true;return}
   if(c==='KeyF'){e.preventDefault();if(!e.repeat)torchToggle10();return}
@@ -770,6 +770,11 @@ function editHint10(){return{wall:'Parede: clique para marcar pontos; clique dup
 /* ---------- ponteiro: editor, laser, posicionar token, mirar ---------- */
 function tacDown10(e,p){
   const isM=isGM6();TAC10.hover={wx:p.wx,wy:p.wy,sx:p.sx,sy:p.sy};
+  if(TAC10.placing&&isM&&TAC10.placeFn){
+    const fn=TAC10.placeFn;TAC10.placeFn=null;TAC10.placeLbl=null;TAC10.placing=null;MAP7.tool='move';
+    try{fn(p.wx,p.wy)}catch(err){console.warn('[place]',err)}
+    mapTools7();actButton10();mapDraw7();return true;
+  }
   if(TAC10.placing&&isM){
     const ch=charById(TAC10.placing),g=mapCfg7(),toks=M6.state.tokens||[];TAC10.placing=null;MAP7.tool='move';
     if(ch&&!(toks.some(t=>t.charId===ch.id)&&T3.posDeny?.())){const s=1,x=(p.wx-g.ox)/g.cell-s/2,y=(p.wy-g.oy)/g.cell-s/2,rest=toks.filter(t=>t.charId!==ch.id);setState6({tokens:[...rest,{id:'k'+rid(),charId:ch.id,x:+x.toFixed(3),y:+y.toFixed(3),s,a:Math.PI/2}]});toast(`${nm(ch)} colocado no mapa.`)}
@@ -837,8 +842,15 @@ function tacTool10(id){
   return false;
 }
 function moveCancel10(id){if(!id||MOV10.id===id){MOV10.id=null;MOV10.st=null;MOV10.aim=null;MOV10.dirty=false;clearTimeout(MOV10.commitT)}}
-function placeStart10(charId){if(!isGM6())return;if((M6.state.tokens||[]).some(t=>t.charId===charId)&&T3.posDeny?.())return;TAC10.placing=charId;MAP7.tool='place';closeModal();mapTools7();actButton10();mapDraw7();toast('Clique no local do mapa onde o token deve aparecer.')}
+function placeStart10(charId){if(!isGM6())return;TAC10.placeFn=null;TAC10.placeLbl=null;if((M6.state.tokens||[]).some(t=>t.charId===charId)&&T3.posDeny?.())return;TAC10.placing=charId;MAP7.tool='place';closeModal();mapTools7();actButton10();mapDraw7();toast('Clique no local do mapa onde o token deve aparecer.')}
 T3.placeToken=placeStart10;
+/* escolher o lugar no mapa antes de criar: fecha a janela e a próxima clicada chama fn(wx,wy). Falso = mapa fora de vista (quem chama faz o jeito antigo) */
+T3.placeThen=function(label,fn){
+  if(!isGM6()||!MAP7.cv||!MAP7.cv.offsetParent||document.body.classList.contains('doc-open'))return false;
+  TAC10.placing='__fn';TAC10.placeFn=fn;TAC10.placeLbl=String(label||'Token');MAP7.tool='place';
+  try{closeModal()}catch(e){}mapTools7();actButton10();mapDraw7();toast('Clique no local do mapa onde '+TAC10.placeLbl+' deve aparecer (Esc cancela).');return true;
+};
+T3.placeCell=function(wx,wy,s){const g=mapCfg7();return{x:Math.max(0,Math.min(g.cols-s,Math.round((wx-g.ox)/g.cell-s/2))),y:Math.max(0,Math.min(g.rows-s,Math.round((wy-g.oy)/g.cell-s/2)))}};
 
 /* névoa dos cômodos: sobe para 1 quando o jogador sai, desce para 0 quando entra (≈200 ms) */
 function stepFog10(vs,dt){

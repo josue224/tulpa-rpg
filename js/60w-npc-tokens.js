@@ -199,10 +199,11 @@
   }
 
   /* ---------- biblioteca de NPCs (janela Tokens) ---------- */
-  function addFromLib(nid){
+  function addFromLib(nid,at){
     var e=LIB[nid];if(!e)return;
     if(toks().some(function(t){return t.charId==='npc:'+nid})){toast(e.n+' já está no mapa.');return}
-    var c=freeCell(),npc=Object.assign({},e);delete npc.s;
+    if(!at&&T3.placeThen&&T3.placeThen(e.n,function(wx,wy){addFromLib(nid,T3.placeCell(wx,wy,e.s||1))}))return;
+    var c=at||freeCell(),npc=Object.assign({},e);delete npc.s;
     setState6({tokens:toks().concat([{id:'k'+rid(),charId:'npc:'+nid,x:c.x,y:c.y,s:e.s||1,a:Math.PI/2,npc:npc}])});delete CH['npc:'+nid];
     toast(e.n+' entrou no mapa.');refreshLib();try{mapDraw7()}catch(x){}
   }

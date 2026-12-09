@@ -99,7 +99,7 @@
     }).then(function(cid){
       if(!cid)return null; /* o erro já foi avisado por quem grava */
       if(!camp3()||camp3().id!==c.id||M6.campId!==c.id)return null;
-      var p=lugar(s),tok={id:'k'+rid(),charId:cid,x:p.x,y:p.y,s:s,a:Math.PI/2};
+      var p=(opts&&opts.at)||lugar(s),tok={id:'k'+rid(),charId:cid,x:p.x,y:p.y,s:s,a:Math.PI/2};
       setState6({tokens:(M6.state.tokens||[]).concat([tok])});
       try{fx5('confirm')}catch(e){}
       try{mapDraw7()}catch(e){}
@@ -113,8 +113,10 @@
     var b=e.target.closest&&e.target.closest('[data-tok36]');if(!b)return;
     e.preventDefault();
     if(b.getAttribute('aria-busy')==='true')return;
+    var bid=b.dataset.tok36,bb=beast(bid);
+    if(bb&&isGM6()&&T3.placeThen&&T3.placeThen(bb.name,function(wx,wy){invoke(bid,{at:T3.placeCell(wx,wy,sizeOf(bb))})}))return;
     b.setAttribute('aria-busy','true');
-    invoke(b.dataset.tok36).then(function(){b.removeAttribute('aria-busy')});
+    invoke(bid).then(function(){b.removeAttribute('aria-busy')});
   });
   document.addEventListener('change',function(e){
     var i=e.target.closest&&e.target.closest('[data-tok36-hid]');if(!i)return;
