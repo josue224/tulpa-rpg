@@ -13,7 +13,7 @@
       Documento: {v:1, nodes:{id:nó}, conns:{id:conexão}, del:{id:ts}}.
       Mescla por id + upd (o maior vence; del = lápide de exclusão).
 
-   2) QUADRO DE PESQUISA da campanha (aba "Quadro de Pesquisa" da Bancada, js/60r)
+   2) MURAL DA CAMPANHA (a "Bancada Compartilhada" das Bancadas, js/60zt)
       Registro `quadro` (kind `quadro`) no campaign_store. SÓ o Mestre grava
       (RLS). O jogador edita localmente e propõe mudanças em lote por PEDIDO
       (linha cmb:'quadroreq' em campaign_rolls, como a Bancada); o aparelho do
@@ -1342,10 +1342,10 @@
   function pinRef(doc){
     var inst=BQ.inst;if(!inst)return null;
     var ex=inst.find(function(n){return n.t==='doc'&&n.ref&&n.ref.id===doc.ref.id&&n.ref.scope===doc.ref.scope});
-    if(ex){inst.select([ex.id]);inst.centerOn(ex.id);toast_('Esse documento já está no Quadro.');return ex}
+    if(ex){inst.select([ex.id]);inst.centerOn(ex.id);toast_('Esse documento já está no mural.');return ex}
     var c=inst.viewportCenter(),j=((BQ.pinN=(BQ.pinN||0)+1)%7)*20;
     var n=inst.addNode('doc',{ref:{scope:doc.ref.scope==='personal'?'personal':'shared',id:doc.ref.id},snap:{title:doc.title,code:doc.code,cat:doc.cat,status:doc.status}},{at:{x:c.x+j-60,y:c.y+j-40}});
-    if(n)toast_(doc.ref.scope==='personal'?'Fixado no Quadro. É um documento do seu Caderno: os outros veem só o resumo.':'Documento fixado no Quadro.');
+    if(n)toast_(doc.ref.scope==='personal'?'Fixado no mural. É um documento do seu Caderno: os outros veem só o resumo.':'Documento fixado no mural.');
     return n;
   }
 
@@ -1496,7 +1496,7 @@
     BQ.camp=c;BQ.A=mkAdapter();
     var A=BQ.A;
     BQ.inst=T3.quadroEngine.create(null,{
-      id:'pesquisa',title:'Quadro de Pesquisa',nodeTypes:extTypes(NODE_TYPES),connTypes:CONN_TYPES,defaultConn:'fio',templates:TEMPLATES,
+      id:'pesquisa',title:'Bancada Compartilhada',nodeTypes:extTypes(NODE_TYPES),connTypes:CONN_TYPES,defaultConn:'fio',templates:TEMPLATES,
       adapter:{load:A.load,save:A.save,subscribe:A.subscribe},
       readOnly:function(){return !cid()},dblAdd:'note',viewKey:'tulpa_quad_v_'+c+'_'+me(),maxNodes:600,
       toast:toast_
@@ -1505,16 +1505,6 @@
     setTimeout(function(){try{BQ.inst&&BQ.inst.refresh(function(n){return n.t==='doc'})}catch(e){}},1500);
     return BQ.inst;
   }
-  function mount(host){
-    if(!host)return;
-    var inst=ensure();if(!inst)return;
-    inst.attach(host);
-    if(!inst.isReady())inst.load();
-    inst.refresh(function(n){return n.t==='doc'});
-    setTimeout(function(){inst.focus()},80);
-    if(gm())scanReqs();
-  }
-
   /* ---- Mestre aplica os pedidos ---- */
   function applyReq(row){
     var dt=row&&row.detail;
@@ -1547,16 +1537,16 @@
   /* ---- ligações com a Bancada e a mesa ---- */
   window.addEventListener('tulpa:bancada-view',function(e){
     var d=e.detail||{};
-    if(d.view==='quadro')mount(d.host);
-    else if(BQ.inst)BQ.inst.detach();
+    if(d.view==='bancadas'&&gm())scanReqs(); /* quem monta e solta o mural é o js/60zt */
   });
+  function openMural(){if(!T3.bancada)return;if(T3.bancadasX)T3.bancadasX.select('shared');T3.bancada.open(undefined,'bancadas')}
   window.addEventListener('tulpa:bancada-pin',function(e){
     var d=e.detail&&e.detail.doc;
     if(!d||!d.ref||!cid()||!T3.bancada)return;
     e.preventDefault();
     var inst=ensure();if(!inst)return;
-    T3.bancada.open(undefined,'quadro');
-    inst.whenReady().then(function(){pinRef(d)}).catch(function(){toast_('O Quadro ainda não carregou. Tente de novo em instantes.')});
+    openMural();
+    inst.whenReady().then(function(){pinRef(d)}).catch(function(){toast_('O mural ainda não carregou. Tente de novo em instantes.')});
   });
   function pull(){if(BQ.A&&BQ.inst)BQ.A.pull()}
   if(typeof onStoreChange6==='function'){
@@ -1588,7 +1578,7 @@
   setInterval(function(){try{watch()}catch(e){}},4000);
 
   T3.quadro={
-    open:function(){if(T3.bancada)T3.bancada.open(undefined,'quadro')},
+    open:openMural,
     base:function(){return{nodes:NODE_TYPES,conns:CONN_TYPES,templates:TEMPLATES}},
     instance:function(){return BQ.inst},ensure:ensure,pin:function(doc){var i=ensure();if(i)i.whenReady().then(function(){pinRef(doc)})}
   };

@@ -114,6 +114,14 @@ def bancadas(br, url):
     espera(pg, "!!document.querySelector('#bxPanel [data-face=\"'+__tid+'\"] img')", '[bancadas] a lista de tokens mostra o retrato', 6)
     pg.eval("document.querySelector('#bxPanel [data-ins=\"tok\"][data-k=\"'+__tid+'\"]').click()")
     espera(pg, "!!document.querySelector('#bxCanvas .bx-tok .bx-face img')", '[bancadas] o token inserido mostra o retrato', 8)
+    # a aba do Quadro saiu; o atalho antigo e o "Fixar no mural" caem na Compartilhada
+    ok(pg.eval("!document.querySelector('#bn60r [data-view=quadro]')"), '[bancadas] não há mais a aba Quadro de Pesquisa')
+    pg.eval("T3.bancada.setView('docs');T3.quadro.pin({ref:{scope:'shared',id:'x1'},title:'Pista',code:'DOC-01'});T3.quadro.open()")
+    espera(pg, "T3.bancada.view()==='bancadas'&&T3.bancadasX.state().cur==='shared'", '[bancadas] o atalho do mural abre a Compartilhada', 6)
+    espera(pg, "!!document.querySelector('#bxCanvas .qd')", '[bancadas] o mural aparece', 8)
+    pg.eval("T3.bancada.setView('bancadas');window.dispatchEvent(new CustomEvent('tulpa:bancada-view',{detail:{view:'bancadas',host:T3.bancada.bancadasHost()}}))")
+    time.sleep(0.5)
+    ok(pg.eval("!!document.querySelector('#bxCanvas .qd')"), '[bancadas] reabrir a visão não esvazia o mural')
     limpa(br, pg, 'bancadas-mestre')
     # jogador: não vê a bancada do Mestre
     pj = pagina(br, url, role='player')

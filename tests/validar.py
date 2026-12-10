@@ -278,7 +278,7 @@ def desktop_docs(br, url):
     c.ajuda('escopo', 'Bancada')
     c.ok(c.js("/Caderno Pessoal/.test(document.getElementById('ajPopB').innerText)&&/compartilhada com todos/i.test(document.getElementById('ajPopB').innerText)"), 'ajuda explica Bancada geral x pessoal')
     c.tela('bancada-ajuda', True); c.fechar_ajuda()
-    for v in ('quadro', 'guia'):
+    for v in ('bancadas', 'guia'):
         c.js("T3.bancada.setView('%s')" % v); c.quadros(120); c.rail(v, ['#bn60r']); c.ajuda('bancada', v); c.fechar_ajuda()
     c.nav('sistema'); c.espera("document.querySelector('#sys29:not(.hide) .aj-btn')", 'abrir Alterações')
     c.rail('sistema', ['#sys29'])

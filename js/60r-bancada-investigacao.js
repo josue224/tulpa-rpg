@@ -411,7 +411,6 @@
           '<div class="bn-ttl"><h1>Bancada &amp; Investigação</h1><p class="sub" id="bnSub"></p></div>'+
           '<div class="bn-views" role="group" aria-label="Visão da Bancada">'+
             '<button type="button" data-view="docs" aria-pressed="true">Documentos</button>'+
-            '<button type="button" data-view="quadro" aria-pressed="false">Quadro de Pesquisa</button>'+
             '<button type="button" data-view="bancadas" aria-pressed="false">Bancadas</button>'+
           '</div>'+
           '<div class="bn-scope" role="group" aria-label="Bancada geral ou caderno pessoal">'+
@@ -442,7 +441,6 @@
           '</section>'+
           '<section class="bn-detail" id="bnDetail" aria-label="Documento"></section>'+
         '</div>'+
-        '<div class="bn-qwrap" id="bnQuadro" hidden></div>'+
         '<div class="bn-qwrap" id="bnBancadas" hidden></div>'+
       '</div>';
     document.body.appendChild(root);
@@ -509,7 +507,7 @@
     if(s==='shared')markSeenSoon();
   }
   function setView(v){
-    if(v!=='docs'&&v!=='quadro'&&v!=='guia'&&v!=='bancadas')return;
+    if(v!=='docs'&&v!=='guia'&&v!=='bancadas')return;
     if(v==='guia'&&!gm())return; /* Guia da Campanha: exclusivo do Mestre */
     if(S.view===v)return;
     if(S.mode==='edit'&&!confirm('Descartar o documento que você está editando?'))return;
@@ -518,7 +516,7 @@
     try{window.dispatchEvent(new CustomEvent('tulpa:bancada-view',{detail:{view:v,host:hostOf(v)}}))}catch(e){}
     if(v==='docs')markSeenSoon();
   }
-  function hostOf(v){return v==='guia'?$r('#bnGuia'):v==='bancadas'?$r('#bnBancadas'):$r('#bnQuadro')}
+  function hostOf(v){return v==='guia'?$r('#bnGuia'):v==='bancadas'?$r('#bnBancadas'):null}
   /* Onda 3: a visão "Guia da Campanha" só existe no DOM do Mestre (botão e contêiner); para jogador nada é criado */
   function syncGuia(){
     if(!root)return;
@@ -532,7 +530,7 @@
       if(S.view==='guia'){S.view='docs';try{window.dispatchEvent(new CustomEvent('tulpa:bancada-view',{detail:{view:'docs',host:null}}))}catch(e){}}
     }
   }
-  /* abre o dossiê de um documento (usado pelo Quadro) */
+  /* abre o dossiê de um documento (usado pelo mural) */
   function show(ref){
     var id=ref&&ref.id||ref,sc=ref&&ref.scope==='personal'?'personal':'shared';
     if(!cid())return false;
@@ -561,12 +559,11 @@
     syncGuia();
     var vb=root.querySelectorAll('.bn-views button');
     for(var j=0;j<vb.length;j++)vb[j].setAttribute('aria-pressed',vb[j].dataset.view===S.view?'true':'false');
-    box.classList.toggle('bn-view-quadro',S.view==='quadro'||S.view==='guia'||S.view==='bancadas');
+    box.classList.toggle('bn-view-quadro',S.view==='guia'||S.view==='bancadas');
     box.classList.toggle('bn-view-guia',S.view==='guia');
-    var qh=$r('#bnQuadro');if(qh)qh.hidden=S.view!=='quadro';
     var gh=$r('#bnGuia');if(gh)gh.hidden=S.view!=='guia';
     var bh=$r('#bnBancadas');if(bh)bh.hidden=S.view!=='bancadas';
-    $r('#bnSub').textContent=S.view==='guia'?'Guia da Campanha: apoio só seu. Nada daqui chega aos jogadores até você usar "Revelar".':S.view==='bancadas'?'Bancadas: a do Mestre, a sua pessoal, a do grupo e as personalizadas. Cada uma só mostra o que os participantes têm direito de ver.':S.view==='quadro'?'Quadro de Pesquisa: mural infinito da mesa, ao vivo. Fixe documentos da Bancada, ligue pistas com fios e monte teorias juntos.':subText();
+    $r('#bnSub').textContent=S.view==='guia'?'Guia da Campanha: apoio só seu. Nada daqui chega aos jogadores até você usar "Revelar".':S.view==='bancadas'?'Bancadas: a do Mestre, a sua pessoal, a do grupo e as personalizadas. Cada uma só mostra o que os participantes têm direito de ver.':subText();
     box.classList.toggle('bn-show-detail',!!S.detail);
     if(S.view==='docs'){paintList();paintDetail()}
   }
@@ -635,7 +632,7 @@
     var el=$r('#bnDetail'),d=S.sel?getDoc(S.sel):null;
     if(S.sel&&!d){S.sel=null}
     if(!d){
-      el.innerHTML='<div class="bn-empty bn-pick"><p><b>Selecione um documento</b></p><p class="sub">Abra um item da lista para ler, anotar na margem ou fixar no Quadro.</p></div>';
+      el.innerHTML='<div class="bn-empty bn-pick"><p><b>Selecione um documento</b></p><p class="sub">Abra um item da lista para ler, anotar na margem ou fixar no mural.</p></div>';
       return;
     }
     var c=catOf(d.cat),s=statOf(d.status),fav=isFav(d.id),ed=canEdit(d);
@@ -653,7 +650,7 @@
       '<div class="bn-fig" id="bnFig" hidden></div>'+
       '<div class="bn-text" id="bnText"></div>'+
       '<div class="bn-acts">'+
-        '<button type="button" class="btn small" data-act="pin" title="Levar este documento ao Quadro de Investigação">'+ic(ICO.pin)+'<span>Fixar no Quadro</span></button>'+
+        '<button type="button" class="btn small" data-act="pin" title="Levar este documento ao mural da Bancada Compartilhada">'+ic(ICO.pin)+'<span>Fixar no mural</span></button>'+
         (gm()&&d._scope==='personal'?'<button type="button" class="btn small primary" data-act="deliver">'+ic(ICO.send)+'<span>Entregar aos Jogadores</span></button>':'')+
         (ed?'<button type="button" class="btn small" data-act="edit">'+ic(ICO.edit)+'<span>Editar</span></button>':'')+
         (ed?'<button type="button" class="btn small danger" data-act="del">'+ic(ICO.trash)+'<span>Excluir</span></button>':'')+
@@ -943,11 +940,11 @@
   }
   function pinDoc(){
     var d=S.sel?getDoc(S.sel):null;if(!d)return;
-    if(d._pend==='add'){say('Espere o Mestre confirmar este documento para fixá-lo no Quadro.');return}
+    if(d._pend==='add'){say('Espere o Mestre confirmar este documento para fixá-lo no mural.');return}
     var ev;
     try{ev=new CustomEvent('tulpa:bancada-pin',{detail:{doc:payload(d)},cancelable:true})}catch(e){return}
     window.dispatchEvent(ev);
-    if(!ev.defaultPrevented)say('O Quadro de Investigação chega na próxima atualização.');
+    if(!ev.defaultPrevented)say('O mural ainda não carregou. Tente de novo em instantes.');
   }
 
   /* ---------- exportar e imprimir ---------- */
@@ -1006,7 +1003,7 @@
     if(!cid()){say('Entre numa campanha primeiro.');return}
     build();
     if(scope==='shared'||scope==='personal')S.scope=scope;
-    var pv=S.view;if(view==='quadro'||view==='docs'||view==='bancadas'||(view==='guia'&&gm()))S.view=view;
+    var pv=S.view;if(view==='docs'||view==='bancadas'||(view==='guia'&&gm()))S.view=view;
     S.opener=document.activeElement;
     loadPersonal();
     S.open=true;S.mode='view';S.draft=null;S.detail=false;
@@ -1085,10 +1082,9 @@
     version:1,
     open:open,close:close,
     isOpen:function(){return !!S.open},
-    /* Onda 2: visão atual ('docs'|'quadro'), troca de visão, abrir um dossiê e ícones SVG (traçados 24x24) */
+    /* Onda 2: visão atual ('docs'|'bancadas'|'guia'), troca de visão, abrir um dossiê e ícones SVG (traçados 24x24) */
     view:function(){return S.view},
     setView:function(v){if(!S.open)open(undefined,v);else setView(v)},
-    quadroHost:function(){build();return $r('#bnQuadro')},
     bancadasHost:function(){build();return $r('#bnBancadas')},
     /* Onda 3 (só Mestre): contêiner do Guia e entrega de documento à Bancada compartilhada */
     guiaHost:function(){if(!gm())return null;build();syncGuia();return $r('#bnGuia')},

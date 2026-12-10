@@ -109,11 +109,12 @@
       '<b>Modo Grimório:</b> o mesmo Manual em páginas para virar. É só leitura.',
       '<b>Modo Rolagem:</b> texto corrido, com busca'+(gm()?' e edição do Mestre.':'.'),
       'O conteúdo é o mesmo nos dois; a escolha fica salva neste aparelho.'])}},
-    bancada:{t:function(){var v=bncView();return v==='quadro'?'Quadro de Pesquisa':v==='guia'?'Guia da Campanha':'Bancada & Investigação'},h:function(){
+    bancada:{t:function(){var v=bncView();return v==='bancadas'?'Bancadas':v==='guia'?'Guia da Campanha':'Bancada & Investigação'},h:function(){
       var v=bncView();
-      if(v==='quadro')return ul([
-        '<b>Compartilhado com toda a mesa</b>, ao vivo.',
+      if(v==='bancadas')return ul([
+        '<b>Bancada Compartilhada:</b> mural de toda a mesa, ao vivo.',
         'Post-its, cartões e fios para ligar pistas e montar teorias.',
+        'Nas outras bancadas, só os participantes veem.',
         gm()?'Só o seu aparelho grava; as mudanças dos jogadores entram quando ele as recebe.':'O que você muda aparece para você na hora e vira definitivo quando o aparelho do Mestre receber.',
         'A câmera (zoom e posição) é só sua.']);
       if(v==='guia')return ul([
@@ -123,7 +124,7 @@
       return ul([
         '<b>Bancada da Campanha:</b> pistas e documentos que <b>toda a mesa</b> vê.',
         '<b>Caderno Pessoal:</b> <b>só você</b> vê, e fica salvo só neste aparelho.',
-        '<b>Quadro de Pesquisa:</b> mural da mesa para ligar as pistas.',
+        '<b>Bancadas:</b> murais para ligar as pistas, o do grupo e os seus.',
         gm()?'<b>Guia da Campanha:</b> seu apoio privado de Mestre.':'']);
     }},
     escopo:{t:'Compartilhada ou pessoal?',h:function(){return '<p class="aj-k">Geral · compartilhada com todos</p><p><b>Bancada da Campanha.</b> Toda a mesa vê. '+(gm()?'Só você grava direto; as propostas dos jogadores chegam para o seu aparelho aplicar.':'O que você criar, editar ou excluir de seu fica "Aguardando o Mestre" até o aparelho dele aplicar.')+'</p>'+

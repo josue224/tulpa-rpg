@@ -5,7 +5,7 @@
    com conexões, textos, imagens enviadas pela pessoa, documentos que o
    Mestre enviou (Documentos) e tokens liberados.
    - Bancada do Mestre (`gm`): só o Mestre.
-   - Bancada Compartilhada (`shared`): o próprio Quadro de Pesquisa.
+   - Bancada Compartilhada (`shared`): o mural da campanha (js/60s).
    - Bancada Pessoal (`p-<uid>`): uma por jogador; o Mestre vê todas.
    - Personalizadas (`<id>`): Mestre ou jogador escolhe quem vê e quem edita.
    Armazenamento: campaign_store, uma linha por bancada (`bch:<id>`, kind
@@ -711,6 +711,7 @@
     typesFor:typesFor,vet:vet,
     docAllowed:function(bid,key){var b=benchById(bid);return docAllowed(key,partsOf(b||{kind:bid==='shared'?'shared':'custom',members:[]}))},
     tokAllowed:function(bid,id){var b=benchById(bid);return tokAllowed(id,partsOf(b||{kind:'custom',members:[]}))},
+    select:function(id){CUR=id;if(OPEN)paintAll()},
     benches:allBenches,state:function(){return{cur:CUR,tab:TAB,open:OPEN,list:LIST.length,rel:REL}},
     _acl:{canRead:canRead,docMissing:docMissing,partsOf:partsOf}
   };

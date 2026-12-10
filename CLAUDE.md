@@ -489,6 +489,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Guarda-Memória** (`js/60zz-guarda-memoria.js`, `T3.gm`, carregado com a Vila): ponto em `localStorage tulpa_gm_<camp>_<uid>` (3 dias), salvo ao fim do Intervalo, na saída e ao esconder a página. Ao reentrar: **Retomar** (jogo recomeça com contagem 3-2-1; segredos da rodada solo são sorteados de novo condicionados ao que o jogador já viu; o livro `tulpa_casa_led_<uid>` impede cobrar duas vezes) ou **Entrar normalmente** (descarta; rodada com lance pede 2º toque e perde o lance). Cada jogo da Casa tem `getState/restoreState`. Teste: `tests/onda17.py`.
   - **Limites:** a carteira é local (confiança no aparelho de cada um); aba fechada sem `leave` não dispara W.O.; sons não ouvidos; nada testado em aparelhos reais.
 
+- **Bancadas sem a aba Quadro (`?v=2026120907`)**: a aba "Quadro de Pesquisa" saiu (pedido do Mestre); o mural continua, com os mesmos dados, na **Bancada Compartilhada**. Não recrie a aba. Os tokens aparecem com o retrato na lista e no card.
+
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
 - Generalista: metade do grau + **+V inteiro**. Treino antigo ainda sem vertente vale cheio (menos no que exige treino). Rolagem comum da perícia usa o maior grau.

@@ -7,7 +7,7 @@
    (3) Checklist rápido de sessão + anotações;
    (4) Fluxograma de Campanha (motor T3.quadroEngine, sem copiar código);
    (5) Revelação Seletiva: copia SÓ os campos públicos para a Bancada
-       compartilhada (T3.bancada.deliver) ou para o Quadro de Pesquisa.
+       compartilhada (T3.bancada.deliver) ou para o mural da Bancada Compartilhada.
 
    PRIVACIDADE (regra de ouro): o Guia nunca vai para chave pública.
    - Registro `guia` (kind `guia`) no campaign_store com audience = [uid do
@@ -351,10 +351,10 @@
     return T3.bancada.deliver({title:pl.title,text:pl.text,cat:cat});
   }
   function sendQuadro(pl){
-    if(!window.T3||!T3.quadro||typeof T3.quadro.ensure!=='function')return Promise.reject(new Error('o Quadro não está disponível'));
-    var inst=T3.quadro.ensure();if(!inst)return Promise.reject(new Error('o Quadro não está disponível'));
+    if(!window.T3||!T3.quadro||typeof T3.quadro.ensure!=='function')return Promise.reject(new Error('o mural não está disponível'));
+    var inst=T3.quadro.ensure();if(!inst)return Promise.reject(new Error('o mural não está disponível'));
     if(!inst.isReady())try{inst.load()}catch(e){}
-    var wait=Promise.race([inst.whenReady(),new Promise(function(_,rej){setTimeout(function(){rej(new Error('o Quadro não carregou'))},15000)})]);
+    var wait=Promise.race([inst.whenReady(),new Promise(function(_,rej){setTimeout(function(){rej(new Error('o mural não carregou'))},15000)})]);
     return wait.then(function(){
       var c=inst.viewportCenter(),j=(inst.nodes().length%6)*24;
       var n=inst.addNode('note',{text:(pl.title+(pl.text?'\n'+pl.text:'')).slice(0,1800),color:'ev'},{at:{x:c.x+j,y:c.y+j}});
@@ -372,9 +372,9 @@
       '<div class="gm-hid" aria-label="O que fica oculto"><p class="gm-pvl">'+ic(IC.lock)+'<span>Fica só com você (não será enviado)</span></p>'+
         (r.hid.length?'<ul>'+r.hid.map(function(x){return '<li><b>'+E(x.label)+':</b> <span class="gm-hidtx">'+E(x.text)+'</span></li>'}).join('')+'</ul>':'<p class="dim">Nada oculto neste item.</p>')+'</div>'+
       '<fieldset class="gm-dest"><legend>Destino</legend>'+
-        '<label class="gm-radio"><input type="radio" name="gmDest" value="banc" checked><span>Bancada Compartilhada (cria um documento que todos veem)</span></label>'+
+        '<label class="gm-radio"><input type="radio" name="gmDest" value="banc" checked><span>Bancada Compartilhada (cria um documento em Documentos)</span></label>'+
         '<div class="gm-fld gm-catsel"><label class="gm-lab" for="gmDCat">Categoria do documento</label><select class="gm-in" id="gmDCat">'+cats.map(function(c){return '<option value="'+c.id+'"'+(c.id===r.cat?' selected':'')+'>'+E(c.label)+'</option>'}).join('')+'</select></div>'+
-        '<label class="gm-radio"><input type="radio" name="gmDest" value="quad"><span>Quadro de Investigação (cria um post-it no quadro da mesa)</span></label>'+
+        '<label class="gm-radio"><input type="radio" name="gmDest" value="quad"><span>Mural da Bancada Compartilhada (cria um post-it)</span></label>'+
       '</fieldset>';
     dlg({title:'Revelar para os Jogadores',html:h,opener:opener,
       actions:[{label:'Cancelar',cls:'btn small',act:'x'},{label:'Revelar agora',cls:'btn small primary',act:'ok'}],
@@ -385,7 +385,7 @@
         if(btn){btn.disabled=true;btn.textContent='Revelando…'}
         (dest==='quad'?sendQuadro(pl):sendBancada(pl,cat)).then(function(){
           markRevealed(kind,id);close();
-          say(dest==='quad'?'Revelado no Quadro de Investigação: '+pl.title:'Revelado na Bancada: '+pl.title+'. Os jogadores foram avisados.');
+          say(dest==='quad'?'Revelado no mural da Bancada Compartilhada: '+pl.title:'Revelado na Bancada: '+pl.title+'. Os jogadores foram avisados.');
         }).catch(function(e){
           if(btn){btn.disabled=false;btn.textContent='Revelar agora'}
           say('Não consegui revelar: '+((e&&e.message)||'erro')+'. Nada foi marcado como revelado.');
