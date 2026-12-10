@@ -496,6 +496,9 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Madrugada de polimento (`?v=2026120909`)**: relatório em `RELATORIO-MADRUGADA.md`. Mesa viva (`js/60zzb`: números sobre os tokens, faixa da vez, aura, **Ações rápidas** do Mestre em `R`/✦, `Shift+N`), diálogos próprios (`js/60zzc`), busca rápida `Ctrl+K` (`js/60zzd`), efeitos curtos (`js/60zze`), animações do Perseus sob demanda e emotes `1`–`6` na Vila. Teste: `tests/onda18_polimento.py`.
   - **Regras para código novo:** pergunta ao usuário usa `await T3.dlg.confirm/prompt/alert`, nunca `confirm()`/`prompt()` do navegador; combate começado pelo Mestre não pode ficar com `aiCb` (a IA encerra a luta sem inimigo em contato).
 
+- **Expediente · Fase 2 de evolução (`?v=2026121001`)**: relatório em `RELATORIO-EXPEDIENTE.md`. Direção de cena (`js/60zzf`), mapa 2.0 (`js/60zzg`), Escudo do Mestre (`js/60zzh`, `Shift+S`), ficha viva (`js/60zzi`), leitura imersiva (`js/60zzj`), vitrine do Perseus (`js/60zzk`) e fila de salvamento (`js/60zzl`). Teste: `tests/onda19_expediente.py`.
+  - **Regras para código novo:** `T3.diario` é do login e missões (`js/60zn`); o diário da sessão é `T3.sessao`. Gravação de ficha que falha por rede vai para `T3.fila` e nunca sobrescreve a nuvem sem perguntar. Integridade de barricada é a regra `barricadaVida`.
+
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
 - Generalista: metade do grau + **+V inteiro**. Treino antigo ainda sem vertente vale cheio (menos no que exige treino). Rolagem comum da perícia usa o maior grau.

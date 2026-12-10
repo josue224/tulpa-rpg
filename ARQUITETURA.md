@@ -742,3 +742,13 @@ Abra o site com o console aberto (F12) e confira que **não aparece** nenhum `Re
 - `js/60zzc-dialogos.js` + `css/49`: `T3.dlg.confirm/prompt/alert` (promessas), no lugar dos diálogos nativos. Camada própria, por cima de `openModal` e da tela cheia; código novo que pergunte algo usa estes, nunca `confirm()`.
 - `js/60zzd-paleta.js` + `css/50`: busca rápida (`Ctrl+K`/`⌘K` e "Busca rápida" no menu, `over:1` no `ITEMS` do `60b` para não fechar o Manual). `T3.paleta`. A lista respeita o papel (jogador: só a própria ficha, tokens visíveis, nada do Mestre).
 - `js/60zze-efeitos.js` + `css/51`: efeitos curtos sem cliques: `T3.fxTela.despertar(elemento)`, `.historico(±1)`, `.obolos(valor)`.
+
+## Expediente (Fase 2 de evolução)
+Todos carregam antes do `js/61-init.js`, em IIFE, e só publicam sob `T3`. Teste: `tests/onda19_expediente.py`.
+- `js/60zzf-direcao-cena.js` + `css/52`: `T3.direcao`. `M6.state.clima` (só o Mestre grava); cartões (`cast6 {t:'cartao'}`) e mesa de som (`{t:'sfx'}`) são efêmeros; a música abaixa por `MU6.soft`.
+- `js/60zzg-mapa-tatico2.js` + `css/53`: `T3.mapa2`. Névoa por retângulo, luz presa ao token (`t.lr`, metros), moldes, pings e coleta rápida. Moldes e pings não são gravados.
+- `js/60zzh-escudo-mestre.js` + `css/54`: `T3.escudo` e `T3.sessao`. Chaves `encontros` e `diario` em `campaign_store` com `audience=[Mestre]` e espelho em `localStorage tulpa_<chave>_<campanha>_<uid>`.
+- `js/60zzi-ficha-viva.js` + `css/55`: `T3.conj`, `T3.favoritos`, `T3.dossie`. `data.macros`, `data.favRituals`, `it.mag={cap,cur}` (visual).
+- `js/60zzj-leitura-imersiva.js` + `css/56`: `T3.leitura.open({id,title,code,html,img})`; post-it em `localStorage tulpa_postit_<campanha>_<uid>_<escopo:id>`.
+- `js/60zzk-vila-vitrine.js` + `css/57`: `T3.vitrine` (estante, missões da Casa/quarto/álbum, falas). Visuais salvos em `x30().looks` (`js/60zq`).
+- `js/60zzl-fila-nuvem.js` + `css/58`: `T3.fila`. Fila em `localStorage tulpa_fila_<uid>`, cópia recusada em `tulpa_fila_bkp_<uid>_<ficha>`; ganchos no `js/06`. O estado da mesa que falha é regravado pelo `retryState6` (`js/20`).
