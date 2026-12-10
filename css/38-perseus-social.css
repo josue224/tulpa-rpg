@@ -136,9 +136,9 @@
 
 /* Conquistas e Ranking: painéis escuros fixos pedem texto claro nas estéticas claras */
 #mgRoot :is(.pt-ach,.pt-rank) .pt-chip{color:inherit}
-#mgRoot :is(.pt-achsum,.pt-detail),#mgRoot .pt-detail .pt-dtx b,#mgRoot .pt-ring b{color:#f4ead6}
-#mgRoot .pt-achsum .sub,#mgRoot .pt-ring small,#mgRoot .pt-detail :is(.pt-dtx .sub,.pt-acn,.pt-rew .sub){color:#c9b995}
-#mgRoot .pt-achtx>b,#mgRoot .pt-detail :is(.pt-dtx small,.pt-rew){color:#ffe9a8}
+#mgRoot :is(.pt-achsum,.pt-detail),#mgRoot .pt-detail .pt-dtx b,#mgRoot .pt-ring b{color:var(--text-primary)}
+#mgRoot .pt-achsum .sub,#mgRoot .pt-ring small,#mgRoot .pt-detail :is(.pt-dtx .sub,.pt-acn,.pt-rew .sub){color:var(--text-secondary)}
+#mgRoot .pt-achtx>b,#mgRoot .pt-detail :is(.pt-dtx small,.pt-rew){color:var(--gold-text)}
 #mgRoot .pt-rank .mg-board{background:transparent;color:inherit;border-color:var(--border-subtle,var(--line,#2a3442))}
 #mgRoot .pt-rank .mg-board :is(h3,p,li,span,b,.sub){color:inherit}
 

@@ -38,6 +38,14 @@
 
   --shell-z:42;
   --ease-ui:cubic-bezier(.22,1,.36,1);
+
+  /* Escala oficial de camadas: nada do shell usa número solto fora dela. */
+  --z-canvas:1;
+  --z-stage-hud:20;
+  --z-drawer:40;
+  --z-popover:60;
+  --z-modal:80;
+  --z-toast:100;
 }
 
 /* Superfícies semânticas resolvidas em `body` para acompanhar a estética ativa */
@@ -53,6 +61,27 @@ body{
   --ink-dim:color-mix(in srgb,var(--text,#edf2f7) 87%,var(--panel,#11151d));
   /* texto escrito direto sobre o fundo da página (fora de painéis) */
   --ink-bg:var(--text,#edf2f7);
+
+  /* Tokens semânticos. As estéticas só mudam a pele (--bg, --panel, --text…);
+     o js/38 recalcula as cores de TEXTO abaixo com contraste >= 4,5:1 para a
+     estética ativa. Os valores daqui valem até ele rodar. */
+  --surface-app:var(--bg,#090b10);
+  --surface-panel:var(--panel,#11151d);
+  --surface-card:var(--panel2,#171d27);
+  --surface-elevated:var(--panel,#11151d);
+  --surface-input:var(--panel2,#171d27);
+  --surface-hover:color-mix(in srgb,var(--accent,#b7d7d5) 12%,var(--panel2,#171d27));
+  --text-primary:var(--text,#edf2f7);
+  --text-secondary:var(--ink-dim);
+  --text-muted:var(--muted,#9aa7b8);
+  --text-on-accent:#fff;
+  --accent-primary:var(--accent,#b7d7d5);
+  --accent-text:var(--accent,#b7d7d5);
+  --gold-text:#f0c96a;
+  --danger-bg:color-mix(in srgb,var(--red,#c0392b) 16%,var(--panel,#11151d));
+  --danger-text:var(--text,#edf2f7);
+  --success-bg:color-mix(in srgb,#2f9e5b 16%,var(--panel,#11151d));
+  --success-text:var(--text,#edf2f7);
 }
 
 /* Higiene de rolagem e foco de teclado em todo o app */
@@ -108,7 +137,7 @@ html body.t3-pal[data-ae-glass="1"] #appMore60{
 }
 #appRail60 .rl-brand:hover{background:var(--surf-hover);border-color:var(--border-subtle)}
 #appRail60 .rl-brand .rl-ico{
-  color:var(--accent,#b7d7d5);
+  color:var(--accent-text,var(--accent,#b7d7d5));
   width:28px;height:28px;border-radius:min(var(--shell-r),8px);
   background:color-mix(in srgb,var(--accent,#b7d7d5) 14%,transparent);
 }
@@ -149,7 +178,7 @@ html body.t3-pal[data-ae-glass="1"] #appMore60{
   content:"";position:absolute;left:-9px;top:9px;bottom:9px;width:3px;
   border-radius:0 3px 3px 0;background:var(--accent,#b7d7d5);
 }
-.rl-item[aria-current="page"] .rl-ico{color:var(--accent,#b7d7d5)}
+.rl-item[aria-current="page"] .rl-ico{color:var(--accent-text,var(--accent,#b7d7d5))}
 
 /* Indicador de combate ativo no ícone Mesa */
 .rl-item.has-alert::after{

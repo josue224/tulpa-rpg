@@ -343,7 +343,7 @@ html body.t3-pal[data-ae-glass="1"] #mgRoot .mg-top{
   }
   html body[class] #mgRoot .mg-card p{color:color-mix(in srgb,var(--text,#f4ead6) 88%,var(--panel,#11151d))!important;opacity:1}
   html body[class] #mgRoot .mg-card h3{color:var(--text,#f4ead6)!important}
-  html body[class] #mgRoot :is(.mg-gdrow,.pt-head,.pt-bars,.pt-panel,.mg-side>*){color:var(--text,#f4ead6)}
+  html body[class] #mgRoot :is(.mg-gdrow,.pt-head,.pt-bars,.pt-panel,.mg-side>*){color:var(--text,var(--text-primary))}
   html body[class] #mgRoot :is(.mg-gdrow>span:not(.sub),.pt-purse,.pt-purse *,.pt-lvl,.pt-bars *,.pt-bar *){color:inherit}
   #mgRoot .af-count{
     padding:var(--sp-1) var(--sp-2);border-radius:var(--shell-r,10px);

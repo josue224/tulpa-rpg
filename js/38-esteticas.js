@@ -141,8 +141,57 @@ function ae25(){
   }
   try{mapDraw7()}catch(e){}
 }
-{const _ap25=applyPrefs;applyPrefs=function(){const out=_ap25.apply(this,arguments);try{ae25()}catch(e){console.warn('[T25] estética',e)}return out};T3.applyPrefs=applyPrefs}
-T3.ae=ae25;
+
+/* ---------- tokens de texto com contraste garantido ----------
+   Lê a pele ativa (padrão, Pergaminho, paletas, estéticas e Personalizada) e
+   escreve em `body` as cores de TEXTO com >= 4,5:1 sobre painel e cartão. */
+const aeCx25=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+function aeRgba25(v,reserva){
+  aeCx25.canvas.width=aeCx25.canvas.height=1;
+  aeCx25.fillStyle=reserva;if(v)aeCx25.fillStyle=v;
+  aeCx25.fillRect(0,0,1,1);
+  const d=aeCx25.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255];
+}
+const aeSobre25=(c,f)=>[0,1,2].map(i=>c[i]*c[3]+f[i]*(1-c[3])).concat(1);
+const aeMix25=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t).concat(1);
+const aeLum25=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const aeCon25=(a,b)=>{const x=aeLum25(a),y=aeLum25(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const aeHex25=c=>'#'+[0,1,2].map(i=>Math.round(c[i]).toString(16).padStart(2,'0')).join('');
+function aeGarante25(cor,fundos,min){
+  const ok=c=>fundos.every(f=>aeCon25(c,f)>=min);
+  if(ok(cor))return cor;
+  const preto=[0,0,0,1],branco=[255,255,255,1];
+  const alvo=Math.min(...fundos.map(f=>aeCon25(preto,f)))>Math.min(...fundos.map(f=>aeCon25(branco,f)))?preto:branco;
+  for(let t=.06;t<1;t+=.06){const m=aeMix25(cor,alvo,t);if(ok(m))return m}
+  return alvo;
+}
+let aeTokSig='';
+function aeTokens25(){
+  const b=document.body,cs=getComputedStyle(b);
+  const v=(n,r)=>aeRgba25(cs.getPropertyValue(n).trim(),r);
+  const base=['--bg','--panel','--panel2','--text','--muted','--accent','--red'].map(n=>cs.getPropertyValue(n).trim()).join('|');
+  if(base===aeTokSig&&b.style.getPropertyValue('--gold-text'))return;
+  aeTokSig=base;
+  const bg=aeSobre25(v('--bg','#090b10'),[255,255,255,1]),panel=aeSobre25(v('--panel','#11151d'),bg),card=aeSobre25(v('--panel2','#171d27'),panel);
+  const texto=v('--text','#edf2f7'),acento=aeSobre25(v('--accent','#b7d7d5'),panel);
+  const escuro=aeLum25(panel)<.22;
+  const ouroBase=aeRgba25(escuro?'#f0c96a':'#7a4b00','#7a4b00');
+  /* cartão em destaque (equipado, conquistado): levemente tingido */
+  const tinto=aeMix25(card,acento,.12),fundos=[panel,card,tinto];
+  const perigo=aeMix25(panel,v('--red','#c0392b'),.15),sucesso=aeMix25(panel,[47,158,91,1],.15);
+  const set=(n,c)=>b.style.setProperty(n,aeHex25(c));
+  set('--text-primary',aeGarante25(texto,fundos,7));
+  set('--text-secondary',aeGarante25(aeMix25(texto,panel,.14),fundos,5.5));
+  set('--text-muted',aeGarante25(v('--muted','#74634e'),fundos,4.6));
+  set('--accent-text',aeGarante25(acento,fundos,4.6));
+  set('--gold-text',aeGarante25(ouroBase,fundos.concat([aeMix25(card,ouroBase,.14)]),4.6));
+  set('--text-on-accent',aeCon25([255,255,255,1],acento)>=aeCon25([0,0,0,1],acento)?[255,255,255,1]:[0,0,0,1]);
+  set('--danger-bg',perigo);set('--danger-text',aeGarante25(v('--red','#c0392b'),[perigo,panel,card],4.6));
+  set('--success-bg',sucesso);set('--success-text',aeGarante25([47,158,91,1],[sucesso,panel,card],4.6));
+}
+T3.aeTokens=()=>{aeTokSig='';aeTokens25()};
+{const _ap25=applyPrefs;applyPrefs=function(){const out=_ap25.apply(this,arguments);try{ae25();aeTokens25()}catch(e){console.warn('[T25] estética',e)}return out};T3.applyPrefs=applyPrefs}
+T3.ae=()=>{ae25();aeTokens25()};
 
 /* ---------- Galeria de Estéticas (dentro de ⚙ Aparência) ---------- */
 const AEG={cat:null};

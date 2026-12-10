@@ -206,7 +206,7 @@ body.doc-open .shell{display:none!important}
   }
   #man31 .m31-pot dt{
     font-size:var(--fs-2xs,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--accent,#b7d7d5);margin:0 0 2px;
+    color:var(--accent-text,var(--accent,#b7d7d5));margin:0 0 2px;
   }
   #man31 .m31-pot dd{margin:0;max-width:72ch;font-size:var(--fs-sm,13px);line-height:var(--lh-body,1.5)}
   #man31 .m31-meta i{opacity:1;color:var(--ink-dim,var(--muted,#8d9aaa))}
@@ -299,7 +299,7 @@ body.doc-open .shell{display:none!important}
   }
   #sys29 .sys29-fs legend{
     padding:0 6px;font-size:var(--fs-xs,12px);font-weight:700;
-    color:var(--accent,#b7d7d5);letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent-text,var(--accent,#b7d7d5));letter-spacing:.06em;text-transform:uppercase;
   }
   #sys29 .sys29-save{
     display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;

@@ -116,7 +116,7 @@ body.banc-on :is(#t3Cat,.t3-cat,#t3CatBubble){visibility:hidden}
 .bn-fav.big{width:var(--touch,44px);height:var(--touch,44px);border:1px solid var(--border-strong,var(--line,#2a3442))}
 .bn-fav:hover{color:var(--text,#edf2f7);background:color-mix(in srgb,var(--accent,#b7d7d5) 14%,transparent)}
 .bn-fav:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:-2px}
-.bn-fav[aria-pressed="true"]{color:var(--accent,#b7d7d5)}
+.bn-fav[aria-pressed="true"]{color:var(--accent-text,var(--accent,#b7d7d5))}
 .bn-fav[aria-pressed="true"] .bn-ic{fill:currentColor}
 
 /* ---- vazio, carregando, erro ---- */

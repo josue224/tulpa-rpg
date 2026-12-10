@@ -20,7 +20,7 @@ html body.t3-pal .topbar .top-actions .status{
   color:var(--text,#edf2f7)!important;
 }
 html body.t3-pal .topbar .sigil{
-  color:var(--accent,#b7d7d5)!important;
+  color:var(--accent-text,var(--accent,#b7d7d5))!important;
   border-color:var(--accent,#b7d7d5)!important;
 }
 
@@ -46,7 +46,7 @@ html body.t3-pal :is(.panel h2,.panel h3,.choice h4,.talent h4,.ritual-card h4,.
 html body.t3-pal :is(.field label,.field-label,.stat .name,.resource-row label,.skill-attr,.choice p,.talent p,.ritual-card p,.modal p,.empty){
   color:color-mix(in srgb,var(--text,#edf2f7) 86%,var(--panel,#11151d));
 }
-html body.t3-pal .skill-val{color:var(--accent,#b7d7d5)}
+html body.t3-pal .skill-val{color:var(--accent-text,var(--accent,#b7d7d5))}
 html body.t3-pal.sheet-view #skillGrid .skill-attr{color:var(--text)!important;opacity:1}
 html body.t3-pal.t3-pal .campaign-item p{color:var(--ink-dim)!important;opacity:1}
 
@@ -188,18 +188,18 @@ html body:not(.t3-pal):not(.t3-dark).sheet-view .topbar :is(.brand,.brand small,
   color:var(--text)!important;
 }
 html body:not(.t3-pal):not(.t3-dark).sheet-view .topbar :is(.btn,.pill){border-color:var(--line)!important}
-html body:not(.t3-pal):not(.t3-dark).sheet-view .topbar .sigil{color:var(--accent)!important;border-color:var(--accent)!important}
+html body:not(.t3-pal):not(.t3-dark).sheet-view .topbar .sigil{color:var(--accent-text,var(--accent))!important;border-color:var(--accent)!important}
 html body:not(.t3-pal):not(.t3-dark) #stats .resctl .btn.ghost{color:var(--text);border-color:var(--line)}
-html body:not(.t3-pal):not(.t3-dark) #man31 :is(.m31-eyebrow,.m31-h2){color:var(--accent)}
+html body:not(.t3-pal):not(.t3-dark) #man31 :is(.m31-eyebrow,.m31-h2){color:var(--accent-text,var(--accent))}
 html body:not(.t3-pal):not(.t3-dark) :is(#mesaDock,#man31,#sys29) .sub{color:var(--ink-dim)}
 html body:not(.t3-pal):not(.t3-dark) .sub34-pill small{color:var(--text)}
 html body:not(.t3-pal):not(.t3-dark) :is(.skill-attr,#roundBadge){color:var(--text)}
 /* o tom apagado do pergaminho ficava abaixo de 4,5:1 sobre o fundo */
 html body:not(.t3-pal):not(.t3-dark){--muted:#574734;--ink-dim:color-mix(in srgb,var(--text) 86%,var(--panel))}
-html body:not(.t3-pal):not(.t3-dark) :is(.sub,.portal-hero p,.hero p,.portal-brand small,#currentTrack){color:var(--muted)}
-html body:not(.t3-pal):not(.t3-dark) #portal :is(.eyebrow,.portal-hero .eyebrow){color:var(--accent)}
+html body:not(.t3-pal):not(.t3-dark) :is(.sub,.portal-hero p,.hero p,.portal-brand small,#currentTrack){color:var(--text-muted,var(--muted))}
+html body:not(.t3-pal):not(.t3-dark) #portal :is(.eyebrow,.portal-hero .eyebrow){color:var(--accent-text,var(--accent))}
 html body:not(.t3-pal):not(.t3-dark) input::placeholder,
-html body:not(.t3-pal):not(.t3-dark) textarea::placeholder{color:var(--muted);opacity:1}
+html body:not(.t3-pal):not(.t3-dark) textarea::placeholder{color:var(--text-muted,var(--muted));opacity:1}
 
 /* ---------- 2. Blindagem contra Estéticas Extremas (Bevel / Sticker / Hard / Chamfer) ---------- */
 html body.t3-pal[data-ae-sh="bevel"] :is(#appRail60,#appMore60,#mesaBar,#sheetHead60){

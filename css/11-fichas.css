@@ -196,7 +196,7 @@ html body.sheet-view .side .navbtn.active{
   border-color:var(--border-strong,var(--accent,#b7d7d5));
 }
 html body.sheet-view .side .navbtn .ico{width:18px;text-align:center;font-size:14px;opacity:.88}
-html body.sheet-view .side .navbtn.active .ico{opacity:1;color:var(--accent,#b7d7d5)}
+html body.sheet-view .side .navbtn.active .ico{opacity:1;color:var(--accent-text,var(--accent,#b7d7d5))}
 
 @media (min-width:1180px){
   /* corredor do Perseus: o gato fixo no canto não fica em cima dos controles */

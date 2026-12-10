@@ -17,7 +17,7 @@
 .gr-mode:focus-visible,.gr-link:focus-visible,.gr-tab:focus-visible,.gr-ixe:focus-visible{outline:2px solid var(--accent,#7ab);outline-offset:2px}
 .gr-gmnote{margin:0;font-size:var(--fs-xs,.8rem);flex:1 1 260px}
 .gr-gmnote[hidden]{display:none}
-.gr-link{font:inherit;font-weight:700;color:var(--accent,inherit);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.gr-link{font:inherit;font-weight:700;color:var(--accent-text,var(--accent,inherit));background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 @media (max-width:1100px){.gr-lg{display:none}}
 @media (max-width:860px){
   .gr-bar{padding:var(--sp-2) var(--sp-3)}
