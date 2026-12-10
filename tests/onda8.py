@@ -88,10 +88,13 @@ def tela(pg, tag, minimo=(240, 120)):
 
 
 def abrir_pelo_hub(pg, g, modo):
-    """abre o jogo pelo botão da vitrine, como a pessoa faria"""
-    pg.eval("if(!MG.open)T3.mgOpen();mgLeaveRoom();mgHub()")
-    pg.wait("document.querySelector('[data-arc=\"%s|%s\"]')" % (g, modo), 8, 'cartão na vitrine')
-    clica(pg, '[data-arc="%s|%s"]' % (g, modo))
+    """abre o jogo como a Vila abre: a janela do Arcade e a sala (ou a dificuldade do Perseus)"""
+    pg.eval("if(!MG.open)T3.mgOpen();mgLeaveRoom();mgIdle()")
+    pg.wait("MG.open&&MG.view==='hub'", 20, 'Arcade aberto')
+    if modo == 'ai':
+        pg.eval("mgDiffPick(%s)" % json.dumps(g))
+    else:
+        pg.eval("mgCreate(%s,%s)" % (json.dumps(g), json.dumps('pvp' if modo == 'pvp' else modo == 'mesa')))
 
 
 def comecar_solo(pg, opcoes):
@@ -128,9 +131,9 @@ def carga(br, url):
     r = pg.eval("(()=>{const ids=T3.lote7.ach;return{n:ids.length,semAch:ids.filter(i=>!ACH[i]),semProg:ids.filter(i=>!PROG20[i]),prog:ids.map(i=>PROG20[i]()).filter(p=>!(p[1]>0)),nomes:Object.values(ACH).map(a=>a.n).filter((n,i,L)=>L.indexOf(n)!==i),jogo:['o7g_blackjack','o7g_stop'].filter(i=>!ACH[i])}})()")
     ok(r['n'] == 13 and not r['semAch'] and not r['semProg'] and not r['prog'] and not r['nomes'] and not r['jogo'], '[carga] conquistas novas com progresso, sem nome repetido', r)
     pg.eval("T3.mgOpen()")
-    pg.wait("document.querySelector('.af-bar')", 8, 'filtros')
-    r = pg.eval("[...document.querySelectorAll('[data-arc^=\"blackjack|\"],[data-arc^=\"stop|\"]')].map(b=>b.dataset.arc)")
-    ok(r == ['blackjack|solo', 'blackjack|mesa', 'stop|ai', 'stop|mesa'], '[carga] os dois cartões na vitrine', r)
+    pg.wait("MG.open&&MG.view==='hub'", 8, 'Arcade aberto')
+    r = pg.eval("['blackjack','stop'].flatMap(g=>GAMES12[g].modes.map(m=>g+'|'+m))")
+    ok(r == ['blackjack|solo', 'blackjack|mesa', 'stop|ai', 'stop|mesa'], '[carga] os dois jogos e seus modos', r)
     ok(pg.eval("BETG30.includes('blackjack')&&BETG30.includes('stop')"), '[carga] aposta amistosa disponível nas salas')
     pg.eval("mgCreate('blackjack',true)")
     ok(pg.eval("!MG.room.bet&&!document.getElementById('bots60Sw')&&document.querySelector('.bots60.sem')!==null"), '[carga] aposta começa em 0 e a sala avisa que não há bots')
@@ -776,7 +779,7 @@ def telas(br, url):
                 estouro(pg, t + ' fim')
                 ok(pg.eval("(()=>{const b=document.getElementById('mgToHub');b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x===b})()"), '[%s] o cartão de resultado é alcançável' % t)
                 foto(pg, 'telas-%dx%d-%s%s-fim' % (w, h, g, opt.get('m', '')))
-                pg.eval("mgLeaveRoom();mgHub()")
+                pg.eval("mgLeaveRoom();mgIdle()")
         # tela cheia em pé
         if w == 360:
             for g in ('blackjack', 'stop'):
@@ -786,13 +789,13 @@ def telas(br, url):
                 pg.frames(6)
                 tela(pg, 'telas cheia %s' % g, (200, 110))
                 foto(pg, 'telas-cheia-%s' % g)
-                pg.eval("mgFull(false);mgLeaveRoom();mgHub()")
+                pg.eval("mgFull(false);mgLeaveRoom();mgIdle()")
         # movimento reduzido: o jogo segue igual
         if w == 768:
             pg.eval("GFX60.force.reduced=true")
             base.abrir_jogo(pg, 'stop')
             espera(pg, "MG.g.view().ph==='type'", '[telas] movimento reduzido: o sorteio termina no mesmo tempo', 6)
-            pg.eval("GFX60.force.reduced=null;mgLeaveRoom();mgHub()")
+            pg.eval("GFX60.force.reduced=null;mgLeaveRoom();mgIdle()")
         pg.eval("mgClose()")
         fecha(br, pg, 'telas %dx%d' % (w, h))
 

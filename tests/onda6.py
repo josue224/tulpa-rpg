@@ -86,7 +86,7 @@ def estouro(pg, tag):
 
 def abrir_jogo(pg, g, opt=None):
     """abre uma partida solo (ou contra o Perseus) e pula a contagem regressiva"""
-    pg.eval("(()=>{if(!MG.open)T3.mgOpen();mgLeaveRoom();mgHub();mgCreate(%s,false)})()" % json.dumps(g))
+    pg.eval("(()=>{if(!MG.open)T3.mgOpen();mgLeaveRoom();mgIdle();mgCreate(%s,false)})()" % json.dumps(g))
     if pg.eval("MG.view==='setup'"):
         if opt:
             pg.eval("Object.assign(MG.room.opt,%s)" % json.dumps(opt))
@@ -121,7 +121,7 @@ def jogos(br, url):
                 foto(pg, 'jogo-%d-%s' % (w, g))
                 pg.eval("MG.C.finish({title:'Fim do teste',rows:[{u:MG.C.me,n:'Teste',c:0,s:1,w:true}]})")
                 espera(pg, "MG.over&&!document.getElementById('mgOver').hidden&&T3.ost.state().id==='hub'", '[%s] encerra com resultado e volta o tema da vitrine' % tag)
-                pg.eval("mgLeaveRoom();mgHub()")
+                pg.eval("mgLeaveRoom();mgIdle()")
             except Falha as e:
                 ok(False, '[%s] abre e encerra' % tag, e)
             ok(len(pg.errors) == antes, '[%s] sem erro de console' % tag, pg.errors[antes:antes + 3])
@@ -268,7 +268,7 @@ def ritmo(br, url):
       await new Promise(r=>setTimeout(r,50))}return null})()""", 30)
     ok(j in ('PERFEITO', 'ÓTIMO'), '[ritmo] apertar na hora da nota continua valendo acerto', j)
     pg.eval("MG.g.st().S.end||MG.C.finish({title:'Fim',rows:[{u:MG.C.me,n:'T',c:0,s:1,w:true}]})")
-    pg.eval("mgLeaveRoom();mgHub()")
+    pg.eval("mgLeaveRoom();mgIdle()")
     # Fuga
     abrir_jogo(pg, 'fuga', {'st': '0', 'm': 'fase'})
     pg.eval("T3.ost.trace(true)")
@@ -363,7 +363,7 @@ class Sala:
 
     def criar(self, g, extra=(), modo=True, opt=None):
         for pg in (self.h, self.g):
-            pg.eval("if(!MG.open)T3.mgOpen();mgLeaveRoom();mgHub()")
+            pg.eval("if(!MG.open)T3.mgOpen();mgLeaveRoom();mgIdle()")
         self.passa(200)
         self.h.eval("mgCreate(%s,%s)" % (json.dumps(g), json.dumps(modo)))
         if opt:
@@ -383,7 +383,7 @@ class Sala:
 
     def fim(self):
         for pg in (self.h, self.g):
-            pg.eval("mgLeaveRoom();mgHub()")
+            pg.eval("mgLeaveRoom();mgIdle()")
         self.passa(200)
 
 
@@ -689,7 +689,7 @@ def giro(br, url):
     abrir_jogo(pg, 'salto')
     pg.wait("T3.giro.state().listening", 5)
     pg.eval("(()=>{const r=window.removeEventListener;window.__rem=0;window.removeEventListener=function(t,...a){if(t==='deviceorientation')window.__rem++;return r.call(this,t,...a)}})()")
-    pg.eval("mgLeaveRoom();mgHub()")
+    pg.eval("mgLeaveRoom();mgIdle()")
     ok(pg.eval("window.__rem>0&&!T3.giro.state().listening&&!document.getElementById('giro60')"), '[giro] sair da partida remove o ouvinte')
     ev(30)
     ok(pg.eval("T3.giro.value()===null"), '[giro] fora do jogo o sensor é ignorado')

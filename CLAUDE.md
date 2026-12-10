@@ -253,6 +253,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Uma economia e um álbum só:** `PET.x30`. Saldo ou item muda **somente** dentro de `petTx20(fn)` (fila entre abas); `x30()` recria `mv`, `cards` e `cos` a cada chamada, então não guarde essas referências. Nunca apague saldo, itens, pelagens ou conquistas salvos.
 - **Venda** paga menos que a compra (média por cápsula abaixo da metade do preço). Prêmio de conjunto, conquista, login, missão e visita: **uma vez**, com marcador salvo.
 - **Troca:** quem propõe e quem aceita reserva a própria figurinha (`x.esc`); o resultado é aplicado uma única vez (`x.tr`). Nunca mexa no álbum de outra pessoa nem aplique troca fora do `settle()`.
+- **Casa do Mestre:** o Mestre não tem ficha; o resumo do quarto dele vai em `campaign_store` `petgm` (público, só o Mestre grava; `publishGm`, `js/60zm`) e os jogadores o veem como a casa “Mestre”. Pedido do Mestre em 09/12/2026 (substitui a decisão da Onda 7 de que o quarto dele não era visitável).
+- **Cuidado fora do quarto conta igual:** comida, banho e cochilo comprados na Vila (`consume`, `js/60zq`) alimentam missão, contadores e conquistas. Atalho novo de cuidado precisa fazer o mesmo.
 - **Onde se grava:** o jogador **não grava** `campaign_store` nem (sem o SQL) `campaign_blobs`. Resumo do quarto em `characters.public_data.pt` (nunca imagem); social em `perseus_social` (com SQL) ou por pedido `psocreq` ao Mestre → `campaign_store` `psocial`; fotos em `campaign_blobs` `pfoto:<dono>:<1-4>` (WebP leve), nunca no `campaign_store` nem na ficha.
 - **Dia** = data local do aparelho; login só resgata se o dia for maior que o último. Missão ou conquista nunca depende de o Arcade estar carregado; todo texto vindo de outra pessoa é escapado e limitado.
 
@@ -261,7 +263,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Aparência nas quatro direções:** a Vila veste as três poses com a **mesma pintura do quarto** (`SKX20`, `HTX20`, `ACX20`, via `kit20`, `js/33`); a direita é o lado espelhado. O `js/60zs` guarda só o mapa de cada pose e as variações de **costas** e **lado**. Pelagem, chapéu ou acessório novo: pinte só com `K.P`, `K.eyes`, `K.art`/`K.aw`/`K.ah` (nunca `SPR.img` fixo), ponha o chapéu embutido da pelagem em `top`, acrescente a variação no `js/60zs` e rode `tests/onda12.py` (confere cada peça nas três poses). Cor, textura e roupa vivem juntas no id da pelagem.
 - **HUD de necessidades** (abaixo de 35 avisa e leva ao lugar) e o mapa marcam onde resolver; aviso nunca só por cor.
 - Segue a **mesma regra de visibilidade do Arcade** (`canAccessArcade`); a call começando fecha a Vila.
-- **O Arcade só se alcança pela Vila** (máquinas, mesas, mapa e o 📋 Balcão do Salão, que abre a vitrine). Não crie botão que abra o Arcade direto em menu, Mesa, Intervalo ou quarto: o atalho é `T3.vilaOpen()`. Convite aceito continua abrindo o jogo.
+- **O Arcade só se alcança pela Vila** (máquinas, mesas, mapa e o 📋 Balcão do Salão). **Não há vitrine de jogos** (removida a pedido do Mestre em 09/12/2026): a escolha do jogo é a máquina ou mesa (`gamePanel`, com a dificuldade do jogo); salas abertas e placar ficam no Balcão (`openHall`); conquistas e ranking, no Balcão e no Mural. `mgHub()` hoje só fecha o Arcade e volta à Vila. Não crie botão que abra o Arcade direto em menu, Mesa, Intervalo ou quarto: o atalho é `T3.vilaOpen()`. Convite aceito continua abrindo o jogo.
 - **Economia única:** compras usam `PET` somente por `petTx20`. Visitas, trocas, loja, álbum e missões são as telas que já existiam; não crie cópias.
 - **Pare tudo quando não estiver à vista:** com o `#mgRoot` aberto não há laço nem canal; `close()` solta ouvintes e canvases.
 - **Presença** (`tulpa-vila-<campanha>`): só posição, pose, visual (apenas os ids `sk`, `ht`, `ac`), emote e fala curta; nada é gravado; tudo que chega é limitado e desenhado em canvas ou escapado.
@@ -313,7 +315,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Onda 3:** Manual e Alterações como aba;
   - **Onda 4:** Arcade e mapa;
   - **Onda 5:** polimento.
-- Carregamento sob demanda do Arcade (`60d`, ~686 KB a menos na abertura) e filtros do Arcade (`60e`).
+- Carregamento sob demanda do Arcade (`60d`, ~686 KB a menos na abertura) .
 - **Onda de estabilidade (26/11/2026)**, só bugs, sem redesign:
   - **Névoa de guerra em grade** (`js/21`): agora é pintada numa camada própria e a visão dos tokens do jogador (cone, luz e um halo em volta do próprio token) dissipa a névoa ao vivo, sem memória. Aliados dentro do cone aparecem mesmo sob névoa. Para o Mestre, a área vista pelos jogadores aparece mais clara. O `mapFog7` compara a referência da lista `open`.
   - **Música** (`js/20`): correções do tocador de vídeo da época (substituído por arquivos de áudio no Bloco 1 · Onda 2).

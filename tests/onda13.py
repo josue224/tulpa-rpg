@@ -236,11 +236,15 @@ def mesa(br, url):
     # ---- Frota Tática: a frota do anfitrião nunca viaja
     s.criar('battletabs')
     s.comecar('battletabs')
-    s.passa(500)
+    # o anfitrião reenvia o estado a cada 2 s: espera a convidada ter a frota, não um tempo fixo
+    s.ate(g, "MG.g.state().fl[1].length===5", '[frota mesa] o estado chega à convidada', 8)
     host_cells = h.eval("MG.g.state().fl[0].map(x=>JSON.stringify(x.cells))")
     rx = g.eval("window.__rx")
-    tem = [x for x in rx for c in host_cells if '"c":' + c in x and '"k":"st"' in x]
-    ok(len(host_cells) == 5 and not tem and not any('"fl":' in x and False for x in rx), '[frota mesa] a frota do anfitrião não aparece em nenhuma mensagem', [host_cells, tem[:1]])
+    # os dois tabuleiros são separados e podem ter navios nas mesmas casas: o estado enviado tem de levar só a frota da convidada
+    guest_cells = h.eval("MG.g.state().fl[1].map(x=>JSON.stringify(x.cells))")
+    estados = [json.loads(x) for x in rx if '"k":"st"' in x]
+    tem = [m for m in estados if [json.dumps(n['c'], separators=(',', ':')) for n in m['fl']] != guest_cells]
+    ok(len(host_cells) == 5 and estados and not tem, '[frota mesa] a frota do anfitrião não aparece em nenhuma mensagem', [host_cells, tem[:1]])
     gfl = g.eval("MG.g.state().fl[1].length")
     ok(gfl == 5, '[frota mesa] a convidada recebe a própria frota', gfl)
     h.eval("(()=>{const S=MG.g.state();let q=0;while(S.m[1][q]!==0)q++;MG.g.ptr('down',64+(q&7)*44+22,46+(q>>3)*44+22)})()")

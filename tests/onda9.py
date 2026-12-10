@@ -140,9 +140,9 @@ def carga(br, url):
     r = pg.eval("(()=>{const ids=T3.lote8.ach;return{n:ids.length,s:ids.filter(i=>ACH[i].secret).length,semAch:ids.filter(i=>!ACH[i]),semProg:ids.filter(i=>!PROG20[i]),prog:ids.map(i=>PROG20[i]()).filter(p=>!(p[1]>0)),nomes:Object.values(ACH).map(a=>a.n).filter((n,i,L)=>L.indexOf(n)!==i),jogo:['o7g_codenames','o7g_gartic'].filter(i=>!ACH[i])}})()")
     ok(r['n'] == 16 and r['s'] == 4 and not r['semAch'] and not r['semProg'] and not r['prog'] and not r['nomes'] and not r['jogo'], '[carga] 16 conquistas novas (4 secretas), com progresso e sem nome repetido', r)
     pg.eval("T3.mgOpen()")
-    pg.wait("document.querySelector('.af-bar')", 8, 'filtros')
-    r = pg.eval("[...document.querySelectorAll('[data-arc^=\"codenames|\"],[data-arc^=\"gartic|\"]')].map(b=>b.dataset.arc)")
-    ok(r == ['codenames|ai', 'codenames|mesa', 'gartic|solo', 'gartic|mesa'], '[carga] os dois cartões na vitrine', r)
+    pg.wait("MG.open&&MG.view==='hub'", 8, 'Arcade aberto')
+    r = pg.eval("['codenames','gartic'].flatMap(g=>GAMES12[g].modes.map(m=>g+'|'+m))")
+    ok(r == ['codenames|ai', 'codenames|mesa', 'gartic|solo', 'gartic|mesa'], '[carga] os dois jogos e seus modos', r)
     ok(pg.eval("BETG30.includes('codenames')&&BETG30.includes('gartic')&&MS30.some(m=>m.id==='play_cdn')&&MS30.some(m=>m.id==='play_gartic')"), '[carga] aposta amistosa e missões do dia')
     ok(pg.eval("['cdns','cdna','gts','gtq','gtk','gtl','gtd'].every(t=>MG_FAST.has(t))"), '[carga] o tráfego novo vai pelo canal da sala')
     pg.eval("mgCreate('codenames',true)")
@@ -327,7 +327,7 @@ def cd_solo(br, url):
         foto(pg, t.replace(' ', '-') + '-3-fim')
         # a Entidade termina na hora
         tabuleiro(pg)
-        pg.eval("mgLeaveRoom();mgHub()")
+        pg.eval("mgLeaveRoom();mgIdle()")
         base.abrir_jogo(pg, 'codenames', {'p': 'agente'})
         minha_vez(pg, t + ' nova partida')
         pg.wait("document.querySelector('.l8-panel [data-act=reveal]')", 5)
@@ -337,7 +337,7 @@ def cd_solo(br, url):
         ok(r == ['Equipe Safira venceu', False, True], '[%s] quem a revela perde (e há a conquista secreta)' % t, r)
         # como Mestre Espião
         tabuleiro(pg)
-        pg.eval("ARC.ach={};progPut38(o=>delete o.cdn);mgLeaveRoom();mgHub()")
+        pg.eval("ARC.ach={};progPut38(o=>delete o.cdn);mgLeaveRoom();mgIdle()")
         abrir_solo(pg, 'codenames', 'ai', [('p', 'espiao')])
         minha_vez(pg, t + ' o espião escolhe a dica', 'clue')
         pg.wait("!document.getElementById('l8cdForm').hidden", 5)
@@ -376,18 +376,18 @@ def cd_solo(br, url):
         ok(ate and r == ['Equipe Carmesim venceu', True, True, True], '[%s] conquistas do espião (%d palavras numa dica)' % (t, falta), r)
         # relógios: sem resposta, o Perseus dá a dica; sem palpites, a partida acaba sozinha
         tabuleiro(pg)
-        pg.eval("mgLeaveRoom();mgHub()")
+        pg.eval("mgLeaveRoom();mgIdle()")
         base.abrir_jogo(pg, 'codenames', {'p': 'espiao'})
         minha_vez(pg, t + ' espião parado', 'clue')
         pg.eval("MG.g.st().dl=0")
         espera(pg, "MG.g.view().log.some(e=>e.team===0&&e.auto)", '[%s] tempo esgotado: o Perseus dá a dica no seu lugar' % t)
         tabuleiro(pg)
-        pg.eval("mgLeaveRoom();mgHub()")
+        pg.eval("mgLeaveRoom();mgIdle()")
         base.abrir_jogo(pg, 'codenames', {'p': 'agente'})
         pg.eval("window.__idle=setInterval(()=>{const s=MG.g&&MG.g.st&&MG.g.st();if(!s)return;if(s.ph==='guess'&&s.turn===0)s.dl=0;if(s.turn===1&&s.ph==='guess')s.dl=0},60)")
         espera(pg, "MG.over", '[%s] ninguém abrindo carta, a partida termina' % t, 30)
         ok(pg.eval("MG.g.st().idle>=4&&MG.g.st().why==='parada'"), '[%s] quatro turnos parados encerram' % t, pg.eval("[MG.g.st().idle,MG.g.st().why,MG.g.st().turns]"))
-        pg.eval("clearInterval(__idle);mgLeaveRoom();mgHub()")
+        pg.eval("clearInterval(__idle);mgLeaveRoom();mgIdle()")
         tabuleiro(pg)
         base.abrir_jogo(pg, 'codenames', {'p': 'agente'})
         minha_vez(pg, t + ' limite de turnos')
@@ -972,7 +972,7 @@ class Sala3(Sala):
 
     def sala(self, opt):
         for pg in (self.h, self.g, self.g2):
-            pg.eval("if(!MG.open)T3.mgOpen();mgLeaveRoom();mgHub();window.__l8Fast=true")
+            pg.eval("if(!MG.open)T3.mgOpen();mgLeaveRoom();mgIdle();window.__l8Fast=true")
         self.passa(200)
         self.h.eval("mgCreate('gartic',true)")
         self.h.eval("Object.assign(MG.room.opt,%s);mgPublish()" % json.dumps(opt))
@@ -1203,7 +1203,7 @@ def telas(br, url):
             pg.pause(400)
             estouro(pg, t + ' fim')
             ok(pg.eval("(()=>{const b=document.getElementById('mgToHub');b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x===b})()"), '[%s] o cartão de resultado é alcançável' % t)
-            pg.eval("mgLeaveRoom();mgHub()")
+            pg.eval("mgLeaveRoom();mgIdle()")
         if w == 360:
             for g in ('codenames', 'gartic'):
                 base.abrir_jogo(pg, g)
@@ -1212,13 +1212,13 @@ def telas(br, url):
                 pg.frames(6)
                 tela(pg, 'telas cheia %s' % g, (200, 150))
                 foto(pg, 'telas-cheia-%s' % g)
-                pg.eval("mgFull(false);mgLeaveRoom();mgHub()")
+                pg.eval("mgFull(false);mgLeaveRoom();mgIdle()")
         if w == 768:
             pg.eval("GFX60.force.reduced=true;window.__l8Fast=true")
             tabuleiro(pg)
             base.abrir_jogo(pg, 'codenames', {'p': 'agente'})
             espera(pg, "MG.g.view().ph==='guess'", '[telas] movimento reduzido: o jogo segue igual', 8)
-            pg.eval("GFX60.force.reduced=null;mgLeaveRoom();mgHub()")
+            pg.eval("GFX60.force.reduced=null;mgLeaveRoom();mgIdle()")
         pg.eval("mgClose()")
         fim_pg(br, pg, 'telas %dx%d' % (w, h))
 

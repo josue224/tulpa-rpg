@@ -10,7 +10,9 @@ jogadora convidada); o próprio teste leva as mensagens de tempo real entre elas
 import os, sys, time, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tulpa_cdp  # noqa: E402
 from tulpa_cdp import Server, Browser  # noqa: E402
+tulpa_cdp.COM_TUTORIAIS = True  # esta suíte testa o próprio tutorial
 from onda6 import ok, espera, FALHAS, TOTAL, nova, fecha, Sala  # noqa: E402
 
 SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''

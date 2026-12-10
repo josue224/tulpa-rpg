@@ -423,6 +423,8 @@
     return'<article><span class="vl-gi" aria-hidden="true">'+f.ico+'</span><div><b>'+f.n+'</b><small>'+effects(f)+'</small></div><button type="button" class="btn small'+(f.p?' primary':'')+'" data-buy="'+k+'"'+(left>0?' disabled':'')+'>'+(left>0?'volta em '+left+' s':f.p?verb+' · 🪙 '+f.p:verb+' · grátis')+'</button></article>'}).join('')+'</div>';
   async function consume(list,k,food){
     const f=list[k];if(!f||V.buying)return false;V.buying=true;
+    /* o cuidado da Vila vale o mesmo que o do quarto: banho completo e cochilo */
+    const bath=k==='espuma'||k==='spa',nap=f.s==='descanso';
     try{
       const why=await petTx20(P=>{
         if(food&&P.bars.f>=97){toast('O Perseus está cheio. Volte quando a barriga roncar.');return false}
@@ -431,10 +433,14 @@
         else{if((Number(P.cd[key])||0)>Date.now())return false;P.cd[key]=Date.now()+f.cd*1000}
         ['f','h','d','e'].forEach(b=>{if(f[b])P.bars[b]=clamp(P.bars[b]+f[b],0,100)});
         if(food){P.st.feeds++;P.xp+=3}
+        if(bath){P.st.baths++;P.xp+=8}
+        if(nap){P.st.sleeps++;P.xp+=6}
         return true;
       });
       if(why!==false){fx5(food?'chomp':f.p?'buy20':'confirm');announce(f.n+' aplicado.');
-        if(food&&mine().st.feeds>=20)try{achieve('chef')}catch(e){}
+        if(food){try{progress30('feed')}catch(e){}if(mine().st.feeds>=20)try{achieve('chef')}catch(e){}}
+        if(bath&&mine().st.baths>=5)try{achieve('banho')}catch(e){}
+        if(nap)try{achieve('sono')}catch(e){}
         say(food?f.ico+' Nham!':f.ico+' ✨');try{T3.o7Check&&T3.o7Check()}catch(e){}}
       return why!==false;
     }finally{if(V)V.buying=false;if(V)purse()}
@@ -515,9 +521,29 @@
       on(b,'[data-g]',el=>playGame(el.dataset.g,'room',u)));
   }
   /* ---------- jogos ---------- */
+  /* Balcão do Salão: salas abertas da mesa e o placar */
+  const openRooms=()=>{const now=Date.now();return Object.values(MG.rooms||{}).filter(x=>now-x.seen<9000&&x.r.st==='lobby'&&!x.r.casa&&GAMES12[x.r.g]&&x.r.players.length<(x.r.max||MG_MAX)&&!x.r.players.some(p=>p.u===uid3())).map(x=>x.r)};
   async function openHall(){
     if(!T3.canAccessArcade()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
-    closePanel(true);await T3.mgOpen();
+    if(await T3.arcLoader.ensureCore()===false||!V)return;
+    mgJoinCh();
+    panel('📋 Balcão do Salão','<h3>Salas abertas</h3><div id="vlRooms" aria-live="polite"></div><div class="mg-board" id="mgBoardHub"></div>'+tiles([['ach','🏆','Conquistas','Sala de troféus'],['rank','📊','Ranking','Placar da mesa']]),b=>{
+      on(b,'[data-t]',el=>pet(el.dataset.t));boardRender();
+      const box=b.querySelector('#vlRooms');
+      const paint=()=>{
+        if(!box.isConnected)return;
+        const list=openRooms(),h=list.length?'<ul class="vl-list">'+list.map(r=>'<li><span>'+GAMES12[r.g].ico+' <b>'+esc(GAMES12[r.g].name)+'</b><small> de '+esc(r.hn)+' · '+r.players.length+'/'+(r.max||MG_MAX)+'</small></span><button type="button" class="btn small primary" data-join="'+esc(r.id)+'">Entrar</button></li>').join('')+'</ul>':'<p class="sub">Nenhuma sala aberta agora. Toque numa máquina, crie uma e convide a mesa.</p>';
+        if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;on(box,'[data-join]',el=>joinRoom(el.dataset.join))}
+        V.dojoT=setTimeout(paint,1000);
+      };
+      paint();
+    });
+  }
+  async function joinRoom(id){
+    const x=(MG.rooms||{})[id];if(!x){toast('Essa sala não existe mais.');return}
+    closePanel(true);
+    if(await T3.arcLoader.ensureGame(x.r.g)===false)return;
+    await T3.mgOpen();if(MG.open)mgJoinRoom(id);
   }
   async function playGame(g,how,invite){
     if(!T3.canAccessArcade()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
@@ -532,15 +558,19 @@
       else mgInvitePanel();
     }
   }
-  function gamePanel(g,casino){
+  function gamePanel(g,casino,focus){
     const d=GAMES12[g];if(!d)return;const m=d.modes||[],bet=typeof BETG30!=='undefined'&&BETG30.includes(g);
     const b=[];
     if(m.includes('solo'))b.push(['solo','🎯 Jogar sozinho']);
     if(m.includes('ai'))b.push(['ai','🤖 Contra o Perseus']);
     if(multi(d))b.push(['room','👥 Criar sala e convidar']);
+    const gd='<h3>Dificuldade do jogo</h3><div class="vl-chips" role="group" aria-label="Dificuldade do jogo">'+Object.entries(DIFF12).map(([k,q])=>'<button type="button" class="btn small vl-wear" data-gd="'+k+'" aria-pressed="'+(gdGet()===k)+'">'+q.ico+' '+q.n+'</button>').join('')+'</div>';
     panel((d.ico||'🎮')+' '+esc(d.name),'<p>'+(d.desc||'')+'</p>'+(bet?'<p class="vl-note">🎮 Área Casual: sem Óbolos em jogo.'+(g==='blackjack'?' As fichas da mesa são só do jogo.':'')+' Para apostar contra outras pessoas, use a Mesa PvP do Cassino do Véu.</p>':'')+
-      '<p class="vl-acts">'+b.map(([k,l],i)=>'<button type="button" class="btn'+(i?'':' primary')+'" data-how="'+k+'"'+(i?'':' data-first')+'>'+l+'</button>').join('')+'</p><p class="sub">Sozinho ou contra o Perseus o jogo roda só no seu aparelho. Só uma sala conecta outras pessoas.</p><p class="vl-acts"><button type="button" class="btn small" data-tuto>❓ Como jogar</button></p>',body=>{
-      on(body,'[data-how]',el=>playGame(g,el.dataset.how));on(body,'[data-tuto]',()=>{T3.tuto&&T3.tuto.open(g)})});
+      '<p class="vl-acts">'+b.map(([k,l],i)=>'<button type="button" class="btn'+(i?'':' primary')+'" data-how="'+k+'"'+(i||focus?'':' data-first')+'>'+l+'</button>').join('')+'</p>'+gd+'<p class="sub">Sozinho ou contra o Perseus o jogo roda só no seu aparelho. Só uma sala conecta outras pessoas.</p><p class="vl-acts"><button type="button" class="btn small" data-tuto>❓ Como jogar</button></p>',body=>{
+      on(body,'[data-how]',el=>playGame(g,el.dataset.how));on(body,'[data-tuto]',()=>{T3.tuto&&T3.tuto.open(g)});
+      on(body,'[data-gd]',el=>{gdSet(el.dataset.gd);gamePanel(g,casino,el.dataset.gd)});
+      if(focus)body.querySelector('[data-gd="'+focus+'"]')?.setAttribute('data-first','');
+    });
   }
 
   /* ---------- Dojo: Card-Jitsu de treino ---------- */

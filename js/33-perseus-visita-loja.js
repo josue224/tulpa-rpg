@@ -730,15 +730,13 @@ mgShowOver=function(res){
 const _mgc20=mgClose;
 mgClose=function(){cancelAnimationFrame(PS20.raf);PS20.raf=0;if(PET&&PS20.sleep)PS20.sleep=false;PS20.mode='';PS20.bubbles=[];if(PET)petSave20(true);return _mgc20.apply(this,arguments)};
 T3.mgClose=mgClose;
-/* no Arcade (aberto pelo balcão da Vila): conquistas e ranking; o Perseus em si mora na Vila */
+/* sair do Arcade para o saguão antigo (hoje a Vila) para o laço do quarto */
 const _hub20=mgHub;
 mgHub=function(){
   cancelAnimationFrame(PS20.raf);PS20.raf=0;PS20.mode='';
-  const out=_hub20.apply(this,arguments);
-  try{const a=$('mgAchBtn');if(a){a.innerHTML='🏆 Conquistas · 📊 Ranking';a.onclick=()=>petOpen20('ach')}}catch(e){}
-  return out;
+  return _hub20.apply(this,arguments);
 };
-/* mgBack a partir do Perseus volta ao Arcade */
+/* mgBack a partir do Perseus volta à Vila */
 const _mgb20=mgBack;mgBack=function(){if(MG.view==='pet'){mgHub();return}return _mgb20.apply(this,arguments)};
 T3.mgBack=mgBack;
 T3.sprOf=ci=>spr(ci);

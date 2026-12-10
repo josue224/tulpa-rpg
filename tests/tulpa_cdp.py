@@ -346,6 +346,13 @@ OVERFLOW_JS = r"""(()=>{
 })()"""
 
 
+# O tutorial abre sozinho na 1ª vez de cada jogo e cobriria os botões que os testes clicam.
+# Só quem testa o próprio tutorial (onda17) liga isto.
+COM_TUTORIAIS = False
+SEM_TUTORIAL_JS = ("(()=>{let t=window.T3&&T3.tuto;const vistos=o=>{if(o)o.seen=()=>true;return o};vistos(t);"
+                   "if(window.T3)Object.defineProperty(T3,'tuto',{configurable:true,enumerable:true,get:()=>t,set:o=>{t=vistos(o)}})})()")
+
+
 def abrir_app(pg, url, role='master', w=1440, h=900, mobile=False, ls=None):
     """Abre o app com o Supabase falso já logado e entra na campanha falsa."""
     pg.viewport(w, h, mobile)
@@ -361,6 +368,8 @@ def abrir_app(pg, url, role='master', w=1440, h=900, mobile=False, ls=None):
     pg.eval("document.querySelector('#campaignList [data-campaign]').click()")
     # espera a entrada na mesa (entrar nela fecha o Manual que estiver aberto)
     pg.wait("typeof camp3==='function'&&camp3()&&camp3().characters.length>0&&!document.getElementById('campaignHub').classList.contains('hide')&&M6.campId===camp3().id&&M6.live&&document.body.classList.contains('has-shell')", 10, 'campanha aberta')
+    if not COM_TUTORIAIS:
+        pg.eval(SEM_TUTORIAL_JS)
 
 
 def nova_aba_limpa(br):

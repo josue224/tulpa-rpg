@@ -34,15 +34,4 @@
     }catch(e){console.warn('[perseus] lugares',e)}
     return out;
   }}
-  /* quem entrou pela vitrine volta para ela; os demais voltam para a Vila que está por baixo */
-  {const _po=petOpen20;petOpen20=function(tab){
-    const fromHub=MG.open&&MG.view==='hub';
-    if(!(MG.open&&MG.view==='pet'))PS20.back=fromHub?'hub':'vila';
-    PS20.place=null;
-    return _po.apply(this,arguments);
-  };T3.petOpen=petOpen20}
-  {const _mb=mgBack;mgBack=function(){
-    if(MG.view==='pet'&&PS20.back!=='hub'&&T3.vila&&T3.vila.state&&T3.vila.state()){mgClose();return}
-    return _mb.apply(this,arguments);
-  };T3.mgBack=mgBack}
 })();

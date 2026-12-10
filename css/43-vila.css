@@ -144,3 +144,7 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
 #vilaRoot #vlOst[data-k="off"]{opacity:.8}
 #vilaRoot .ost60{z-index:9;position:absolute;right:var(--sp-2);top:calc(env(safe-area-inset-top,0px) + 68px)}
 #vilaRoot .ost-sw:focus-visible,#vilaRoot .ost60 input:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+
+/* placar dentro do Balcão do Salão */
+#vilaRoot .mg-board{background:transparent;color:var(--text);border:1px solid var(--line);margin:var(--sp-3) 0}
+#vilaRoot .mg-board :is(h3,p,li,span,b,.sub,.mgb-h){color:var(--text)!important}

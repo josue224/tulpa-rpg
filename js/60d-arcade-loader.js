@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026120903';
+  var VER='2026120905';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -258,7 +258,6 @@
     gate('mgCreate',function(g){return g});
     gate('mgDiffPick',function(g){return g});
     gate('mgJoinRoom',function(id){var x=MG.rooms[id];return x&&x.r.g});
-    {var _hb=window.mgHub;window.mgHub=function(){var out=_hb.apply(this,arguments);try{var a=$('mgAchBtn');if(a&&!$('mgVilaBtn')){var b=document.createElement('button');b.type='button';b.id='mgVilaBtn';b.className='btn small';b.textContent='🏘️ Vila do Perseus';b.onclick=function(){mgClose();openVila()};a.after(b)}}catch(e){}return out}}
     {var _lr=window.mgLeaveRoom;window.mgLeaveRoom=function(){pend++;var had=!!MG.g,out=_lr.apply(this,arguments);if(had)dispose();return out}}
   }
 

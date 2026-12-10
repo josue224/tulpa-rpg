@@ -35,7 +35,7 @@ const GUIDE11=[
   {t:'🏘️ O Arcade agora fica dentro da Vila',w:'a',b:`<ul>
 <li><b>Um caminho só.</b> O botão do Arcade saiu do menu, do topo, da barra da mesa, do Intervalo, do Modo Espectador e do quarto do Perseus: no lugar dele está a <b>🏘️ Vila do Perseus</b>.</li>
 <li><b>Para jogar:</b> entre no <b>Salão Arcade</b> (ou no <b>Cassino do Véu</b>) e toque numa máquina ou mesa. O <b>🗺️ Mapa</b> leva direto ao jogo.</li>
-<li><b>📋 Balcão do Salão:</b> abre a vitrine com as salas abertas, o ranking e as conquistas.</li>
+<li><b>📋 Balcão do Salão:</b> mostra as salas abertas da mesa e o placar, com atalho para conquistas e ranking.</li>
 <li><b>Convites</b> continuam abrindo o jogo direto.</li>
 </ul>`},
   {t:'🏘️ Vila do Perseus e Arcade mais leve',w:'a',b:`<ul>

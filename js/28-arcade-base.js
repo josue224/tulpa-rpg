@@ -113,7 +113,7 @@ function achHtml(){
 function achRender(){const e=$('mgAch');if(e)e.innerHTML=achHtml()}
 function achOpen(){
   MG.view='ach';mgStop();mgTitle('🏆 Conquistas');const m=$('mgMain');if(!m)return;
-  m.innerHTML=`<div class="mg-lobby" style="max-width:900px"><div id="mgAch"></div><div class="mg-lbtn"><button type="button" class="btn small" id="mgAchBack">← Voltar ao Arcade</button></div></div>`;
+  m.innerHTML=`<div class="mg-lobby" style="max-width:900px"><div id="mgAch"></div><div class="mg-lbtn"><button type="button" class="btn small" id="mgAchBack">← Voltar à Vila</button></div></div>`;
   achRender();$('mgAchBack').onclick=()=>mgHub();
 }
 /* gatilhos gerais: quando qualquer partida termina */
@@ -139,24 +139,6 @@ document.addEventListener('pointerdown',e=>{if(MG.view==='game'&&e.target&&(e.ta
 const _msl15=mgStartLocal;
 mgStartLocal=function(room,seed,t0){const out=_msl15.apply(this,arguments);if(MG.C){MG.C.achieve=achieve;MG.C.stat=stat}return out};
 
-/* ===================== hub do Arcade ===================== */
-const MODE15={solo:'🎯 Solo',ai:'🤖 Contra o Perseus',pvp:'⚔ PvP 1v1',mesa:'👥 Mesa até 6'};
-mgHub=function(){
-  MG.view='hub';mgStop();mgTitle('🕹 Tulpa Arcade');arcLoad();
-  const m=$('mgMain');if(!m)return;
-  const b=boardGet(),ready=Object.entries(GAMES12).filter(([,g])=>g.status!=='soon'),soon=Object.entries(GAMES12).filter(([,g])=>g.status==='soon');
-  const nAch=Object.keys(ACH).filter(k=>ARC.ach[k]).length;
-  const card=([id,g])=>{const soonG=g.status==='soon',rec=b.rec[id];return`<article class="mg-card ${soonG?'soon':''}"><div class="mg-ico" aria-hidden="true">${g.ico}</div><div class="mg-txt"><h3>${g.name}${soonG?' <span class="mg-soon">Em breve</span>':''}</h3><p>${g.desc}</p>${rec?`<p class="mg-rec">🏆 Recorde de hoje: <b>${rec.s}</b> · ${esc(rec.n)}</p>`:''}</div><div class="mg-cbtn">${(g.modes||[]).map(md=>`<button type="button" class="btn small ${md==='mesa'||md==='pvp'?'primary':''}" data-arc="${id}|${md}" ${md==='solo'||md==='ai'?`data-solo="${id}"`:md==='mesa'?`data-multi="${id}"`:''} ${soonG?'aria-disabled="true"':''}>${md==='solo'&&g.solo?g.solo:md==='pvp'&&g.pvpLabel?g.pvpLabel:md==='mesa'&&g.mesaLabel?g.mesaLabel:MODE15[md]}</button>`).join('')}</div></article>`};
-  m.innerHTML=`<div class="mg-hub"><div class="mg-gdrow"><span>🎚 Dificuldade do jogo</span>${gdChips(gdGet(),'data-gd')}<button type="button" class="btn small mg-achbtn" id="mgAchBtn">🏆 Conquistas <b>${nAch}/${Object.keys(ACH).length}</b></button><span class="sub">Muda velocidade, física e desafios. A IA do Perseus tem a dificuldade dela, escolhida antes da partida.</span></div><div class="mg-games"><div class="mg-grid">${ready.map(card).join('')}</div>${soon.length?`<h3 class="mg-soonh">Em breve no Arcade</h3><div class="mg-grid">${soon.map(card).join('')}</div>`:''}</div><aside class="mg-side"><div id="mgRooms"></div><div class="mg-board" id="mgBoardHub"></div></aside></div>`;
-  $$('[data-arc]',m).forEach(btn=>btn.onclick=()=>{
-    const [id,md]=btn.dataset.arc.split('|'),g=GAMES12[id];
-    if(g.status==='soon'){toast(`${g.ico} ${g.name}: em breve no Tulpa Arcade.`);return}
-    if(md==='ai')mgDiffPick(id);else if(md==='solo')mgCreate(id,false);else mgCreate(id,md==='pvp'?'pvp':true);
-  });
-  $$('[data-gd]',m).forEach(x=>x.onclick=()=>{gdSet(x.dataset.gd);mgHub()});
-  $('mgAchBtn').onclick=achOpen;
-  roomsRender();boardRender();
-};
 /* convites em pilha: vários ao mesmo tempo */
 mgInvShow=function(p){
   const g=GAMES12[p.g];if(!g||!arcOk12())return;

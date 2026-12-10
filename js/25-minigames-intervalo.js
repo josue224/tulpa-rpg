@@ -216,7 +216,7 @@ function mgOpen(){
   arcFree12();
   if(!arcOk12()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
   actx();mgJoinCh();sprLoad();mgRootEl().classList.add('show');MG.open=true;document.body.classList.add('mg-on');
-  if(MG.room)(MG.g?null:mgLobby());else mgHub();
+  if(MG.room)(MG.g?null:mgLobby());else mgIdle();
 }
 function mgClose(){MG.free=false;mgLeaveRoom();mgStop();const r=$('mgRoot');if(r)r.classList.remove('show');MG.open=false;document.body.classList.remove('mg-on');mgLayout()}
 function mgBack(){if(MG.view==='hub'){mgClose();return}mgLeaveRoom();mgHub()}
@@ -224,20 +224,13 @@ T3.mgOpen=mgOpen;T3.mgClose=mgClose;
 
 const touch12=()=>document.body.classList.contains('t3-mobile')||!!window.matchMedia?.('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 
+/* O Arcade não tem mais vitrine: os jogos se alcançam pela Vila do Perseus.
+   mgIdle é a janela vazia, só entre abrir e criar ou entrar na sala.
+   mgHub (nome mantido: várias camadas o chamam) é a saída de volta para a Vila. */
+function mgIdle(){MG.view='hub';mgStop();mgTitle('🎮 Arcade');const m=$('mgMain');if(m)m.innerHTML=''}
 function mgHub(){
-  MG.view='hub';mgStop();mgTitle('🎮 Mini-Games de Intervalo');
-  const m=$('mgMain');if(!m)return;
-  m.innerHTML=`<div class="mg-hub"><p class="sub mg-casual" role="note">🎮 Área Casual: diversão, treino e conquistas, sem Óbolos em jogo. Apostas só nas Mesas PvP da Casa de Apostas.</p><div class="mg-gdrow"><span>🎚 Dificuldade do jogo</span>${gdChips(gdGet(),'data-gd')}<span class="sub">Muda velocidade, física e armadilhas de todos os jogos. A IA do Perseus tem a dela.</span></div><div class="mg-grid">${Object.entries(GAMES12).map(([id,g])=>`<article class="mg-card"><div class="mg-ico" aria-hidden="true">${g.ico}</div><div class="mg-txt"><h3>${g.name}</h3><p>${g.desc}</p></div><div class="mg-cbtn"><button type="button" class="btn small" data-solo="${id}">${g.solo}</button><button type="button" class="btn small primary" data-multi="${id}">👥 Sala até 6</button></div></article>`).join('')}</div><aside class="mg-side"><div id="mgRooms"></div><div class="mg-board" id="mgBoardHub"></div></aside></div>`;
-  $$('[data-solo]',m).forEach(b=>b.onclick=()=>GAMES12[b.dataset.solo].ai?mgDiffPick(b.dataset.solo):mgCreate(b.dataset.solo,false));
-  $$('[data-multi]',m).forEach(b=>b.onclick=()=>mgCreate(b.dataset.multi,true));
-  $$('[data-gd]',m).forEach(b=>b.onclick=()=>{gdSet(b.dataset.gd);mgHub()});
-  roomsRender();boardRender();
-}
-function roomsRender(){
-  const e=$('mgRooms');if(!e)return;const now=Date.now();
-  const list=Object.values(MG.rooms).filter(x=>now-x.seen<9000&&x.r.st==='lobby'&&!x.r.casa&&x.r.players.length<(x.r.max||MG_MAX)&&!x.r.players.some(p=>p.u===uid3()));
-  const h=list.length?`<h3>Salas abertas</h3><ul class="mg-rooms">${list.map(({r})=>`<li><span>${GAMES12[r.g].ico} <b>${GAMES12[r.g].name}</b><br><span class="sub">de ${esc(r.hn)} · ${r.players.length}/${r.max||MG_MAX}</span></span><button type="button" class="btn small primary" data-join="${r.id}">Entrar</button></li>`).join('')}</ul>`:'<h3>Salas abertas</h3><p class="sub">Nenhuma sala aberta agora. Abra uma e convide a mesa.</p>';
-  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;$$('[data-join]',e).forEach(b=>b.onclick=()=>mgJoinRoom(b.dataset.join))}
+  mgClose();
+  if(!T3.vila?.state?.())T3.vilaOpen?.();
 }
 
 /* escolha de dificuldade antes da partida contra o Perseus */
@@ -382,7 +375,7 @@ function mgShowOver(res){
   MG.over=res;const e=$('mgOver');if(!e)return;const r=MG.room,host=r&&r.host===uid3();
   const mine=res.rows.find(q=>q.u===uid3());fx5(mine&&mine.w?'mgWin':res.rows.some(q=>q.w)?'mgLose':'confirm');
   e.innerHTML=`<div class="mg-ocard"><h3>${esc(res.title||'Fim de jogo')}</h3><ol class="mg-rank">${res.rows.map(q=>`<li class="${q.w?'win':''}"><span class="mg-dot" style="background:${mgCol(q.c)}"></span><b>${esc(q.n)}</b>${q.st!=null?`<span>${esc(String(q.st))}</span>`:q.s!=null?`<span>${q.s} ${res.unit||GAMES12[r?.g||'voo']?.unit||'pts'}</span>`:''}${q.w?'<span class="mg-crown">🏆</span>':''}</li>`).join('')}</ol>
-    <div class="mg-lbtn">${!r||r.mode!=='multi'||host?'<button type="button" class="btn primary" id="mgAgain">↻ Jogar de novo</button>':'<span class="sub">Aguardando o anfitrião…</span>'}<button type="button" class="btn small" id="mgToHub">Outros jogos</button></div></div>`;
+    <div class="mg-lbtn">${!r||r.mode!=='multi'||host?'<button type="button" class="btn primary" id="mgAgain">↻ Jogar de novo</button>':'<span class="sub">Aguardando o anfitrião…</span>'}<button type="button" class="btn small" id="mgToHub">🏘️ Voltar à Vila</button></div></div>`;
   e.hidden=false;
   const a=$('mgAgain');if(a)a.onclick=()=>{if(!MG.room)return;if(MG.room.mode==='multi')mgStartHost();else{MG.room.st='lobby';mgStartHost()}};
   $('mgToHub').onclick=()=>{mgLeaveRoom();mgHub()};
@@ -403,9 +396,9 @@ function mgOnMsg(p){
       if(MG.C)MG.C.room.players=r.players;
       if(was==='play'&&r.st==='lobby'&&MG.view==='game'&&!MG.over){}
     }
-    if(MG.open&&MG.view==='hub')roomsRender();return;
+    return;
   }
-  if(p.t==='close'&&p.id){delete MG.rooms[p.id];if(MG.room&&MG.room.id===p.id&&MG.room.host===p.from){MG.room=null;try{MG.g?.end?.()}catch(e){}MG.g=null;MG.C=null;mgStop();toast('O anfitrião fechou a sala.');if(MG.open)mgHub()}else if(MG.open&&MG.view==='hub')roomsRender();return}
+  if(p.t==='close'&&p.id){delete MG.rooms[p.id];if(MG.room&&MG.room.id===p.id&&MG.room.host===p.from){MG.room=null;try{MG.g?.end?.()}catch(e){}MG.g=null;MG.C=null;mgStop();toast('O anfitrião fechou a sala.');if(MG.open)mgHub()}return}
   if(p.t==='inv'){if(p.from===me)return;if(p.to&&!p.to.includes(me))return;if(MG.room&&MG.room.id===p.id)return;MG.rooms[p.id]=MG.rooms[p.id]||{r:{id:p.id,g:p.g,hn:p.hn,players:[],st:'lobby'},seen:now};mgInvShow(p);return}
   const r=MG.room;if(!r||p.id!==r.id)return;
   if(r.host===me){
@@ -428,7 +421,7 @@ setInterval(()=>{
   if(r&&r.mode==='multi'&&r.host!==uid3()&&MG.lastHost&&now-MG.lastHost>12000){MG.room=null;try{MG.g?.end?.()}catch(e){}MG.g=null;MG.C=null;mgStop();toast('O anfitrião saiu. A sala foi fechada.');if(MG.open)mgHub()}
   for(const id in MG.rooms)if(now-MG.rooms[id].seen>15000)delete MG.rooms[id];
   try{mgRoomCh()}catch(e){}
-  if(MG.open&&MG.view==='hub')roomsRender();
+  
 },2500);
 
 /* ---------- teclado: só enquanto o jogo está aberto ---------- */

@@ -663,6 +663,14 @@ def visita(br, url):
         gm.wait("document.querySelector('[data-v30=\"u-p2\"]')", 8, 'Mestre vê os quartos')
         gm.eval("document.querySelector('[data-v30=\"u-p2\"]').click()")
         espera(gm, "T3.soc.list().some(r=>r.k==='visit'&&r.a==='u-gm')", '[%s] o Mestre grava direto' % tag)
+        # a casa do Mestre aparece para os jogadores
+        gm.eval("(()=>{petLoad20();petSave20(true);T3.soc.publishProfile()})()")
+        resolve(pags, p1, "friends30().some(f=>f.u==='u-gm'&&f.n==='Mestre')", '[%s] o jogador enxerga a casa do Mestre' % tag)
+        abrir_pet(p1, 'visit')
+        espera(p1, "document.querySelector('[data-v30=\"u-gm\"]')", '[%s] a casa do Mestre está na lista' % tag)
+        c = estado(p1)['coins']
+        p1.eval("document.querySelector('[data-v30=\"u-gm\"]')?.click()")
+        espera(p1, "document.getElementById('x30vroom')&&PET.coins===%d" % (c + 10), '[%s] o jogador visita o Mestre e ganha o bônus' % tag)
         for p in pags:
             fecha(br, p, '%s %s' % (tag, p.role))
 
@@ -830,7 +838,7 @@ def diario(br, url):
         pg.wait("window.GFX60&&T3.ost&&T3.arcSpec&&T3.giro", 25, 'Arcade carregado')
 
         def joga(g, extra=''):
-            pg.eval("(()=>{if(!MG.open)T3.mgOpen();mgLeaveRoom();mgHub();mgCreate(%s,false)})()" % json.dumps(g))
+            pg.eval("(()=>{if(!MG.open)T3.mgOpen();mgLeaveRoom();mgIdle();mgCreate(%s,false)})()" % json.dumps(g))
             if pg.eval("MG.view==='setup'"):
                 pg.eval("document.getElementById('s38Go').click()")
             pg.wait("MG.view==='game'&&MG.g&&MG.room.g===%s" % json.dumps(g), 10, 'partida de ' + g)

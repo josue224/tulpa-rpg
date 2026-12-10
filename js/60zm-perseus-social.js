@@ -3,6 +3,7 @@
    Onde cada coisa é guardada:
    - Perfil do quarto (visual, móveis, figurinhas): resumo "pt" dentro de
      characters.public_data, que o dono já pode gravar e a campanha lê.
+     O Mestre não tem ficha: o mesmo resumo dele vai em campaign_store (petgm).
    - Visitas, carinho, petisco, curtida, recado e proposta de troca:
        1) com o SQL tulpa-perseus-social.sql: tabela perseus_social (cada um
           grava o que é seu; a troca muda de estado só pela função do banco);
@@ -23,7 +24,7 @@
   const TBL='perseus_social',KINDS=['visit','care','treat','star','note'];
   const REW={visit:{ob:5,af:1,t:'visitou o seu Perseus'},care:{ob:2,af:1,t:'fez carinho no seu Perseus'},treat:{ob:4,af:2,t:'deu um petisco ao seu Perseus'},star:{ob:5,af:1,t:'curtiu a decoração do quarto'},note:{ob:1,af:0,t:'deixou um recado no seu livro'}};
   const TREAT=5,VISITOB=10,MAXOUT=5,MAXTXT=140;
-  const S={mode:null,camp:'',rows:{},done:[],loaded:false,p:null,q:Promise.resolve(),ch:null,busy:new Set(),photos:new Map(),loading:new Set(),sentAt:{},sig:'',offer:'',offerTo:'',view:null,warned:false};
+  const S={mode:null,camp:'',rows:{},done:[],loaded:false,p:null,q:Promise.resolve(),ch:null,busy:new Set(),photos:new Map(),loading:new Set(),sentAt:{},sig:'',offer:'',offerTo:'',view:null,warned:false,gmPet:null,gmSig:''};
   const cid=()=>camp3()?.id||'';
   const me=()=>uid3()||'';
   const gm=()=>isGM6();
@@ -51,18 +52,33 @@
   petOfUid30=function(u){
     if(!u)return null;if(u===me()){petLoad20();return PET}
     for(const c of chars3()||[]){if(c.ownerId===u&&!gmChar6(c)){const p=petOfChar(c);if(p)return p}}
-    return null;
+    const g=gmHouse();return g&&g.uid===u?g.pt:null;
   };
   friends30=function(){
     const seen=new Set(),out=[];
     (chars3()||[]).forEach(c=>{if(!c||!c.ownerId||c.ownerId===me()||gmChar6(c)||seen.has(c.ownerId))return;const p=petOfChar(c);if(!p)return;seen.add(c.ownerId);out.push({u:c.ownerId,n:nm(c),p})});
+    const g=gmHouse();if(g&&!seen.has(g.uid))out.unshift({u:g.uid,n:'Mestre',p:g.pt});
     return out;
   };
+  /* a casa do Mestre, como os jogadores a veem */
+  const gmHouse=()=>{const g=S.gmPet;return g&&S.camp===cid()&&!gm()&&g.uid!==me()?g:null};
+  async function loadGm(c){
+    if(gm())return;
+    try{const v=await stGet6('petgm');if(cid()===c)S.gmPet=v&&typeof v.uid==='string'&&v.pt?.eq?v:null}catch(e){console.warn('[social] casa do Mestre',e)}
+  }
+  /* o Mestre publica quando o resumo muda; sem Perseus neste aparelho não publica o padrão por cima */
+  async function publishGm(){
+    if(!gm()||!cloud()||!cid()||!localStorage.getItem(PETK20()))return;
+    petLoad20();const v={uid:me(),pt:T3.petPublic(PET)},sig=cid()+JSON.stringify(v);
+    if(sig===S.gmSig)return;S.gmSig=sig;
+    try{await stPut6('petgm','petgm',v)}catch(e){S.gmSig='';console.warn('[social] publicar a casa do Mestre',e)}
+  }
   const friend=u=>friends30().find(f=>f.u===u)||null;
   const nameOf=(u,alt)=>friend(u)?.n||str(alt,40)||'Alguém';
   /* publica o resumo uma vez por sessão: ficha pública antiga ainda não o tem (depois, cada gravação já o leva) */
   const published=new Set();
   function publishProfile(){
+    if(gm())return publishGm();
     const ch=myArcChar();if(!ch||!cloud()||!(ch._sheetAvailable||ch.id===activeCharacterId))return;
     petLoad20();if(!d14(ch).perseus)return;
     const k=cid()+':'+ch.id;
@@ -89,7 +105,7 @@
   }
   function load(force){
     const c=cid();if(!c)return Promise.resolve();
-    if(S.camp!==c){leaveDb();Object.assign(S,{camp:c,mode:null,rows:{},done:[],loaded:false,p:null,sig:'',view:null,offer:'',offerTo:''});S.photos.clear();S.loading.clear();S.busy.clear()}
+    if(S.camp!==c){leaveDb();Object.assign(S,{camp:c,mode:null,rows:{},done:[],loaded:false,p:null,sig:'',view:null,offer:'',offerTo:''});S.photos.clear();S.loading.clear();S.busy.clear();S.gmPet=null}
     if(S.p&&!force)return S.p;
     if(S.loaded&&!force)return Promise.resolve();
     S.p=(async()=>{
@@ -102,6 +118,7 @@
         if(gm()&&S.loaded&&q!==S.q)return; /* uma gravação do próprio Mestre passou na frente desta leitura */
         S.rows=v&&v.rows&&typeof v.rows==='object'?v.rows:{};S.done=Array.isArray(v&&v.done)?v.done:[];
       }else{const v=lsGet6(lsKey('local'),null);S.rows=v&&v.rows||{}}
+      await loadGm(c);if(cid()!==c)return;
       S.loaded=true;
     })().then(()=>settle()).catch(e=>{console.warn('[social] carregar',e)}).finally(()=>{S.p=null});
     return S.p;
@@ -276,7 +293,7 @@
     try{T3.diario?.badge()}catch(e){}
     repaint();
   }
-  function sigNow(){const x=PET&&PET.x30||{};return JSON.stringify([S.mode,masterHere(),list().map(r=>[r.id,r.v.st||'',r.at,r.p||0,r.waiting||'']),Object.keys(x.esc||{}),x.cards,PET&&PET.coins])}
+  function sigNow(){const x=PET&&PET.x30||{};return JSON.stringify([S.mode,masterHere(),S.gmPet&&S.gmPet.pt.eq,list().map(r=>[r.id,r.v.st||'',r.at,r.p||0,r.waiting||'']),Object.keys(x.esc||{}),x.cards,PET&&PET.coins])}
   function repaint(force){
     if(!MG.open||MG.view!=='pet')return;
     const t=PS20.tab;if(!(t==='visit'||(t==='gacha'&&PS30.gtab==='trade'))){T3.col?.tabLabel?.();return}
@@ -519,7 +536,7 @@
   visitTab30=function(body){if(PS30.visit)return visitRoom(body,PS30.visit);S.view=null;return visitList(body)};
 
   /* =================== ligações =================== */
-  if(typeof onStoreChange6==='function'){const _o=onStoreChange6;onStoreChange6=function(p){const out=_o.apply(this,arguments);try{const r=p&&p.new,k=r?(r.key||r.item_key||''):'';if(S.mode==='relay'&&/(^|~)psocial$/.test(String(k)))soon()}catch(e){}return out}}
+  if(typeof onStoreChange6==='function'){const _o=onStoreChange6;onStoreChange6=function(p){const out=_o.apply(this,arguments);try{const r=p&&p.new,k=r?(r.key||r.item_key||''):'';if(S.mode==='relay'&&/(^|~)psocial$/.test(String(k))||/(^|~)petgm$/.test(String(k))&&!gm())soon()}catch(e){}return out}}
   onCast6(p=>{
     if(!p||p.from===me())return;
     if(p.t==='psocial'&&S.mode==='relay')soon();
@@ -531,7 +548,7 @@
   let last='',tick=0,hadMaster=false;
   function watch(){
     const c=cid();
-    if(c!==last){last=c;tick=0;if(!c){leaveDb();S.camp='';S.loaded=false;S.mode=null;S.rows={};return}load(true).then(()=>{if(gm())scan();share()});return}
+    if(c!==last){last=c;tick=0;if(!c){leaveDb();S.camp='';S.loaded=false;S.mode=null;S.rows={};return}load(true).then(()=>{if(gm())scan();share();publishProfile()});return}
     if(!c||document.hidden)return;tick++;
     if(!S.loaded){if(tick%6===0)load();return}
     const m=masterHere();if(m&&!hadMaster&&!gm()){S.sentAt={};if(MG.open&&MG.view==='pet')soon()}hadMaster=m;

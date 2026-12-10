@@ -178,16 +178,16 @@ def carga(br, url):
     ok(pg.eval("MS30.some(m=>m.id==='play_ed')&&MS30.some(m=>m.id==='play_ib')&&!BETG30.includes('elemental_duo')&&!BETG30.includes('ice_breaker')"), '[carga] missões do dia; cooperativos ficam fora da aposta')
     ok(pg.eval("['ed2s','ed2i','ib2s','ib2i'].every(t=>MG_FAST.has(t))"), '[carga] o tráfego novo vai pelo canal da sala')
     pg.eval("T3.mgOpen()")
-    pg.wait("document.querySelector('.af-bar')", 8, 'filtros')
-    r = pg.eval("[...document.querySelectorAll('[data-arc^=\"elemental_duo|\"],[data-arc^=\"ice_breaker|\"]')].map(b=>[b.dataset.arc,b.textContent])")
-    ok([a for a, _ in r] == ['elemental_duo|solo', 'elemental_duo|pvp', 'ice_breaker|solo', 'ice_breaker|pvp'] and r[1][1].endswith('Co-op 2'), '[carga] os dois cartões na vitrine', r)
+    pg.wait("MG.open&&MG.view==='hub'", 8, 'Arcade aberto')
+    r = pg.eval("['elemental_duo','ice_breaker'].flatMap(g=>GAMES12[g].modes.map(m=>g+'|'+m))")
+    ok(r == ['elemental_duo|solo', 'elemental_duo|pvp', 'ice_breaker|solo', 'ice_breaker|pvp'] and pg.eval("GAMES12.elemental_duo.pvpLabel.endsWith('Co-op 2')"), '[carga] os dois jogos e seus modos', r)
     pg.eval("mgCreate('elemental_duo','pvp')")
     ok(pg.eval("MG.room.max===2&&!MG.room.bet&&MG.room.opt.lv==='0'&&MG.room.opt.h==='0'&&!!document.querySelector('[data-s38=\"h|1\"]')&&!document.querySelector('[data-s38^=\"c|\"]')&&!!document.querySelector('.bots60.sem')"), '[carga] sala do Chama & Abismo: 2 vagas, quem joga com quem, sem bots nem aposta')
     ok(pg.eval("[...document.querySelectorAll('[data-s38^=\"lv|\"]')].length<=1&&document.querySelectorAll('.s38-o.lock').length===5"), '[carga] os templos 2 a 6 começam trancados')
     foto(pg, 'sala-ed')
     pg.eval("mgLeaveRoom();mgCreate('ice_breaker','pvp')")
     ok(pg.eval("MG.room.max===2&&MG.room.opt.m==='camp'&&!document.querySelector('[data-s38^=\"pl|\"]')&&!!document.querySelector('[data-s38=\"m|inf\"]')"), '[carga] sala do Sorvete: campanha ou infinito')
-    pg.eval("mgLeaveRoom();mgHub();mgCreate('ice_breaker',false)")
+    pg.eval("mgLeaveRoom();mgIdle();mgCreate('ice_breaker',false)")
     ok(pg.eval("MG.view==='setup'&&!!document.querySelector('[data-s38=\"pl|2\"]')&&document.querySelectorAll('.s38-o.lock').length===7"), '[carga] solo do Sorvete: um ou dois no teclado, fases em sequência')
     clica(pg, '[data-s38="m|inf"]')
     ok(pg.eval("!!document.querySelector('[data-s38=\"sd|dia\"]')&&!document.querySelector('[data-s38^=\"lv|\"]')"), '[carga] Infinito escolhe a semente')
@@ -250,7 +250,7 @@ def ed_regras(br, url):
         medidas.append(pg.eval("__m"))
         if quadro:
             pg.eval("window.requestAnimationFrame=window.__raf;1")
-        pg.eval("mgLeaveRoom();mgHub()")
+        pg.eval("mgLeaveRoom();mgIdle()")
     taxas = [m['passos'] / m['dt'] for m in medidas]
     ok(all(95 <= t <= 135 for t in taxas), '[ed regras] 120 passos por segundo com tela rápida ou a 11 quadros', [round(t) for t in taxas])
     NOTAS.append('Chama & Abismo: passos por segundo %.0f (tela normal) e %.0f (a cerca de 11 quadros por segundo)' % tuple(taxas))
@@ -289,7 +289,7 @@ def ed_fases(br, url):
             if not mob:
                 NOTAS.append('templo %d: %d passos, %.1f s de jogo, %d/%d gemas (busca em %.1f s)' % (li + 1, r['passos'], r['seg'], r['g'], r['t'], time.time() - t0))
             # a mesma sequência no jogo de verdade, pelos controles, até o C.finish
-            pg.eval("if(MG.open){mgLeaveRoom();mgHub()}(%s)(%s,__sol)" % (FEED_ED, J('toque' if mob else 'duas')))
+            pg.eval("if(MG.open){mgLeaveRoom();mgIdle()}(%s)(%s,__sol)" % (FEED_ED, J('toque' if mob else 'duas')))
             abrir(pg, ED, {'lv': str(li), 'c': 'alt' if mob else 'duo'})
             if li in (0, 3, 5):
                 correr(pg, 900)
@@ -306,7 +306,7 @@ def ed_fases(br, url):
                 ok(pg.eval("!!document.getElementById('s38Next')&&document.getElementById('s38Next').textContent.includes('Próximo templo')"), '[%s] oferece o próximo templo' % tag)
                 estouro(pg, tag + ' resultado')
                 foto(pg, '%d-templo-1-fim' % w)
-            pg.eval("window.__edFeed=null;mgLeaveRoom();mgHub()")
+            pg.eval("window.__edFeed=null;mgLeaveRoom();mgIdle()")
         ok(pg.eval("['ed_primeiro','ed_gemas','ed_intocado','ed_todos'].every(i=>ARC.ach[i])"), '[%s] conquistas dos templos' % t, pg.eval("Object.keys(ARC.ach).filter(k=>k.startsWith('ed_'))"))
         if not mob:
             ok(pg.eval("!!ARC.ach.ed_maos&&!!ARC.ach.ed_ligeiro&&PROG20.ed_todos()[0]===6"), '[%s] conquistas do modo Duas mãos e do tempo ideal' % t)
@@ -409,9 +409,9 @@ def ed_solo(br, url):
     toca(pg, 'Tab')
     ok(pg.eval("MG.g.me()===%d&&document.activeElement!==document.body" % quem), '[%s] no resultado o Tab volta a navegar' % t)
     ok(pg.eval("!prog38().ed.done"), '[%s] um fim forçado não conta como templo vencido' % t)
-    pg.eval("mgLeaveRoom();mgHub()")
+    pg.eval("mgLeaveRoom();mgIdle()")
     toca(pg, 'Tab')
-    ok(pg.eval("document.activeElement!==document.body"), '[%s] na vitrine o Tab é do navegador' % t)
+    ok(pg.eval("document.activeElement!==document.body"), '[%s] fora do jogo o Tab é do navegador' % t)
     # jogar de novo não deixa ouvintes duplicados
     abrir(pg, ED, {'lv': '0'})
     pg.eval("mgStartHost()")
@@ -842,7 +842,7 @@ def ib_fases(br, url):
     for li in range(8):
         venceu = None
         for tent in range(1, 7):
-            pg.eval("if(MG.open){mgLeaveRoom();mgHub()}(%s)([[0,0]])" % FEED_IB)
+            pg.eval("if(MG.open){mgLeaveRoom();mgIdle()}(%s)([[0,0]])" % FEED_IB)
             abrir(pg, IB, {'m': 'camp', 'lv': str(li), 'pl': '1'})
             if li in (0, 7) and tent == 1:
                 correr(pg, 500)
@@ -861,7 +861,7 @@ def ib_fases(br, url):
     # infinito: várias fases seguidas na mesma partida
     melhor = None
     for tent in range(1, 6):
-        pg.eval("if(MG.open){mgLeaveRoom();mgHub()}(%s)([[0,0]])" % FEED_IB)
+        pg.eval("if(MG.open){mgLeaveRoom();mgIdle()}(%s)([[0,0]])" % FEED_IB)
         abrir(pg, IB, {'m': 'inf', 'pl': '1'}, 'facil')
         for k in range(60):
             correr(pg, 1200)
@@ -886,7 +886,7 @@ def ib_fases(br, url):
     # dupla no mesmo teclado
     venceu = None
     for tent in range(1, 6):
-        pg.eval("if(MG.open){mgLeaveRoom();mgHub()}window.__ibFeed=null;gdSet('medio');(%s)([[0,0],[1,1]])" % FEED_IB)
+        pg.eval("if(MG.open){mgLeaveRoom();mgIdle()}window.__ibFeed=null;gdSet('medio');(%s)([[0,0],[1,1]])" % FEED_IB)
         abrir(pg, IB, {'m': 'camp', 'lv': '2', 'pl': '2'})
         ok(pg.eval("MG.g.sim().p.length===2&&MG.g.sim().lives===5"), '[ib fases] dupla no teclado: dois sorvetes e uma vida a mais') if tent == 1 else None
         res = ate_o_fim(pg, 1200, 40000)
@@ -935,7 +935,7 @@ def ib_solo(br, url):
     ok(r == ['.', '.'], '[%s] e o segundo Espaço quebra' % t, r)
     toca(pg, 'Tab')
     ok(pg.eval("document.activeElement!==document.body"), '[%s] o Tab continua do navegador' % t)
-    pg.eval("document.activeElement.blur();mgLeaveRoom();mgHub()")
+    pg.eval("document.activeElement.blur();mgLeaveRoom();mgIdle()")
     # dupla no mesmo teclado, com teclas de verdade
     abrir(pg, IB, {'m': 'camp', 'lv': '0', 'pl': '2'})
     pg.eval("MG.g.sim().e.forEach(e=>e.wait=999)")
@@ -1001,7 +1001,7 @@ def ib_solo(br, url):
     robos(pg)
     venceu = None
     for tent in range(1, 5):
-        pg.eval("if(MG.open){mgLeaveRoom();mgHub()}(%s)([[0,0]])" % FEED_IB)
+        pg.eval("if(MG.open){mgLeaveRoom();mgIdle()}(%s)([[0,0]])" % FEED_IB)
         abrir(pg, IB, {'m': 'camp', 'lv': '0', 'pl': '1'})
         res = ate_o_fim(pg, 1200, 40000)
         if res and res['l9']['win']:
@@ -1201,7 +1201,7 @@ def telas(br, url):
             pg.frames(4)
             estouro(pg, t + ' fim')
             ok(pg.eval("(()=>{const b=document.getElementById('mgToHub');b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x===b})()"), '[%s] o cartão de resultado é alcançável' % t)
-            pg.eval("mgLeaveRoom();mgHub()")
+            pg.eval("mgLeaveRoom();mgIdle()")
         if w == 360:
             for g in (ED, IB):
                 abrir(pg, g)
@@ -1209,14 +1209,14 @@ def telas(br, url):
                 pg.pause(500)
                 tela(pg, 'telas cheia %s' % g.split('_')[0], (300, 200))
                 foto(pg, 'telas-cheia-%s' % g.split('_')[0])
-                pg.eval("mgFull(false);mgLeaveRoom();mgHub()")
+                pg.eval("mgFull(false);mgLeaveRoom();mgIdle()")
         if w == 844:
             abrir(pg, ED, {'lv': '0'})
             pg.eval("MG.g.setZoom(true)")
             pg.pause(500)
             tela(pg, 'telas deitado aproximado', (300, 200))
             foto(pg, 'telas-844x390-elemental-zoom')
-            pg.eval("MG.g.setZoom(false);mgLeaveRoom();mgHub()")
+            pg.eval("MG.g.setZoom(false);mgLeaveRoom();mgIdle()")
         pg.eval("mgClose()")
         fim_pg(br, pg, 'telas %dx%d' % (w, h))
 

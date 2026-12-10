@@ -381,7 +381,7 @@ def jogador(br, url, w, h, mob):
     c.ajuda('escopo', 'Bancada (jogador)'); c.tela('bancada-ajuda', mob); c.fechar_ajuda()
     c.js("T3.bancada.close()")
     # Arcade
-    c.js("T3.mgOpen()"); c.espera("MG.open&&document.querySelector('#mgRoot .mg-game, #mgRoot .mg-card, #mgRoot .mg-grid')&&document.getElementById('ivMgMute')", 'Arcade no Intervalo com mudo', 8)
+    c.js("T3.mgOpen()"); c.espera("MG.open&&document.querySelector('#mgRoot .mg-main')&&document.getElementById('ivMgMute')", 'Arcade no Intervalo com mudo', 8)
     c.quadros(120); c.mute('Arcade'); c.tela('intervalo-arcade', False)
     c.js("T3.mgClose();T3.petOpen('room')"); c.espera("MG.open&&MG.view==='pet'", 'Perseus no Intervalo'); c.quadros(150); c.tela('perseus', False)
     c.js("T3.mgClose()")
