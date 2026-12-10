@@ -19,7 +19,14 @@ const CATS=[
   {id:'mestre', ico:'🛡', nome:'Mestre',  itens:[['[data-mt=tokens]','Tokens'],['.es-open','Escudo']]},
   {id:'vista',  ico:'🔍', nome:'Vista',   itens:[['[data-mt=zout]','Afastar'],['[data-mt=zin]','Aproximar'],['[data-mt=fit]','Enquadrar'],['[data-mt=full]','Tela cheia'],['[data-mt=follow]','Seguir token']]}
 ];
-let aberta='',obs=null,alvo=null;
+let aberta='',obs=null,alvo=null,visto=null;
+/* barra em duas linhas (celular do Mestre): o que flutua logo abaixo desce junto */
+const vendo=window.ResizeObserver?new ResizeObserver(es=>{
+  const row=es[es.length-1].target,b=row.querySelector('.mt-btn'),st=document.getElementById('mapStage');
+  if(!b||!st||!b.offsetHeight)return;
+  const d=Math.round(row.offsetHeight-b.offsetHeight),v=d>24?d-10+'px':'0px';
+  if(st.style.getPropertyValue('--dk-extra')!==v)st.style.setProperty('--dk-extra',v);
+}):null;
 
 function pop(row,cat){
   let g=row.querySelector(':scope>.dk[data-dk="'+cat.id+'"]');
@@ -45,6 +52,15 @@ function abre(id){
   const row=document.querySelector('#mapTools>.mt-row:not(.mt-view)');
   if(!row)return;
   estado(row);
+  encosta(row.querySelector(':scope>.dk>.dk-pop:not([hidden])'));
+}
+/* o menu aberto nunca sai da tela (barra estreita ou encostada num canto) */
+function encosta(p){
+  if(!p)return;
+  p.style.marginLeft='';
+  const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth;
+  const dx=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;
+  if(dx)p.style.marginLeft=Math.round(dx)+'px';
 }
 function dock(){
   const box=document.getElementById('mapTools');if(!box)return;
@@ -68,6 +84,7 @@ function dock(){
   row.querySelectorAll(':scope>.mt-sep').forEach(s=>{if(!s.classList.contains('dk-off'))s.classList.add('dk-off')});
   if(!row.classList.contains('dk-on'))row.classList.add('dk-on');
   estado(row);
+  if(vendo&&visto!==row){vendo.disconnect();vendo.observe(row);visto=row}
 }
 function vigia(){
   const box=document.getElementById('mapTools');

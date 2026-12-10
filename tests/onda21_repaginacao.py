@@ -1,0 +1,211 @@
+"""Onda 21 · Fase 4 · repaginação: dock, Barra do Grupo, densidade, modos de
+trabalho, mini-ficha, Zen e atalhos.
+
+    python tests/onda21_repaginacao.py            (da raiz do repositório)
+    python tests/onda21_repaginacao.py --so fase1
+    python tests/onda21_repaginacao.py --capturas
+
+Edge sem janela e Supabase falso; nada toca a produção.
+"""
+import json, os, sys, traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tulpa_cdp import Server, Browser, SAIDA, OVERFLOW_JS  # noqa: E402
+from onda6 import ok, FALHAS, TOTAL  # noqa: E402
+from onda18_polimento import abre, mesa_aberta, tecla  # noqa: E402
+from onda19_expediente import par, leva  # noqa: E402
+
+SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''
+CAPTURAS = '--capturas' in sys.argv
+SHOTS = os.path.join(SAIDA, 'shots', 'onda21')
+TELAS = [(390, 844), (768, 1024), (1366, 768), (1440, 900)]
+
+
+def foto(pg, nome):
+    if CAPTURAS:
+        pg.frames(3)
+        pg.shot(os.path.join(SHOTS, nome + '.png'))
+
+
+def fecha(br, pg, tag):
+    ok(not pg.errors, '[%s] sem erros de console' % tag, ' | '.join(pg.errors[:5]))
+    br.call('Target.closeTarget', {'targetId': pg.tid})
+
+
+def tela_ok(pg, nome):
+    ov = pg.eval(OVERFLOW_JS)
+    ok(not ov['bad'] and ov['sw'] <= ov['W'], 'sem estouro horizontal em ' + nome, ov)
+
+
+def dentro(pg, sel):
+    return pg.eval("(()=>{const e=document.querySelector(%s);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})()" % json.dumps(sel))
+
+
+# ------------------------------------------------------------------ fase 1
+def fase1(br, url):
+    gm, pl = par(br, url)
+    gm.pause(300)
+    cats = gm.eval("[...document.querySelectorAll('#mapTools>.mt-row>.dk')].map(g=>g.dataset.dk)")
+    ok(set(['mapa', 'cena', 'mestre', 'vista', 'combate']) <= set(cats), '[dock] cinco categorias para o Mestre', cats)
+    soltos = gm.eval("[...document.querySelectorAll('#mapTools>.mt-row:not(.mt-view)>.mt-btn')].length")
+    ok(soltos <= 6, '[dock] poucos botões soltos na barra', soltos)
+    ok(gm.eval("['edit','fog','grid','maps','tokens','zin','zout','fit'].every(i=>document.querySelector('#mapTools [data-mt='+i+']'))"), '[dock] todos os botões antigos continuam')
+    ok(gm.eval("['tpl','mping'].every(i=>document.querySelector('#mapTools [data-m2='+i+']'))&&!!document.querySelector('#mapTools .dc-open')&&!!document.querySelector('#mapTools .es-open')"), '[dock] e os das camadas novas')
+    gm.eval("document.querySelector('.dk[data-dk=mapa]>.dk-cat').click()")
+    gm.pause(200)
+    ok(gm.eval("!document.querySelector('.dk[data-dk=mapa]>.dk-pop').hidden") and dentro(gm, '.dk[data-dk=mapa]>.dk-pop'), '[dock] menu abre dentro da tela')
+    foto(gm, 'dock-aberto')
+    gm.eval("document.querySelector('.dk-pop [data-mt=grid]').click()")
+    ok(gm.eval("document.getElementById('modalWrap').classList.contains('open')&&document.querySelector('.dk[data-dk=mapa]>.dk-pop').hidden"), '[dock] a ferramenta funciona e o menu fecha')
+    gm.eval("closeModal()")
+    gm.eval("document.querySelector('.dk[data-dk=mapa]>.dk-cat').click()")
+    tecla(gm, 'Escape', 'Escape')
+    ok(gm.eval("document.querySelector('.dk[data-dk=mapa]>.dk-pop').hidden"), '[dock] Esc fecha o menu')
+    ok(not pl.eval("!!document.querySelector('#mapTools .dk[data-dk=mapa], #mapTools .es-open')"), '[dock] jogadora sem ferramentas do Mestre')
+
+    # barra do grupo
+    gm.wait("document.querySelectorAll('#partyBar .pb-it').length===2", 6, 'grupo')
+    ok(gm.eval("[...document.querySelectorAll('#partyBar .pb-it')].every(li=>li.querySelectorAll('.pb-bar').length===3)"), '[grupo] três barras por personagem')
+    gm.eval("(()=>{const c=chars3().find(c=>nm(c)==='Helena Prado');adjustResource(c.id,'vital',-3)})()")
+    gm.wait("[...document.querySelectorAll('#partyBar .pb-bar.vt')].some(b=>b.getAttribute('aria-label')==='Vital 9 de 27')", 6, 'vital ao vivo')
+    ok(True, '[grupo] recurso muda ao vivo')
+    gm.eval("document.querySelector('#partyBar .pb-face').click()")
+    ok(gm.eval("[...document.querySelectorAll('.pb-menu [data-pba]')].map(b=>b.dataset.pba)").__contains__('ficha'), '[grupo] menu do retrato')
+    foto(gm, 'grupo-menu')
+    gm.eval("T3.party.close();document.querySelector('#partyBar .pb-toggle').click()")
+    ok(gm.eval("document.querySelector('#partyBar .pb-list').hidden"), '[grupo] recolhe')
+    gm.eval("document.querySelector('#partyBar .pb-toggle').click()")
+    # status ocultos
+    gm.eval("toggleHideStats(chars3().find(c=>nm(c)==='Dr. Caio Montenegro de Albuquerque'))")
+    gm.pause(1800)
+    ok(gm.eval("!document.querySelector('#partyBar .pb-hid')"), '[grupo] o Mestre continua vendo')
+
+    # densidade
+    antes = gm.eval("document.getElementById('mapStage').getBoundingClientRect().height")
+    gm.eval("T3.openSettings()")
+    ok(gm.eval("document.querySelectorAll('#modalBody [data-dens-op]').length===2"), '[densidade] seletor na Aparência')
+    gm.eval("document.querySelector('#modalBody [data-dens-op=compacta]').click();closeModal()")
+    gm.pause(500)
+    ok(gm.eval("document.body.dataset.dens==='compacta'&&localStorage.getItem('tulpa_dens')==='compacta'"), '[densidade] guardada no aparelho')
+    depois = gm.eval("document.getElementById('mapStage').getBoundingClientRect().height")
+    ok(depois >= antes, '[densidade] o mapa não encolhe', (antes, depois))
+    gm.eval("T3.dens.set('conforto')")
+    tela_ok(gm, 'mesa do Mestre 1440')
+    fecha(br, gm, 'f1 gm')
+    fecha(br, pl, 'f1 jogadora')
+
+
+# ------------------------------------------------------------------ fase 2
+def fase2(br, url):
+    gm, pl = par(br, url)
+    gm.pause(300)
+    gm.eval("document.getElementById('wsBtn').click()")
+    ok(gm.eval("document.querySelectorAll('#wsMenu [data-ws]').length>=4"), '[modos] quatro modos')
+    foto(gm, 'modos')
+    for modo, aba in (('narrativa', 'chat'), ('combate', 'combate'), ('investigacao', 'docs'), ('intervalo', 'chat')):
+        gm.eval("T3.trabalho.set(%s)" % json.dumps(modo))
+        gm.pause(350)
+        ok(gm.eval("M6.tab===%s&&T3.trabalho.get()===%s" % (json.dumps(aba), json.dumps(modo))), '[modos] %s abre a aba %s' % (modo, aba))
+    gm.eval("T3.trabalho.set('investigacao')")
+    gm.pause(300)
+    ok(dentro(gm, '#wsBar'), '[modos] alternância da investigação à vista')
+    gm.eval("[...document.querySelectorAll('#wsBar button')].find(b=>b.textContent.includes('Bancada')).click()")
+    gm.wait("!!document.querySelector('#bn60r:not(.hide)')", 6, 'bancada')
+    ok(dentro(gm, '#wsBar'), '[modos] continua à vista com a Bancada aberta')
+    gm.eval("[...document.querySelectorAll('#wsBar button')].find(b=>b.textContent.includes('Mesa')).click()")
+    gm.wait("viewKey()==='hub:table'&&!document.querySelector('#bn60r:not(.hide)')", 6, 'volta à mesa')
+    ok(True, '[modos] volta para a Mesa')
+    gm.eval("T3.trabalho.set('')")
+
+    # mini-ficha
+    ok(not pl.eval("T3.gaveta.open(chars3().find(c=>c.ownerId!==uid3()).id)"), '[gaveta] jogadora não abre a de outra pessoa')
+    pl.eval("document.getElementById('gvBtn').click()")
+    pl.wait("!!document.querySelector('#fichaDrawer .gv-res')", 6, 'gaveta')
+    ok(pl.eval("viewKey()==='hub:table'&&document.querySelectorAll('#fichaDrawer [data-gva]').length===8"), '[gaveta] abre sem sair do mapa, com os atributos')
+    antes = pl.eval("document.querySelectorAll('#rollHistoryList>*').length")
+    pl.eval("document.querySelector('#fichaDrawer [data-gva]').click()")
+    pl.wait("__fake.db.campaign_rolls.length>0", 6, 'rolagem')
+    ok(True, '[gaveta] rolagem registrada na mesa')
+    v = pl.eval("Number(dOf6(charById(T3.gaveta.aberta)).vital)")
+    pl.eval("document.querySelector('#fichaDrawer [data-gvr=\"vital|-1\"]').click()")
+    pl.wait("Number(dOf6(charById(T3.gaveta.aberta)).vital)===%d" % (v - 1), 6, 'recurso')
+    ok(True, '[gaveta] ajusta o recurso')
+    foto(pl, 'gaveta')
+    tecla(pl, 'Escape', 'Escape')
+    pl.eval("document.querySelector('#fichaDrawer [data-gvx]')&&T3.gaveta.close()")
+    ok(pl.eval("!document.getElementById('fichaDrawer')"), '[gaveta] fecha')
+
+    # zen
+    gm.eval("document.activeElement&&document.activeElement.blur()")
+    tecla(gm, 'KeyF', 'F', True)
+    gm.pause(500)
+    ok(gm.eval("T3.zen.on&&(()=>{const r=document.getElementById('mapStage').getBoundingClientRect();return r.width>=innerWidth-1&&r.height>=innerHeight-1})()"), '[zen] Shift+F: o mapa ocupa a tela')
+    ok(dentro(gm, '#zenSair'), '[zen] botão para sair à vista')
+    foto(gm, 'zen')
+    tecla(gm, 'Escape', 'Escape')
+    ok(gm.eval("!T3.zen.on&&!document.getElementById('zenSair')"), '[zen] Esc restaura')
+
+    # atalhos
+    tecla(gm, 'Slash', '?', True)
+    gm.wait("!!document.querySelector('#modalBody .kb')", 4, 'atalhos')
+    ok(gm.eval("document.querySelectorAll('#modalBody .kb section').length>=4"), '[atalhos] por área')
+    foto(gm, 'atalhos')
+    gm.eval("closeModal()")
+    gm.eval("(()=>{const i=document.createElement('input');i.id='t21';document.body.appendChild(i);i.focus()})()")
+    tecla(gm, 'Slash', '?', True)
+    tecla(gm, 'KeyF', 'F', True)
+    gm.pause(300)
+    ok(gm.eval("!document.querySelector('#modalWrap.open')&&!T3.zen.on"), '[atalhos] nada dispara ao digitar num campo')
+    gm.eval("document.getElementById('t21').remove()")
+    fecha(br, gm, 'f2 gm')
+    fecha(br, pl, 'f2 jogadora')
+
+
+# ------------------------------------------------------------------ telas
+def telas(br, url):
+    for w, h in TELAS:
+        mob = w < 900
+        for role in ('master', 'player'):
+            pg = abre(br, url, role, w, h, mob)
+            mesa_aberta(pg)
+            pg.pause(500)
+            tag = '%s %dx%d' % (role, w, h)
+            tela_ok(pg, tag)
+            ok(pg.eval("!!document.getElementById('wsBtn')&&!!document.querySelector('#partyBar .pb-toggle')"), '[telas] controles presentes em ' + tag)
+            ok(dentro(pg, '#partyBar .pb-toggle'), '[telas] grupo visível em ' + tag)
+            ok(pg.eval("[...document.querySelectorAll('#mapTools>.mt-row:not(.mt-view) .mt-btn')].filter(b=>b.getClientRects().length).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth%s})" % ('&&r.height>=43' if mob else '')), '[telas] ferramentas dentro da tela em ' + tag)
+            foto(pg, 'mesa-%s-%dx%d' % (role, w, h))
+            pg.eval("document.querySelector('#mapTools .dk>.dk-cat').click()")
+            pg.pause(150)
+            ok(dentro(pg, '#mapTools .dk>.dk-pop:not([hidden])'), '[telas] menu do dock cabe em ' + tag)
+            foto(pg, 'dock-%s-%dx%d' % (role, w, h))
+            fecha(br, pg, 'telas ' + tag)
+
+
+ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('telas', telas)]
+
+
+def main():
+    srv = Server()
+    br = Browser()
+    try:
+        for nome, fn in ROTEIROS:
+            if SO and SO != nome:
+                continue
+            print('==', nome, flush=True)
+            try:
+                fn(br, srv.url)
+            except Exception as e:
+                ok(False, '[%s] roteiro interrompido' % nome, e)
+                traceback.print_exc()
+    finally:
+        br.close()
+        srv.close()
+    print('\n%d verificações, %d falhas' % (TOTAL[0], len(FALHAS)))
+    for f in FALHAS:
+        print('  -', f)
+    return 1 if FALHAS else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

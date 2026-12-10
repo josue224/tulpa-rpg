@@ -33,7 +33,7 @@ body.mesa-view #mapStage #mapTools .dk-pop .mt-btn{
 
 /* ---------- barra do grupo ---------- */
 #partyBar{
-  position:absolute;z-index:var(--z-party,6);left:var(--sp-2);top:calc(var(--sp-7) + var(--sp-6));
+  position:absolute;z-index:var(--z-party,6);left:var(--sp-2);top:calc(var(--sp-7) + var(--sp-6) + var(--dk-extra,0px));
   display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);max-height:calc(100% - 190px);pointer-events:none;
 }
 #partyBar[hidden]{display:none}
@@ -75,7 +75,8 @@ body.mesa-view #mapStage #mapTools .dk-pop .mt-btn{
 .pb-menu button{min-height:var(--touch,44px);padding:0 var(--sp-3);text-align:left;background:transparent;border:1px solid transparent;border-radius:var(--shell-r,10px)}
 .pb-menu button:hover{background:var(--surf-hover)}
 @media (max-width:860px){
-  #partyBar{top:calc(var(--sp-7) + var(--sp-7));max-height:calc(100% - 200px)}
+  #partyBar{top:calc(var(--sp-7) + var(--sp-7) + var(--dk-extra,0px));max-height:calc(100% - 200px)}
+  #mapStage>.palco{top:calc(var(--sp-2) + var(--touch,44px) + var(--sp-4) + var(--dk-extra,0px))}
   .pb-list{width:156px}
   .pb-face{width:36px;height:36px}
   .pb-menu{left:var(--sp-7)}
@@ -84,3 +85,5 @@ body.mesa-view #mapStage #mapTools .dk-pop .mt-btn{
 }
 #mapStage:has(>#mapTools>.mt-m2,>#mapTools>.mt-fog,>#mapTools>.mt-edit)>#partyBar{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.pb-bar i{transition-duration:0s}}
+/* menu aberto passa por cima do que flutua no mapa */
+#mapStage>#mapTools:has(.dk-pop:not([hidden])){z-index:var(--z-pop,12)}
