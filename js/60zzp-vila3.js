@@ -131,7 +131,9 @@ const STAMPS=[
   {id:'mascote',ico:'🐾',n:'Companhia',d:'Adote um mascote.',ok:()=>Object.keys(v3(pet()).pets).length>0},
   {id:'bicharada',ico:'🦜',n:'Bicharada',d:'Tenha três mascotes.',ok:()=>Object.keys(v3(pet()).pets).length>=3},
   {id:'chuva',ico:'🌟',n:'Mão Rápida',d:'Pegue uma moeda de uma Chuva de Óbolos.',ok:()=>!!v3(pet()).chuva},
-  {id:'bau',ico:'🎁',n:'Caça-Tesouro',d:'Abra um Baú Misterioso.',ok:()=>!!v3(pet()).bau}
+  {id:'bau',ico:'🎁',n:'Caça-Tesouro',d:'Abra um Baú Misterioso.',ok:()=>!!v3(pet()).bau},
+  {id:'mesa',ico:'🎰',n:'Dono da Mesa',d:'Leve o pote de uma Mesa PvP da Casa de Apostas.',ok:()=>Number(x30().n_pvpwin)>0},
+  {id:'sessao',ico:'🕯',n:'Presença na Sessão',d:'Passe pela Vila durante um Intervalo da sessão.',ok:()=>!!M6.state?.pause}
 ];
 const stampsGot=()=>{const p=pet();return p?Object.keys(v3(p).st):[]};
 /* guarda selos novos e libera os títulos (grátis, sem trocar o que está em uso) */

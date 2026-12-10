@@ -34,3 +34,9 @@
 @keyframes fxt-onda{0%{opacity:0;transform:scale(.2)}18%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
 @keyframes fxt-nome{0%{opacity:0;transform:scale(.6)}16%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
 @keyframes fxt-giro{0%{opacity:0;transform:translate(-50%,-50%) rotate(40deg) scale(.7)}25%,60%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
+
+/* prêmio grande na Casa de Apostas (js/60zq) */
+@media (prefers-reduced-motion:no-preference){
+  .casa-treme{animation:casa-treme .45s linear}
+  @keyframes casa-treme{0%,100%{translate:0}20%{translate:-6px 2px}40%{translate:5px -2px}60%{translate:-3px 1px}80%{translate:2px 0}}
+}

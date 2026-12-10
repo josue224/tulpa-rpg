@@ -815,6 +815,16 @@
     error:t=>S5.error(t)
   };
   function casaSfx(k,m){try{if(!vol5())return;const c=actx();if(!c||!CSFX[k])return;CSFX[k](c.currentTime+.01,m)}catch(e){}}
+  /* vitórias seguidas sobem o tom; prêmio de 2x faz chover Óbolos e de 5x treme o painel */
+  function casaJuice(n,total){
+    if(total<=n){if(total<n)CASA.streak=0;return}
+    CASA.streak=(CASA.streak||0)+1;
+    if(CASA.streak>=2){casaSfx('up',Math.min(20,CASA.streak*3));toast(CASA.streak>=5?'🔥 IMPARÁVEL! '+CASA.streak+' seguidas':'🔥 '+CASA.streak+'x seguidas!')}
+    if(total<2*n)return;
+    T3.fxTela?.obolos(total-n);navigator.vibrate?.(30);
+    const p=document.getElementById('vlPanel');
+    if(p&&total>=5*n&&window.tulpaQ!=='leve'){p.classList.remove('casa-treme');void p.offsetWidth;p.classList.add('casa-treme');setTimeout(()=>p.classList.remove('casa-treme'),500)}
+  }
   function mkTicket(game,n,safe,tid){
     let done=false;
     const t={id:tid,game,amount:n,safe,get done(){return done},
@@ -828,7 +838,7 @@
         CASA.log.unshift({game,bet:n,payout:total,net:total-n,label:String(label||'').slice(0,40),t:Date.now()});CASA.log.length=Math.min(CASA.log.length,60);
         CASA.net+=total-n;casaTell();
         /* prêmio de pelo menos o dobro: chuva de Óbolos (só visual) */
-        if(total>=2*n&&label!=='abandonada')try{T3.fxTela?.obolos(total-n);navigator.vibrate?.(30)}catch(e){}
+        if(label!=='abandonada')try{casaJuice(n,total)}catch(e){}
         return total}};
     CASA.tk.add(t);return t;
   }

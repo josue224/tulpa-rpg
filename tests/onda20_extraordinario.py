@@ -1,7 +1,7 @@
 """Fase 3 · Evolução Extraordinária: jogos novos, melhorias do Arcade e o que veio depois.
 
     python tests/onda20_extraordinario.py            (da raiz do repositório)
-    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3|vila3|qualidade
+    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3|vila3|qualidade|lacunas
     python tests/onda20_extraordinario.py --capturas  telas em tests/_saida/shots/onda20/
 
 Edge sem janela e Supabase falso; nada toca a produção. O som não é ouvido.
@@ -378,7 +378,7 @@ def vila3(br, url):
         ok(d['l'] >= 0 and d['r'] >= 0 and d['sw'] <= d['W'], '[%s] janela cabe na tela' % tag, d)
         foto(pg, 'vila3-pets-%d' % w)
         pg.eval("document.querySelector('.v3-dlg [data-tab=selos]').click()")
-        pg.wait("document.querySelectorAll('.v3-stamp').length>=10&&document.querySelector('.v3-dlg [data-tt=robolos]')", 6, 'álbum')
+        pg.wait("document.querySelectorAll('.v3-stamp').length===16&&document.querySelector('.v3-dlg [data-tt=robolos]')", 6, 'álbum')
         pg.eval("document.querySelector('.v3-dlg [data-tt=robolos]').click()")
         pg.wait("x30().cos.eq.tt==='robolos'", 5, 'título')
         ok(pg.eval("T3.vila3.presence().tt==='robolos'&&T3.vila3.presence().pt==='sombra'"), '[%s] título e mascote vão na presença' % tag)
@@ -445,7 +445,38 @@ def qualidade(br, url):
         ex.fecha(br, pg, tag)
 
 
-ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3), ('vila3', vila3), ('qualidade', qualidade)]
+# ------------------------------------------------------------------ lacunas do pedido: K7 na Bancada, selos novos, jogos de aposta
+def lacunas(br, url):
+    import onda19_expediente as ex
+    gm, pl = ex.par(br, url)
+    gm.eval("T3.bancada.open()")
+    gm.wait("document.querySelector('#bn60rK7:not([hidden])')", 6, 'botão K7')
+    pl.eval("T3.bancada.open()")
+    pl.pause(500)
+    ok(pl.eval("document.getElementById('bn60rK7').hidden"), '[k7] jogadora não vê o botão na Bancada')
+    pl.eval("T3.bancada.close()")
+    gm.eval("document.getElementById('bn60rK7').click()")
+    gm.wait("!!document.querySelector('#modalWrap .mc-fitas')", 6, 'gravador')
+    d = gm.eval("(()=>{const m=document.querySelector('#modalWrap .modal'),r=m.getBoundingClientRect();return m.contains(document.elementFromPoint(r.x+r.width/2,r.y+20))})()")
+    ok(d, '[k7] o gravador abre por cima, pela Bancada')
+    gm.eval("closeModal()")
+    # selo da sessão e da mesa PvP
+    pl.eval("M6.state.pause=true;T3.vilaOpen()")
+    pl.wait("PET.v3&&PET.v3.st&&PET.v3.st.sessao===1", 12, 'selo da sessão')
+    ok(not pl.eval("!!PET.v3.st.mesa"), '[selo] a Mesa só vale depois de vencer')
+    pl.eval("(()=>{x30().n_pvpwin=1;save30()})()")
+    pl.wait("PET.v3.st.mesa===1", 8, 'selo da mesa')
+    ok(True, '[selo] sessão e Casa PvP liberam selos')
+    # jogos de aposta: sequência
+    pl.eval("T3.casaApostas.open()")
+    pl.eval("PET.coins=500")
+    r = pl.eval("(async()=>{const a=T3.casaApostas.api();let t=await a.bet(2,'teste');await t.pay(3);t=await a.bet(2,'teste');await t.pay(10);return[document.getElementById('toast').textContent,!!document.querySelector('.fxt-obolos'),document.getElementById('vlPanel')?.classList.contains('casa-treme')]})()")
+    ok('2x seguidas' in r[0] and r[1], '[casa] sequência e chuva no prêmio alto', r)
+    ex.fecha(br, gm, 'lacunas gm')
+    ex.fecha(br, pl, 'lacunas jogadora')
+
+
+ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3), ('vila3', vila3), ('qualidade', qualidade), ('lacunas', lacunas)]
 
 
 def main():

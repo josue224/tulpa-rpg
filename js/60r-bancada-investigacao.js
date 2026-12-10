@@ -421,6 +421,7 @@
             '<button type="button" class="btn small primary" data-act="new">'+ic(ICO.plus)+'<span>Novo documento</span></button>'+
             '<button type="button" class="btn small" data-act="export" title="Baixar os documentos desta lista em JSON">Exportar JSON</button>'+
             '<button type="button" class="btn small" data-act="print" title="Abrir a visão imprimível">Imprimir</button>'+
+            '<button type="button" class="btn small" data-act="k7" id="bn60rK7" title="Gravador K7: fitas para tocar na mesa" hidden>📼 Fitas K7</button>'+
             '<button type="button" class="btn small" data-act="close" id="bn60rClose">Fechar</button>'+
           '</div>'+
         '</header>'+
@@ -483,6 +484,7 @@
     else if(a==='new')newDoc();
     else if(a==='export')exportJson();
     else if(a==='print')printView();
+    else if(a==='k7'){close();T3.fita?.open()}
     else if(a==='clear'){S.q='';S.cat='';S.status='';S.tag='';S.fav=false;syncFilters();paintList()}
     else if(a==='retry'){loadShared(true)}
     else if(a==='back'){S.detail=false;paintAll()}
@@ -570,6 +572,7 @@
     box.classList.toggle('bn-view-guia',S.view==='guia');
     var gh=$r('#bnGuia');if(gh)gh.hidden=S.view!=='guia';
     var bh=$r('#bnBancadas');if(bh)bh.hidden=S.view!=='bancadas';
+    var k7=$r('#bn60rK7');if(k7&&k7.hidden===gm())k7.hidden=!gm();
     $r('#bnSub').textContent=S.view==='guia'?'Guia da Campanha: apoio só seu. Nada daqui chega aos jogadores até você usar "Revelar".':S.view==='bancadas'?'Bancadas: a do Mestre, a sua pessoal, a do grupo e as personalizadas. Cada uma só mostra o que os participantes têm direito de ver.':subText();
     box.classList.toggle('bn-show-detail',!!S.detail);
     if(S.view==='docs'){paintList();paintDetail()}

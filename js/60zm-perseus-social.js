@@ -497,7 +497,7 @@
     const V=S.view&&S.view.u===u?S.view:(S.view={u,photos:{},rx:null,bounce:0,big:0});
     const x=x30(),day=today(),did=k=>x['o_'+k]?.[u]===day,starred=x.starred?.[u]>0,af=x.af?.[u]||0,ph=f.p.x30?.ph||{},slots=['1','2','3','4'].filter(n=>ph[n]);
     const draft=$('o7note')?.value||'';
-    body.innerHTML=`<div class="x30 o7-visit"><div class="x30-vhead"><button type="button" class="btn small" id="x30back">← Voltar</button><h3>Quarto do Perseus de ${esc(f.n)}</h3><span class="o7-st">♥ Afinidade ${af} · ⭐ ${stars(u)}</span></div>${modeNote()}
+    body.innerHTML=`<div class="x30 o7-visit"><div class="x30-vhead"><button type="button" class="btn small" id="x30back">← Voltar</button><h3>Quarto do Perseus de ${esc(f.n)}</h3>${TT30[cosOf30(u).tt]?`<span class="tt30">${esc(TT30[cosOf30(u).tt].n)}</span>`:''}<span class="o7-st">♥ Afinidade ${af} · ⭐ ${stars(u)}</span></div>${modeNote()}
       <canvas class="x30-room" id="x30vroom" width="480" height="420" role="img" aria-label="Quarto do Perseus de ${esc(f.n)}"></canvas>
       <div class="o7-acts"><button type="button" class="btn primary" data-care="care" ${did('care')?'disabled':''}>${did('care')?'💜 Carinho feito hoje':'💜 Fazer carinho'}</button>
         <button type="button" class="btn" data-care="treat" ${did('treat')?'disabled':''}>${did('treat')?'🍤 Petisco dado hoje':`🍤 Dar petisco · 🪙 ${TREAT}`}</button>

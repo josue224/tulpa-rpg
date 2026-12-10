@@ -195,7 +195,7 @@
       const el=document.createElement('div');el.className='cp-res '+(info.net>0?'win':info.net<0?'lose':'draw');el.setAttribute('role','status');
       el.innerHTML='<b>'+(info.net>0?'🏆 Você levou o pote':info.net<0?'Você perdeu o lance':'Lance devolvido')+'</b><span>Pote total 🪙 '+info.pot.toLocaleString('pt-BR')+' · '+(info.net>=0?'+':'−')+Math.abs(info.net).toLocaleString('pt-BR')+' Óbolos líquidos</span>';
       card.querySelector('h3')?.after(el);
-      if(info.net>0){fx5('coin20');try{T3.fxTela?.obolos(info.pot)}catch(e){}}
+      if(info.net>0){fx5('coin20');try{T3.fxTela?.obolos(info.pot)}catch(e){}pvpWin()}
     }
   };
   {const _so=mgShowOver;mgShowOver=function(res){
@@ -215,6 +215,8 @@
     return out;
   }}
 
+  /* conta as mesas vencidas (selo "Dono da Mesa" da Vila) */
+  function pvpWin(){try{const x=x30();x.n_pvpwin=(Number(x.n_pvpwin)||0)+1;save30()}catch(e){}}
   /* ---------------- desistência, W.O. e interrupção ---------------- */
   /* devolve o lance desta pessoa, uma única vez (nunca soma duas vezes, nunca depois de liquidar) */
   function refund(){
@@ -238,6 +240,7 @@
     try{delete x30().bets[key];save30();petHeader20&&petHeader20()}catch(e){}
     fx5('coin20');toast('🏆 '+why+' Você levou 🪙 '+prize+' do pote de 🪙 '+pot+'.');
     try{T3.fxTela?.obolos(prize)}catch(e){}
+    if(prize>b.bet)pvpWin();
     pushHist(room.id+':'+key,clip(mgName(),18)+' venceu em '+gname(room.g)+' e levou '+prize+' Óbolos ('+(ws.length===1?'W.O.':'pote dividido')+')');
   }
   const playing=r=>isCasa(r)&&r.st==='play'&&!MG.over&&MG.view==='game';
