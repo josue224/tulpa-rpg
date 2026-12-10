@@ -222,7 +222,74 @@ def mapa(br, url):
     fecha(br, pg, 'mapa390')
 
 
-ROTEIROS = [('cena', cena), ('mapa', mapa)]
+# ------------------------------------------------------------------ fase 3
+def escudo(br, url):
+    gm, pl = par(br, url)
+    gm.eval(TOKENS)
+    ok(gm.eval("!!document.querySelector('#mapTools .es-open')"), '[escudo] botão no mapa')
+    ok(pl.eval("!document.querySelector('#mapTools .es-open')"), '[escudo] jogadora não tem o botão')
+    pl.eval("tecla=0;document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyS',key:'S',shiftKey:true,bubbles:true}))")
+    pl.pause(200)
+    ok(pl.eval("!document.querySelector('#esRoot')"), '[escudo] atalho não abre para a jogadora')
+    gm.eval("document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyS',key:'S',shiftKey:true,bubbles:true}))")
+    gm.wait("document.querySelector('#esRoot .es-t')", 5, 'escudo')
+    ok(gm.eval("document.querySelectorAll('#esRoot [data-es-tab]').length===7&&/Barricada/.test(document.querySelector('.es-body').textContent)"), '[escudo] sete abas e as dificuldades em vigor')
+    for aba, achar in (('ciclo', 'Desrealização'), ('cond', 'Envenenado'), ('colapso', 'Pleno')):
+        gm.eval("document.querySelector('[data-es-tab=%s]').click()" % aba)
+        ok(gm.eval("document.querySelector('.es-body').textContent.includes('%s')" % achar), '[escudo] aba ' + aba)
+    foto(gm, 'escudo-colapso')
+    gm.eval("document.querySelector('[data-es-tab=imp]').click();['npc','pista','complicacao','estranho'].forEach(k=>document.querySelector('[data-es-gen='+k+']').click())")
+    ok(gm.eval("document.querySelectorAll('#esOut li').length===4&&[...document.querySelectorAll('#esOut li')].every(l=>l.textContent.length>10)"), '[escudo] improviso')
+    # encontros
+    gm.eval("document.querySelector('[data-es-tab=enc]').click()")
+    gm.eval("document.querySelector('[data-es=add]').click();document.querySelector('[data-es=add]').click()")
+    ok(gm.eval("/Perigo:/.test(document.querySelector('.es-danger').textContent)&&!!document.querySelector('.es-meter')"), '[escudo] termômetro de perigo')
+    gm.eval("document.querySelector('#esName').value='Cais';document.querySelector('[data-es=save]').click()")
+    gm.wait("document.querySelector('.es-preset')", 5, 'preset')
+    ok(gm.eval("document.querySelector('.es-preset b').textContent==='Cais'"), '[escudo] preset salvo')
+    gm.pause(1800)
+    ok(gm.eval("T3.escudo.presets().then(v=>v.list.length===1)"), '[escudo] preset relido')
+    gm.eval("T3.escudo.setPick({})")
+    gm.eval("document.querySelector('[data-es-load=\"0\"]').click()")
+    ok(gm.eval("Object.values(ENC36).reduce((a,b)=>a+b,0)===2"), '[escudo] carregar preset')
+    foto(gm, 'escudo-encontro')
+    antes = gm.eval("M6.state.tokens.length")
+    gm.eval("closeModal();T3.escudo.toMap(Object.fromEntries(Object.entries(ENC36)))")
+    gm.wait("M6.state.tokens.length===%d" % (antes + 2), 15, 'criaturas no mapa')
+    ok(True, '[escudo] preset vai para o mapa')
+    # diário
+    gm.eval("T3.diario.load()")
+    gm.eval("T3.diario.watch();T3.diario.watch()")
+    gm.eval("T3.narrateRoll({name:'Helena',skill:'Percepção',dice:[20,4],total:22})")
+    gm.eval("T3.narrateRoll({name:'Helena',skill:'Dano',dice:[1],total:1,sides:6})")
+    gm.eval("T3.direcao.cartao({title:'O porão',sub:'Meia-noite',style:'cena'})")
+    gm.eval("setState6({map:{key:'x',name:'Cais velho',w:2100,h:1260}})")
+    gm.eval("T3.diario.watch()")
+    md = gm.eval("T3.diario.markdown()")
+    ok('20 natural: Helena' in md and 'O porão' in md and 'Cais velho' in md, '[escudo] diário em Markdown', md)
+    ok('Falha crítica' not in md, '[escudo] dado de dano não conta como falha crítica')
+    gm.eval("setState6({map:null});T3.escudo.open('diario')")
+    gm.wait("document.querySelector('.es-diary li')", 5, 'linha do tempo')
+    ok(True, '[escudo] linha do tempo')
+    foto(gm, 'escudo-diario')
+    gm.eval("closeModal()")
+    ok(pl.eval("T3.diario.note('nota','x')") is False and pl.eval("T3.escudo.savePreset('x').then(v=>v)") is False, '[escudo] jogadora não grava nada')
+    # perfis de IA
+    ids = gm.eval("T3.beasts().slice(0,1).map(b=>b.id)")
+    ok(gm.eval("(()=>{const t=M6.state.tokens.find(t=>charById(t.charId)?.data?.beastId);if(!t)return false;const ch=charById(t.charId);camp3().combat={active:true,phase:'active',round:1,turnIndex:0,order:[{characterId:ch.id,name:'c'},{characterId:M6.state.tokens[0].charId,name:'a'},{characterId:M6.state.tokens[1].charId,name:'b'}]};return['tatico','suporte','furtivo','agressivo'].every(p=>{ch.data.aiProfile=p;const a=T3.advise(ch);return a&&a.ai===p&&a.text.length>8})})()"), '[escudo] três perfis novos dão conselho')
+    gm.eval("camp3().combat=null")
+    fecha(br, gm, 'escudo-gm')
+    fecha(br, pl, 'escudo-pl')
+    pg = abre(br, url, 'master', 390, 844, True)
+    mesa_aberta(pg)
+    pg.eval("T3.escudo.open('enc')")
+    pg.wait("document.querySelector('#esRoot .es-meter')", 5, 'escudo no celular')
+    tela_ok(pg, 'escudo 390')
+    foto(pg, 'escudo-390')
+    fecha(br, pg, 'escudo390')
+
+
+ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo)]
 
 
 def main():

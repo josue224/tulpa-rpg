@@ -268,7 +268,10 @@ const AIP36={
   protetor:{n:'Protetor',d:'Mira a maior ameaça do grupo (maior Estágio) para proteger os aliados dele.'},
   conjurador:{n:'Conjurador',d:'Usa a habilidade especial a cada 2 rodadas; nas outras, ataca quem tem mais Essência.'},
   emboscador:{n:'Emboscador',d:'Prioriza alvos Caídos, Atordoados ou Agarrados; evita quem está Em Alerta.'},
-  chefe:{n:'Chefe',d:'Alterna entre a maior ameaça e o mais ferido; muda de fase em 66% e 33% do Vital.'}
+  chefe:{n:'Chefe',d:'Alterna entre a maior ameaça e o mais ferido; muda de fase em 66% e 33% do Vital.'},
+  tatico:{n:'Tático / Atirador',d:'Mantém distância, busca abrigo atrás de barricadas e mira o alvo mais exposto.'},
+  suporte:{n:'Suporte / Ritualista',d:'Socorre o aliado ferido; sem feridos, usa a habilidade ou mira quem tem mais Essência.'},
+  furtivo:{n:'Furtivo / Flanqueador',d:'Ataca pelas costas; sem brecha, escolhe quem está mais isolado do grupo.'}
 };
 const TIERPTS36={Capanga:1,Inimigo:2,Elite:4,Entidade:7,Chefe:10};
 const TIERSTG36={Capanga:2,Inimigo:4,Elite:6,Entidade:8,Chefe:9};
@@ -310,13 +313,23 @@ function foesOf36(){
   const cm=camp3()?.combat;if(!cm?.active)return[];
   return(cm.order||[]).map(o=>charById(o.characterId)).filter(ch=>ch&&!gmChar6(ch)&&!isDeadCh(ch)&&!isDyingCh(ch));
 }
+/* distâncias e costas, lidas do mapa (para os perfis que dependem de posição) */
+const meters36=(a,b)=>{const g=mapCfg7(),[ax,ay]=tokCenter10(a),[bx,by]=tokCenter10(b);return Math.round(Math.hypot(ax-bx,ay-by)/g.cell*g.mpc*2)/2};
+const behind36=(foe,me)=>{const [fx,fy]=tokCenter10(foe),[mx,my]=tokCenter10(me),to=Math.atan2(my-fy,mx-fx),face=tokAng10(foe);return Math.abs(Math.atan2(Math.sin(to-face),Math.cos(to-face)))>Math.PI*.6};
+function cover36(me){
+  const g=mapCfg7(),key=geoKey10(),[mx,my]=tokCenter10(me);
+  return E.barPrune(M6.state.barricades).filter(b=>b.map===key&&b.kind==='cobertura')
+    .map(b=>({b,m:Math.hypot(g.ox+(b.x+.5)*g.cell-mx,g.oy+(b.y+.5)*g.cell-my)/g.cell*g.mpc})).filter(o=>o.m<=9).sort((p,q)=>p.m-q.m)[0]||null;
+}
+const colRow36=b=>{let n=b.x,s='';do{s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)-1}while(n>=0);return s+(b.y+1)};
 function advise36(ch){
   const d=dOf6(ch);const b=beasts36().find(x=>x.id===d.beastId);if(!b)return null;
-  const ai=b.ai||'agressivo',P=AIP36[ai]||AIP36.agressivo,round=Number(camp3()?.combat?.round)||1;
+  const ai=AIP36[d.aiProfile]?d.aiProfile:b.ai||'agressivo',P=AIP36[ai]||AIP36.agressivo,round=Number(camp3()?.combat?.round)||1;
   const T=foesOf36().map(c=>{const x=dOf6(c),mx=Number(x.beastMax)||dmax(x).vt;return{c,n:nm(c),def:Number(x.defense)||10,pct:(Number(x.vital)||0)/mx,stage:Number(x.stage)||1,es:Number(x.essence)||0,st:stIds36(x)}});
   if(!T.length)return{b,P,text:'Nenhum alvo de pé.',tgt:null};
   const by=(f,dir=1)=>T.slice().sort((p,q)=>dir*(f(p)-f(q)))[0];
-  let tgt,why,act='atacar';
+  let tgt,why,act='atacar',plan='';
+  const me=tok14(ch.id),place=T.map(t=>({...t,tk:tok14(t.c.id)}));
   const myMx=Number(d.beastMax)||dmax(d).vt,myPct=((Number(d.vital)||0)+(Number(d.vitalTemp)||0))/myMx;
   const timed=(b.abil||[]).find(x=>/a cada 2 rodadas/i.test(x.d));
   if(ai==='covarde'&&myPct<1/3){act='fugir';why='Vital abaixo de 1/3: tenta fugir ou se render.'}
@@ -326,9 +339,31 @@ function advise36(ch){
   else if(ai==='conjurador'){tgt=by(t=>t.es,-1);why=`quem mais usa Essência (${tgt.es} ES)`}
   else if(ai==='emboscador'){const down=T.filter(t=>t.st.some(s=>['caido','atordoado','agarrado','paralisado','sonolento'].includes(s)));const pool=down.length?down:T.filter(t=>!t.st.includes('alerta'));tgt=(pool.length?pool:T).slice().sort((p,q)=>p.def-q.def)[0];why=down.length?'alvo indefeso':'quem não está Em Alerta'}
   else if(ai==='chefe'){tgt=round%2?by(t=>t.stage,-1):by(t=>t.pct);why=round%2?`maior ameaça (Estágio ${tgt.stage})`:`mais ferido (${Math.round(tgt.pct*100)}%)`;if(timed&&round%2===0)act='habilidade'}
+  else if(ai==='tatico'){
+    const close=me&&place.find(t=>t.tk&&meters36(me,t.tk)<=1.5),cov=me&&cover36(me);
+    tgt=by(t=>t.def);why=`alvo mais exposto (Defesa ${tgt.def})`;
+    const tk=place.find(t=>t.c===tgt.c)?.tk;if(me&&tk)why+=` a ${meters36(me,tk).toLocaleString('pt-BR')} m`;
+    if(close)plan=`${close.n} está colado: afaste-se antes de atirar. `;
+    if(cov&&cov.m>1.5)plan+=`Abrigue-se atrás da barricada em ${colRow36(cov.b)} (${Math.round(cov.m)} m). `;
+  }
+  else if(ai==='suporte'){
+    const hurt=(camp3()?.combat?.order||[]).map(o=>charById(o.characterId)).filter(c=>c&&c.id!==ch.id&&gmChar6(c)&&!isDeadCh(c)).map(c=>{const x=dOf6(c),mx=Number(x.beastMax)||dmax(x).vt;return{n:nm(c),pct:((Number(x.vital)||0)+(Number(x.vitalTemp)||0))/mx}}).filter(a=>a.pct<.5).sort((p,q)=>p.pct-q.pct)[0];
+    if(hurt){act='apoiar';why=`Apoiar ${hurt.n} (${Math.round(hurt.pct*100)}% do Vital): cure, proteja ou fique entre ele e o grupo.`}
+    else if(timed&&round%2===0){act='habilidade';tgt=by(t=>t.def);why=`rodada par: usa ${timed.n}`}
+    else{tgt=by(t=>t.es,-1);why=`quem mais usa Essência (${tgt.es} ES)`}
+  }
+  else if(ai==='furtivo'){
+    const back=me&&place.filter(t=>t.tk&&behind36(t.tk,me)).sort((p,q)=>p.def-q.def)[0];
+    if(back){tgt=back;why='está de costas para ele'}
+    else{
+      const alone=t=>{const o=place.filter(q=>q.c!==t.c&&q.tk);return t.tk&&o.length?Math.min(...o.map(q=>meters36(t.tk,q.tk))):0};
+      tgt=place.slice().sort((p,q)=>alone(q)-alone(p)||p.def-q.def)[0];why=alone(tgt)>0?'o mais isolado do grupo':`Defesa mais baixa (${tgt.def})`;
+      plan='Contorne até as costas dele se o movimento deixar. ';
+    }
+  }
   else{tgt=by(t=>t.def);why=`Defesa mais baixa (${tgt.def})`}
-  const text=act==='fugir'?why:act==='habilidade'?`Usar ${timed.n} em ${tgt?.n||'todos'}: ${timed.d}`:`Atacar ${tgt.n}: ${why}.`;
-  return{b,P,text,tgt,act};
+  const text=act==='fugir'||act==='apoiar'?why:plan+(act==='habilidade'?`Usar ${timed.n} em ${tgt?.n||'todos'}: ${timed.d}`:`Atacar ${tgt.n}: ${why}.`);
+  return{b,P,text,tgt,act,ai};
 }
 T3.advise=advise36;
 let advHide36='';
@@ -343,9 +378,13 @@ function advTick36(){
   const k=ELK36[a.b.el]||'';
   box.innerHTML=`<div class="adv36-h"><span class="adv36-chip ${k?'rs-'+k:''}">${esc(a.b.tier)}${a.b.el?' · '+esc(a.b.el):''}</span><b>🧠 Turno de ${esc(nm(ch))}</b><button type="button" class="adv36-x" aria-label="Fechar conselho">✕</button></div>
     <p class="adv36-p"><span class="sub">IA ${esc(a.P.n)}:</span> ${esc(a.text)}</p>
-    <div class="adv36-b">${a.act!=='fugir'?'<button type="button" class="btn small primary" data-adv36="atk">⚔ Atacar</button>':''}<span class="sub">${esc(a.P.d)}</span></div>`;
+    <div class="adv36-b">${a.act!=='fugir'&&a.act!=='apoiar'?'<button type="button" class="btn small primary" data-adv36="atk">⚔ Atacar</button>':''}<label class="adv36-sel">Perfil <select data-adv36="prof" aria-label="Perfil de IA desta criatura">${Object.entries(AIP36).map(([id,p])=>`<option value="${id}" ${id===a.ai?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><span class="sub">${esc(a.P.d)}</span></div>`;
+  box.querySelector('[data-adv36="prof"]').onchange=ev=>{mutateChar(ch,x=>{x.aiProfile=ev.target.value});box.dataset.sig='';setTimeout(advTick36,60)};
   box.querySelector('.adv36-x').onclick=()=>{advHide36=key;box.remove()};
-  const at=box.querySelector('[data-adv36="atk"]');if(at)at.onclick=()=>{try{startAttack(ch)}catch(err){console.warn('[T36] atacar',err)}};
+  const at=box.querySelector('[data-adv36="atk"]');if(at)at.onclick=()=>{
+    /* o motivo fica só no registro do Mestre: nunca vai para a mesa */
+    CB.log.unshift({kind:'log',text:`🧠 ${nm(ch)} (${a.P.n}): ${a.text}`,at:new Date().toISOString()});CB.log=CB.log.slice(0,30);
+    try{renderCombatUI();startAttack(ch)}catch(err){console.warn('[T36] atacar',err)}};
 }
 setInterval(()=>{try{advTick36()}catch(e){}},1200);
 
