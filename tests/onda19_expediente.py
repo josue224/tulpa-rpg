@@ -379,7 +379,65 @@ def ficha(br, url):
     fecha(br, pg, 'ficha390')
 
 
-ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha)]
+# ------------------------------------------------------------------ fase 5
+def bancada(br, url):
+    pg = abre(br, url, 'master', 1440, 900)
+    mesa_aberta(pg)
+    pg.eval("T3.bancada.open(undefined,'docs')")
+    pg.pause(600)
+    r = pg.eval("""(()=>{const d=T3.bancada.deliver({title:'Laudo do cais',cat:T3.bancada.categories[0].id,text:'O corpo foi encontrado no cais velho.',tags:[]});return d&&d.then?d.then(x=>x.id):d.id})()""")
+    pg.pause(400)
+    pg.eval("T3.bancada.show({id:'%s',scope:'shared'})" % r)
+    pg.wait("document.querySelector('[data-act=read]')", 8, 'botão de leitura')
+    pg.eval("document.querySelector('[data-act=read]').click()")
+    ok(pg.eval("!!document.querySelector('.lt[role=dialog]')&&/cais velho/.test(document.querySelector('.lt-text').textContent)"), '[bancada] leitura imersiva abre o documento')
+    pg.eval("(()=>{const s=document.querySelector('.lt-style');s.value='papel';s.dispatchEvent(new Event('change'));document.querySelector('[data-lt=mais]').click();document.querySelector('[data-lt=nota]').click();const t=document.querySelector('#ltNote');t.value='conferir maré';t.dispatchEvent(new Event('input'))})()")
+    ok(pg.eval("document.querySelector('.lt').dataset.estilo==='papel'&&document.querySelector('.lt-text').style.fontSize==='20px'"), '[bancada] aparência e tamanho')
+    foto(pg, 'leitura')
+    pg.eval("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
+    ok(pg.eval("!document.querySelector('.lt')&&T3.bancada.isOpen()"), '[bancada] Esc fecha só a leitura')
+    pg.eval("document.querySelector('[data-act=read]').click()")
+    ok(pg.eval("document.querySelector('#ltNote').value==='conferir maré'&&/cais velho/.test(document.querySelector('.lt-text').textContent)"), '[bancada] post-it pessoal guardado sem mudar o original')
+    pg.eval("(()=>{const c=document.createElement('canvas');c.width=400;c.height=300;const x=c.getContext('2d');x.fillStyle='#ccc';x.fillRect(0,0,400,300);x.fillStyle='#000';x.font='30px serif';x.fillText('PROVA 7',40,150);T3.leitura.open({id:'img',title:'Foto',html:'<p>Foto</p>',img:c.toDataURL()})})()")
+    pg.pause(300)
+    pg.eval("document.querySelector('[data-lt=lupa]').click();(()=>{const i=document.querySelector('.lt-img'),r=i.getBoundingClientRect();i.dispatchEvent(new PointerEvent('pointermove',{clientX:r.left+r.width/3,clientY:r.top+r.height/2,bubbles:true}))})()")
+    ok(pg.eval("!document.querySelector('.lt-lens').hidden&&!!document.querySelector('.lt-lens').style.backgroundImage"), '[bancada] lupa sobre a imagem')
+    foto(pg, 'leitura-lupa')
+    pg.eval("T3.leitura.close()")
+    # mural: busca, minimapa, fios
+    pg.eval("T3.bancada.setView('bancadas')")
+    pg.pause(900)
+    pg.eval("T3.quadro.open()")
+    pg.wait("document.querySelector('.qd .qd-q')", 8, 'mural')
+    pg.pause(600)
+    pg.eval("(()=>{const q=[...document.querySelectorAll('.qd-q')].find(e=>e.offsetParent);q.closest('.qd').id='qdProva'})()")
+    ok(pg.eval("!!document.querySelector('#qdProva .qd-q')"), '[bancada] busca na barra do mural')
+    pg.eval("(()=>{T3.quadro.instance().addNode('suspect',{text:'Testemunha ocular'});return true})()")
+    pg.pause(900)
+    pg.eval("(()=>{const q=document.querySelector('#qdProva .qd-q');q.value='ocular';q.dispatchEvent(new Event('input'))})()")
+    pg.pause(400)
+    ok(pg.eval("document.querySelectorAll('#qdProva .qd-n.qd-hit').length>=1&&/1\\//.test(document.querySelector('#qdProva .qd-qn').textContent)"), '[bancada] busca destaca e conta')
+    pg.eval("document.querySelector('#qdProva [data-q=mini]').click()")
+    ok(pg.eval("document.querySelector('#qdProva').classList.contains('qd-nomini')"), '[bancada] minimapa recolhido')
+    pg.eval("document.querySelector('#qdProva [data-q=mini]').click();document.querySelector('#qdProva [data-q=zin]').click()")
+    pg.pause(400)
+    ok(pg.eval("document.querySelector('#qdProva .qd-zr').textContent!=='100%'"), '[bancada] zoom suave')
+    foto(pg, 'mural-busca')
+    tela_ok(pg, 'mural 1440')
+    fecha(br, pg, 'bancada')
+    pg = abre(br, url, 'master', 390, 844, True)
+    mesa_aberta(pg)
+    pg.eval("T3.leitura.open({id:'t',title:'Recorte',code:'DOC-02',html:'<p>%s</p>',img:''})" % ('texto longo ' * 60))
+    tela_ok(pg, 'leitura 390')
+    foto(pg, 'leitura-390')
+    pg.eval("T3.leitura.close();T3.quadro.open()")
+    pg.pause(1200)
+    tela_ok(pg, 'mural 390')
+    foto(pg, 'mural-390')
+    fecha(br, pg, 'bancada390')
+
+
+ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada)]
 
 
 def main():

@@ -489,6 +489,7 @@
     else if(a==='edit')editDoc();
     else if(a==='del')delDoc();
     else if(a==='pin')pinDoc();
+    else if(a==='read')readDoc();
     else if(a==='deliver')deliverDoc();
     else if(a==='save')saveDraft();
     else if(a==='cancel'){S.mode='view';S.draft=null;paintAll()}
@@ -656,6 +657,7 @@
       '<div class="bn-fig" id="bnFig" hidden></div>'+
       '<div class="bn-text" id="bnText"></div>'+
       '<div class="bn-acts">'+
+        '<button type="button" class="btn small" data-act="read">📖 <span>Leitura imersiva</span></button>'+
         '<button type="button" class="btn small" data-act="pin" title="Levar este documento ao mural da Bancada Compartilhada">'+ic(ICO.pin)+'<span>Fixar no mural</span></button>'+
         (gm()&&d._scope==='personal'?'<button type="button" class="btn small primary" data-act="deliver">'+ic(ICO.send)+'<span>Entregar aos Jogadores</span></button>':'')+
         (ed?'<button type="button" class="btn small" data-act="edit">'+ic(ICO.edit)+'<span>Editar</span></button>':'')+
@@ -943,6 +945,12 @@
     return{ref:{scope:d._scope||S.scope,id:d.id},id:d.id,scope:d._scope||S.scope,code:d.code,title:d.title,cat:d.cat,catLabel:catOf(d.cat).label,
       status:d.status,tags:d.tags.slice(),text:plain(d.html).slice(0,800),html:clean(d.html),
       img:d.img?(d.img.u?{u:d.img.u}:{d:d.img.d||null,b:!!d.img.b}):null,at:d.at,upd:d.upd};
+  }
+  /* leitura em tela cheia: só o que o painel já mostra para esta pessoa */
+  function readDoc(){
+    var d=S.sel?getDoc(S.sel):null;if(!d||!T3.leitura)return;
+    var tx=$r('#bnText'),im=$r('#bnFig img');
+    T3.leitura.open({id:(d._scope||S.scope)+':'+d.id,title:d.title,code:d.code,html:tx?tx.innerHTML:clean(d.html),img:im?im.src:''});
   }
   function pinDoc(){
     var d=S.sel?getDoc(S.sel):null;if(!d)return;
