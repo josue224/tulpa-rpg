@@ -1,0 +1,63 @@
+/* ==========================================================================
+   TULPA RPG · Fase 4 · Design system (camada de tokens e acabamento)
+   Última camada da cascata. Só usa as variáveis das estéticas: nunca fixa cor,
+   fonte nem raio. Escala de sobreposição, sombras, transições, densidade.
+   ========================================================================== */
+:root{
+  /* escala de sobreposição (do mapa até o aviso) */
+  --z-map-ui:4;
+  --z-hud:5;
+  --z-party:6;
+  --z-pop:12;
+  --z-sheet:80;
+  --z-rail:126;
+  --z-modal:170;
+  --z-toast:400;
+
+  --dur-1:.12s;
+  --dur-2:.2s;
+  --dur-3:.32s;
+}
+body{
+  --shadow-1:0 2px 8px -3px rgba(0,0,0,.35);
+  --shadow-2:0 10px 28px -12px rgba(0,0,0,.55);
+  --shadow-3:0 22px 56px -18px rgba(0,0,0,.65);
+  --focus-ring:var(--accent,#b7d7d5);
+}
+
+/* janelas sempre acima do Manual, da Bancada e das Alterações abertos como aba */
+body.doc-open .modal-wrap{z-index:var(--z-modal)}
+
+/* ---------- acabamento comum ---------- */
+html body.has-shell :is(.btn,.pbtn,.mt-chip,.mt-btn,input,select,textarea){
+  transition:background-color var(--dur-1) ease,border-color var(--dur-1) ease,box-shadow var(--dur-2) ease,transform var(--dur-1) ease,filter var(--dur-1) ease;
+}
+html body.has-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus-visible{
+  outline:2px solid var(--focus-ring);outline-offset:1px;
+}
+html body.has-shell .modal{box-shadow:var(--shadow-3);border-radius:var(--surface-r)}
+html body.has-shell :is(.modal h2,.panel h2,.mp-head h3){letter-spacing:.01em;line-height:var(--lh-tight)}
+html body.has-shell :is(.resource-row,.stats,.dt-num){font-variant-numeric:tabular-nums}
+html body.has-shell *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent,#b7d7d5) 38%,transparent) transparent}
+
+/* ---------- densidade compacta (⚙ Aparência) ---------- */
+html body[data-dens="compacta"]{
+  --sp-1:3px;--sp-2:6px;--sp-3:8px;--sp-4:12px;--sp-5:18px;--sp-6:24px;--sp-7:40px;
+  --fs-2xs:10.5px;--fs-xs:11.5px;--fs-sm:12.5px;--fs-md:13.5px;--fs-lg:15.5px;--fs-xl:19px;
+  --lh-body:1.4;
+  --bar-h:56px;--mesa-bar-h:40px;
+}
+@media (min-width:861px){
+  html body[data-dens="compacta"].has-shell{font-size:13.5px}
+  html body[data-dens="compacta"].has-shell .panel{padding:12px;margin-bottom:10px}
+  html body[data-dens="compacta"].has-shell :is(.btn,.pbtn):not(.dt-big){min-height:32px;padding-top:4px;padding-bottom:4px}
+  html body[data-dens="compacta"].has-shell.mesa-view :is(#cbStart,.cb-start,#mesaBar .btn){min-height:34px!important}
+  html body[data-dens="compacta"].has-shell.mesa-view #mapStage .mt-btn{min-width:32px!important;min-height:32px!important}
+  html body[data-dens="compacta"].has-shell .hero{padding-top:8px;padding-bottom:8px}
+  html body[data-dens="compacta"].has-shell.mesa-view .mesa-dock{font-size:13px}
+}
+.q-ops.dens-ops{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+
+@media (prefers-reduced-motion:reduce){
+  html body.has-shell :is(.btn,.pbtn,.mt-chip,.mt-btn,input,select,textarea){transition-duration:0s}
+}
