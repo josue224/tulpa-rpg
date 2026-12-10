@@ -523,8 +523,8 @@ onCast6(p=>{
     const m=p.m;if(!m||m.from!==p.from)return; /* a origem tem de ser quem mandou */
     if(!chAdd9(m))return;
     chSave9();
-    if(M6.tab==='chat'&&!document.hidden){renderChat9()}
-    else{CH9.unread++;chBadge9();try{fx5('click')}catch(e){}
+    if(M6.tab==='chat'&&!document.hidden){renderChat9();if(m.to)try{fx5('whisper');const u=$$('#chatList .chat-msg.priv');u[u.length-1]?.classList.add('novo')}catch(e){}}
+    else{CH9.unread++;chBadge9();try{fx5(m.to?'whisper':'click')}catch(e){}
       toast('💬 '+chName9(m.from,m.n)+(m.to?' (particular)':'')+': '+String(m.text).slice(0,70)+(m.text.length>70?'…':''))}
     return}
   if(p.t==='chat?'&&isGM6()&&p.from&&p.from!==uid3()){

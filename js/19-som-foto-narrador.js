@@ -51,6 +51,7 @@ const S5={
   dying:t=>[0,.28,.9,1.18].forEach((d,i)=>o5('sine',70,t+d,.16,{to:45,gain:i%2?.2:.28,wet:.1})),
   dead:t=>[98,196,247,294].forEach((f,i)=>o5('sine',f,t,2.4,{gain:.1-.02*i,attack:.01,wet:.9})),
   collapse:t=>{n5(t,.9,{freq:300,to:5000,q:.6,gain:.1,wet:.6});o5('sawtooth',220,t,.9,{to:233,gain:.04});o5('sawtooth',311,t,.9,{to:294,gain:.04})},
+  whisper:t=>{o5('sine',1320,t,.18,{gain:.028,wet:.8});o5('sine',990,t+.12,.3,{gain:.022,wet:.8});n5(t,.35,{freq:5200,type:'highpass',gain:.012,wet:.6})},
   meow:t=>o5('sine',620,t,.16,{to:980,gain:.03,wet:.2}),
   /* folha virando (Manual Grimório): um único buffer de ruído com envelope duplo — deslize (120–260 ms) e farfalhar com estalo final — filtrado; cada virada varia duração, tom e ganho */
   pageTurn:t=>{

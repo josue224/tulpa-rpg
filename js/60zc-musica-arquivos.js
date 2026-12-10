@@ -168,7 +168,7 @@
   function setVol(d){
     var m=d.m||{},t=m.vol==null?100:Number(m.vol);
     try{
-      d.a.volume=clamp(musicVol6()/100*(isFinite(t)?t/100:1)*MU6.duck*d.k);
+      d.a.volume=clamp(musicVol6()/100*(isFinite(t)?t/100:1)*MU6.duck*MU6.soft*d.k);
       d.a.muted=musicMuted6()||tabMuted()||MU6.hold; /* hold: Arcade aberto */
     }catch(e){}
   }

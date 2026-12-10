@@ -1,0 +1,89 @@
+/* ==========================================================================
+   TULPA RPG — Direção de cena (js/60zzf): clima sobre o mapa, cartões
+   cinematográficos, painel e sussurros do chat. O painel veste a base do
+   .mv-quick (css/48).
+   ========================================================================== */
+#mapStage>.dc-clima{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.dc-clima>i{position:absolute;display:block;inset:-120px}
+.dc-chuva{background:rgba(10,18,34,.28)}
+.dc-chuva>i:first-child{
+  opacity:.55;
+  background-image:repeating-linear-gradient(104deg,transparent 0 22px,rgba(190,215,255,.34) 22px 23px,transparent 23px 47px),
+    repeating-linear-gradient(104deg,transparent 0 41px,rgba(190,215,255,.22) 41px 42px,transparent 42px 83px);
+  -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 38px,transparent 38px 60px);mask-image:repeating-linear-gradient(180deg,#000 0 38px,transparent 38px 60px);
+}
+.dc-chuva>i:last-child{background:#dfe9ff;opacity:0}
+.dc-nevoa>i{
+  background:radial-gradient(40% 30% at 22% 38%,rgba(205,210,220,.5),transparent 70%),
+    radial-gradient(46% 34% at 74% 66%,rgba(190,196,208,.45),transparent 70%),
+    radial-gradient(60% 40% at 56% 18%,rgba(215,220,228,.3),transparent 72%);
+}
+.dc-nevoa>i:last-child{transform:scaleX(-1);opacity:.7}
+.dc-estatica>i:first-child{background:repeating-linear-gradient(180deg,rgba(0,0,0,.34) 0 1px,transparent 1px 3px);inset:0}
+.dc-estatica>i:last-child{
+  opacity:.16;
+  background-image:repeating-radial-gradient(circle at 17% 32%,#fff 0 1px,transparent 1px 3px),
+    repeating-radial-gradient(circle at 83% 71%,#000 0 1px,transparent 1px 4px);
+}
+.dc-breu>i:first-child{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 26%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.86) 100%)}
+.dc-brasas{background:radial-gradient(ellipse at 50% 112%,rgba(255,96,20,.34),transparent 62%)}
+.dc-brasas>i{
+  background-image:radial-gradient(circle,rgba(255,190,90,.95) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle,rgba(255,110,40,.8) 0 2px,transparent 3px);
+  background-size:120px 120px,180px 180px;background-position:0 0,60px 40px;opacity:.55;
+}
+.dc-brasas>i:last-child{background-size:90px 90px,210px 210px;opacity:.35}
+
+@media (prefers-reduced-motion:no-preference){
+  .dc-chuva>i:first-child{animation:dc-cai .55s linear infinite}
+  .dc-chuva>i:last-child{animation:dc-raio 13s linear infinite}
+  .dc-nevoa>i:first-child{animation:dc-vaga 26s ease-in-out infinite alternate}
+  .dc-nevoa>i:last-child{animation:dc-vaga 38s ease-in-out infinite alternate-reverse}
+  .dc-estatica>i:last-child{animation:dc-chiado .4s steps(4) infinite}
+  .dc-breu>i:first-child{animation:dc-pulsa 3.4s ease-in-out infinite alternate}
+  .dc-brasas>i:first-child{animation:dc-sobe 7s linear infinite}
+  .dc-brasas>i:last-child{animation:dc-sobe 11s linear infinite}
+}
+@keyframes dc-cai{to{transform:translate(-30px,120px)}}
+@keyframes dc-raio{0%,91%,93%,100%{opacity:0}92%{opacity:.28}94%{opacity:.14}}
+@keyframes dc-vaga{from{translate:-60px 0}to{translate:60px 20px}}
+@keyframes dc-chiado{25%{translate:-6px 4px}50%{translate:5px -3px}75%{translate:-3px -5px}}
+@keyframes dc-pulsa{to{opacity:.78}}
+@keyframes dc-sobe{to{transform:translateY(-120px) translateX(20px)}}
+
+/* ---------- cartão de cena ---------- */
+.dc-card{position:fixed;left:0;right:0;bottom:16vh;z-index:9400;display:flex;justify-content:center;padding:0 16px;pointer-events:none;font-family:var(--f-ui,inherit)}
+.dc-card>div{box-sizing:border-box;max-width:min(680px,100%);padding:16px 32px;text-align:center;background:rgba(9,9,13,.92);color:#f5f1e8;border:1px solid rgba(245,241,232,.28);border-left:4px solid #e3c374;border-radius:4px;box-shadow:0 24px 60px -18px rgba(0,0,0,.85)}
+.dc-card small{display:block;font-size:12px;letter-spacing:.24em;color:#e3c374}
+.dc-card b{display:block;font-family:var(--f-display,Georgia,serif);font-size:clamp(20px,4vw,34px);line-height:1.2;overflow-wrap:anywhere;min-height:1.2em}
+.dc-card p{margin:4px 0 0;font-size:14px;color:#d8d4ca;overflow-wrap:anywhere}
+.dc-card-alerta>div{border-left-color:#ff6b5b;background:repeating-linear-gradient(180deg,rgba(40,8,8,.95) 0 2px,rgba(20,4,4,.95) 2px 4px)}
+.dc-card-alerta small{color:#ff9c8f}
+.dc-card-fita>div{border-left-color:#7fe3ff;font-family:ui-monospace,Consolas,monospace}
+.dc-card-fita b{font-family:ui-monospace,Consolas,monospace;font-size:clamp(18px,3vw,26px)}
+.dc-card-fita small{color:#7fe3ff}
+@media (prefers-reduced-motion:no-preference){
+  .dc-card{animation:dc-entra 5.6s ease both}
+  .dc-card-alerta b{animation:dc-falha .9s steps(2) 3}
+}
+@keyframes dc-entra{0%{opacity:0;transform:translateY(14px)}8%,88%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dc-falha{25%{transform:translateX(-3px);text-shadow:3px 0 #0ff}75%{transform:translateX(3px);text-shadow:-3px 0 #f0f}}
+
+/* ---------- painel ---------- */
+#mapStage>.dc-painel{width:min(300px,calc(100% - 2*var(--sp-3)))}
+.dc-painel h5{margin:var(--sp-2) 0 0;font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--text,#edf2f7)}
+.dc-painel>*{flex:0 0 auto}
+.dc-painel .dc-grade{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+html body #mapStage .dc-painel .dc-grade .btn{min-width:0;padding-left:var(--sp-2);padding-right:var(--sp-2)}
+html body #mapStage .dc-painel label.dc-check{flex-direction:row;align-items:center;gap:var(--sp-2);min-height:var(--touch);font-size:var(--fs-xs);cursor:pointer}
+html body #mapStage .dc-painel .dc-check input{width:20px;min-height:20px;height:20px;flex:0 0 auto;margin:0}
+@media (max-width:860px){#mapStage>.dc-painel{width:auto}}
+
+/* ---------- sussurros do chat: inconfundíveis ---------- */
+html body .chat-msg.priv{background:#2d1b45;color:#f4ecff;border:1px dashed #c9a2ff;box-shadow:inset 3px 0 0 #c9a2ff}
+html body .chat-msg.priv .chat-meta,html body .chat-msg.priv .chat-meta *,html body .chat-msg.priv .chat-text{color:#f4ecff}
+.chat-msg.priv .chat-tag{font-weight:700;letter-spacing:.02em}
+@media (prefers-reduced-motion:no-preference){
+  .chat-msg.priv.novo{animation:dc-sussurro 1.6s ease 1}
+}
+@keyframes dc-sussurro{0%,100%{filter:none}30%{filter:brightness(1.35)}}

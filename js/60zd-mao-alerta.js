@@ -65,6 +65,13 @@
       var a=b.getAttribute('data-ma');
       if(a==='min'){min=true;sig='';paint();var p=box&&box.querySelector('.ma-pill');if(p)p.focus()}
       else if(a==='max'){min=false;sig='';paint();var f=box&&box.querySelector('.ma-ok');if(f)f.focus()}
+      else if(a==='talk'){
+        /* a palavra é dada ao vivo: o jogador ouve o aviso e a mão baixa */
+        var u=b.getAttribute('data-u'),vivo=M6.live;
+        var tinha=box.contains(document.activeElement);handDown13(u);
+        if(vivo)cast6({t:'palavra',to:u});
+        if(tinha&&box){var nx=box.querySelector('.ma-ok');if(nx)nx.focus()}
+      }
       else if(a==='ok'||a==='all'){
         var had=box.contains(document.activeElement);
         handDown13(a==='all'?'*':b.getAttribute('data-u'));
@@ -101,9 +108,10 @@
   }
   function item(h,i){
     var w=who(h.u);
-    return '<li class="ma-item'+(i?'':' first')+'"><span class="ma-av" aria-hidden="true">'+av5(w.data,i?'sm':'xl')+'</span>'
+    return '<li class="ma-item'+(i?'':' first')+'"><span class="ma-n" aria-hidden="true">'+(i+1)+'º</span><span class="ma-av" aria-hidden="true">'+av5(w.data,i?'sm':'xl')+'</span>'
       +'<span class="ma-who"><b>'+esc(w.name)+'</b><small>'+(w.player?esc(w.player)+' · ':'')+'<span data-at="'+h.at+'">'+ago(h.at)+'</span></small></span>'
-      +'<button type="button" class="btn'+(i?' small':' primary')+' ma-ok" data-ma="ok" data-u="'+esc(h.u)+'" aria-label="Atender e baixar a mão de '+esc(w.name)+'">'+(i?'✓ Atender':'✓ Atender / Baixar Mão')+'</button></li>';
+      +'<button type="button" class="btn'+(i?' small':' primary')+' ma-ok" data-ma="ok" data-u="'+esc(h.u)+'" aria-label="Atender e baixar a mão de '+esc(w.name)+'">'+(i?'✓ Atender':'✓ Atender / Baixar Mão')+'</button>'
+      +'<button type="button" class="btn small ma-talk" data-ma="talk" data-u="'+esc(h.u)+'" aria-label="Dar a palavra a '+esc(w.name)+'">🎙 Dar a palavra</button></li>';
   }
   function paint(){
     var list=hands();
@@ -135,6 +143,11 @@
   handPaint13=function(){_paint.apply(this,arguments);safe()};
   T3.handPaint=handPaint13;
   onState6(safe);
+  S5.palavra=function(t){o5('sine',660,t,.25,{gain:.06,wet:.6});o5('sine',990,t+.16,.5,{gain:.06,wet:.6})};
+  onCast6(function(p){
+    if(!p||p.t!=='palavra'||p.to!==uid3()||p.from!==gmUid7()||isGM6())return;
+    fx5('palavra');toast('🎙 O Mestre te deu a palavra!');
+  });
   /* duas abas do mesmo jogador: levantar ou abaixar numa vale para as duas */
   onCast6(function(p){
     if(!p||p.t!=='hand'||p.from!==uid3()||isGM6())return;

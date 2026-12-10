@@ -743,7 +743,7 @@ function renderSheetDocs6(){
    arquivos e a aba 🎵 Música moram no js/60zc-musica-arquivos.js, que preenche MU6.eng e substitui
    renderMusic6. Aqui ficam o volume deste aparelho, o que deve estar tocando (M6.state) e os
    comandos do Mestre. No estado da mesa vão só metadados e a posição; o áudio fica em campaign_blobs. */
-const MU6={eng:null,synth:null,blocked:false,lamb:false,err:null,load:null,duck:1,hold:false};
+const MU6={eng:null,synth:null,blocked:false,lamb:false,err:null,load:null,duck:1,soft:1,hold:false};
 if(prefs.musicVol===undefined)prefs.musicVol=60;
 const MOMENTS6=['Revelação da Sala','Investigação','Combate','Chefe','Calmaria','Tensão','Intervalo'];
 const LOOPS6=['one','all','off'];
@@ -834,7 +834,7 @@ function startWait6(){
   if(MU6.synth)return;const c=actx();if(!c)return;
   const scale=[523.25,587.33,659.25,783.99,880,1046.5],bass=[130.81,174.61,146.83,196];let i=0;
   const tick=()=>{
-    const v=MU6.hold?0:musicVol6()/100*MU6.duck;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
+    const v=MU6.hold?0:musicVol6()/100*MU6.duck*MU6.soft;if(!v||!A5.ctx)return;const t=A5.ctx.currentTime+.03,bar=Math.floor(i/8)%4;
     if(i%8===0)o5('sine',bass[bar],t,2.4,{gain:.05*v,attack:.05,wet:.7});
     const n=scale[(i*3+bar*2+(i%3===0?2:0))%scale.length];
     if(i%2===0||Math.random()<.35){o5('triangle',n,t,.9,{gain:.035*v,wet:.8});o5('sine',n*2,t,.6,{gain:.012*v,wet:.8})}
