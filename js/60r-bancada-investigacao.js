@@ -498,9 +498,15 @@
     else if(a==='discard')discardPend();
   }
 
+  function mayDiscard(again){
+    if(S.mode!=='edit')return true;
+    T3.dlg.confirm('Descartar o documento que você está editando?',{ok:'Descartar',nao:'Continuar editando',perigo:true})
+      .then(function(sim){if(sim){S.mode='view';S.draft=null;again()}});
+    return false;
+  }
   function setScope(s){
     if(s!=='shared'&&s!=='personal')return;
-    if(S.mode==='edit'&&!confirm('Descartar o documento que você está editando?'))return;
+    if(!mayDiscard(function(){setScope(s)}))return;
     S.mode='view';S.draft=null;S.scope=s;S.sel=null;S.detail=false;S.view='docs';
     if(s==='personal')loadPersonal();else{loadShared(false);}
     syncFilters();paintAll();
@@ -510,7 +516,7 @@
     if(v!=='docs'&&v!=='guia'&&v!=='bancadas')return;
     if(v==='guia'&&!gm())return; /* Guia da Campanha: exclusivo do Mestre */
     if(S.view===v)return;
-    if(S.mode==='edit'&&!confirm('Descartar o documento que você está editando?'))return;
+    if(!mayDiscard(function(){setView(v)}))return;
     S.mode='view';S.draft=null;S.view=v;
     paintAll();
     try{window.dispatchEvent(new CustomEvent('tulpa:bancada-view',{detail:{view:v,host:hostOf(v)}}))}catch(e){}
@@ -619,7 +625,7 @@
 
   /* ---------- detalhe ---------- */
   function selectDoc(id){
-    if(S.mode==='edit'&&!confirm('Descartar o documento que você está editando?'))return;
+    if(!mayDiscard(function(){selectDoc(id)}))return;
     S.mode='view';S.draft=null;S.sel=id;S.detail=true;
     delete S.newIds[id];
     paintAll();
@@ -681,7 +687,7 @@
 
   /* ---------- editor ---------- */
   function newDoc(){
-    if(S.mode==='edit'&&!confirm('Descartar o documento que você está editando?'))return;
+    if(!mayDiscard(function(){newDoc()}))return;
     S.draft={id:'',cat:'laudo',status:'',title:'',tags:[],html:'',img:null,imgChanged:false,isNew:true};
     S.mode='edit';S.sel=null;S.detail=true;paintAll();paintEditor();
   }
@@ -855,10 +861,10 @@
     }).catch(function(e){throw new Error(e&&e.message?e.message:'não consegui falar com o Mestre')});
   }
 
-  function delDoc(){
+  async function delDoc(){
     var d=S.sel?getDoc(S.sel):null;if(!d||!canEdit(d))return;
     var shared=d._scope==='shared';
-    if(!confirm('Excluir "'+d.title+'"?'+(shared?' Isso tira o documento da Bancada de todos.':' Isso não tem volta.')))return;
+    if(!await T3.dlg.confirm('Excluir "'+d.title+'"?'+(shared?' Isso tira o documento da Bancada de todos.':' Isso não tem volta.'),{ok:'Excluir',perigo:true}))return;
     if(!shared){
       PE.docs=PE.docs.filter(function(x){return x.id!==d.id});savePersonal();noteSet(d.id,'');
       S.sel=null;S.detail=false;paintAll();say('Documento excluído do Caderno.');return;
@@ -885,10 +891,10 @@
   }
 
   /* ---------- entregar pista (Mestre) ---------- */
-  function deliverDoc(){
+  async function deliverDoc(){
     var d=S.sel?getDoc(S.sel):null;
     if(!d||!gm()||d._scope!=='personal'||S.busy)return;
-    if(d.delivered&&!confirm('Este documento já foi entregue. Entregar outra cópia?'))return;
+    if(d.delivered&&!await T3.dlg.confirm('Este documento já foi entregue. Entregar outra cópia?',{ok:'Entregar outra'}))return;
     S.busy=true;
     ensureLoaded().then(function(ok){
       if(!ok)throw new Error('a Bancada não carregou');
@@ -1017,7 +1023,7 @@
   }
   function close(){
     if(!root||!S.open)return;
-    if(S.mode==='edit'&&!confirm('Descartar o documento que você está editando?'))return;
+    if(!mayDiscard(function(){close()}))return;
     S.open=false;S.mode='view';S.draft=null;
     root.classList.add('hide');document.body.classList.remove('banc-on');
     S.newIds={};badge();

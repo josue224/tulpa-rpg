@@ -81,7 +81,7 @@
  }
  async function clearHistory(){
    const c=camp();if(!c||role()!=='master')return;
-   if(!confirm('Apagar todo o histórico de rolagens desta campanha? (A lista de itens criados não é afetada.)'))return;
+   if(!await T3.dlg.confirm('Apagar todo o histórico de rolagens desta campanha? (A lista de itens criados não é afetada.)',{ok:'Apagar histórico',perigo:true}))return;
    try{
      /* os itens criados da campanha não são rolagens: ficam fora da limpeza */const r1=await sb.from('campaign_rolls').delete().eq('campaign_id',c.id).is('detail->>cmb',null);if(r1.error)throw r1.error;const r2=await sb.from('campaign_rolls').delete().eq('campaign_id',c.id).neq('detail->>cmb','item');if(r2.error)throw r2.error;
      await loadHistory(c.id);

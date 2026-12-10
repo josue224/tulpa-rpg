@@ -541,7 +541,7 @@
     if(a==='cpin'){var c1=cardById(id);if(c1){c1.pinned=!c1.pinned;touch();keep(renderPin)}return}
     if(a==='cup'||a==='cdn'){var l=sortedCards();if(moveIn(G.cards,id,a==='cup'?-1:1,function(x){return x.pinned})){touch();keep(renderPin)}void l;return}
     if(a==='ccol'){var c2=cardById(id);if(c2){c2.col=!c2.col;touch();keep(renderPin)}return}
-    if(a==='cdel'){var c3=cardById(id);if(c3&&confirm('Excluir o card "'+(c3.title||'sem título')+'"?')){G.cards=G.cards.filter(function(x){return x.id!==id});touch();renderPin()}return}
+    if(a==='cdel'){var c3=cardById(id);if(c3)T3.dlg.confirm('Excluir o card "'+(c3.title||'sem título')+'"?',{ok:'Excluir',perigo:true}).then(function(sim){if(sim){G.cards=G.cards.filter(function(x){return x.id!==id});touch();renderPin()}});return}
     if(a==='cprio'){var c4=cardById(id);if(c4){var p=t.dataset.p,ix=c4.prio.indexOf(p);if(ix>=0)c4.prio.splice(ix,1);else c4.prio.push(p);touch();keep(renderPin)}return}
     if(a==='cfilt'){ST.fp=t.dataset.p||'';keep(renderPin);return}
     if(a==='crev'){revealDialog('card',id,t);return}
@@ -555,10 +555,10 @@
       else if(a==='kseg'){var i=Number(t.dataset.i);k1.v=(k1.v===i+1)?i:i+1}
       else if(a==='kcol')k1.color=byId(COLORS,t.dataset.c).id;
       touch();keep(renderClocks);return}
-    if(a==='kdel'){var k2=clockById(id);if(k2&&confirm('Excluir o relógio "'+(k2.name||'sem nome')+'"?')){G.clocks=G.clocks.filter(function(x){return x.id!==id});touch();renderClocks()}return}
+    if(a==='kdel'){var k2=clockById(id);if(k2)T3.dlg.confirm('Excluir o relógio "'+(k2.name||'sem nome')+'"?',{ok:'Excluir',perigo:true}).then(function(sim){if(sim){G.clocks=G.clocks.filter(function(x){return x.id!==id});touch();renderClocks()}});return}
     if(a==='iup'||a==='idn'){if(moveIn(G.check,id,a==='iup'?-1:1)){touch();keep(renderCheck)}return}
     if(a==='idel'){G.check=G.check.filter(function(x){return x.id!==id});touch();renderCheck();return}
-    if(a==='iclear'){var n=G.check.filter(function(x){return x.done}).length;if(n&&confirm('Remover '+n+(n===1?' item concluído?':' itens concluídos?'))){G.check=G.check.filter(function(x){return !x.done});touch();renderCheck()}return}
+    if(a==='iclear'){var n=G.check.filter(function(x){return x.done}).length;if(n)T3.dlg.confirm('Remover '+n+(n===1?' item concluído?':' itens concluídos?'),{ok:'Remover',perigo:true}).then(function(sim){if(sim){G.check=G.check.filter(function(x){return !x.done});touch();renderCheck()}});return}
     if(a==='irev'){revealDialog('item',id,t);return}
   }
   function onChange(e){

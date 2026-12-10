@@ -239,7 +239,7 @@ function buildUI(){
   document.body.appendChild(root);
   $('t3Cat').onclick=openChat;$('pcls').onclick=closeChat;
   $('pform').onsubmit=e=>{e.preventDefault();sendQ($('pinput').value)};
-  $('pclr').onclick=()=>{if(!confirm('Limpar a conversa com o Perseus?'))return;PS.hist=[];saveHist();$('pmsgs').innerHTML='';addMsg('p','Conversa limpa. Eu não lembro de nada. (Mentira, eu sou um gato: lembro de tudo.)'+quickMenu())};
+  $('pclr').onclick=async()=>{if(!await T3.dlg.confirm('Limpar a conversa com o Perseus?',{ok:'Limpar',perigo:true}))return;PS.hist=[];saveHist();$('pmsgs').innerHTML='';addMsg('p','Conversa limpa. Eu não lembro de nada. (Mentira, eu sou um gato: lembro de tudo.)'+quickMenu())};
   $('pcfg').onclick=()=>{const b=$('pcfgbox');b.classList.toggle('hide');if(!b.classList.contains('hide'))renderCfg()};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-pact]');if(!b)return;try{handleAct(JSON.parse(b.getAttribute('data-pact')))}catch(err){console.warn(err)}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PS.open)closeChat()});

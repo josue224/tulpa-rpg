@@ -129,7 +129,7 @@ async function save31g(){
     for(const r of R){const n=String(r.n||'').trim();if(!n)return fail('Toda perícia precisa de um nome.');if(n.length>30)return fail(`Nome muito longo: ${n}`);if(seen.has(norm31(n)))return fail(`Perícia repetida: ${n}`);seen.add(norm31(n));if(!ATTRS.includes(r.a))return fail(`Atributo inválido em ${n}.`);out.push({n,a:r.a})}
     if(out.length<5)return fail('Mantenha pelo menos 5 perícias.');
     const gone=g.rows.length&&BASE_SKILLS.filter(s=>!seen.has(norm31(s)));
-    if(gone&&gone.length){const used=[...(typeof vocations!=='undefined'?vocations:[])].filter(v=>(v.skills||[]).some(s=>gone.includes(s))).length;if(!confirm(`Remover ${gone.length} perícia(s) (${gone.slice(0,4).join(', ')}${gone.length>4?'…':''})? ${used?used+' vocação(ões) usam essa(s) perícia(s) e perderão o bônus +V. ':''}Fichas existentes não são apagadas.`))return}
+    if(gone&&gone.length){const used=[...(typeof vocations!=='undefined'?vocations:[])].filter(v=>(v.skills||[]).some(s=>gone.includes(s))).length;if(!await T3.dlg.confirm(`Remover ${gone.length} perícia(s) (${gone.slice(0,4).join(', ')}${gone.length>4?'…':''})? ${used?used+' vocação(ões) usam essa(s) perícia(s) e perderão o bônus +V. ':''}Fichas existentes não são apagadas.`,{ok:'Remover',perigo:true}))return}
     out.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));T.skills=out;label='Tabela de perícias';
     const same=out.length===PRI31.skills.length&&out.every(o=>PRI31.skills.some(p=>p[0]===o.n&&p[1]===o.a));if(same)delete T.skills;
   }else if(g.kind==='tiers'){
@@ -162,7 +162,7 @@ async function save31g(){
 }
 async function reset31g(){
   const g=M31.tg;if(!g||!isGM6())return;
-  if(!confirm('Restaurar esta tabela para o padrão do Manual Oficial? As suas alterações nela serão perdidas.'))return;
+  if(!await T3.dlg.confirm('Restaurar esta tabela para o padrão do Manual Oficial? As suas alterações nela serão perdidas.',{ok:'Restaurar',perigo:true}))return;
   const T=ensTbl31();
   if(g.free){if(T.tb)delete T.tb[g.kind]}else delete T[g.kind];
   M31.tg=null;await saveMan31('Tabela restaurada');

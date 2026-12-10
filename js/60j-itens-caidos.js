@@ -210,7 +210,7 @@ function settle(){
 async function giveBack(dropId){
   const e=drops().find(x=>x.id===dropId);if(!isGM6()||!ready()||!e||e.st!=='floor')return;
   const ch=who(e.from);
-  if(!ch){if(!confirm(`Apagar ${e.name} do mapa? Quem largou não existe mais.`))return;setState6({drops:drops().filter(x=>x.id!==dropId)});await flushState6();refresh();return}
+  if(!ch){if(!await T3.dlg.confirm(`Apagar ${e.name} do mapa? Quem largou não existe mais.`,{ok:'Apagar',perigo:true}))return;setState6({drops:drops().filter(x=>x.id!==dropId)});await flushState6();refresh();return}
   if(await grant(e,ch,'g-'+rid())){logRow(ch,`O Mestre devolveu ${e.name} a ${nm(ch)}.`);toast(`${e.name} voltou para ${nm(ch)}.`)}
 }
 

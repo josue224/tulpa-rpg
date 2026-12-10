@@ -835,7 +835,7 @@ function tacTool10(id){
     else if(k==='allon'||k==='alloff'){const on=k==='allon',ids=g.lamps.map(l=>l.id);if(!ids.length)toast('Nenhuma lâmpada neste mapa.');else lampSet10(ids,on,'gm')}
     else if(k==='revealall'){g.rooms=g.rooms.map(r=>({...r,open:true}));geoSet10(g)}
     else if(k==='hideall'){g.rooms=g.rooms.map(r=>({...r,open:false,reset:r.reset+1}));geoSet10(g)}
-    else if(k==='clear'){if(confirm('Apagar todas as paredes, portas, cômodos, lâmpadas e interruptores deste mapa?')){geoSet10({walls:[],rooms:[],dark:g.dark})}}
+    else if(k==='clear'){T3.dlg.confirm('Apagar todas as paredes, portas, cômodos, lâmpadas e interruptores deste mapa?',{ok:'Apagar tudo',perigo:true}).then(sim=>{if(sim)geoSet10({walls:[],rooms:[],dark:g.dark})})}
     else if(k==='done'){if(TAC10.poly)polyClose10();MAP7.tool='move';TAC10.chain=null}
     actButton10();return true;
   }

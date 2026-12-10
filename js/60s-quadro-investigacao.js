@@ -219,7 +219,7 @@
     function say(m){try{(o.toast||window.toast||function(){})(m)}catch(e){}}
     function live(m){if(liveEl){liveEl.textContent='';setTimeout(function(){if(liveEl)liveEl.textContent=m},30)}}
     function isRO(){var r=typeof o.readOnly==='function'?!!o.readOnly():!!o.readOnly;if(o.masterOnly&&!(typeof o.isMaster==='function'?o.isMaster():false))r=true;return r||forcedRO}
-    function confirmFn(m){return typeof o.confirm==='function'?o.confirm(m):window.confirm(m)}
+    function confirmFn(m){return typeof o.confirm==='function'?o.confirm(m):T3.dlg.confirm(m,{ok:'Substituir',perigo:true})}
 
     /* ---------- DOM ---------- */
     var root=document.createElement('div');root.className='qd';root.dataset.qd=o.id||'quadro';
@@ -1020,7 +1020,11 @@
     function applyTemplate(id,opt){
       var tpl=null;(o.templates||[]).forEach(function(t){if(t.id===id)tpl=t});
       if(!tpl||isRO())return false;
-      if(Object.keys(doc.nodes).length&&!(opt&&opt.force)&&!confirmFn(L.tplConfirm))return false;
+      if(Object.keys(doc.nodes).length&&!(opt&&opt.force)){
+        var q=confirmFn(L.tplConfirm);
+        if(q&&q.then){q.then(function(sim){if(sim)applyTemplate(id,{force:true})});return false}
+        if(!q)return false;
+      }
       var b=tpl.build({types:types,conns:ctypes});if(!b||!b.nodes||!b.nodes.length)return false;
       if(Object.keys(doc.nodes).length+b.nodes.length>MAXN){say(L.nodeMax);return false}
       var a=1e9,bb=1e9,c=-1e9,d=-1e9;

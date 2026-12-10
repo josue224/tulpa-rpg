@@ -351,8 +351,8 @@ async function click31(e){
   const ed=t.closest('[data-m31e]');if(ed){M31.edit=ed.dataset.m31e;paint31(true);return}
   const ti=t.closest('[data-m31t]');if(ti){M31.edit='ttl:'+ti.dataset.m31t;paint31(true);return}
   const ad=t.closest('[data-m31a]');if(ad){const id=ridm31();D.add=D.add||[];D.add.push({id,after:ad.dataset.m31a,t:''});M31.edit=id;M31.newId=id;paint31(true);return}
-  const ns=t.closest('[data-m31ns]');if(ns){const h=prompt('Título da nova seção:','Nova seção');if(!h||!h.trim())return;const id=ridm31();D.secs=D.secs||[];D.secs.push({id,chap:ns.dataset.m31ns,h:h.trim().slice(0,120)});await saveMan31('Nova seção: '+h.trim());return}
-  const de=t.closest('[data-m31d]');if(de){const id=de.dataset.m31d;if(!confirm('Excluir este bloco do Manual desta campanha? Texto original do manual pode ser restaurado depois.'))return;
+  const ns=t.closest('[data-m31ns]');if(ns){const h=await T3.dlg.prompt('Título da nova seção:','Nova seção',{titulo:'Nova seção do Manual',ok:'Criar',max:120});if(!h||!h.trim())return;const id=ridm31();D.secs=D.secs||[];D.secs.push({id,chap:ns.dataset.m31ns,h:h.trim().slice(0,120)});await saveMan31('Nova seção: '+h.trim());return}
+  const de=t.closest('[data-m31d]');if(de){const id=de.dataset.m31d;if(!await T3.dlg.confirm('Excluir este bloco do Manual desta campanha? Texto original do manual pode ser restaurado depois.',{ok:'Excluir bloco',perigo:true}))return;
     const me=(D.add||[]).find(a=>a.id===id);
     if(me){D.add.forEach(a=>{if(a.after===id)a.after=me.after});D.add=D.add.filter(a=>a.id!==id);delete D.ed[id]}
     else D.ed[id]={del:1,br:BASE_REV31};

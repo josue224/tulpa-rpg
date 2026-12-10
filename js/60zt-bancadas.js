@@ -633,9 +633,9 @@
     var apply=direct()?queue(function(){return stGet6('bch:'+b.id).then(function(v){if(!v)return;var m=meta(Object.assign({},v.meta,{members:cleanMembers(members,v.meta.owner)}));m.owner=v.meta.owner;m.ownerName=v.meta.ownerName;m.at=v.meta.at;v.meta=m;return putBench(b.id,v).then(cast)})}):sendReq('members',{bid:b.id,members:members});
     apply.then(function(){say(direct()?'Participantes atualizados.':'Pedido enviado. O Mestre aplica em instantes.');return loadList()}).catch(function(e){say('Não consegui salvar: '+((e&&e.message)||'erro'))});
   }
-  function doDelete(){
+  async function doDelete(){
     var b=benchById(CUR);if(!b)return;
-    if(!confirm('Excluir a bancada “'+b.name+'” para todos? Isso não pode ser desfeito.'))return;
+    if(!await T3.dlg.confirm('Excluir a bancada “'+b.name+'” para todos? Isso não pode ser desfeito.',{ok:'Excluir bancada',perigo:true}))return;
     closeDlg();
     var p=direct()?queue(function(){return stDel6('bch:'+b.id).then(cast)}):sendReq('delete',{bid:b.id});
     p.then(function(){LIST=LIST.filter(function(x){return x.id!==b.id});if(INST[b.id]){try{INST[b.id].inst.destroy()}catch(e){}delete INST[b.id]}CUR=null;MOUNTED=null;paintAll();loadList()}).catch(function(e){say('Não consegui excluir: '+((e&&e.message)||'erro'))});

@@ -5,6 +5,7 @@ rápidas do Mestre).
     python tests/onda18_polimento.py --so carga|mesa|jogador
     python tests/onda18_polimento.py --capturas
 
+Cobre também a busca rápida (Ctrl+K), os diálogos próprios e os efeitos curtos.
 Edge sem janela e Supabase falso; nada toca a produção.
 """
 import os, sys, time, traceback
@@ -182,11 +183,95 @@ def jogador(br, url):
     fecha(br, pg, 'jogador')
 
 
+def ctrlk(pg):
+    pg.eval("(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK',key:'k',ctrlKey:true,bubbles:true,cancelable:true}))")
+
+
+def procura(pg, q):
+    pg.eval("(()=>{const i=document.querySelector('.pal-in');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))})()" % repr(q))
+    return pg.eval("[...document.querySelectorAll('.pal-list li')].map(l=>l.querySelector('small').textContent+': '+l.querySelector('b').textContent)")
+
+
+def enter(pg):
+    tecla(pg, 'Enter', 'Enter', alvo="document.querySelector('.pal-in')")
+
+
+def busca(br, url):
+    for role, w, h, mob in (('master', 1440, 900, False), ('player', 390, 844, True)):
+        tag = 'busca %s %d' % (role, w)
+        pg = abre(br, url, role, w, h, mob)
+        mesa_aberta(pg)
+        ctrlk(pg)
+        ok(pg.eval("!!document.querySelector('.pal')&&document.activeElement.classList.contains('pal-in')"), '[%s] Ctrl+K abre com o campo em foco' % tag)
+        tela_ok(pg, 'busca %d' % w)
+        foto(pg, 'busca-%s' % role)
+        fichas = [x for x in procura(pg, '') if x.startswith('Ficha:')]
+        if role == 'master':
+            ok(len(fichas) >= 3, '[%s] Mestre vê todas as fichas' % tag, fichas)
+            ok(any('Iniciar combate' in x for x in procura(pg, 'combate')), '[%s] tem ações do Mestre' % tag)
+        else:
+            ok(len(fichas) == 1 and 'Helena' in fichas[0], '[%s] jogador só vê a própria ficha' % tag, fichas)
+            tudo = pg.eval("T3.paleta.items().map(i=>i.tipo+': '+i.t)")
+            ok(not [x for x in tudo if x.startswith('Criatura:') or 'Iniciar combate' in x or 'Alterações do Sistema' in x or 'Sombra do Porão' in x and x.startswith('Ficha')], '[%s] nada do Mestre na lista' % tag)
+        ok(any('Manual:' in x for x in procura(pg, 'cobertura')), '[%s] acha regra do Manual' % tag)
+        ok(procura(pg, 'xyzzy123') == [] and pg.eval("/Nada encontrado/.test(document.querySelector('.pal-n').textContent)"), '[%s] aviso quando não há resultado' % tag)
+        # acento não importa e Enter leva à ficha
+        ok(procura(pg, 'helena')[0].startswith('Ficha:'), '[%s] a ficha vem primeiro' % tag)
+        enter(pg)
+        pg.wait("!document.querySelector('.pal')&&/Helena/.test((data&&data.name)||'')&&viewKey().startsWith('sheet')", 8, 'ficha aberta')
+        ok(True, '[%s] Enter abre a ficha' % tag)
+        # ritual abre o Manual já procurando
+        ctrlk(pg)
+        r = pg.eval("T3.paleta.items().find(i=>i.tipo==='Ritual').t")
+        procura(pg, r)
+        enter(pg)
+        pg.wait("document.querySelector('#man31:not(.hide)')&&document.querySelector('#m31q').value===%s" % repr(r), 8, 'ritual no Manual')
+        ok(True, '[%s] ritual abre no Manual' % tag)
+        ctrlk(pg)
+        tecla(pg, 'Escape', 'Escape', alvo="document.querySelector('.pal-in')")
+        ok(pg.eval("!document.querySelector('.pal')&&!!document.querySelector('#man31:not(.hide)')"), '[%s] Esc fecha só a busca' % tag)
+        # o item do menu abre a busca sem fechar o Manual
+        pg.eval("(document.querySelector('#appRail60 [data-id=buscar]')||document.querySelector('#appMore60 [data-mid=buscar]')).click()")
+        ok(pg.eval("!!document.querySelector('.pal')&&!!document.querySelector('#man31:not(.hide)')"), '[%s] menu abre a busca' % tag)
+        pg.eval("T3.paleta.close()")
+        fecha(br, pg, tag)
+
+
+def dialogos(br, url):
+    pg = abre(br, url)
+    mesa_aberta(pg)
+    pg.eval("window.__r=[];window.confirm=window.prompt=()=>{__r.push('nativo');return true};T3.dlg.confirm('Apagar isto?',{ok:'Apagar',perigo:true}).then(v=>__r.push(v));0")
+    ok(pg.eval("document.activeElement.classList.contains('tdlg-nao')"), '[dialogos] em ação destrutiva o foco fica no Cancelar')
+    foto(pg, 'dialogo')
+    tecla(pg, 'KeyR', 'r')
+    ok(pg.eval("!document.querySelector('.mv-quick')||document.querySelector('.mv-quick').hidden"), '[dialogos] atalhos não vazam para o mapa')
+    ctrlk(pg)
+    ok(pg.eval("!document.querySelector('.pal')"), '[dialogos] busca não abre por cima')
+    tecla(pg, 'Escape', 'Escape')
+    pg.wait("__r.length===1&&__r[0]===false&&!document.querySelector('.tdlg')", 4, 'cancelado')
+    ok(True, '[dialogos] Esc cancela')
+    pg.eval("__r.length=0;T3.dlg.confirm('A?').then(v=>__r.push(v));T3.dlg.prompt('B?','velho').then(v=>__r.push(v));0")
+    ok(pg.eval("document.querySelectorAll('.tdlg').length===1"), '[dialogos] um por vez')
+    pg.eval("document.querySelector('.tdlg-ok').click()")
+    pg.wait("document.querySelector('.tdlg-in')", 4, 'segundo')
+    pg.eval("document.querySelector('.tdlg-in').value='novo'")
+    tecla(pg, 'Enter', 'Enter', alvo="document.querySelector('.tdlg-in')")
+    pg.wait("__r.join()==='true,novo'", 4, 'respostas')
+    ok(True, '[dialogos] confirmar e responder devolvem os valores')
+    pg.eval("T3.fxTela.despertar('Verdade')")
+    ok(pg.eval("getComputedStyle(document.querySelector('.fxt')).pointerEvents==='none'"), '[dialogos] efeito do Despertar não pega cliques')
+    pg.pause(500)
+    foto(pg, 'despertar')
+    pg.wait("!document.querySelector('.fxt')", 5, 'efeito some')
+    ok(pg.eval("__r.indexOf('nativo')<0"), '[dialogos] nenhum diálogo nativo')
+    fecha(br, pg, 'dialogos')
+
+
 def main():
     srv = Server()
     br = Browser()
     try:
-        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador)):
+        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador), ('busca', busca), ('dialogos', dialogos)):
             if SO and SO != nome:
                 continue
             print('==', nome, flush=True)

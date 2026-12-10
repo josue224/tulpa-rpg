@@ -1,0 +1,28 @@
+/* ==========================================================================
+   TULPA RPG — Efeitos curtos de tela (js/60zze). A cor do Despertar vem do
+   Elemento (--fxt); o resto, das variáveis das estéticas.
+   ========================================================================== */
+.fxt{position:fixed;inset:0;z-index:2147481000;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fxt-desp i{
+  position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--fxt) 70%,transparent) 0,color-mix(in srgb,var(--fxt) 28%,transparent) 34%,transparent 70%);
+}
+.fxt-desp b{
+  position:relative;padding:var(--sp-3) var(--sp-6);font-family:var(--f-display,inherit);font-size:var(--fs-xl);letter-spacing:.14em;text-transform:uppercase;
+  background:var(--panel,#171e28);color:var(--text,#edf2f7);border:2px solid var(--fxt);border-radius:var(--ae-rad,12px);box-shadow:0 0 48px var(--fxt);
+}
+.fxt-hist{
+  inset:auto;left:50%;top:40%;transform:translate(-50%,-50%);width:72px;height:72px;font-size:40px;line-height:1;
+  background:var(--panel,#171e28);color:var(--text,#edf2f7);border:1px solid var(--accent,#f0c85a);border-radius:50%;
+}
+@media (prefers-reduced-motion:no-preference){
+  .fxt-desp i{animation:fxt-onda 2.4s ease-out both}
+  .fxt-desp b{animation:fxt-nome 2.4s ease-out both}
+  .fxt-hist{animation:fxt-giro .7s ease-out both}
+}
+@media (prefers-reduced-motion:reduce){
+  .fxt-desp i{opacity:.5}
+}
+@keyframes fxt-onda{0%{opacity:0;transform:scale(.2)}18%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+@keyframes fxt-nome{0%{opacity:0;transform:scale(.6)}16%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@keyframes fxt-giro{0%{opacity:0;transform:translate(-50%,-50%) rotate(40deg) scale(.7)}25%,60%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}

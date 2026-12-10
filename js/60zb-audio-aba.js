@@ -287,7 +287,7 @@
     if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML='<span class="sub vc-off">📞 A call está na outra aba</span><button type="button" class="btn small" id="vcHere">Trazer para cá</button>'+(gm?'<button type="button" class="btn small danger" id="vcEnd">Encerrar call</button>':'');
     document.getElementById('vcHere').onclick=function(){keep({left:false});V8.leftId='';A.asked=1;takeover()};
-    var end=document.getElementById('vcEnd');if(end)end.onclick=function(){if(confirm('Encerrar a call para todos?'))voiceEnd8()};
+    var end=document.getElementById('vcEnd');if(end)end.onclick=async function(){if(await T3.dlg.confirm('Encerrar a call para todos?',{ok:'Encerrar',perigo:true}))voiceEnd8()};
   };
   T3.voiceJoin=voiceJoin8;T3.voiceMute=voiceMute8;T3.voiceQuit=voiceQuit8;T3.voiceReenter=voiceReenter8;T3.voiceStart=voiceStart8;T3.voiceBar=voiceBar8;
 

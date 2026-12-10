@@ -681,9 +681,9 @@ async function submit29(sec,key,c){
 async function del29(sec,key){
   const R=rules29(),row=list29(sec).find(r=>r.key===key);if(!row)return;
   if(FIXED29.includes(sec)){toast('Aqui dá para editar e voltar ao padrão, mas não excluir.');return}
-  if(sec==='beast'&&String(key).startsWith('bb-')){if(!(R.beast||[]).some(x=>x.id===key)){toast('Criatura do bestiário oficial: dá para editar, mas não excluir.');return}if(!confirm(`Voltar “${row.name}” ao bestiário oficial?`))return;T3.bestia?.drop(key);R.beast=R.beast.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Criatura','editada','oficial']]});paint29();return}
-  if(sec==='subel'&&String(key).startsWith('sub-')){if(!(R.subel||[]).some(x=>x.id===key)){toast('Sub-elemento oficial: dá para editar o conceito, mas não excluir.');return}if(!confirm(`Voltar o conceito de “${row.name}” ao texto oficial?`))return;R.subel=R.subel.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Conceito','editado','oficial']]});paint29();return}
-  if(!confirm(`Excluir “${row.name}” de ${KIND29[sec]}? ${isNative29(sec,key)?'É conteúdo do manual: dá para restaurar depois.':'Não dá para desfazer.'}`))return;
+  if(sec==='beast'&&String(key).startsWith('bb-')){if(!(R.beast||[]).some(x=>x.id===key)){toast('Criatura do bestiário oficial: dá para editar, mas não excluir.');return}if(!await T3.dlg.confirm(`Voltar “${row.name}” ao bestiário oficial?`,{ok:'Voltar ao oficial',perigo:true}))return;T3.bestia?.drop(key);R.beast=R.beast.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Criatura','editada','oficial']]});paint29();return}
+  if(sec==='subel'&&String(key).startsWith('sub-')){if(!(R.subel||[]).some(x=>x.id===key)){toast('Sub-elemento oficial: dá para editar o conceito, mas não excluir.');return}if(!await T3.dlg.confirm(`Voltar o conceito de “${row.name}” ao texto oficial?`,{ok:'Voltar ao oficial',perigo:true}))return;R.subel=R.subel.filter(x=>x.id!==key);await saveRules29({kind:sec,key,label:row.name,changes:[['Conceito','editado','oficial']]});paint29();return}
+  if(!await T3.dlg.confirm(`Excluir “${row.name}” de ${KIND29[sec]}? ${isNative29(sec,key)?'É conteúdo do manual: dá para restaurar depois.':'Não dá para desfazer.'}`,{ok:'Excluir',perigo:true}))return;
   if(sec==='beast')T3.bestia?.drop(key);
   if(sec==='beast'||sec==='subel')R[sec]=R[sec].filter(x=>x.id!==key);
   else if(isNative29(sec,key))R[sec][key]={...(R[sec][key]||{}),del:1};

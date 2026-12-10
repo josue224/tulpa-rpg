@@ -227,7 +227,7 @@
    finally{button.disabled=false}
  }
  async function deleteCloudCampaign(id){
-   if(role()!=='master'||!confirm('Excluir campanha e todos os personagens?'))return;
+   if(role()!=='master'||!await T3.dlg.confirm('Excluir campanha e todos os personagens?',{ok:'Excluir campanha',perigo:true}))return;
    try{
      const {error}=await sb.from('campaigns').delete().eq('id',id);
      if(error)throw error;
@@ -475,7 +475,7 @@
      say('Encerre o combate antes de excluir este personagem.');return;
    }
    const label=ch.data?.name||'Personagem sem nome';
-   if(!confirm('Excluir "'+label+'" definitivamente? A ficha será apagada da nuvem e não poderá ser recuperada.'))return;
+   if(!await T3.dlg.confirm('Excluir "'+label+'" definitivamente? A ficha será apagada da nuvem e não poderá ser recuperada.',{ok:'Apagar ficha',perigo:true}))return;
    const tryDelete=()=>sb.from('characters').delete().eq('id',characterId).select('id');
    try{
      let {data:removed,error}=await tryDelete();

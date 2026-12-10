@@ -19,6 +19,7 @@
   /* ---- Ícones em traço limpo (herdam currentColor de qualquer estética) ---- */
   var IC={
     mesa:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    buscar:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
     fichas:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     bancada:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="11" cy="13" r="2.6"/><path d="M13 15l3 3"/>',
     manual:'<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/>',
@@ -76,6 +77,7 @@
     {id:'fichas',   label:'Fichas',               group:'a', key:'2', go:function(){if(needCamp()&&ensureHub())press('openCharacters')}},
     {id:'manual',   label:'Manual Vivo', short:'Manual', group:'a', key:'3', go:function(){if(needCamp()&&T3.manualOpen)T3.manualOpen()}},
     {id:'bancada',  label:'Bancada & Investigação', short:'Bancada', group:'a', key:'5', go:function(){if(needCamp()&&T3.bancada)T3.bancada.open()}},
+    {id:'buscar',   label:'Busca rápida', short:'Buscar',  group:'d', more:1, over:1, tip:'Busca rápida (Ctrl+K)', go:function(){if(T3.paleta)T3.paleta.open()}},
     {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
     {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
@@ -91,7 +93,7 @@
   function mkItem(it,inMore){
     var b=document.createElement('button');
     b.type='button';b.className='rl-item';b.dataset.id=it.id;
-    b.dataset.tip=it.key?it.label+' (Alt+'+it.key+')':it.label;
+    b.dataset.tip=it.tip||(it.key?it.label+' (Alt+'+it.key+')':it.label);
     if(it.more&&!inMore)b.dataset.more='1';
     /* sem title: recolhida, a barra mostra a própria dica (data-tip); aberta, mostra o nome */
     b.setAttribute('aria-label',it.label);
@@ -99,6 +101,8 @@
       (it.short&&!inMore?'<span class="rl-sh">'+it.short+'</span>':'');
     b.onclick=function(){
       closeMore();collapse();
+      /* a busca abre por cima: não fecha o Manual nem a Bancada */
+      if(it.over){it.go();return}
       var d=docOpen();
       if(it.id==='voltar'&&d){closeDocs();return}
       if(d&&d===it.id)return;

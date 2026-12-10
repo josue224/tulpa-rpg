@@ -674,8 +674,8 @@ function bindDocs6(box){
   $$('[data-dopen]',box).forEach(b=>b.onclick=()=>{const k=b.dataset.dopen,p=prv.find(x=>'doc:'+x.id===k);openDoc6(k,b.dataset.dtitle,p?.img)});
   $$('[data-ddel]',box).forEach(b=>b.onclick=async()=>{
     const k=b.dataset.ddel,p=prv.find(x=>x.id===k);
-    if(p){if(confirm('Apagar esta pista da sua ficha?'))removePrivDoc6(p.ch,p.id);return}
-    if(!isGM6())return;if(!confirm('Apagar esta imagem dos Documentos? Ela some para todos.'))return;
+    if(p){if(await T3.dlg.confirm('Apagar esta pista da sua ficha?',{ok:'Apagar',perigo:true}))removePrivDoc6(p.ch,p.id);return}
+    if(!isGM6())return;if(!await T3.dlg.confirm('Apagar esta imagem dos Documentos? Ela some para todos.',{ok:'Apagar',perigo:true}))return;
     try{const d=M6.docs.find(x=>x.key===k);await stDel6(k);if(d?.audience){const id=k.replace(/^doc:/,'');d.audience.forEach(u=>chars3().filter(c=>c.ownerId===u).forEach(c=>{if((c.data?.docs||[]).some(x=>x.id===id))mutateChar(c,x=>{x.docs=(x.docs||[]).filter(y=>y.id!==id)})}))}delete M6.assetCache[k];await refreshDocs6();cast6({t:'doc',key:k})}catch(e){toast('Não consegui apagar: '+(e?.message||'erro'))}
   });
 }
@@ -729,7 +729,7 @@ function renderSheetDocs6(){
   if(sec.dataset.sig===sig)return;sec.dataset.sig=sig;
   sec.innerHTML=`<div class="panel"><div class="panel-head"><h2>Documentos / Pistas</h2><span class="pill">${list.length} ${list.length===1?'imagem':'imagens'}</span></div><p class="sub">Imagens que o Mestre mandou só para este personagem. Você pode ver de novo ou apagar.</p>${list.length?`<ul class="doc-list">${list.map(x=>`<li><button type="button" class="doc-open" data-sdoc="${esc(x.id)}">🖼 ${esc(x.title||'Imagem')}</button><small>${bnDate6(x.at)}</small><button type="button" class="bn-x" data-sdel="${esc(x.id)}" title="Apagar" aria-label="Apagar ${esc(x.title||'imagem')}">✕</button></li>`).join('')}</ul>`:'<p class="sub">Nenhuma pista por enquanto.</p>'}</div><div class="panel"><div class="panel-head"><h2>Bloco de notas</h2></div><div id="sheetNotes"></div></div>`;
   $$('[data-sdoc]',sec).forEach(b=>b.onclick=()=>{const x=list.find(y=>y.id===b.dataset.sdoc);openDoc6('doc:'+x.id,x.title,x.img)});
-  $$('[data-sdel]',sec).forEach(b=>b.onclick=()=>{if(!confirm('Apagar esta pista da ficha?'))return;const id=b.dataset.sdel;data.docs=(data.docs||[]).filter(x=>x.id!==id);save();if(M6.backend==='store')stDel6('doc:'+id).catch(()=>{})});
+  $$('[data-sdel]',sec).forEach(b=>b.onclick=async()=>{if(!await T3.dlg.confirm('Apagar esta pista da ficha?',{ok:'Apagar',perigo:true}))return;const id=b.dataset.sdel;data.docs=(data.docs||[]).filter(x=>x.id!==id);save();if(M6.backend==='store')stDel6('doc:'+id).catch(()=>{})});
   /* dentro da ficha, o bloco é sempre o deste personagem */
   const box=$('sheetNotes'),notes=data.notepad||[];
   box.innerHTML=`<p class="sub">Notas particulares deste personagem. Peça ao Perseus: “adiciona no BN: …”.</p><form class="bn-form"><input class="search" name="t" maxlength="1200" placeholder="Escreva uma nota" aria-label="Nova nota"><button class="btn primary small">Anotar</button></form>${bnHtml6(notes)}`;

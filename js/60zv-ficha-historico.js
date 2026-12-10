@@ -43,6 +43,7 @@
       Object.keys(o).forEach(function(k){data[k]=o[k]});
       last=snap(data);save();
       toast(dir<0?'Alteração desfeita.':'Alteração refeita.');
+      try{T3.fxTela&&T3.fxTela.historico(dir)}catch(e){}
     }catch(e){console.warn('[histórico]',e);toast('Não foi possível restaurar.')}
     busy=false;paint();
   }

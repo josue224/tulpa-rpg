@@ -290,7 +290,7 @@ function voiceBar8(){
    ${badN?`<span class="vc-warn" role="status">⚠ A voz não conectou com ${esc(badN)}. ${isM?'Provável rede restrita: configure o servidor TURN (🌐) e reinicie a call.':'Avise o Mestre: pode faltar um servidor TURN.'}</span>`:''}
    ${w?`<span class="vc-whisper">${isM?'Falando só com '+esc(names):w.includes(uid3())?'🤫 Conversa particular com o Mestre':'🤫 O Mestre está em conversa particular'}</span>`:''}`;
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on('vcMute',()=>voiceMute8());on('vcMic',voiceRetryMic8);on('vcEnd',()=>{if(confirm('Encerrar a call para todos?'))voiceEnd8()});on('vcAll',()=>voiceWhisper8([]));
+  on('vcMute',()=>voiceMute8());on('vcMic',voiceRetryMic8);on('vcEnd',async()=>{if(await T3.dlg.confirm('Encerrar a call para todos?',{ok:'Encerrar',perigo:true}))voiceEnd8()});on('vcAll',()=>voiceWhisper8([]));
   on('vcUnlock',()=>unlockAudio8());on('vcQuit',voiceQuit8);
   on('vcWhisper',vWhisperModal8);on('vcTurn',vTurnModal8);on('vcDiag',vDiagModal8);
   const v=$('vcVol');if(v)v.oninput=()=>{prefs.callVol=Number(v.value)||0;savePrefs();vRoute8()};
@@ -563,7 +563,7 @@ function renderChat9(forceBottom){
     ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
     ta.addEventListener('input',()=>{CH9.draft=ta.value;ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px'});
     $('chatTo').onchange=()=>{CH9.to=$('chatTo').value};
-    const cl=$('chatClear');if(cl)cl.onclick=()=>{if(confirm('Apagar o chat para todos na mesa?')){CH9.list=[];CH9.ids=new Set();chSave9();cast6({t:'chatclear'});renderChat9()}};
+    const cl=$('chatClear');if(cl)cl.onclick=async()=>{if(await T3.dlg.confirm('Apagar o chat para todos na mesa?',{ok:'Apagar chat',perigo:true})){CH9.list=[];CH9.ids=new Set();chSave9();cast6({t:'chatclear'});renderChat9()}};
   }
   /* destinatários: atualiza sem perder a escolha */
   const sel=$('chatTo'),tg=chTargets9(),sig=tg.map(x=>x.v).join('|');

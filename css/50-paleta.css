@@ -1,0 +1,42 @@
+/* ==========================================================================
+   TULPA RPG — Busca rápida (js/60zzd). Só estrutura: cor, fonte e raio vêm
+   das variáveis das estéticas.
+   ========================================================================== */
+.pal{
+  position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-start;justify-content:center;
+  box-sizing:border-box;padding:12vh var(--sp-3) var(--sp-3);background:rgba(6,6,10,.6);
+}
+.pal-box{
+  box-sizing:border-box;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);
+  background:var(--panel,#171e28);color:var(--text,#edf2f7);border:1px solid var(--accent,#f0c85a);
+  border-radius:var(--ae-rad,12px);box-shadow:0 24px 60px -20px rgba(0,0,0,.8);font-family:var(--f-ui,inherit);
+}
+.pal-top{display:flex;gap:var(--sp-2)}
+html body .pal .pal-in{
+  flex:1;min-width:0;box-sizing:border-box;min-height:var(--touch);margin:0;padding:0 var(--sp-3);font:inherit;font-size:var(--fs-md);
+  background:var(--panel2,#222b38);color:var(--text,#edf2f7);border:1px solid var(--line,#2c3645);border-radius:var(--ae-brad,10px);
+}
+html body .pal .pal-x{
+  flex:0 0 var(--touch);min-height:var(--touch);margin:0;padding:0;cursor:pointer;box-shadow:none;
+  background:transparent;color:var(--text,#edf2f7);border:1px solid var(--line,#2c3645);border-radius:var(--ae-brad,10px);
+}
+html body .pal :is(input,button):focus-visible{outline:2px solid var(--accent,#f0c85a);outline-offset:2px}
+html body .pal .pal-list{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;max-height:min(52vh,420px)}
+html body .pal .pal-list li{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);box-sizing:border-box;min-height:var(--touch);margin:0;
+  padding:var(--sp-1) var(--sp-3);cursor:pointer;border:1px solid transparent;border-radius:var(--ae-brad,10px);color:var(--text,#edf2f7);
+}
+html body .pal .pal-list li[aria-selected="true"]{border-color:var(--accent,#f0c85a);background:var(--panel2,#222b38)}
+.pal-list li b{font-size:var(--fs-sm);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.pal-list li small{flex:0 0 auto;font-size:var(--fs-2xs);color:var(--text,#edf2f7)}
+html body .pal .pal-n{margin:0;font-size:var(--fs-2xs);color:var(--text,#edf2f7)}
+html body .pal .pal-n.vazio{padding:var(--sp-4) var(--sp-2);text-align:center;font-size:var(--fs-sm)}
+body[data-ae-glass="1"].t3-pal .pal-box{background:var(--ae-fill,var(--panel));backdrop-filter:blur(14px)}
+@media (max-width:860px){
+  .pal{padding:var(--sp-2)}
+  html body .pal .pal-list{max-height:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pal{animation:tdlg-fundo var(--mo-fast,120ms) var(--mo-ease,ease-out) backwards}
+  .pal-box{animation:tdlg-caixa var(--mo-med,220ms) var(--mo-ease,ease-out) backwards}
+}

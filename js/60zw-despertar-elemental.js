@@ -208,6 +208,7 @@ function despertar(){
     if(can&&tn){data.track=tn;data.activeTalents=(data.activeTalents||[]).filter(x=>!String(x).startsWith('track:'))}
     closeModal();save();
     toast('✨ '+n+' despertou: '+el+(can?' · '+tn:'')+'.');
+    try{T3.fxTela?.despertar(el)}catch(e){}
     try{T3.perseusAnim?.react('extase')}catch(e){}
     try{const ch=charById(activeCharacterId);if(ch&&camp3()&&typeof insertRow==='function')insertRow(ch,'Despertar',{detail:{cmb:'log',text:`✨ ${n} despertou no Estágio ${data.awakenStage} (${el}${can?' · '+tn:''}).`}}).catch(()=>{})}catch(e){}
   });

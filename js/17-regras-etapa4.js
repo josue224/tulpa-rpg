@@ -132,7 +132,7 @@ $('confirmTrack').onclick=()=>{if(!pendingTrack||(data.stage<3&&!data.freeMode))
   const el=document.createElement('div');el.className='panel';
   el.innerHTML=`<div class="panel-head"><h2>Modo Criação Livre</h2><label class="t3-switch"><input type="checkbox" id="ovFree" ${data.freeMode?'checked':''}><span>“Seu Personagem Teria”</span></label></div><p class="sub">${data.freeMode?'<b>Ligado:</b> atributos sem limite de pontos, quantas perícias +5/+10/+15 quiser e qualquer Arquétipo/Trilha em qualquer estágio. Mantenha a lógica de um ser humano.':'Para jogadores que querem liberdade total (pág. 3 do manual): ignora os limites de pontos, de perícias e de estágio da ficha.'}</p>`;
   box.appendChild(el);
-  $('ovFree').onchange=e=>{if(e.target.checked&&!confirm('Ligar o Modo Criação Livre? Os limites do manual deixam de valer nesta ficha (combine com o Mestre).')){e.target.checked=false;return}data.freeMode=e.target.checked;save();toast(data.freeMode?'Modo Criação Livre ligado.':'Modo Criação Livre desligado.')};
+  $('ovFree').onchange=async e=>{if(e.target.checked&&!await T3.dlg.confirm('Ligar o Modo Criação Livre? Os limites do manual deixam de valer nesta ficha (combine com o Mestre).',{ok:'Ligar'})){e.target.checked=false;return}data.freeMode=e.target.checked;save();toast(data.freeMode?'Modo Criação Livre ligado.':'Modo Criação Livre desligado.')};
 }}
 
 /* ---------- Arsenal Mental: custo (pág. 2 x pág. 12) ---------- */
