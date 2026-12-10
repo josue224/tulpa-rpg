@@ -487,7 +487,58 @@ def vila(br, url):
     fecha(br, pg, 'vila390')
 
 
-ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada), ('vila', vila)]
+# ------------------------------------------------------------------ fase 7
+CORTA = """(()=>{const sb=window.tulpaSupabase,o=sb.from.bind(sb);window.__from=o;window.__off=false;
+ const falha=()=>{const q={then:(a,b)=>Promise.resolve({data:null,error:{message:'TypeError: Failed to fetch',code:''}}).then(a,b)};
+  ['select','eq','upsert','update','insert','delete','maybeSingle','single','limit','order','in','like'].forEach(m=>q[m]=()=>q);return q};
+ sb.from=t=>window.__off&&['characters','character_sheets','campaign_store','campaign_items'].includes(t)?falha():o(t);return true})()"""
+LE = "(async()=>(await window.__from('character_sheets').select('sheet_data').eq('character_id','%s').maybeSingle()).data.sheet_data.%s)()"
+
+
+def rede(br, url):
+    pg = abre(br, url, 'player', 1440, 900)
+    mesa_aberta(pg)
+    cid = pg.eval("chars3().find(c=>c.ownerId===uid3()).id")
+    pg.eval("loadCharacter('%s')" % cid)
+    pg.pause(900)
+    pg.eval(CORTA)
+    pg.eval("(()=>{window.__off=true;data.notas19='offline';save();return true})()")
+    pg.wait("T3.fila.count()===1", 8, 'fila')
+    ok(True, '[rede] ficha vai para a fila quando a gravação falha')
+    ok(pg.eval("!!localStorage.getItem('tulpa_fila_'+uid3())"), '[rede] fila sobrevive neste aparelho')
+    pg.eval("(()=>{window.__off=false;void T3.fila.flush();return true})()")
+    pg.wait("T3.fila.count()===0", 8, 'reenvio')
+    ok(pg.eval(LE % (cid, 'notas19')) == 'offline', '[rede] reenvio grava na nuvem')
+    # conflito: a nuvem mudou enquanto a edição esperava
+    for escolha, esperado in (('nao', 'mestre-nao'), ('ok', 'minha-ok')):
+        pg.pause(2500)
+        pg.eval("(()=>{window.__off=true;data.notas19='minha-%s';save();return true})()" % escolha)
+        pg.wait("T3.fila.count()===1", 8, 'fila')
+        pg.eval("""(async()=>{const o=window.__from,r=await o('character_sheets').select('*').eq('character_id','%s').maybeSingle();
+          await o('character_sheets').upsert({...r.data,sheet_data:{...r.data.sheet_data,notas19:'mestre-%s'}},{onConflict:'character_id'});window.__off=false;void T3.fila.flush();return true})()""" % (cid, escolha))
+        pg.pause(1500)
+        pg.wait("document.querySelector('.tdlg-ok')", 8, 'pergunta')
+        if escolha == 'nao':
+            foto(pg, 'rede-conflito')
+        pg.eval("document.querySelector('.tdlg-%s').click()" % escolha)
+        pg.wait("T3.fila.count()===0", 8, 'fila vazia')
+        pg.pause(400)
+        ok(pg.eval(LE % (cid, 'notas19')) == esperado, '[rede] conflito: %s respeita a escolha' % escolha, pg.eval(LE % (cid, 'notas19')))
+    ok(pg.eval("!!localStorage.getItem('tulpa_fila_bkp_'+uid3()+'_%s')" % cid), '[rede] versão recusada fica em cópia')
+    fecha(br, pg, 'rede')
+    gm = abre(br, url, 'master', 1440, 900)
+    mesa_aberta(gm)
+    gm.pause(800)
+    gm.eval(CORTA)
+    gm.eval("(()=>{window.__off=true;T3.mesaSet({notaFila:1});return true})()")
+    gm.wait("M6.fails>=1", 8, 'falha da mesa')
+    gm.eval("(()=>{window.__off=false;window.dispatchEvent(new Event('online'));return true})()")
+    gm.wait("!M6.fails", 12, 'mesa salva')
+    ok(True, '[rede] estado da mesa é regravado depois da queda')
+    fecha(br, gm, 'rede-gm')
+
+
+ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada), ('vila', vila), ('rede', rede)]
 
 
 def main():

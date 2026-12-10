@@ -124,9 +124,29 @@ function setState6(patch,{silent=false}={}){
 function flushState6(){
   clearTimeout(M6.saveTimer);M6.saveTimer=null;
   const snap=JSON.parse(JSON.stringify(M6.state));
-  M6.saving=M6.saving.then(()=>stPut6('state','state',snap)).then(()=>{cast6({t:'state',rev:snap.rev})}).catch(e=>{console.warn('[T6] salvar mesa',e);if(!M6.warned){M6.warned=true;toast('Não consegui salvar o estado da mesa: '+(e?.message||'erro'))}});
+  const camp=M6.campId;
+  M6.saving=M6.saving.then(()=>stPut6('state','state',snap)).then(()=>{cast6({t:'state',rev:snap.rev});savedState6()}).catch(e=>{console.warn('[T6] salvar mesa',e);retryState6(camp);if(!M6.warned){M6.warned=true;toast('Não consegui salvar o estado da mesa: '+(e?.message||'erro'))}});
   return M6.saving;
 }
+/* gravação da mesa que falhou: tenta de novo com espera crescente, sem passar por cima de uma revisão mais nova */
+function retryState6(camp){
+  M6.fails=(M6.fails||0)+1;
+  clearTimeout(M6.retryT);
+  M6.retryT=setTimeout(async()=>{
+    if(!M6.campId||M6.campId!==camp||!isGM6())return;
+    try{
+      const st=await stGet6('state');if(M6.campId!==camp)return;
+      if(st&&(Number(st.rev)||0)>(Number(M6.state.rev)||0)){acceptState6(st,'resync');M6.fails=0;M6.warned=false;toast('A mesa na nuvem está mais nova: mantive a versão dela.')}
+      else flushState6();
+    }catch(e){retryState6(camp)}
+  },Math.min(60000,2000*2**Math.min(M6.fails-1,5)));
+}
+function savedState6(){
+  if(!M6.fails)return;
+  M6.fails=0;M6.warned=false;clearTimeout(M6.retryT);
+  toast('Mesa salva depois da reconexão. Confira posições que os jogadores tenham movido.');
+}
+window.addEventListener('online',()=>{if(M6.fails&&M6.campId&&isGM6()){M6.fails=0;retryState6(M6.campId)}});
 T3.mesaSet=setState6;T3.mesaState=()=>M6.state;
 
 /* ---------- canal ao vivo (transmissão + presença) ---------- */

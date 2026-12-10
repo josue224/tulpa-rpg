@@ -169,7 +169,8 @@
      /* ficha mexida há poucos segundos neste aparelho: o banco ainda pode estar com a cópia anterior, então vale a cópia local */
      const keep=prevChars.find(x=>x.id===r.id&&x._sheetAvailable&&window.__dirty&&Date.now()-(window.__dirty[r.id]||0)<6000);
      if(keep)return{...keep,ownerId:r.owner_id,ownerLabel:(!r.owner_id||r.owner_id===c.createdBy)?'Mestre':r.owner_label,inScene:r.in_scene};
-     const characterData=sh?.sheet_data?{...blank(),...sh.sheet_data}:{...blank(),...summary};
+     const queued=sh?.sheet_data?window.T3?.fila?.loaded(r.id,sh.sheet_data):null;
+     const characterData=sh?.sheet_data?{...blank(),...(queued||sh.sheet_data)}:{...blank(),...summary};
      normalizeAgeAndService(characterData);
      /* sem acesso à ficha: os atributos acima são só o padrão; o motor usa a DF e os máximos publicados */
      if(!sh&&role()!=='master'&&r.owner_id!==uid())characterData._publico=true;
@@ -307,6 +308,9 @@
    const ch=currentCharacter();
    if(!ch||!uid()||!window.tulpaCloudUser)return;
    const snapshot={id:ch.id,campaignId:portalCampaignId,ownerId:ch.ownerId,data:clone(data),vocations:clone(vocations),tracks:clone(tracks)};
+   snapshot.pub=publicSummary(snapshot.data);
+   /* já há versão desta ficha esperando a rede: a nova entra na fila, que confere a nuvem antes */
+   if(window.T3?.fila?.has(snapshot.id)){T3.fila.push(snapshot);setCloudBadge('Na fila');setSheetSaveStatus('Guardada neste aparelho · esperando a rede');T3.fila.flush();return}
    saveQueue=saveQueue.then(async()=>{
      OWN_WRITE_AT[snapshot.id]=Date.now();(window.__dirty=window.__dirty||{})[snapshot.id]=Date.now();
      const {error:ce}=await sb.from('characters').update({
@@ -319,11 +323,13 @@
        updated_by:uid(),updated_at:new Date().toISOString()
      },{onConflict:'character_id'});
      if(se)throw se;
+     window.T3?.fila?.sent(snapshot.id,snapshot.data);
      window.__sheetBusy=Date.now()+1500;
      setCloudBadge('Salvo na nuvem');
      setSheetSaveStatus('Salvo na nuvem · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
    }).catch(e=>{
      window.__sheetBusy=0;
+     if(window.T3?.fila?.retryable(e)){console.warn('[Tulpa Cloud] ficha na fila',e);T3.fila.push(snapshot);setCloudBadge('Na fila');setSheetSaveStatus('Guardada neste aparelho · esperando a rede');return}
      setCloudBadge('Falha ao salvar');
      setSheetSaveStatus('Erro ao salvar na nuvem');
      fail('salvar ficha',e);

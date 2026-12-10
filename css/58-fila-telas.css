@@ -1,0 +1,2 @@
+/* fila de salvamento (js/60zzl) */
+#syncStatus60[data-fila]::after{content:" · " attr(data-fila) " na fila";white-space:nowrap}
