@@ -826,7 +826,10 @@
         total=Math.max(0,Math.min(1e9,Math.floor(Number(total)||0)));
         if(total>0)await casaCredit(total);
         CASA.log.unshift({game,bet:n,payout:total,net:total-n,label:String(label||'').slice(0,40),t:Date.now()});CASA.log.length=Math.min(CASA.log.length,60);
-        CASA.net+=total-n;casaTell();return total}};
+        CASA.net+=total-n;casaTell();
+        /* prêmio de pelo menos o dobro: chuva de Óbolos (só visual) */
+        if(total>=2*n&&label!=='abandonada')try{T3.fxTela?.obolos(total-n);navigator.vibrate?.(30)}catch(e){}
+        return total}};
     CASA.tk.add(t);return t;
   }
   function casaApi(){

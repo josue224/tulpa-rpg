@@ -1,6 +1,6 @@
 # Relatório · Evolução Extraordinária (Fase 3)
 
-Branch `turno-extraordinario`. Versão do site: `?v=2026121002`. Nada foi publicado nem enviado ao GitHub, e nada foi alterado no Supabase. **Não há SQL novo.**
+Branch `turno-extraordinario`. Versão do site: `?v=2026121003`, publicada no GitHub Pages em 10/12/2026 a pedido do Mestre. Nada foi alterado no Supabase. **Não há SQL novo.**
 
 ## Resumo das 6 fases
 
@@ -68,7 +68,7 @@ Colisão, paredes, regras e trava de turno não mudaram.
 
 - Medalhas e Desafio do Dia ficaram em `js/60zzm` (o `js/60zo` é gerado).
 - Já existiam e não foram refeitos: poderes do Tank, placar pequeno da Serpente e da Essência.io, itens da Roleta e as portas de três estados com trava em um clique.
-- Os jogos da Casa de Apostas (`js/casino/`) não receberam os efeitos novos.
+- Nos jogos da Casa de Apostas, prêmio de pelo menos o dobro da aposta faz chover Óbolos na tela (`?v=2026121003`). Regras e pagamentos não mudaram.
 - O preparo de itens é só narrativo. A promoção relâmpago vale só para os mascotes.
 - As ferramentas do mapa foram para a barra: botões flutuantes cobriam casas.
 

@@ -27,7 +27,7 @@
   function obolos(valor){
     var d=document.createElement('div');d.className='fxt fxt-obolos';
     var calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for(var i=0;i<(calmo?0:28);i++){
+    for(var i=0;i<(calmo?0:Math.round(28*(window.tulpaQF??1)));i++){
       var m=document.createElement('i');m.textContent='🪙';
       m.style.left=(Math.random()*96)+'%';m.style.animationDelay=(Math.random()*.6)+'s';
       m.style.animationDuration=(1.2+Math.random()*.9)+'s';d.appendChild(m);

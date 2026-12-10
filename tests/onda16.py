@@ -75,6 +75,7 @@ def economia(br, url):
     pg = pagina(br, url)
     entrar(pg, 100)
     api = "T3.casaApostas.api()"
+    ok(pg.eval("(async()=>{const a=T3.casaApostas.api(),t=await a.bet(2,'teste');await t.pay(6);const f=!!document.querySelector('.fxt-obolos');document.querySelector('.fxt-obolos')?.remove();await a.debit(4);return f})()"), '[economia] prêmio alto faz chover Óbolos')
     inval = pg.eval("""(async()=>{const a=%s,out=[];for(const v of [0,-5,NaN,1.5,'10',null,undefined,Infinity,1e12,1000])out.push(await a.bet(v,'x'));return out.map(x=>x===null)})()""" % api)
     ok(all(inval), '[economia] valores inválidos e acima do saldo são recusados', inval)
     ok(pg.eval(BAL) == 100, '[economia] recusas não mexem no saldo', pg.eval(BAL))
