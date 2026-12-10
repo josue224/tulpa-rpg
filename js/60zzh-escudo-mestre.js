@@ -6,7 +6,7 @@
    - Encontros salvos e diário são só do Mestre: campaign_store com
      audience=[Mestre] (chaves 'encontros' e 'diario'); sem a tabela, ficam só
      neste aparelho.
-   Carrega ANTES de js/61-init.js. IIFE: só publica T3.escudo e T3.diario.
+   Carrega ANTES de js/61-init.js. IIFE: só publica T3.escudo e T3.sessao.
    ========================================================================== */
 (()=>{
 'use strict';
@@ -75,7 +75,7 @@ async function copy(text){
   const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();
   let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
 }
-T3.diario={note,markdown,load:diaryLoad,list:()=>D.list.slice(),newSession(){if(!gm()||!D.ready)return false;D.mark=Date.now();save('diario',{list:D.list,mark:D.mark});return true}};
+T3.sessao={note,markdown,load:diaryLoad,list:()=>D.list.slice(),newSession(){if(!gm()||!D.ready)return false;D.mark=Date.now();save('diario',{list:D.list,mark:D.mark});return true}};
 
 /* 20 natural e falha crítica nas rolagens de d20 que este aparelho vê */
 function onRoll(o){
@@ -124,7 +124,7 @@ function watch(){
     if(c.awk&&!a.awk)note('despertar',`${c.n} Despertou`);
   });
 }
-T3.diario.watch=watch;
+T3.sessao.watch=watch;
 setInterval(()=>{try{watch()}catch(e){console.warn('[diário] leitura',e)}},3000);
 M6.hooks.leave.push(()=>{D.ready=false;D.cid='';D.snap=null;D.list=[]});
 
@@ -222,7 +222,7 @@ async function act(id){
   else if(id==='save'){const n=$('esName').value;if(await savePreset(n)){toast('Preset salvo.');paintPresets()}else toast('Escolha ao menos uma criatura.')}
   else if(id==='map'){const c=Object.fromEntries(picked()),n=Object.values(c).reduce((a,b)=>a+b,0);if(!n)return;if(!await T3.dlg.confirm(`Colocar ${n} criatura${n>1?'s':''} no mapa?`,{ok:'Colocar'})){open('enc');return}const m=await toMap(c);toast(`${m} criatura${m===1?'':'s'} no mapa.`)}
   else if(id==='copy'){const md=markdown(),ta=$('esMd');if(ta){ta.hidden=false;ta.value=md}toast(await copy(md)?'📋 Resumo copiado em Markdown.':'Selecione o texto abaixo e copie.')}
-  else if(id==='new'){if(await T3.dlg.confirm('Começar uma nova sessão? Os marcos antigos continuam guardados, mas saem do resumo.',{ok:'Começar'}))T3.diario.newSession();open('diario')}
+  else if(id==='new'){if(await T3.dlg.confirm('Começar uma nova sessão? Os marcos antigos continuam guardados, mas saem do resumo.',{ok:'Começar'}))T3.sessao.newSession();open('diario')}
   else if(id==='note'){const v=$('esNote').value.trim();if(v&&note('nota',v))paint()}
 }
 async function open(which){
