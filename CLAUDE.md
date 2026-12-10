@@ -559,6 +559,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - Saíram o item Arcade do menu e os botões do topo, da barra da Mesa, do Intervalo, do Modo Espectador e do quarto: todos levam à Vila (que assumiu o lugar e o atalho Alt+4). O Salão ganhou o **📋 Balcão**, que abre a vitrine (salas abertas, ranking, conquistas). Convites continuam abrindo o jogo.
   - **Supabase (04/12/2026):** conferido o projeto de produção; mesa, mapa tático e tempo real já estavam aplicados e a Edge Function `perseus-ai` (v2) era igual à do repo. A pedido do Mestre foi aplicado `tulpa-perseus-social.sql`; tabela, funções, políticas, gatilho e tempo real conferidos. Nenhum teste com usuários reais. Novo `supabase/ENVIAR-AO-SUPABASE.sql` (tudo num arquivo).
   - Fora do repo: o SQL das tabelas e funções originais do projeto. Não aplicado (opcional, no fim do arquivo): tirar de quem não tem login o acesso a `set_current_map`.
+  - **10/12/2026:** a pedido do Mestre, `set_current_map` deixou de ser executável sem login (migração `tulpa_set_current_map_sem_anon`, já no `ENVIAR-AO-SUPABASE.sql`). Os demais avisos `SECURITY DEFINER` do verificador são esperados: cada função confere quem chama.
   - **Teste manual:** (a) no celular, chegar a um jogo pela Vila e voltar; (b) os itens “com o SQL” do Perseus (passo 7 do ciclo 28/11); (c) conferir que o `GEMINI_API_KEY` responde.
 
 - **Perseus vestido na Vila e tudo dele lá dentro (`?v=2026120402`)**:

@@ -611,9 +611,9 @@ end $$;
 
 
 -- #####################################################################
--- OPCIONAL (não aplicado): reforço apontado pelo verificador do Supabase.
+-- Reforço apontado pelo verificador do Supabase (aplicado em 10/12/2026).
 -- A função set_current_map já recusa quem não é o Mestre; isto só impede
--- que ela seja chamada sem login. Para usar, apague os dois traços.
+-- que ela seja chamada sem login.
 -- #####################################################################
--- revoke execute on function public.set_current_map(uuid, text, jsonb) from public, anon;
--- grant execute on function public.set_current_map(uuid, text, jsonb) to authenticated;
+revoke execute on function public.set_current_map(uuid, text, jsonb) from public, anon;
+grant execute on function public.set_current_map(uuid, text, jsonb) to authenticated;
