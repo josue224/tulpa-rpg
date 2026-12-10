@@ -195,6 +195,7 @@
       const el=document.createElement('div');el.className='cp-res '+(info.net>0?'win':info.net<0?'lose':'draw');el.setAttribute('role','status');
       el.innerHTML='<b>'+(info.net>0?'🏆 Você levou o pote':info.net<0?'Você perdeu o lance':'Lance devolvido')+'</b><span>Pote total 🪙 '+info.pot.toLocaleString('pt-BR')+' · '+(info.net>=0?'+':'−')+Math.abs(info.net).toLocaleString('pt-BR')+' Óbolos líquidos</span>';
       card.querySelector('h3')?.after(el);
+      if(info.net>0){fx5('coin20');try{T3.fxTela?.obolos(info.pot)}catch(e){}}
     }
   };
   {const _so=mgShowOver;mgShowOver=function(res){
@@ -236,6 +237,7 @@
     petLoad20();PET.coins=Math.floor(Number(PET.coins)||0)+prize;PET.st=PET.st||{};PET.st.earned=(PET.st.earned||0)+prize-b.bet;
     try{delete x30().bets[key];save30();petHeader20&&petHeader20()}catch(e){}
     fx5('coin20');toast('🏆 '+why+' Você levou 🪙 '+prize+' do pote de 🪙 '+pot+'.');
+    try{T3.fxTela?.obolos(prize)}catch(e){}
     pushHist(room.id+':'+key,clip(mgName(),18)+' venceu em '+gname(room.g)+' e levou '+prize+' Óbolos ('+(ws.length===1?'W.O.':'pote dividido')+')');
   }
   const playing=r=>isCasa(r)&&r.st==='play'&&!MG.over&&MG.view==='game';

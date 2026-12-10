@@ -267,11 +267,74 @@ def dialogos(br, url):
     fecha(br, pg, 'dialogos')
 
 
+def vila(br, url):
+    pg = abre(br, url)
+    pg.eval("T3.vilaOpen()")
+    pg.wait("T3.vila&&T3.vila.state()&&T3.vila.state().run", 25, 'Vila aberta')
+    pg.pause(800)
+    pg.eval("T3.gm&&T3.gm.clear&&T3.gm.clear()")
+    ok(pg.eval("document.querySelectorAll('.vl-emotes [aria-keyshortcuts]').length===6"), '[vila] emotes anunciam a tecla')
+    tecla(pg, 'Digit3', '3', alvo="document.querySelector('#vilaRoot canvas')")
+    ok(pg.eval("T3.vila.state().say==='❤️'"), '[vila] tecla 3 solta o emote')
+    for cena in ('salao', 'cassino', 'dojo', 'vila'):
+        pg.eval("T3.vila.go(%r)" % cena)
+        pg.pause(500)
+    foto(pg, 'vila')
+    pg.eval("T3.fxTela.obolos(1500)")
+    ok(pg.eval("getComputedStyle(document.querySelector('.fxt-obolos')).pointerEvents==='none'&&document.querySelectorAll('.fxt-obolos i').length===28&&/1[.]500/.test(document.querySelector('.fxt-obolos b').textContent)"), '[vila] chuva de Óbolos do pote')
+    pg.pause(700)
+    foto(pg, 'obolos')
+    pg.wait("!document.querySelector('.fxt')", 6, 'efeito some')
+    pg.eval("T3.vila.close()")
+    pg.pause(900)
+    ok(pg.eval("!document.querySelector('#vilaRoot canvas')||!T3.vila.state()||!T3.vila.state().run"), '[vila] fecha sem deixar laço')
+    fecha(br, pg, 'vila')
+
+
+def memoria(br, url):
+    """rodada aberta na Casa, o Mestre encerra o Intervalo, retomada com 3-2-1"""
+    from onda16 import entrar, abrir_jogo, setbet, click_txt, BAL
+    pg = abre(br, url, 'player')
+    # a Vila abre para o jogador no Intervalo
+    pg.eval("M6.state.pause={on:true};applyState6('teste')")
+    entrar(pg, 500)
+    pg.eval("T3.gm.clear()")
+    abrir_jogo(pg, 'mines')
+    setbet(pg, '40')
+    pg.eval("document.querySelector('#cm-n').value='1'")
+    click_txt(pg, 'Apostar')
+    pg.wait("!document.querySelector('.cm-c').disabled", 10, 'rodada aberta')
+    ok(pg.eval(BAL) == 460, '[memoria] o lance sai uma vez', pg.eval(BAL))
+    # o Intervalo termina pelo estado da mesa, como no aparelho do jogador
+    pg.eval("M6.state.pause={on:false};applyState6('teste')")
+    pg.pause(900)
+    ok(pg.eval("(()=>{const s=T3.vila.state();return !s||!s.run})()"), '[memoria] a Vila fecha quando o Intervalo termina')
+    ok(pg.eval("!!(T3.gm.get()&&T3.gm.get().tickets.length)"), '[memoria] a rodada aberta fica guardada')
+    ok(pg.eval(BAL) == 460, '[memoria] nem cobra nem devolve ao guardar', pg.eval(BAL))
+    pg.eval("T3.vilaOpen()")
+    pg.wait("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Retomar de onde parou'))", 25, 'oferta')
+    pg.eval("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Retomar de onde parou')).click()")
+    pg.wait("document.querySelector('.ca-cd b')&&document.querySelector('.ca-cd b').textContent==='3'", 15, 'contagem')
+    foto(pg, 'contagem')
+    pg.wait("document.querySelector('.ca-cd b')&&document.querySelector('.ca-cd b').textContent==='1'", 6, 'contagem 1')
+    pg.wait("!document.querySelector('.ca-cd')", 6, 'contagem some')
+    ok(True, '[memoria] contagem 3, 2, 1 e a rodada volta')
+    ok(pg.eval(BAL) == 460, '[memoria] retomar não cobra de novo', pg.eval(BAL))
+    pg.wait("!document.querySelector('.cm-c').disabled", 6, 'grade solta')
+    click_txt(pg, 'Retirar')
+    pg.pause(600)
+    ok(pg.eval(BAL) >= 460, '[memoria] a rodada retomada pode ser encerrada', pg.eval(BAL))
+    pg.eval("T3.vila.close()")
+    pg.pause(900)
+    ok(pg.eval("!T3.ost.vilaOn()"), '[memoria] nenhum áudio da Vila fica para trás')
+    fecha(br, pg, 'memoria')
+
+
 def main():
     srv = Server()
     br = Browser()
     try:
-        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador), ('busca', busca), ('dialogos', dialogos)):
+        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador), ('busca', busca), ('dialogos', dialogos), ('vila', vila), ('memoria', memoria)):
             if SO and SO != nome:
                 continue
             print('==', nome, flush=True)

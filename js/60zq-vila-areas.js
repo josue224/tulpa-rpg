@@ -682,7 +682,7 @@
       '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺️ <span>Mapa</span></button><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
       '<button type="button" class="vl-btn" id="vlOst" aria-haspopup="dialog" aria-expanded="false" aria-label="Música da Vila"></button><button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav>'+needsHtml()+'</header>'+
       '<button type="button" class="vl-btn vl-use" id="vlUse" hidden>⏎ Entrar: <span></span></button>'+
-      '<div class="vl-bottom"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n])=>'<button type="button" class="vl-btn" data-em="'+e+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+
+      '<div class="vl-bottom"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n],i)=>'<button type="button" class="vl-btn" data-em="'+e+'" title="'+n+' (tecla '+(i+1)+')" aria-keyshortcuts="'+(i+1)+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+
       '<form class="vl-say" id="vlSay"><label class="vl-sr" for="vlText">Dizer na Vila</label><input id="vlText" maxlength="60" autocomplete="off" placeholder="Diga algo…"><button type="submit" class="vl-btn">Falar</button></form></div>'+
       (touchy()?'<div id="vlStick" aria-hidden="true"><i></i></div>':'')+'<div id="vlPanel" class="vl-panel" hidden></div><p id="vlLive" class="vl-sr" aria-live="polite"></p>';
     document.body.append(root);document.body.classList.add('vila-on');
@@ -733,6 +733,8 @@
       if(e.code==='Tab'&&V.panel){const f=[...$v('#vlPanel').querySelectorAll('button:not([disabled]),input,select,textarea')];if(f.length){const i=f.indexOf(document.activeElement),n=(i+(e.shiftKey?-1:1)+f.length)%f.length;e.preventDefault();f[n].focus()}return}
       if(typing||V.panel||e.ctrlKey||e.metaKey||e.altKey)return;
       if(MOVE.test(e.code)){e.preventDefault();e.stopPropagation();V.keys.add(e.code);return}
+      const em=/^(?:Digit|Numpad)([1-6])$/.exec(e.code);
+      if(em){e.preventDefault();e.stopPropagation();if(!e.repeat)say(EMOTES[em[1]-1][0]);return}
       const onBtn=tg&&tg.closest&&tg.closest('button');
       if(e.code==='KeyE'||((e.code==='Enter'||e.code==='Space')&&!onBtn)){e.preventDefault();e.stopPropagation();use()}
       else if(e.code==='KeyM'){e.preventDefault();e.stopPropagation();mapPanel()}
@@ -859,6 +861,8 @@
   async function openCasa(opt){
     if(!V||casaBusy||V.panel)return;casaBusy=true;opt=opt&&typeof opt==='object'&&!opt.target?opt:{};
     const C=T3.carga;C.show({t:'Casa de Apostas',s:'Abrindo o salão privado',p:.4});
+    /* a tela de carregamento fecha uma vez só; na retomada, antes de a contagem 3-2-1 começar */
+    let tapada=true;const destapa=min=>{if(tapada){tapada=false;C.hide(min)}};
     try{
       const ver=(T3.arcLoader&&T3.arcLoader.version)||'';
       const mod=await import(new URL('js/casino/lobby.js?v='+encodeURIComponent(ver),document.baseURI).href);
@@ -868,10 +872,11 @@
         V.hold=()=>api.hold();V.onClose=()=>{try{mod.unmount()}finally{api.forfeit()}};
         V.casaGet=()=>mod.getState?mod.getState():null;
         V.lastAct='casa-apostas';
+        if(opt.countdown)destapa(0);
         mod.mount(b.querySelector('.ca-host'),api,{ver,tab:opt.tab,game:opt.game,restore:opt.restore||null,tickets:opt.tickets||null,countdown:!!opt.countdown});
       },'wide vl-casa');
     }catch(e){console.warn('[casa] abrir',e);toast('Não deu para abrir a Casa de Apostas agora.')}
-    finally{C.hide(300);casaBusy=false}
+    finally{destapa(300);casaBusy=false}
   }
   T3.casaApostas={open:openCasa,api:casaApi,closePanel:q=>closePanel(q)};
 
@@ -909,7 +914,7 @@
     return true;
   }
   T3.vila={open,close:r=>close(r),gmCapture,gmRestore,ui:{panel:(t,h,b,c)=>panel(t,h,b,c),closePanel:q=>closePanel(q),toast:m=>toast(m)},casa:openCasa,teleport,teleportGame,say,duel,trio,go:(id,pos)=>go(id,pos),map:()=>mapPanel(),use,play:playGame,
-    state:()=>V?{scene:V.scene?.id,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,run:V.run,raf:V.raf,panel:V.panel,online:V.net.on,peers:[...V.net.peers.values()],near:V.near?.id||null,busy:V.busy}:null,
+    state:()=>V?{scene:V.scene?.id,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,run:V.run,raf:V.raf,panel:V.panel,online:V.net.on,peers:[...V.net.peers.values()],near:V.near?.id||null,busy:V.busy,say:V.me.say||''}:null,
     objects:()=>V?V.scene.objs.map(o=>({id:o.id,door:o.door,hit:o.hit})):[],
     walk:(x,y)=>V&&walkTo([x,y]),
     screen:(x,y)=>V&&[(x-V.cam[0])*V.zoom,(y-V.cam[1])*V.zoom],

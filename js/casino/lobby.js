@@ -65,7 +65,7 @@ const CSS=`
 .ca-root .ca-help{flex:0 0 44px;border-radius:99px;font-weight:900;color:var(--ca-gold);border-color:var(--ca-gold)}
 .cp-list{display:flex;flex-direction:column;gap:8px}.cp-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;border:1px solid var(--ca-line);border-radius:10px;background:var(--ca-bg)}
 .cp-row .cp-g{display:flex;flex-direction:column;flex:1 1 150px;min-width:0}.cp-row small{color:var(--ca-mut)}
-.cp-h{margin:12px 0 6px;font-size:14px;color:var(--ca-gold)}.cp-online{margin-top:8px}.cp-recent li{flex:1 1 100%;font-size:13px}
+.cp-h{margin:12px 0 6px;font-size:14px;color:var(--ca-gold)}.cp-online{margin-top:8px}.cp-recent li{flex:1 1 100%;font-size:13px}.cp-ha{white-space:nowrap}
 .cp-notice{border-color:var(--ca-bad)!important;margin-top:8px}
 .ca-cd{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(14,7,22,.78);border-radius:12px}
 .ca-cd b{font-size:clamp(64px,18vw,120px);color:var(--ca-gold);line-height:1;font-variant-numeric:tabular-nums}.ca-cd span{color:var(--ca-txt);font-weight:700}
@@ -308,7 +308,8 @@ async function showPvp(){
   function paintLive(){
     if(!root||view!=='pvp')return;
     const t=P.tables(),on=P.online(),rc=P.recent(),bal=api.getBalance();
-    const sg=JSON.stringify([t.map(x=>[x.id,x.n,x.bet,x.max]),on,rc.map(x=>x.t),bal]);
+    const ha=at=>{const m=Math.floor((Date.now()-at)/60000);return !at||m<1?'agora':m<60?'há '+m+' min':'há '+Math.floor(m/60)+' h'};
+    const sg=JSON.stringify([t.map(x=>[x.id,x.n,x.bet,x.max]),on,rc.map(x=>x.t+ha(x.at)),bal]);
     if(sg===sig)return;sig=sg;
     list.replaceChildren(...(t.length?t.map(x=>{
       const g=games.find(q=>q.id===x.g)||{ico:'🎲',name:x.g},poor=bal<x.bet;
@@ -320,7 +321,7 @@ async function showPvp(){
         h('button',{type:'button',class:'ca-primary',disabled:poor,title:poor?'Você precisa de 🪙 '+fmt(x.bet):'Entrar na mesa',onclick:()=>P.join(x.id)},poor?'Sem saldo':'Entrar'));
     }):[h('p',{class:'ca-note',text:'Nenhuma mesa aberta agora. Crie a sua acima e chame alguém da Vila.'})]));
     online.replaceChildren(h('span',{class:'ca-lbl',text:'🟢 Online na Vila agora ('+on.length+')'}),h('p',{class:'ca-note',text:on.length?on.join(' · '):'Ninguém mais por aqui. Abra uma mesa e avise a campanha.'}));
-    recent.replaceChildren(...(rc.length?rc:[null]).map(r=>r?h('li',{},'🏆 '+r.t):h('li',{text:'Nada por enquanto: a primeira vitória do salão fica aqui.'})));
+    recent.replaceChildren(...(rc.length?rc:[null]).map(r=>r?h('li',{},'🏆 '+r.t,h('small',{class:'cp-ha',text:' · '+ha(r.at)})):h('li',{text:'Nada por enquanto: a primeira vitória do salão fica aqui.'})));
   }
   paintForm();
   stage.replaceChildren(

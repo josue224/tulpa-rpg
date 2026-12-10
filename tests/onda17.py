@@ -56,7 +56,7 @@ def pvp(br, url):
     h.eval("document.querySelector('.cp-chips [data-v=\"25\"]').click()")
     s.ate(g, "MG.room.bet===25", '[pvp] convidada vê o lance novo', 10)
     ok(h.eval("Object.keys(MG.room.rdy||{}).length") == 0, '[pvp] mudar o lance zera os Prontos')
-    ok(g.eval("!!document.querySelector('.cp-warn')"), '[pvp] a convidada é avisada da mudança')
+    s.ate(g, "!!document.querySelector('.cp-warn')", '[pvp] a convidada é avisada da mudança', 6)
     # lance inválido
     for v in ('0', '-5', '1.5', 'abc', '999999999'):
         h.eval("document.getElementById('cpBet').value=%r;document.getElementById('cpSet').click()" % v)

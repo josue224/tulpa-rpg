@@ -1,6 +1,6 @@
 /* ==========================================================================
    TULPA RPG — Efeitos curtos de tela: Despertar na cor do Elemento e o sinal
-   de Desfazer/Refazer. Só visual (não pega cliques e some sozinho).
+   de Desfazer/Refazer e a chuva de Óbolos do pote. Só visual (não pega cliques e some sozinho).
    Carrega ANTES de js/61-init.js. IIFE: publica só T3.fxTela.
    ========================================================================== */
 (function(){
@@ -23,5 +23,17 @@
     var d=document.createElement('div');d.className='fxt fxt-hist';d.textContent=dir<0?'↶':'↷';
     solta(d,700);
   }
-  T3.fxTela={despertar:despertar,historico:historico};
+  /* chuva de Óbolos de quem leva o pote */
+  function obolos(valor){
+    var d=document.createElement('div');d.className='fxt fxt-obolos';
+    var calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(var i=0;i<(calmo?0:28);i++){
+      var m=document.createElement('i');m.textContent='🪙';
+      m.style.left=(Math.random()*96)+'%';m.style.animationDelay=(Math.random()*.6)+'s';
+      m.style.animationDuration=(1.2+Math.random()*.9)+'s';d.appendChild(m);
+    }
+    var b=document.createElement('b');b.textContent='+🪙 '+(Math.max(0,Math.floor(Number(valor)||0))).toLocaleString('pt-BR');d.appendChild(b);
+    solta(d,2600);
+  }
+  T3.fxTela={despertar:despertar,historico:historico,obolos:obolos};
 })();

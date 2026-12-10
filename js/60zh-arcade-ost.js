@@ -376,9 +376,11 @@
     if(O.track&&O.track.id===id){setGain(gain);return true}
     if(!P.on||tabMuted()&&!A5.ctx)return false;
     const c=actx();if(!c||!A5.out)return false;
-    stopTrack();
+    /* de uma sala da Vila para outra, a música antiga sai devagar enquanto a nova entra */
+    const salas=vilaOn()&&!!O.track;
+    stopTrack(salas?1.1:undefined);
     const base=th.vol||1,bus=makeBus(c,master(c).input,th,0);
-    bus.g.gain.setTargetAtTime(base*gain,c.currentTime+delay,.12);
+    bus.g.gain.setTargetAtTime(base*gain,c.currentTime+delay,salas?.35:.12);
     O.track={id,th,bus,idx:0,start:c.currentTime+delay,base,gain};
     pump();return true;
   }
