@@ -538,7 +538,47 @@ def rede(br, url):
     fecha(br, gm, 'rede-gm')
 
 
-ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada), ('vila', vila), ('rede', rede)]
+# ------------------------------------------------------------------ telas críticas
+PEQUENOS = r"""(sel=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+ return r.width&&r.height&&s.visibility!=='hidden'&&!e.closest('[hidden],[inert]')&&(r.width<32||r.height<32)})
+ .map(e=>(e.className||e.id)+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)).slice(0,6))"""
+NOVOS = '.fv-chip, #favBar button, #dossieBtn, .pv-cup, .pv-say, .vl-look .btn, .qd-q, .dc-painel button, [data-of]'
+
+
+def telas(br, url):
+    for w, h, mob in [(1366, 768, False), (768, 1024, True), (390, 844, True)]:
+        t = '%dx%d' % (w, h)
+        pg = abre(br, url, 'master', w, h, mob)
+        mesa_aberta(pg)
+
+        def ver(nome):
+            pg.pause(600)
+            tela_ok(pg, nome + ' ' + t)
+            miudos = pg.eval(PEQUENOS + '(%s)' % json.dumps(NOVOS))
+            ok(not miudos, 'alvos de toque novos em %s %s' % (nome, t), miudos)
+            foto(pg, 'tela-%s-%s' % (nome, t))
+
+        ver('mesa')
+        pg.eval("document.querySelector('#mapTools .dc-open').click()")
+        ver('cena')
+        pg.eval("document.querySelector('#mapTools .dc-open').click()")
+        pg.eval("(()=>{void T3.escudo.open('dts');return true})()")
+        ver('escudo')
+        pg.eval("closeModal()")
+        pg.eval("loadCharacter(chars3()[0].id)")
+        ver('ficha')
+        pg.eval("T3.bancada.open(undefined,'docs')")
+        ver('bancada')
+        pg.eval("(()=>{T3.bancada.close&&T3.bancada.close();T3.casaApostas&&0;void T3.vilaOpen();return true})()")
+        pg.wait("window.T3&&T3.vila&&T3.vila.state()&&T3.vila.state().run", 25, 'Vila')
+        ver('vila')
+        pg.wait("T3.casaApostas", 10, 'Casa')
+        pg.eval("(()=>{T3.casaApostas.open();return true})()")
+        ver('casa')
+        fecha(br, pg, 'telas ' + t)
+
+
+ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada), ('vila', vila), ('rede', rede), ('telas', telas)]
 
 
 def main():
