@@ -18,27 +18,43 @@
   const COLS=['#5aa7e8','#3fae5a','#d060e6','#e8b83c','#ff7a6a','#8fd0c8'];
   const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const NEW=[['tk_sol','☀️','Raio de Sol','Atinja 2 tanques com um só Laser do Raio de Sol.'],['tk_ricochete','🎱','Bilhar de Tanques','Elimine um tanque com um tiro que ricocheteou.'],
-    ['tk_mina','💣','Desrealização Armada','Elimine um tanque com uma Mina de Desrealização.'],['tk_escudo','🛡️','Fé Inabalável','Absorva 3 impactos com o Escudo de Fé numa mesma partida.',1]];
+    ['tk_mina','💣','Desrealização Armada','Elimine um tanque com uma Mina de Desrealização.'],['tk_escudo','🛡️','Fé Inabalável','Absorva 3 impactos com o Escudo de Fé numa mesma partida.',1],['tk_ondas','🌊','Última Muralha','Supere 6 ondas nas Ondas de Sobrevivência.']];
   NEW.forEach(([id,ico,n,d,s])=>{ACH[id]={ico,n,d,...(s?{secret:true}:{})};REW20[id]=s?50:30});
   const pg=()=>prog38().tk||{};
-  Object.assign(PROG20,{tk_sol:()=>[pg().sol?1:0,1],tk_ricochete:()=>[pg().ric?1:0,1],tk_mina:()=>[pg().mina?1:0,1],tk_escudo:()=>[Math.min(3,pg().esc||0),3]});
+  Object.assign(PROG20,{tk_sol:()=>[pg().sol?1:0,1],tk_ricochete:()=>[pg().ric?1:0,1],tk_mina:()=>[pg().mina?1:0,1],tk_escudo:()=>[Math.min(3,pg().esc||0),3],tk_ondas:()=>[Math.min(6,pg().onda||0),6]});
   const tally=f=>progPut38(q=>{q.tk=q.tk||{};f(q.tk)});
 
   function tank(C){
     const GX=window.GFX60;GX&&GX.skin&&GX.skin({acc:'#ff7a6a'});
     const net=C.net,host=!net||C.host,me=C.me,gdi=Math.max(0,['facil','medio','dificil','pesadelo'].indexOf(C.gd));
+    const waves=!net&&(C.room.opt||{}).fm==='ondas';
+    const BOTN=['Brasa','Cinza','Lume','Eco','Trovão','Vórtice'];
+    const FX={marks:[],dead:{},kills:0,smoke:0};
+    const calm=()=>!!(GX.reduced&&GX.reduced());
     const R=mb(C.seed^0x7a4b);const rr=(a,b)=>a+R()*(b-a);
     const S={walls:MAP.map(l=>[...l].map(c=>c==='#'?9:c==='x'?2:0)),tk:[],bl:[],mines:[],items:[],beams:[],t:0,mine:null,over:false,rw:null,ph:'play',end:0,goal:net?10:8,parts:[],snapT:0,inT:0,
-      ptr:{x:W/2,y:H/2},mouse:{L:false},keys:{},stk:{L:null,R:null},itemBtn:false,touch:false,itT:0,esc:0,notice:'',noticeT:0};
+      ptr:{x:W/2,y:H/2},mouse:{L:false},keys:{},stk:{L:null,R:null},itemBtn:false,touch:false,itT:0,esc:0,notice:'',noticeT:0,wave:0,lives:3,waveT:1.5,nid:10};
     const info=u=>C.players.find(p=>p.u===u)||{n:'?',c:0};
     const cellAt=(x,y)=>{const c=Math.floor(x/CS),r=Math.floor((y-OY)/CS);return[c,r]};
     const solid=(c,r)=>c<0||r<0||c>=GC||r>=GR||S.walls[r][c]>0;
     function mkTank(i,u,n,bot){const sp=SPAWN[i%SPAWN.length];return{id:u?'p'+u:'b'+i,u,n,bot,x:sp[0]*CS+CS/2,y:OY+sp[1]*CS+CS/2,a:0,ta:0,hp:3,shield:false,w:null,wn:0,hold:null,speedT:0,fcd:0,kills:0,dead:0,idx:i,ai:{t:0,mx:0,my:0,tgt:null,fire:0},mv:[0,0],fire:false,use:false,inv:0}}
     function setup(){if(!host)return;let i=0;C.players.forEach(p=>S.tk.push(mkTank(i++,p.u,p.n,false)));
-      const nb=Math.max(2,[2,3,4,5][gdi]-(net?C.players.length-1:0));for(let k=0;k<nb;k++)S.tk.push(mkTank(i++,null,['Brasa','Cinza','Lume','Eco','Trovão','Vórtice'][k%6]+' 🤖',true));
-      S.mine=S.tk.find(t=>t.u===me);S.end=Date.now()+(net?3:3)*60000;if(!net&&!host){}}
+      const nb=waves?0:Math.max(2,[2,3,4,5][gdi]-(net?C.players.length-1:0));for(let k=0;k<nb;k++)S.tk.push(mkTank(i++,null,BOTN[k%6]+' 🤖',true));
+      S.mine=S.tk.find(t=>t.u===me);S.end=Date.now()+(waves?36e5:3*60000)}
     setup();
     if(host)S.end=Math.max(S.end,C.t0+3*60000);
+    const say=(t,ms=2200)=>{S.notice=t;S.noticeT=performance.now()+ms};
+    function spawnWave(){S.wave++;const n=Math.min(6,1+Math.ceil(S.wave/2)+(gdi>1?1:0));
+      for(let k=0;k<n;k++){const t=mkTank(S.nid++,null,BOTN[k%6]+' 🤖',true);const far=SPAWN.map(([c,r])=>[c*CS+CS/2,OY+r*CS+CS/2]).filter(q=>!S.mine||Math.hypot(S.mine.x-q[0],S.mine.y-q[1])>170);
+        const q=far[(k+S.wave)%far.length]||[t.x,t.y];t.x=q[0];t.y=q[1];t.hp=S.wave>=6?3:2;t.inv=1.2;t.idx=1+k%5;S.tk.push(t)}
+      say('🌊 Onda '+S.wave+' · '+n+' tanques');fx5('mgGo')}
+    function waveStep(dt){
+      S.tk=S.tk.filter(t=>!(t.bot&&t.dead>0&&t.dead<.4));
+      if(S.tk.some(t=>t.bot))return;
+      S.waveT-=dt;
+      if(S.waveT<=0){spawnWave();S.waveT=2.6;return}
+      if(S.wave&&S.waveT>2.55){const done=S.wave;tally(q=>{q.onda=Math.max(q.onda||0,done)});if(done>=6)C.achieve?.('tk_ondas');
+        if(S.mine&&S.mine.dead<=0)S.mine.hp=Math.min(3,S.mine.hp+1);spawnItem();say('Onda '+done+' superada! +1 de vida')}}
     const fcd=t=>t.speedT>0?.4:.5;
     function free(x,y,r){const[c0,r0]=cellAt(x-r,y-r),[c1,r1]=cellAt(x+r,y+r);for(let a=c0;a<=c1;a++)for(let b=r0;b<=r1;b++)if(solid(a,b))return false;return true}
     function fire(t){if(t.fcd>0||t.dead>0)return;const live=S.bl.filter(b=>b.o===t.id).length;if(live>=5)return;t.fcd=fcd(t);
@@ -56,7 +72,9 @@
       o.hp-=d;fx5('click');
       if(o.hp<=0){o.dead=2.6;o.w=null;o.hold=null;o.shield=false;if(by&&by!==o){by.kills++;if(by.u===me){if(ric)tally(q=>{q.ric=1}),C.achieve?.('tk_ricochete');if(how==='mina'){tally(q=>{q.mina=1});C.achieve?.('tk_mina')}}}
         for(let i=0;i<14;i++)S.parts.push({x:o.x,y:o.y,vx:rr(-140,140),vy:rr(-140,140),t:.7,c:i%2?'#ffb347':'#ff5d3a'});
-        if(o.u===me)fx5('mgLose');if(by&&by.kills>=S.goal)endGame()}}
+        if(o.u===me)fx5('mgLose');
+        if(waves){if(o.u===me){S.lives--;if(S.lives<=0)endGame()}}
+        else if(by&&by.kills>=S.goal)endGame()}}
     function respawn(t){const pts=SPAWN.map(([c,r])=>[c*CS+CS/2,OY+r*CS+CS/2]).filter(p=>S.tk.every(o=>o===t||o.dead>0||Math.hypot(o.x-p[0],o.y-p[1])>140));const p=pts.length?pts[Math.floor(R()*pts.length)]:[CS*1.5,OY+CS*1.5];
       t.x=p[0];t.y=p[1];t.hp=3;t.dead=0;t.inv=1.5;t.shield=false;t.w=null;t.hold=null;t.speedT=0}
     function spawnItem(){const k=PK[Math.floor(R()*5)];for(let i=0;i<20;i++){const c=1+Math.floor(R()*(GC-2)),r=1+Math.floor(R()*(GR-2));if(!solid(c,r)){S.items.push({x:c*CS+CS/2,y:OY+r*CS+CS/2,k});return}}}
@@ -77,7 +95,7 @@
     function world(dt){S.t+=dt;
       S.tk.forEach(t=>{
         t.fcd=Math.max(0,t.fcd-dt);t.inv=Math.max(0,t.inv-dt);t.speedT=Math.max(0,t.speedT-dt);
-        if(t.dead>0){t.dead-=dt;if(t.dead<=0)respawn(t);return}
+        if(t.dead>0){t.dead-=dt;if(t.dead<=0&&!(waves&&t.bot))respawn(t);return}
         if(t.bot)ai(t,dt);
         let[mx,my]=t.mv;const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
         const sp=(t.speedT>0?190:125);const nx=t.x+mx*sp*dt,ny=t.y+my*sp*dt;
@@ -106,8 +124,12 @@
         for(const t of S.tk){if(t.dead>0||t.id===m.o)continue;if(Math.hypot(t.x-m.x,t.y-m.y)<26){const own=S.tk.find(q=>q.id===m.o);S.tk.forEach(q=>{if(q.dead<=0&&Math.hypot(q.x-m.x,q.y-m.y)<55)hurt(q,own,2,'mina')});for(let i=0;i<16;i++)S.parts.push({x:m.x,y:m.y,vx:rr(-160,160),vy:rr(-160,160),t:.6,c:'#9fe0b8'});fx5('fumble');return false}}return true});
       S.beams=S.beams.filter(b=>(b.t-=dt)>0);
       S.itT-=dt;if(S.itT<=0){S.itT=5.5;if(S.items.length<3)spawnItem()}
+      if(waves&&!S.over)waveStep(dt);
       if(Date.now()>S.end&&host)endGame()}
     function endGame(){if(S.over||!host)return;S.over=true;
+      if(waves){const k=S.mine?S.mine.kills:0,done=Math.max(0,S.wave-1);
+        S.rw={ob:Math.round(Math.min(90,k*3+done*4)*gdMul38(C.gd)),why:`${done} ondas`};
+        C.finish({title:`🌊 Você resistiu a ${done} onda${done===1?'':'s'}`,rows:[{u:me,n:info(me).n,c:info(me).c,s:k,w:done>=3}],unit:'abates',html:`<p>Ondas superadas: <b>${done}</b> · abates: <b>${k}</b>.</p>`});return}
       const rows=S.tk.filter(t=>t.u).map(t=>({u:t.u,n:t.n,c:info(t.u).c,s:t.kills,w:false}));const bots=S.tk.filter(t=>!t.u).map(t=>t.kills);const top=Math.max(...S.tk.map(t=>t.kills));
       rows.forEach(r=>{r.w=r.s===top&&r.s>0});if(!rows.some(r=>r.w)&&rows.length===1&&false)0;
       const mine=S.mine?S.mine.kills:0;S.rw={ob:Math.round(Math.min(80,mine*6)*gdMul38(C.gd)),why:`${mine} eliminações`};
@@ -127,6 +149,30 @@
       if(typeof p.wl==='string'){const rows=p.wl.split('/');if(rows.length===GR)S.walls=rows.map(r=>[...r].map(Number))}
       S.beams=(p.bm||[]).map(q=>({x1:q[0],y1:q[1],x2:q[2],y2:q[3],t:.2}))}
     /* ---------- entrada ---------- */
+    /* marcas de explosão, fumaça e combo: iguais no anfitrião e no convidado */
+    function watch(dt){
+      S.tk.forEach(t=>{const d=t.dead>0;if(d&&!FX.dead[t.id]){
+          FX.marks.push({x:t.x,y:t.y,t:14,a:Math.random()*TAU});if(FX.marks.length>14)FX.marks.shift();
+          GX.emit&&GX.emit('explosao',t.x,t.y,{col:'#ffb347'});GX.emit&&GX.emit('fumaca',t.x,t.y,{amount:1.4});
+          if(t===S.mine){GX.impact&&GX.impact(t.x,t.y,{col:'#ff6a4a',force:1.8});GX.comboBreak&&GX.comboBreak('tk')}}
+        FX.dead[t.id]=d});
+      const k=S.mine?S.mine.kills:0;
+      if(k>FX.kills){GX.impact&&GX.impact(S.mine.x,S.mine.y,{col:'#ffd36b',force:.8});GX.combo&&GX.combo(S.mine.x,Math.max(30,S.mine.y-46),{key:'tk',window:6000})}
+      FX.kills=k;
+      FX.marks=FX.marks.filter(m=>(m.t-=dt)>0);
+      FX.smoke-=dt;if(FX.smoke<=0){FX.smoke=.5;S.tk.forEach(t=>{if(t.dead<=0&&t.hp===1)GX.emit&&GX.emit('fumaca',t.x,t.y-6,{amount:.4})})}
+    }
+    /* caminho previsto do próximo tiro, com um ricochete */
+    function preview(x,t){
+      if(S.over||!t||t.dead>0||(S.touch&&!S.stk.R))return;
+      let px=t.x+Math.cos(t.ta)*22,py=t.y+Math.sin(t.ta)*22,dx=Math.cos(t.ta),dy=Math.sin(t.ta),left=t.w==='sol'?0:210,b=0;
+      x.save();x.setLineDash([5,7]);x.lineWidth=2;x.strokeStyle='rgba(255,243,192,.55)';x.beginPath();x.moveTo(px,py);
+      while(left>0){left-=5;const nx=px+dx*5,ny=py+dy*5;
+        if(solid(...cellAt(nx,py))){if(b++)break;dx*=-1;x.lineTo(px,py);continue}
+        if(solid(...cellAt(px,ny))){if(b++)break;dy*=-1;x.lineTo(px,py);continue}
+        px=nx;py=ny}
+      x.lineTo(px,py);x.stroke();x.setLineDash([]);x.beginPath();x.arc(px,py,4,0,TAU);x.stroke();x.restore();
+    }
     function input(){const t=S.mine;if(!t)return;
       let mx=0,my=0;const K=S.keys;if(K.KeyA||K.ArrowLeft)mx-=1;if(K.KeyD||K.ArrowRight)mx+=1;if(K.KeyW||K.ArrowUp)my-=1;if(K.KeyS||K.ArrowDown)my+=1;
       let fire=S.mouse.L;
@@ -154,8 +200,9 @@
           S.beams=S.beams.filter(b=>(b.t-=dt)>0);S.parts.forEach(q=>{});}
         if(host&&net&&performance.now()-S.snapT>85){S.snapT=performance.now();sendSnap()}
         S.parts=S.parts.filter(q=>(q.t-=dt)>0);S.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt});
+        watch(dt);
         const m=S.mine,left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
-        C.hud(GX.chips([{icon:'caveira',label:'Abates',value:m?m.kills:0,tone:'ok'},{icon:'coracao',label:'Vida',value:m?(m.dead>0?'reparando':m.hp+'/3'):0,tone:m&&m.hp<=1?'bad':null},{icon:'alvo',label:'Meta',value:S.goal},{icon:'relogio',label:'Tempo',value:Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},
+        C.hud(GX.chips([{icon:'caveira',label:'Abates',value:m?m.kills:0,tone:'ok'},{icon:'coracao',label:'Vida',value:m?(m.dead>0?'reparando':m.hp+'/3'):0,tone:m&&m.hp<=1?'bad':null},waves?{icon:'bandeira',label:'Onda',value:S.wave}:{icon:'alvo',label:'Meta',value:S.goal},waves?{icon:'coracao',label:'Tanques',value:S.lives,tone:S.lives<=1?'bad':null}:{icon:'relogio',label:'Tempo',value:Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},
           m&&(m.w||m.hold||m.shield||m.speedT>0)?{icon:'brilho',label:'Poder',value:(m.w==='sol'?'☀ Laser':m.w==='ver'?'👁 Triplo ×'+m.wn:m.hold==='des'?'◌ Mina (E)':m.shield?'✶ Escudo':'🌀 Passo'),tone:'ok'}:null].filter(Boolean)))},
       msg(p){
         if(host&&p.t==='in'){const t=S.tk.find(q=>q.u===p.from);if(!t||p.k!=='d')return;const mx=Number(p.mx),my=Number(p.my),ta=Number(p.ta);
@@ -169,6 +216,8 @@
         for(let r=0;r<GR;r++)for(let c=0;c<GC;c++){const v=S.walls[r][c];if(!v)continue;const X=c*CS,Y=OY+r*CS;
           if(v===9){x.fillStyle='#55506a';x.fillRect(X,Y,CS,CS);x.fillStyle='#7a7592';x.fillRect(X,Y,CS,5);x.strokeStyle='#2b2840';x.lineWidth=2;x.strokeRect(X+1,Y+1,CS-2,CS-2)}
           else{x.fillStyle=v===2?'#9a6b3c':'#7a5230';x.fillRect(X+2,Y+2,CS-4,CS-4);x.strokeStyle='#4a2e18';x.lineWidth=2;x.strokeRect(X+3,Y+3,CS-6,CS-6);if(v===1){x.beginPath();x.moveTo(X+8,Y+8);x.lineTo(X+30,Y+28);x.moveTo(X+30,Y+10);x.lineTo(X+14,Y+30);x.stroke()}}}
+        FX.marks.forEach(m=>{x.save();x.globalAlpha=Math.min(.5,m.t/10);x.translate(m.x,m.y);x.rotate(m.a);x.fillStyle='#0b0807';x.beginPath();x.ellipse(0,0,19,14,0,0,TAU);x.fill();x.beginPath();x.ellipse(12,8,8,5,0,0,TAU);x.ellipse(-13,-7,7,5,0,0,TAU);x.fill();x.restore()});
+        preview(x,S.mine);
         S.items.forEach(it=>{const p=PW[it.k]||PW.sol,pu=red?1:1+Math.sin(now/220)*.12;GX.glow(x,it.x,it.y,24*pu,p.c,.6);x.fillStyle=p.c;x.beginPath();x.arc(it.x,it.y,12,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.font='15px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#10102a';x.fillText(p.g,it.x,it.y+1)});
         S.mines.forEach(m=>{x.fillStyle=m.arm>0?'#566':'#9fe0b8';x.beginPath();x.arc(m.x,m.y,8,0,TAU);x.fill();x.strokeStyle=m.arm>0?'#899':'#fff';x.lineWidth=2;x.stroke();if(m.arm<=0&&!red){x.strokeStyle='rgba(159,224,184,.4)';x.beginPath();x.arc(m.x,m.y,12+Math.sin(now/150)*3,0,TAU);x.stroke()}});
         S.beams.forEach(b=>{GX.glow(x,(b.x1+b.x2)/2,(b.y1+b.y2)/2,40,'#ffb347',.3);x.strokeStyle='#fff3c0';x.lineWidth=5;x.beginPath();x.moveTo(b.x1,b.y1);x.lineTo(b.x2,b.y2);x.stroke();x.strokeStyle='#ffb347';x.lineWidth=10;x.globalAlpha=.4;x.stroke();x.globalAlpha=1});
@@ -198,6 +247,8 @@
     desc:'Arena de tanques vista de cima: tiros que ricocheteiam, paredes destrutíveis e power-ups dos Elementos (Laser de Sol, Rajada da Verdade, Mina, Escudo de Fé e Passo de Ilusão).',
     rule:'Cada tanque tem 3 de vida e volta depois de alguns segundos. Vence quem chegar à meta de abates ou tiver mais quando o tempo acabar. Seus próprios tiros que ricocheteiam também acertam você.',
     keys:'WASD move · mouse mira · clique atira · E ou Espaço usa a Mina',touch:'Analógico esquerdo move · direito mira e atira · botão ◌ solta a Mina',
-    setup:{def:()=>({}),intro:()=>'Arena de 3 minutos. Pegue os poderes que aparecem no mapa.',fields:()=>[],sum:()=>'A dificuldade do jogo muda o número e a pontaria dos bots.'}});
+    setup:{def:()=>({fm:'arena'}),intro:o=>o&&o._m==='mesa'?'Arena de 3 minutos. Pegue os poderes que aparecem no mapa.':'Escolha o formato. Pegue os poderes que aparecem no mapa.',
+      fields:o=>o&&o._m==='mesa'?[]:[{k:'fm',l:'Formato',opts:[{v:'arena',n:'Arena (3 minutos)',ico:'💥'},{v:'ondas',n:'Ondas de Sobrevivência',ico:'🌊',d:'Três tanques de reserva; cada onda traz mais inimigos.'}]}],
+      fix:o=>{if(o._m==='mesa'||o.fm!=='ondas')o.fm='arena'},sum:o=>o.fm==='ondas'?'Sobreviva às ondas. Cada onda vencida devolve 1 de vida.':'A dificuldade do jogo muda o número e a pontaria dos bots.'}});
   console.info('[Tulpa] Tank! Tank! Boom! Boom! carregado');
 })();

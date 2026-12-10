@@ -69,7 +69,7 @@
     const ELS=[e0,e1];
     const diffN={facil:1,medio:3,dificil:5,pesadelo:6}[C.diff]||3;
     const info=u=>u==='~ai'?{n:'Perseus · '+(DIFF12[C.diff]||DIFF12.medio).n,c:-1}:(C.players.find(p=>p.u===u)||{n:'?',c:0});
-    const S={b:init(),turn:0,sel:-1,pre:[],cands:[],last:null,lastCaps:[],over:false,rw:null,lost:0,anim:null,hint:'',noCap:0,promoted:false,bestChain:0,msgT:0};
+    const S={boom:[],b:init(),turn:0,sel:-1,pre:[],cands:[],last:null,lastCaps:[],over:false,rw:null,lost:0,anim:null,hint:'',noCap:0,promoted:false,bestChain:0,msgT:0};
     const legal=()=>movesFor(S.b,S.turn);
     const flipped=mySide===1;
     const sqXY=i=>{let r=i>>3,c=i&7;if(flipped){r=7-r;c=7-c}return[BX+c*CS,BY+r*CS]};
@@ -96,7 +96,13 @@
         const to=m.path[m.path.length-1];if(!king(v)&&king(S.b[to])){tally(q=>{q.coroa=1});C.achieve?.('dm_coroa');try{GX.emit&&GX.emit('confete',W/2,H/2)}catch(e){}}}
       else if(m.caps.length)S.lost+=m.caps.length;
       if(!m.caps.length&&false)0;
-      S.anim={t:performance.now(),p:m.path};afterMove()}
+      S.anim={t:performance.now(),p:m.path};if(m.caps.length)capFx(m.caps,side);afterMove()}
+    /* estouro nas casas capturadas; cadeias viram combo */
+    function capFx(caps,side){
+      const cor=EL[ELS[side]].c;
+      caps.forEach((i,k)=>setTimeout(()=>{if(S.over&&!S.b)return;const[X,Y]=sqXY(i);S.boom.push({i,t:performance.now()});if(S.boom.length>12)S.boom.shift();
+        GX.emit&&GX.emit('estilhacos',X+CS/2,Y+CS/2,{col:cor});GX.tone&&GX.tone(k);
+        if(k===caps.length-1&&caps.length>1){GX.impact&&GX.impact(X+CS/2,Y+CS/2,{col:cor,force:Math.min(2,caps.length*.5)});GX.pop&&GX.pop(X+CS/2,Y,'Cadeia '+caps.length+'x',{col:'#ffd36b',size:20+Math.min(14,caps.length*3)})}},k*150))}
     function aiMove(){if(S.over||S.turn!==1||pvp)return;const ms=legal();if(!ms.length)return;let m;
       if(C.diff==='facil'&&Math.random()<.5)m=ms[Math.floor(Math.random()*ms.length)];
       else{const caps=ms.filter(x=>x.cap),pool=caps.length?caps:ms;m=search(S.b,1,diffN,-1e9,1e9,1)[1]||pool[0]}
@@ -123,7 +129,7 @@
         C.hud(GX.chips([{icon:'olho',label:'Vez de',value:S.over?'—':info(ids[S.turn]).n,tone:mine&&!S.over?'ok':null},{icon:'escudo',label:'Suas peças',value:S.b.filter(v=>v&&(v>2?1:0)===mySide).length},{icon:'caveira',label:'Do rival',value:S.b.filter(v=>v&&(v>2?1:0)!==mySide).length}]))},
       msg(p){
         if(host&&p.t==='tmove'&&p.k==='mv'&&pvp){const side=ids.indexOf(p.from);if(side<0||side!==S.turn||S.over)return;const path=(Array.isArray(p.path)?p.path:[]).map(Number);const m=legal().find(q=>q.path.length===path.length&&q.path.every((v,i)=>v===path[i]));if(m)exec(m,side)}
-        if(!host&&p.t==='tstate'&&p.k==='st'&&p.from===C.room.host){const nb=String(p.b||'').split('').map(Number);if(nb.length===64){const had=S.b.filter(Boolean).length;S.b=nb;const now=nb.filter(Boolean).length;if(now<had)fx5('mgCoin');else fx5('click')}
+        if(!host&&p.t==='tstate'&&p.k==='st'&&p.from===C.room.host){const nb=String(p.b||'').split('').map(Number);if(nb.length===64){const had=S.b.filter(Boolean).length;S.b=nb;const now=nb.filter(Boolean).length;if(now<had)fx5('mgCoin');else fx5('click');if(now<had&&Array.isArray(p.lc))capFx(p.lc.slice(0,20).map(Number),p.turn===1?0:1)}
           S.turn=p.turn===1?1:0;S.last=Array.isArray(p.last)?p.last.slice(0,20):null;S.lastCaps=Array.isArray(p.lc)?p.lc.slice(0,20):[];S.over=!!p.over;S.noCap=p.nc|0;S.sel=-1;S.pre=[];S.cands=[];S.waiting=false;S.anim={t:performance.now(),p:S.last||[]}}},
       left(u){if(!host||S.over||!pvp)return;const i=ids.indexOf(u);if(i>=0)finish(1-i,'O adversário saiu da mesa.')},
       draw(x){
@@ -160,6 +166,13 @@
             x.fillStyle=sb.c;x.beginPath();x.arc(cx+14,cy-15,10,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();x.font='12px system-ui,"Segoe UI Emoji"';x.fillStyle='#10102a';x.fillText(sb.g,cx+14,cy-14);
             x.font='14px system-ui,"Segoe UI Emoji"';x.fillStyle='#fff';x.fillText('👑',cx-14,cy-17)}
           if(i===from){x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,25,0,TAU);x.stroke()}}
+        /* quantas peças cada captura leva, e quais */
+        if(mine&&mand){
+          const best={};ms.forEach(m=>{best[m.from]=Math.max(best[m.from]||0,m.caps.length)});
+          Object.keys(best).forEach(k=>{if(best[k]<2)return;const[X,Y]=sqXY(+k);x.fillStyle='#ff5d3a';x.beginPath();x.arc(X+11,Y+11,10,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();GX.hud.text(x,'×'+best[k],X+11,Y+12,{size:11,al:'center',col:'#fff',w:800})});
+          if(from>=0){const alvo=new Set();S.cands.forEach(m=>m.caps.forEach(c=>alvo.add(c)));alvo.forEach(i=>{const[X,Y]=sqXY(i),c=X+CS/2,d=Y+CS/2;x.strokeStyle='#ff5d3a';x.lineWidth=2.5;x.beginPath();x.arc(c,d,26,0,TAU);x.moveTo(c-30,d);x.lineTo(c-20,d);x.moveTo(c+20,d);x.lineTo(c+30,d);x.moveTo(c,d-30);x.lineTo(c,d-20);x.moveTo(c,d+20);x.lineTo(c,d+30);x.stroke()})}}
+        S.boom=S.boom.filter(b=>now-b.t<420);
+        S.boom.forEach(b=>{const[X,Y]=sqXY(b.i),k=(now-b.t)/420;x.strokeStyle='rgba(255,211,107,'+(1-k)+')';x.lineWidth=4*(1-k)+1;x.beginPath();x.arc(X+CS/2,Y+CS/2,12+k*30,0,TAU);x.stroke()});
         if(now<S.msgT)GX.hud.text(x,S.hint,W/2,BY+CS*8+26,{size:15,al:'center',col:'#ffd36b'});
         else GX.hud.text(x,mine?(mand?'⚠ Captura obrigatória: toque na peça e nas casas do caminho':'Toque numa peça e depois na casa de destino'):'',W/2,BY+CS*8+26,{size:13,al:'center',col:mand?'#ff8a5c':'#cbbfe0',max:W-30});
         if(S.waiting)GX.hud.text(x,'Aguardando o anfitrião confirmar…',W/2,BY+CS*8+46,{size:12,al:'center',col:'#cbbfe0'});

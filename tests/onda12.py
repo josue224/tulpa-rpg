@@ -52,7 +52,7 @@ def carga(br, url):
     ok(sorted(nucleo) == sorted(pg.eval('T3.arcLoader.core')), '[carga] só o núcleo é baixado', nucleo)
     ids = pg.eval("Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon')")
     ok(sorted(ids) == sorted(JOGOS), '[carga] lista de jogos completa só com o núcleo', ids)
-    ok(pg.eval("Object.keys(ACH).length") == 296, '[carga] 296 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
+    ok(pg.eval("Object.keys(ACH).length") == 299, '[carga] 299 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
     ok(pg.eval("!document.querySelector('#mgRoot .mg-card,#mgRoot .mg-grid')"), '[carga] não existe mais vitrine de jogos')
     limpa(br, pg, 'carga')
 

@@ -429,7 +429,43 @@
   }
   /* atalho: congela, treme e solta faíscas. force 0.5 (leve) a 2 (pesado) */
   G.impact=(X,Y,{col,force=1}={})=>{G.hitstop(35+35*force);if(typeof fx20!=='undefined')fx20.shake(4*force,.12+.08*force);G.emit('impacto',X,Y,{col,amount:Math.min(2,force),size:.8+.2*force})};
-  G.reset=()=>{HS.until=0;HS.cool=0;HS.fresh=false;PERF.low=false;PERF.last=0;PERF.sum=0;PERF.n=0;PERF.bad=0;PERF.good=0};
+  G.reset=()=>{CMB.clear();HS.until=0;HS.cool=0;HS.fresh=false;PERF.low=false;PERF.last=0;PERF.sum=0;PERF.n=0;PERF.bad=0;PERF.good=0};
+
+  /* ===================== combos, estouros e tom crescente ===================== */
+  /* Só enfeite: usa as partículas, os textos flutuantes e o tremor do C.fx.
+     Nada aqui mexe em regra, rede, RNG ou pontuação do jogo. */
+  const CMB=new Map();
+  const som=()=>typeof vol5==='function'&&vol5()&&typeof actx==='function'&&actx();
+  const vibra=p=>{try{if(!G.reduced()&&window.T3?.ost?.prefs?.().vib)navigator.vibrate?.(p)}catch(e){}};
+  /* tom que sobe um passo a cada acerto seguido (até duas oitavas) */
+  G.tone=(step=0,{type='triangle',base=392,gain=.05}={})=>{
+    try{const c=som();if(!c)return false;const t=c.currentTime+.01,f=base*Math.pow(2,Math.min(24,Math.max(0,step)*2)/12);
+      o5(type,f,t,.09,{gain,wet:.3});o5('sine',f*1.5,t+.05,.13,{gain:gain*.6,wet:.4});return true}catch(e){return false}
+  };
+  G.shake=(force=1)=>{if(!G.reduced()&&typeof fx20!=='undefined')fx20.shake(4*force,.12+.08*force)};
+  G.pop=(X,Y,txt,{col='#ffd36b',size=22,life=.95}={})=>{if(typeof fx20!=='undefined')fx20.float(X,Y,txt,{col,size,life,rise:G.reduced()?0:56})};
+  G.confetti=(X,Y,amount=1)=>G.emit('confete',X,Y,{amount});
+  G.comboText=n=>n>=5?'IMPARÁVEL! '+n+'x':n+'x';
+  /* acertos seguidos dentro da janela viram combo: texto, som, tremor e confete */
+  G.combo=(X,Y,{key='c',window:win=2500,col='#ffd36b',min=2,quiet=false}={})=>{
+    const now=performance.now();let q=CMB.get(key);
+    if(!q||now-q.t>win)q={n:0,t:now};
+    q.n++;q.t=now;CMB.set(key,q);
+    if(!quiet)G.tone(q.n-1);
+    if(q.n>=min){
+      G.pop(X,Y,G.comboText(q.n),{col,size:Math.min(42,20+q.n*3),life:1.1});
+      if(q.n>=3){G.shake(Math.min(2,q.n*.35));vibra(18)}
+      if(q.n===5)G.confetti(X,Y,1);
+    }
+    return q.n;
+  };
+  G.comboBreak=key=>{CMB.delete(key)};
+  G.comboCount=key=>CMB.get(key)?.n||0;
+  /* momento grande: congela, treme, estoura confete e toca o arpejo */
+  G.celebrate=(X,Y,{col}={})=>{
+    G.hitstop(70);G.shake(1.4);G.emit('explosao',X,Y,{col,amount:.8});G.confetti(X,Y,1.6);vibra([20,40,30]);
+    [0,3,5,8].forEach((s,i)=>setTimeout(()=>G.tone(s,{base:523}),i*90));
+  };
 
   /* ===================== HUD ===================== */
   /* ícones vetoriais 24x24 (mesmo desenho no canvas e no HUD em HTML) */

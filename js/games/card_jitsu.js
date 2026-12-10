@@ -19,28 +19,37 @@
     {n:'Desrealização',c:'#9fe0b8',g:'◌',par:[0,1],d:'Na próxima rodada, vence o MENOR poder nos empates numéricos.'},
     {n:'Pofenia',c:'#b58cf0',g:'▣',par:[1,2],d:'Sua próxima vitória conta como Inexistência ou Ilusão.'},
     {n:'Confabulação',c:'#f0b080',g:'✎',par:[2,3],d:'Bloqueia um Elemento da mão do rival na próxima rodada.'},
-    {n:'Metáfora',c:'#9fe4f8',g:'❖',par:[3,4],d:'Revela uma carta da mão do rival na próxima rodada.'}];
+    {n:'Metáfora',c:'#9fe4f8',g:'❖',par:[3,4],d:'Revela uma carta da mão do rival na próxima rodada.'},
+    /* cartas de poder: servem a qualquer Elemento */
+    {n:'Selo de Guarda',g:'🛡',c:'#8fd8ff',par:null,d:'Se você perder a rodada, o rival não leva a vitória.'},
+    {n:'Fúria do Véu',g:'🔥',c:'#ff8a5c',par:null,d:'Na próxima rodada, todas as suas cartas ganham +3 de poder.'}];
   const BAND=['Bronze','Prata','Ouro'],BANDC=['#b87a45','#c8d0dc','#ffd36b'];
   const band=p=>p<=5?0:p<=8?1:2;
   const beats=(a,b)=>(a+1)%5===b;
   const BELT=[[0,'Branca'],[10,'Amarela'],[30,'Laranja'],[60,'Verde'],[100,'Azul'],[150,'Vermelha'],[210,'Roxa'],[280,'Marrom'],[360,'Preta'],[500,'Mestre do Véu']];
   const NEW=[['cj_diverso','🎴','Três Caminhos','Vença o Card-Jitsu com vitórias de 3 Elementos diferentes.'],['cj_cores','🌈','Três Cores','Vença com 3 cartas do mesmo Elemento de cores diferentes.'],
-    ['cj_pofenia','▣','Conversão de Pofenia','Vença uma rodada usando a conversão de Pofenia.'],['cj_mestre','🥋','Mestre do Dojo','Vença o Perseus no Difícil do Card-Jitsu.'],['cj_preta','🖤','Faixa Preta do Véu','Alcance a Faixa Preta do Dojo.',1]];
+    ['cj_pofenia','▣','Conversão de Pofenia','Vença uma rodada usando a conversão de Pofenia.'],['cj_mestre','🥋','Mestre do Dojo','Vença o Perseus no Difícil do Card-Jitsu.'],['cj_preta','🖤','Faixa Preta do Véu','Alcance a Faixa Preta do Dojo.',1],['cj_veu','👁️','Além da Faixa','Vença o Desafio do Mestre Perseus.',1]];
   NEW.forEach(([id,ico,n,d,s])=>{ACH[id]={ico,n,d,...(s?{secret:true}:{})};REW20[id]=s?50:30});
   const pg=()=>prog38().cj||{};
-  Object.assign(PROG20,{cj_diverso:()=>[pg().div?1:0,1],cj_cores:()=>[pg().cor?1:0,1],cj_pofenia:()=>[pg().pof?1:0,1],cj_mestre:()=>[pg().mestre?1:0,1],cj_preta:()=>[pg().preta?1:0,1]});
+  Object.assign(PROG20,{cj_diverso:()=>[pg().div?1:0,1],cj_cores:()=>[pg().cor?1:0,1],cj_pofenia:()=>[pg().pof?1:0,1],cj_mestre:()=>[pg().mestre?1:0,1],cj_preta:()=>[pg().preta?1:0,1],cj_veu:()=>[pg().veu?1:0,1]});
   const tally=f=>progPut38(q=>{q.cj=q.cj||{};f(q.cj)});
   /* XP do Dojo: mesma chave do Dojo da Vila (w, l e xp; sem xp = w×10) */
   const dkey=()=>'tulpa_dojo_'+((typeof uid3==='function'&&uid3())||(window.__tulpaUid&&window.__tulpaUid())||'anon');
   function dojoGet(){let o=null;try{o=JSON.parse(localStorage.getItem(dkey())||'null')}catch(e){}o=o||{};const w=Math.max(0,o.w|0),l=Math.max(0,o.l|0);return{w,l,xp:o.xp==null?w*10:Math.max(0,o.xp|0)}}
+  const BELTC=['#f2efe6','#ffd84d','#ff9a3d','#46b86a','#4f9be8','#e0484f','#8f62d6','#8a5a34','#23202b','#e9d9ff'];
+  S5.cjCer=t=>[392,523,659,784,1047].forEach((f,i)=>{o5('triangle',f,t+i*.14,.5,{gain:.06,wet:.7});o5('sine',f*2,t+i*.14,.3,{gain:.02,wet:.7})});
   const beltIdx=xp=>{let i=0;BELT.forEach((b,k)=>{if(xp>=b[0])i=k});return i};
-  function dojoAward(win,gain){const s=dojoGet(),b0=beltIdx(s.xp);if(win)s.w++;else s.l++;s.xp+=gain;try{localStorage.setItem(dkey(),JSON.stringify(s))}catch(e){}
+  function dojoAward(win,gain,master){const s=dojoGet(),b0=beltIdx(s.xp);if(win)s.w++;else s.l++;s.xp+=gain;
+    /* vencer o Desafio do Mestre já de Faixa Preta leva ao grau máximo */
+    if(master&&win&&b0>=8)s.xp=Math.max(s.xp,BELT[9][0]);try{localStorage.setItem(dkey(),JSON.stringify(s))}catch(e){}
     const b1=beltIdx(s.xp);if(b1>=8){tally(q=>{q.preta=1});C0&&C0.achieve&&C0.achieve('cj_preta')}return{s,b0,b1}}
   let C0=null;
 
   function mkDeckCard(mode){let e,p=2+Math.floor(Math.random()*11),s=-1;
     const pool=mode==='trio'?[4,0,1]:[0,1,2,3,4];
-    if(mode!=='trio'&&Math.random()<.14){s=Math.floor(Math.random()*5);e=SUB[s].par[Math.floor(Math.random()*2)]}else e=pool[Math.floor(Math.random()*pool.length)];
+    const k=Math.random();
+    if(mode!=='trio'&&k<.14){s=Math.floor(Math.random()*5);e=SUB[s].par[Math.floor(Math.random()*2)]}
+    else{e=pool[Math.floor(Math.random()*pool.length)];if(mode!=='trio'&&k>.94)s=5+Math.floor(Math.random()*2)}
     return{e,p,s}}
   function fill(hand,mode){while(hand.length<5){const c=mkDeckCard(mode);if(c.s>=0&&hand.some(h=>h.s>=0))continue;hand.push(c)}}
   const ser=c=>[c.e,c.p,c.s];const des=a=>({e:a[0]|0,p:a[1]|0,s:a[2]==null?-1:a[2]|0});
@@ -48,15 +57,16 @@
   function jitsu(C){
     C0=C;const GX=window.GFX60;GX&&GX.skin&&GX.skin({acc:'#d24141'});
     const o=C.room.opt||{},mode=o.fm==='trio'?'trio':'cls',net=C.net,host=!net||C.host,me=C.me,pvp=net;
+    const master=!net&&o.fm==='mestre';
     const ids=pvp?[C.players[0].u,C.players[1]?C.players[1].u:'~ai']:[me,'~ai'];
     const mySide=Math.max(0,ids.indexOf(me)),foe=1-mySide;
     const diffN={facil:1,medio:2,dificil:3,pesadelo:4}[C.diff]||2;
-    const info=u=>u==='~ai'?{n:'Perseus Sensei · '+(DIFF12[C.diff]||DIFF12.medio).n,c:-1}:(C.players.find(p=>p.u===u)||{n:'?',c:0});
+    const info=u=>u==='~ai'?{n:master?'👁 Mestre Perseus':'Perseus Sensei · '+(DIFF12[C.diff]||DIFF12.medio).n,c:-1}:(C.players.find(p=>p.u===u)||{n:'?',c:0});
     const ELS=mode==='trio'?[4,0,1]:[0,1,2,3,4];
     const S={h:[[],[]],won:[[],[]],rd:1,ch:[-1,-1],ph:'pick',t:0,tEnd:0,fx:[{},{}],nx:[{},{}],block:[-1,-1],peek:[-1,-1],res:null,over:false,rw:null,sel:-1,hint:'',hintT:0,xp:null,revT:0,btn:null,nfoe:5,showSub:-1};
     if(host){fill(S.h[0],mode);fill(S.h[1],mode);beginRound()}
     /* ---------- regras ---------- */
-    function pw(side,c,fx){let p=c.p;if(fx[side]&&fx[side].sol&&(c.e===4||c.e===0))p+=2;return p}
+    function pw(side,c,fx){let p=c.p;if(fx[side]&&fx[side].sol&&(c.e===4||c.e===0))p+=2;if(fx[side]&&fx[side].fur)p+=3;return p}
     function resolve(a,b){const fx=S.fx,inv=!!(fx[0].des||fx[1].des);const pa=pw(0,a,fx),pb=pw(1,b,fx);
       const cmp=()=>pa===pb?-1:((pa>pb)!==inv?0:1);
       if(a.e===b.e)return cmp();
@@ -84,12 +94,13 @@
     function play(){/* host: ambos escolheram */
       const a=S.h[0][S.ch[0]],b=S.h[1][S.ch[1]];if(!a||!b)return;
       const r=resolve(a,b);S.ph='reveal';S.revT=performance.now()+2600;
-      const rec={a:ser(a),b:ser(b),w:r,conv:null,fxA:S.fx[0],fxB:S.fx[1]};
-      if(r>=0){const side=r,card=side===0?a:b;let e=card.e;const fx=S.fx[side];
+      const rec={a:ser(a),b:ser(b),w:r,conv:null,guard:false,fxA:S.fx[0],fxB:S.fx[1]};
+      if(r>=0&&(r===0?b:a).s===5)rec.guard=true;
+      if(r>=0&&!rec.guard){const side=r,card=side===0?a:b;let e=card.e;const fx=S.fx[side];
         if(fx.pof){const have=new Set(S.won[side].map(x=>x.e));const pick=[1,2].find(x=>!have.has(x));e=pick==null?1:pick;rec.conv=e;if(side===mySide){tally(q=>{q.pof=1});C.achieve?.('cj_pofenia')}}
         S.won[side].push({e,b:band(card.p),p:card.p,s:card.s})}
       /* efeitos de Sub-elemento valem na rodada seguinte */
-      [[0,a],[1,b]].forEach(([s,c])=>{if(c.s>=0){const k=['sol','des','pof','conf','met'][c.s];S.nx[s][k]=true}});
+      [[0,a],[1,b]].forEach(([s,c])=>{if(c.s>=0){const k=['sol','des','pof','conf','met',null,'fur'][c.s];if(k)S.nx[s][k]=true}});
       S.h[0].splice(S.ch[0],1);S.h[1].splice(S.ch[1],1);fill(S.h[0],mode);fill(S.h[1],mode);
       S.res=rec;S.rd++;
       const w0=checkWin(0),w1=checkWin(1);let end=null;
@@ -100,14 +111,18 @@
     function afterReveal(){if(S.end){fin(S.end.win,S.end.how);return}beginRound()}
     function fin(win,how){if(S.over||!host)return;S.over=true;S.ph='over';
       const youWon=win===mySide;
-      const gain=youWon?15+diffN*5:5;const res=dojoAward(youWon,gain);S.xp=res;
+      const gain=youWon?(master?80:15+diffN*5):5;const res=dojoAward(youWon,gain,master);S.xp=res;
+      if(youWon&&master){tally(q=>{q.veu=1});C.achieve?.('cj_veu')}
       if(youWon&&how==='div'){tally(q=>{q.div=1});C.achieve?.('cj_diverso')}
       if(youWon&&how==='cor'){tally(q=>{q.cor=1});C.achieve?.('cj_cores')}
       if(youWon&&!pvp&&(C.diff==='dificil'||C.diff==='pesadelo')){tally(q=>{q.mestre=1});C.achieve?.('cj_mestre')}
-      S.rw={ob:Math.round((youWon?(pvp?22:14+diffN*3):4)*gdMul38(C.gd)),why:'Card-Jitsu'};
+      S.rw={ob:Math.round((youWon?(pvp?22:master?40:14+diffN*3):4)*gdMul38(C.gd)),why:master?'Desafio do Mestre':'Card-Jitsu'};
       const rows=ids.map((u,i)=>({u,n:info(u).n,c:info(u).c,s:S.won[i].length,w:i===win}));
       const why=how==='div'?'3 Elementos diferentes':how==='cor'?'3 cores do mesmo Elemento':'pelo tempo';
-      bcast();C.finish({title:win<0?'🥋 Empate no Dojo':youWon?'🥋 Vitória no Dojo!':`🥋 ${info(ids[win]).n} venceu`,rows,unit:'vitórias',html:`<p>Condição: ${why}.</p><p>Faixa ${BELT[res.b1][1]} · +${gain} XP (${res.s.xp} no total)${res.b1>res.b0?' — <b>promoção de faixa!</b>':''}</p>`})}
+      const up=res.b1>res.b0;
+      const cer=up?`<div class="cj-cer" role="status"><span class="cj-halo" aria-hidden="true">🥋</span><span class="cj-belt" style="--belt:${BELTC[res.b1]}" aria-hidden="true"></span><b>Promovido à Faixa ${BELT[res.b1][1]}!</b></div>`:'';
+      if(up)setTimeout(()=>{fx5('cjCer');GX&&GX.celebrate&&GX.celebrate(W/2,H*.35,{col:BELTC[res.b1]})},500);
+      bcast();C.finish({title:win<0?'🥋 Empate no Dojo':youWon?'🥋 Vitória no Dojo!':`🥋 ${info(ids[win]).n} venceu`,rows,unit:'vitórias',html:`<p>Condição: ${why}.</p><p>Faixa ${BELT[res.b1][1]} · +${gain} XP (${res.s.xp} no total).</p>${cer}`})}
     /* ---------- rede ---------- */
     function bcast(){if(!(net&&host))return;
       C.send('tstate',{k:'st',h:S.h[1].map(ser),n0:S.h[0].length,won:S.won,rd:S.rd,ch:[S.ch[0]>=0?1:0,S.ch[1]>=0?1:0],ph:S.ph,left:Math.max(0,Math.round((S.tEnd-Date.now())/1000)),
@@ -116,8 +131,22 @@
     function mine(){return S.h[mySide]}
     function choose(i){if(S.over||S.ph!=='pick'||S.ch[mySide]>=0)return;const h=mine();if(!h[i])return;
       if(S.block[mySide]===h[i].e&&!h.every(c=>c.e===S.block[mySide])){S.hint='Esse Elemento está bloqueado nesta rodada.';S.hintT=performance.now()+1800;fx5('error');return}
-      if(host){S.ch[0]=i;fx5('confirm');if(!pvp||S.ch[1]>=0)play();else bcast()}
+      if(host){S.ch[0]=i;fx5('confirm');
+        /* o Mestre às vezes lê a sua intenção e responde com o que vence */
+        if(master&&Math.random()<.45){const mine=h[i],k=S.h[1].findIndex((c,j)=>resolve(mine,c)===1&&(S.block[1]!==c.e||S.h[1].every(q=>q.e===S.block[1])));if(k>=0)S.ch[1]=k}
+        if(!pvp||S.ch[1]>=0)play();else bcast()}
       else{C.send('tmove',{k:'pick',i});S.ch[mySide]=i;fx5('confirm')}}
+    /* choque das cartas: partículas dos dois Elementos no meio da arena */
+    const PRE=['folhas','fumaca','brilho','brilho','explosao'];let seen=0;
+    function clash(){
+      if(S.ph!=='reveal'&&S.ph!=='over'){return}
+      const r=S.res;if(!r||seen===S.rd)return;seen=S.rd;S.clashT=performance.now();
+      const a=des(r.a),b=des(r.b),cy=235;
+      [a,b].forEach((c,i)=>GX.emit&&GX.emit(PRE[c.e],W/2+(i?14:-14),cy,{col:EL[c.e].c,amount:1.2}));
+      GX.impact&&GX.impact(W/2,cy,{col:r.w<0?'#c8d0dc':EL[(r.w===0?a:b).e].c,force:1.1});
+      if(r.w===mySide)GX.combo&&GX.combo(W/2,150,{key:'cj',window:90000,col:'#8fe4a0'});else if(r.w>=0)GX.comboBreak&&GX.comboBreak('cj');
+      if(r.guard)GX.pop&&GX.pop(W/2,cy-60,'🛡 Selo de Guarda!',{col:'#8fd8ff',size:20});
+    }
     function cardAt(x,y){const X0=20,w=84,g=5,Y=H-150;if(y<Y-16||y>Y+130)return-1;const i=Math.floor((x-X0)/(w+g));if(i<0||i>4)return-1;return(x-X0)-i*(w+g)<=w?i:-1}
     /* ---------- desenho ---------- */
     function card(x,X,Y,w,h,c,o2){o2=o2||{};
@@ -152,6 +181,7 @@
         if(host){if(S.ph==='pick'&&!S.over){if(Date.now()>S.tEnd){for(let s=0;s<2;s++)if(S.ch[s]<0&&(s===0||pvp)){const h=S.h[s];const ok=h.map((c,i)=>i).filter(i=>S.block[s]!==h[i].e||h.every(c=>c.e===S.block[s]));S.ch[s]=ok[Math.floor(Math.random()*ok.length)]}
               if(!pvp&&S.ch[1]<0)aiPick();play()}}
           else if(S.ph==='reveal'&&performance.now()>S.revT)afterReveal()}
+        clash();
         const left=S.ph==='pick'?Math.max(0,Math.ceil(host?(S.tEnd-Date.now())/1000:S.left||0)):0;
         if(!host&&S.ph==='pick'&&performance.now()>(S.lastTick||0)+1000){S.lastTick=performance.now();if(S.left>0)S.left--}
         C.hud(GX.chips([{icon:'olho',label:'Rodada',value:Math.min(16,S.rd)},{icon:'escudo',label:'Suas vitórias',value:S.won[mySide].length,tone:'ok'},{icon:'caveira',label:'Do rival',value:S.won[foe].length},S.ph==='pick'?{icon:'relogio',label:'Tempo',value:left+'s',tone:left<=5?'bad':null}:null].filter(Boolean)))},
@@ -183,14 +213,16 @@
         const r=S.res,reveal=S.ph==='reveal'||S.ph==='over';
         const mc=mySide===0?(r&&reveal?des(r.a):null):(r&&reveal?des(r.b):null),fc=mySide===0?(r&&reveal?des(r.b):null):(r&&reveal?des(r.a):null);
         const myPicked=S.ch[mySide]>=0,foePicked=S.ch[foe]>=0;
-        card(x,ax-aw-20,ay,aw,ah,fc,{back:!fc&&foePicked});if(!fc&&!foePicked)GX.hud.text(x,'…',ax-aw/2-20,ay+ah/2,{size:26,al:'center',col:'#8a6a5a'});
-        card(x,ax+20,ay,aw,ah,mc||(myPicked&&myH[S.ch[mySide]]?myH[S.ch[mySide]]:null),{back:!mc&&!myPicked});if(!mc&&!myPicked)GX.hud.text(x,'?',ax+20+aw/2,ay+ah/2,{size:26,al:'center',col:'#8a6a5a'});
+        const lunge=!(GX.reduced&&GX.reduced())&&S.clashT?Math.max(0,1-(now-S.clashT)/420):0,lx=Math.sin(lunge*Math.PI)*22;
+        card(x,ax-aw-20+lx,ay,aw,ah,fc,{back:!fc&&foePicked});if(!fc&&!foePicked)GX.hud.text(x,'…',ax-aw/2-20,ay+ah/2,{size:26,al:'center',col:'#8a6a5a'});
+        card(x,ax+20-lx,ay,aw,ah,mc||(myPicked&&myH[S.ch[mySide]]?myH[S.ch[mySide]]:null),{back:!mc&&!myPicked});if(!mc&&!myPicked)GX.hud.text(x,'?',ax+20+aw/2,ay+ah/2,{size:26,al:'center',col:'#8a6a5a'});
         if(r&&reveal){const w=r.w,mineW=w===mySide;GX.hud.text(x,w<0?'EMPATE':mineW?'VOCÊ VENCEU A RODADA':'RODADA DO RIVAL',ax,ay+ah+26,{size:15,al:'center',col:w<0?'#c8d0dc':mineW?'#8fe4a0':'#ff9a8a',w:800,stroke:true});
           if(r.conv!=null&&((w===mySide))&&true)GX.hud.text(x,`Pofenia converteu a vitória em ${EL[r.conv].n}`,ax,ay+ah+44,{size:11,al:'center',col:'#b58cf0'})}
         else GX.hud.text(x,S.over?'Fim do duelo':myPicked?'Aguardando o rival…':'Escolha uma carta (toque 2×) · 1–5',ax,ay+ah+26,{size:13,al:'center',col:'#ffd9b0',max:W-40});
         /* efeitos ativos */
         const eff=[];const fxm=S.fx[mySide]||{},fxf=S.fx[foe]||{};
         [['sol','Sol: +2 Fé/Natureza',0],['pof','Pofenia: próxima vitória converte',2]].forEach(([k,t,si])=>{if(fxm[k])eff.push([t,SUB[si].c])});
+        if(fxm.fur)eff.push(['Fúria do Véu: +3 em todas as cartas',SUB[6].c]);if(fxf.fur)eff.push(['Rival: Fúria +3',SUB[6].c]);
         if((S.fx[0]||{}).des||(S.fx[1]||{}).des)eff.push(['Desrealização: menor poder vence nos empates',SUB[1].c]);
         if(fxf.sol)eff.push(['Rival: Sol +2',SUB[0].c]);if(fxf.pof)eff.push(['Rival: Pofenia',SUB[2].c]);
         if(S.block[mySide]>=0)eff.push([`Confabulação: ${EL[S.block[mySide]].n} bloqueado para você`,SUB[3].c]);
@@ -213,10 +245,10 @@
   }
   defineArcadeGame('card_jitsu',{name:'Card-Jitsu do Dojo',short:'Card-Jitsu',ico:'🥋',status:'ready',make:jitsu,modes:['ai','pvp'],max:2,rec:false,unit:'vitória',W,H,pad:'',
     desc:'Duelo de cartas dos 5 Elementos pelo Ciclo (cada um vence o seguinte; o resto se decide pelo poder). Cartas de Sub-elemento mudam a rodada seguinte. Dá XP de faixa do Dojo.',
-    rule:'Cada rodada os dois escolhem uma carta ao mesmo tempo. Ciclo: Fé vence Natureza, que vence Inexistência, que vence Ilusão, que vence Verdade, que vence Fé. Elementos sem relação direta e o mesmo Elemento decidem pelo poder (2–12). Vence quem tiver 3 vitórias de 3 Elementos diferentes OU 3 do mesmo Elemento em 3 cores (Bronze, Prata e Ouro).',
+    rule:'Há também duas cartas de poder (Selo de Guarda e Fúria do Véu). Cada rodada os dois escolhem uma carta ao mesmo tempo. Ciclo: Fé vence Natureza, que vence Inexistência, que vence Ilusão, que vence Verdade, que vence Fé. Elementos sem relação direta e o mesmo Elemento decidem pelo poder (2–12). Vence quem tiver 3 vitórias de 3 Elementos diferentes OU 3 do mesmo Elemento em 3 cores (Bronze, Prata e Ouro).',
     keys:'Clique numa carta para selecionar e de novo para jogar · teclas 1–5',touch:'Toque na carta e toque de novo para jogar',
     setup:{def:()=>({fm:'cls'}),intro:o=>o._m==='pvp'?'O anfitrião escolhe o formato.':'Escolha o formato e a dificuldade do Perseus Sensei.',
-      fields:()=>[{k:'fm',l:'Formato',opts:[{v:'cls',n:'Os 5 Elementos',ico:'🎴'},{v:'trio',n:'Trio Clássico (3 Elementos)',ico:'☘'}]}],
-      fix:o=>{if(o.fm!=='trio')o.fm='cls'},sum:o=>o.fm==='trio'?'Só Fé, Natureza e Inexistência; sem cartas de Sub-elemento.':'Todos os Elementos e cartas de Sub-elemento com efeito na rodada seguinte.'}});
+      fields:o=>[{k:'fm',l:'Formato',opts:[{v:'cls',n:'Os 5 Elementos',ico:'🎴'},{v:'trio',n:'Trio Clássico (3 Elementos)',ico:'☘'},...(o&&o._m==='pvp'?[]:[{v:'mestre',n:'Desafio do Mestre Perseus',ico:'👁',d:'Ele lê a sua mão. Vença já de Faixa Preta para virar Mestre do Véu.'}])]}],
+      fix:o=>{if(o.fm!=='trio'&&!(o.fm==='mestre'&&o._m!=='pvp'))o.fm='cls'},sum:o=>o.fm==='mestre'?'O Mestre Perseus às vezes lê a sua intenção. Vale muito XP.':o.fm==='trio'?'Só Fé, Natureza e Inexistência; sem cartas de Sub-elemento.':'Todos os Elementos e cartas de Sub-elemento com efeito na rodada seguinte.'}});
   console.info('[Tulpa] Card-Jitsu do Dojo carregado');
 })();

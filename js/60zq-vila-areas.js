@@ -549,8 +549,8 @@
     if(!T3.canAccessArcade()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
     if(await T3.arcLoader.ensureCore()===false||!V)return;
     mgJoinCh();
-    panel('📋 Balcão do Salão','<h3>Salas abertas</h3><div id="vlRooms" aria-live="polite"></div><div class="mg-board" id="mgBoardHub"></div>'+tiles([['ach','🏆','Conquistas','Sala de troféus'],['rank','📊','Ranking','Placar da mesa']]),b=>{
-      on(b,'[data-t]',el=>pet(el.dataset.t));boardRender();
+    panel('📋 Balcão do Salão','<p class="vl-acts"><button type="button" class="btn primary" data-med>🏅 Medalhas e Desafio do Dia</button></p><h3>Salas abertas</h3><div id="vlRooms" aria-live="polite"></div><div class="mg-board" id="mgBoardHub"></div>'+tiles([['ach','🏆','Conquistas','Sala de troféus'],['rank','📊','Ranking','Placar da mesa']]),b=>{
+      on(b,'[data-t]',el=>pet(el.dataset.t));on(b,'[data-med]',()=>T3.medalhas&&T3.medalhas.open());boardRender();
       const box=b.querySelector('#vlRooms');
       const paint=()=>{
         if(!box.isConnected)return;

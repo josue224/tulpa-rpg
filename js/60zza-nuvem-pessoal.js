@@ -23,11 +23,11 @@
 (function () {
   'use strict';
 
-  var IDS_GM = ['pet', 'arc2', 'dojo'], IDS_PL = ['arc2', 'dojo'];
+  var IDS_GM = ['pet', 'arc2', 'dojo', 'med'], IDS_PL = ['arc2', 'dojo', 'med'];
   var busy = false, lastRun = 0, timer = 0;
 
   function uid() { return (window.tulpaCloudUser && window.tulpaCloudUser.id) || null; }
-  function lsKey(id, u) { return id === 'pet' ? 'tulpa_pet_' + u : id === 'arc2' ? 'tulpa_arc2_' + u : 'tulpa_dojo_' + u; }
+  function lsKey(id, u) { return id === 'pet' ? 'tulpa_pet_' + u : id === 'arc2' ? 'tulpa_arc2_' + u : id === 'med' ? 'tulpa_med_' + u : 'tulpa_dojo_' + u; }
   function lastKey(id, u) { return 'tulpa_np_last_' + id + '_' + u; }
   function parse(s) { if (s == null || s === '') return null; try { return JSON.parse(s); } catch (e) { return null; } }
   function str(o) { return o == null ? '' : JSON.stringify(o); }
