@@ -71,6 +71,8 @@
     'js/games/arena.js',
     'js/games/vinteum.js',
     'js/games/ritmo.js',
+    'js/games/frequencia.js',
+    'js/games/torneio.js',
     'js/60zzm-medalhas.js',
     'js/60zx-casa-pvp.js',
     'js/60zy-tutoriais.js'
@@ -106,7 +108,9 @@
     sinal:['js/games/sinal.js'],
     arena:['js/games/arena.js'],
     vinteum:['js/games/vinteum.js'],
-    ritmo:['js/games/ritmo.js']
+    ritmo:['js/games/ritmo.js'],
+    frequencia:['js/games/frequencia.js'],
+    torneio:['js/games/torneio.js']
   };
   var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js','js/60zzp-vila3.js'];
 

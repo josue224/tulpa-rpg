@@ -52,7 +52,7 @@ def carga(br, url):
     ok(sorted(nucleo) == sorted(pg.eval('T3.arcLoader.core')), '[carga] só o núcleo é baixado', nucleo)
     ids = pg.eval("Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon')")
     ok(sorted(ids) == sorted(JOGOS), '[carga] lista de jogos completa só com o núcleo', ids)
-    ok(pg.eval("Object.keys(ACH).length") == 319, '[carga] 319 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
+    ok(pg.eval("Object.keys(ACH).length") == 328, '[carga] 328 conquistas conhecidas antes dos módulos', pg.eval("Object.keys(ACH).length"))
     ok(pg.eval("!document.querySelector('#mgRoot .mg-card,#mgRoot .mg-grid')"), '[carga] não existe mais vitrine de jogos')
     limpa(br, pg, 'carga')
 
@@ -168,7 +168,7 @@ def vila(br, url):
                 ok(b == [a[0] + 1, a[1] + 1], '[%s] banho e cochilo do Spa contam como no quarto' % tag, (a, b))
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # interiores
-        for nome, n in [('salao', 44), ('cassino', 13), ('dojo', 4)]:
+        for nome, n in [('salao', 46), ('cassino', 14), ('dojo', 4)]:
             pg.eval("T3.vila.teleport(%r)" % nome)
             espera(pg, "T3.vila.state().scene===%r&&!T3.vila.state().busy" % nome, '[%s] entra em %s' % (tag, nome), 20)
             pg.pause(700)
@@ -230,7 +230,7 @@ def vila(br, url):
         pg.eval("document.querySelector('#vlPanel .vl-x').click()")
         # mapa
         pg.eval("T3.vila.map()")
-        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&new Set([...document.querySelectorAll('#vlPanel [data-mg]')].map(b=>b.dataset.mg)).size===42", '[%s] mapa com 9 lugares e 42 minigames' % tag)
+        espera(pg, "document.querySelectorAll('#vlPanel .vl-pin').length===9&&new Set([...document.querySelectorAll('#vlPanel [data-mg]')].map(b=>b.dataset.mg)).size===44", '[%s] mapa com 9 lugares e 44 minigames' % tag)
         pg.pause(400)
         estouro(pg, tag + ' mapa')
         contraste(pg, '#vlPanel *', tag + ' mapa')

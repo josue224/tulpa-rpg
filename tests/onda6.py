@@ -21,7 +21,7 @@ FALHAS, TOTAL, NOTAS = [], [0], []
 JOGOS = ['rhythm', 'fuga', 'julgamento', 'poco', 'trono', 'uno', 'clicker', 'rinha', 'corrida', 'doom', 'vazio', 'abismo',
          'sudoku', 'runner', 'blast', 'santuario', 'volley', 'voo', 'salto', 'coleta', 'eco', 'velha',
          'blackjack', 'stop', 'codenames', 'gartic', 'elemental_duo', 'ice_breaker', 'diner', 'pacman',
-         'termo', 'slither', 'agar', 'buckshot', 'dama', 'tank_boom', 'battletabs', 'card_jitsu', 'sinal', 'arena', 'vinteum', 'ritmo']
+         'termo', 'slither', 'agar', 'buckshot', 'dama', 'tank_boom', 'battletabs', 'card_jitsu', 'sinal', 'arena', 'vinteum', 'ritmo', 'frequencia', 'torneio']
 COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta', 'elemental_duo', 'ice_breaker', 'pacman', 'slither', 'agar']
 
 

@@ -70,6 +70,13 @@ const CSS=`
 .ca-cd{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(14,7,22,.78);border-radius:12px}
 .ca-cd b{font-size:clamp(64px,18vw,120px);color:var(--ca-gold);line-height:1;font-variant-numeric:tabular-nums}.ca-cd span{color:var(--ca-txt);font-weight:700}
 .ca-stage{position:relative}
+.ca-shake{animation:ca-treme .45s}
+@keyframes ca-treme{20%{transform:translate(-7px,2px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,0)}}
+.ca-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.ca-fx i{position:absolute;left:50%;top:45%;width:8px;height:8px;border-radius:50%;background:var(--ca-gold);box-shadow:0 0 10px var(--ca-gold);animation:ca-voa .9s ease-out forwards}
+@keyframes ca-voa{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.ca-fx b{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(30px,8vw,64px);color:var(--ca-gold);text-shadow:0 0 18px #000,0 0 30px var(--ca-gold);animation:ca-sobe 1.1s ease-out forwards}
+@keyframes ca-sobe{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:translateY(-24px);opacity:0}}
 @media (max-width:700px){.ca-two{grid-template-columns:minmax(0,1fr)}.ca-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media (prefers-reduced-motion:reduce){.ca-root *{transition-duration:0s!important;animation-duration:0s!important}}
 `;
@@ -152,17 +159,54 @@ const kit={h,fmt,fmtX,signed,rand,randInt,shuffle,still,scope,betBar,histStrip,f
 
 /* ---------- lobby ---------- */
 function sessionHead(){
-  headEls.bal=h('b',{text:''});headEls.net=h('span',{});headEls.last=h('ul',{class:'ca-last','aria-label':'Últimas 5 jogadas'});
+  headEls.bal=h('b',{text:''});headEls.net=h('span',{});headEls.mult=h('span',{class:'ca-chip ca-s-mult'});headEls.seq=h('span',{class:'ca-chip ca-s-seq'});headEls.last=h('ul',{class:'ca-last','aria-label':'Últimas 5 jogadas'});
   return h('div',{class:'ca-head'},h('h3',{text:'Casa de Apostas do Véu'}),
-    h('div',{class:'ca-sess'},h('span',{class:'ca-chip'},'🪙 ',headEls.bal),headEls.net,headEls.last));
+    h('div',{class:'ca-sess'},h('span',{class:'ca-chip'},'🪙 ',headEls.bal),headEls.net,headEls.mult,headEls.seq,headEls.last));
 }
 function paintHead(){
   if(!root||!api)return;
   const b=fmt(api.getBalance());if(headEls.bal.textContent!==b)headEls.bal.textContent=b;
   const n=api.net(),t=(n>0?'Lucro da sessão: ':n<0?'Prejuízo da sessão: ':'Sessão: ')+(n===0?'zerada':signed(n)+' 🪙');
   if(headEls.net.textContent!==t){headEls.net.textContent=t;headEls.net.className='ca-chip '+(n>0?'ca-pos':n<0?'ca-neg':'')}
+  contas();
+  const mt='Maior: '+(stats.mult?fmtX(stats.mult):'—'),sq='Melhor sequência: '+stats.seq;
+  if(headEls.mult.textContent!==mt)headEls.mult.textContent=mt;
+  if(headEls.seq.textContent!==sq)headEls.seq.textContent=sq;
+  const topo=api.history()[0];
+  if(topo&&topo.t!==visto){visto=topo.t;juice(topo)}
   const rows=api.history().slice(0,5);
   headEls.last.replaceChildren(...(rows.length?rows:[null]).map(r=>r?h('li',{class:r.net>0?'ca-pos':r.net<0?'ca-neg':''},(GAMES.find(g=>g.id===r.game)?.ico||'🎰')+' '+(r.net>0?'▲ ':r.net<0?'▼ ':'● ')+signed(r.net)):h('li',{text:'Últimas 5 jogadas: nenhuma ainda'})));
+}
+/* ---------- números da sessão e festa dos grandes prêmios (só visual) ---------- */
+const stats={mult:0,seq:0};
+let visto=0,fxT=null;
+function contas(){
+  const rows=api.history().slice().reverse();let s=0;
+  for(const r of rows){
+    s=r.net>0?s+1:r.net<0?0:s;if(s>stats.seq)stats.seq=s;
+    const m=r.bet>0?r.payout/r.bet:0;if(r.net>0&&m>stats.mult)stats.mult=m;
+  }
+}
+const calmo=()=>still()||window.tulpaQ==='leve';
+function treme(){
+  if(!stage||calmo())return;
+  stage.classList.remove('ca-shake');void stage.offsetWidth;stage.classList.add('ca-shake');
+  setTimeout(()=>stage&&stage.classList.remove('ca-shake'),480);
+}
+function festa(mult){
+  if(!stage||calmo())return;
+  clearTimeout(fxT);stage.querySelector('.ca-fx')?.remove();
+  const fx=h('div',{class:'ca-fx','aria-hidden':'true'},h('b',{text:fmtX(mult)}));
+  const n=Math.round(Math.min(60,18+mult*2)*(window.tulpaQF==null?1:window.tulpaQF));
+  for(let i=0;i<n;i++){const a=rand()*6.283,d=80+rand()*190,p=h('i',{});p.style.setProperty('--dx',Math.round(Math.cos(a)*d)+'px');p.style.setProperty('--dy',Math.round(Math.sin(a)*d)+'px');p.style.animationDelay=Math.round(rand()*160)+'ms';fx.append(p)}
+  stage.append(fx);fxT=setTimeout(()=>fx.remove(),1300);
+  if(mult>=10)[6,11,17].forEach((v,i)=>setTimeout(()=>api&&api.sfx('up',v),180+i*110));
+}
+function juice(r){
+  if(!r||r.label==='abandonada')return;
+  const m=r.bet>0?r.payout/r.bet:0;
+  if(m>=5&&r.net>0)festa(m);
+  else if(r.payout===0&&(r.game==='crash'||r.game==='mines'))treme();
 }
 /* ---------- abas: Jogos da Casa (solo, contra a banca) e Mesas PvP (só entre pessoas) ---------- */
 let view='games',tabsEl=null,pvpDraft={g:'',bet:25,max:2},pvpSc=null,cdT=null;
@@ -361,6 +405,7 @@ export function mount(host,a,o){
   if(!document.getElementById('casaCss')){const s=document.createElement('style');s.id='casaCss';s.textContent=CSS;document.head.appendChild(s)}
   root=h('div',{class:'ca-root'});stage=h('div',{class:'ca-stage'});
   root.append(sessionHead(),mkTabs(),stage);host.replaceChildren(root);
+  visto=api.history()[0]?.t||0;
   off=[api.on('change',paintHead)];paintHead();
   if(opts.restore){
     showLobby();
@@ -375,7 +420,7 @@ export function unmount(){
   [...scopes].forEach(s=>s.dispose());scopes.clear();pvpSc=null;
   try{api&&api.forfeit()}catch(e){}
   try{api&&api.pvp&&api.pvp.idle()}catch(e){}
-  off.forEach(f=>{try{f()}catch(e){}});off=[];
+  off.forEach(f=>{try{f()}catch(e){}});off=[];clearTimeout(fxT);
   if(root){root.remove();root=null}
   stage=null;api=null;headEls={};tabsEl=null;
 }

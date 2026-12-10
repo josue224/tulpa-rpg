@@ -870,10 +870,10 @@ def diario(br, url):
 def conquistas(br, url):
     pg = nova(br, url)
     abrir_pet(pg, 'ach')
-    pg.wait("typeof prog38==='function'&&Object.keys(GAMES12).length>=42&&/de 319/.test(document.querySelector('.pt-ring')?.parentElement.textContent||'')", 25, 'conquistas completas')
+    pg.wait("typeof prog38==='function'&&Object.keys(GAMES12).length>=44&&/de 328/.test(document.querySelector('.pt-ring')?.parentElement.textContent||'')", 25, 'conquistas completas')
     r = pg.eval("({n:Object.keys(ACH).length,s:Object.values(ACH).filter(a=>a.secret).length,o:T3.diario.achievements,j:Object.keys(GAMES12).filter(g=>GAMES12[g].status!=='soon'),dup:new Set(Object.values(ACH).map(a=>a.n)).size})")
-    ok(r['n'] == 319 and r['s'] == 65, '[conquistas] 319 no total, 65 secretas', [r['n'], r['s']])
-    ok(len(r['o']) == 81 and len(r['j']) == 42 and all('o7g_' + g in r['o'] for g in r['j']), '[conquistas] uma para cada um dos 42 jogos', len(r['o']))
+    ok(r['n'] == 328 and r['s'] == 67, '[conquistas] 328 no total, 67 secretas', [r['n'], r['s']])
+    ok(len(r['o']) == 83 and len(r['j']) == 44 and all('o7g_' + g in r['o'] for g in r['j']), '[conquistas] uma para cada um dos 44 jogos', len(r['o']))
     reps = pg.eval("Object.values(ACH).map(a=>a.n).filter((n,i,L)=>L.indexOf(n)!==i)")
     ok(not reps, '[conquistas] nomes não se repetem', reps)
     for g in ('spec', 'gir', '_p', '_v', '_c', '_set', '_t', '_l', '_m'):
@@ -893,10 +893,10 @@ def conquistas(br, url):
     pg.eval("T3.diario.check()")
     pg.pause(900)
     falta = pg.eval("T3.diario.achievements.filter(a=>!ARC.ach[a])")
-    ok(not falta, '[conquistas] todas as 81 do diário têm gatilho que dá para cumprir', falta)
+    ok(not falta, '[conquistas] todas as 83 do diário têm gatilho que dá para cumprir', falta)
     abrir_pet(pg, 'ach')
-    ok(pg.eval("document.querySelectorAll('.pt-medal').length") == 319, '[conquistas] vitrine mostra todas', pg.eval("document.querySelectorAll('.pt-medal').length"))
-    ok(pg.eval("(()=>{ARC.ach={};petRender20();return[...document.querySelectorAll('.pt-medal.secret')].length})()") == 65, '[conquistas] secretas escondidas')
+    ok(pg.eval("document.querySelectorAll('.pt-medal').length") == 328, '[conquistas] vitrine mostra todas', pg.eval("document.querySelectorAll('.pt-medal').length"))
+    ok(pg.eval("(()=>{ARC.ach={};petRender20();return[...document.querySelectorAll('.pt-medal.secret')].length})()") == 67, '[conquistas] secretas escondidas')
     fecha(br, pg, 'conquistas')
 
 

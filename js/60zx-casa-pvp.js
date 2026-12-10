@@ -80,7 +80,7 @@
       try{T3.casaApostas&&T3.casaApostas.closePanel(true)}catch(e){}
       mgCreate(g,def.pvpOnly?'pvp':true);
       const r=MG.room;if(!r||r.g!==g)return;
-      r.casa=1;r.bet=bet;r.max=max;r.bots=false;r.rdy={};
+      r.casa=1;r.bet=bet;r.max=g==='torneio'?4:max;r.bots=false;r.rdy={};
       mgPublish();mgLobby();
     }finally{P.busy=false}
   };

@@ -77,7 +77,9 @@ function loop(now){
   const sw=g.dx*.9,sh=26;x.font='700 '+Math.max(9,Math.min(12,g.dx*.27))+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
   for(let i=0;i<=R;i++){
     const cx=g.cx+(2*i-R)*g.dx/2,fl=st.flash[i]&&st.flash[i]>now?1:0;
-    x.fillStyle=fl?'#fff6c8':slotColor(i,R);x.beginPath();x.roundRect?x.roundRect(cx-sw/2,g.slotY+(fl?4:0),sw,sh,6):x.rect(cx-sw/2,g.slotY,sw,sh);x.fill();
+    const alto=fl&&tbl.m[i]>=5&&!K.still()&&window.tulpaQ!=='leve';
+    if(alto){const p=1-(st.flash[i]-now)/1600;x.strokeStyle='rgba(244,201,93,'+Math.max(0,1-p)+')';x.lineWidth=3;x.beginPath();x.arc(cx,g.slotY+sh/2,sw*(.5+Math.max(0,p)*1.6),0,6.283);x.stroke();x.shadowColor='#f4c95d';x.shadowBlur=18}
+    x.fillStyle=fl?'#fff6c8':slotColor(i,R);x.beginPath();x.roundRect?x.roundRect(cx-sw/2,g.slotY+(fl?4:0),sw,sh,6):x.rect(cx-sw/2,g.slotY,sw,sh);x.fill();x.shadowBlur=0;
     x.fillStyle=fl?'#2a1700':'#fff';const m=tbl.m[i];x.fillText(m>=100?Math.round(m)+'':m>=10?m.toFixed(1):m.toFixed(2),cx,g.slotY+sh/2+(fl?4:0));
   }
   /* esferas */
@@ -95,7 +97,7 @@ function loop(now){
 }
 function land(b,now){
   if(b.done)return;b.done=true;
-  st.flash[b.j]=now+700;
+  st.flash[b.j]=now+(b.mult>=5?1600:700);
   const stake=b.tk.amount;
   b.tk.pay(stake*b.mult,'Canaleta '+K.fmtX(b.mult)).then(paid=>{
     if(!st||sc.dead)return;

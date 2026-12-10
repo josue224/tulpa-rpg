@@ -53,7 +53,7 @@ def cv(pg, x, y):
 def arcade(br, url):
     pg = nova(br, url, 'master')
     meta = pg.eval("T3.ost&&Object.keys(GAMES12).filter(k=>GAMES12[k].status!=='soon').length")
-    ok(meta == 42, '[arcade] 42 jogos', meta)
+    ok(meta == 44, '[arcade] 44 jogos', meta)
     for g in NOVOS:
         ok(pg.eval("!!ACH && T3.arcLoader.ready(%s)" % J(g)), '[arcade] %s carregado' % g)
         ok(pg.eval("!document.querySelector('script[src*=\"games/%s.js\"][data-boot]')" % g), '[arcade] %s fora do boot' % g)

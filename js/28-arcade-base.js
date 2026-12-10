@@ -519,6 +519,8 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['arena','Arena Elemental','🌀','Sobreviva às ondas e desperte os 5 Elementos; um chefe a cada minuto.',['solo']],
   ['vinteum','21 da Interferência','🂱','Duelo de 21 com Cartas de Interferência, contra o Perseus ou um rival.',['ai','pvp']],
   ['ritmo','Ritmo da Ressonância','🎼','Quatro pistas e três músicas próprias, com Modo Ressonância.',['solo']],
+  ['frequencia','Código da Frequência','📻','Decifre a sequência de selos elementais antes que a interferência derrube o sinal.',['solo']],
+  ['torneio','Torneio Relâmpago','🏟️','Chave de quatro: duas semifinais e a final em duelos de reflexo pelo Ciclo Elemental.',['solo','mesa']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

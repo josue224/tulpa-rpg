@@ -27,6 +27,12 @@ const GUIDE11=[
    <li><b>Mapa 3.0</b> (botão 🎞): zonas secretas, auras, puxar a câmera de todos e cenas prontas. Em combate aparece o rastro do turno.</li>
    <li><b>Vila 3.0</b>: dia e noite, mascotes, eventos no Intervalo e álbum de selos com títulos.</li>
    <li><b>Qualidade visual</b> em ⚙ Aparência: Alto, Equilibrado ou Leve.</li></ul>`},
+  {t:'🧭 Mesa repaginada, Prontuário, trocas e jogos novos',w:'a',open:1,b:`<ul>
+   <li><b>Mesa</b>: ferramentas do mapa agrupadas, Barra do Grupo, quatro espaços de trabalho, mini-ficha por cima do mapa, modo Zen (F) e atalhos (Shift+?).</li>
+   <li><b>🎲 Mesa ao vivo</b>: o Mestre pede rolagens ao grupo, mostra barra de chefe e cronômetro e abre enquetes.</li>
+   <li><b>🗂 Prontuário de Campo</b>: evidências, suspeitas, facções e pessoas. No menu do Grupo há <b>Ajudar aliado</b> e <b>Trocas</b> de item ou Óbolos.</li>
+   <li><b>📻 Código da Frequência</b>: decifre a sequência de selos antes que o sinal caia, com Desafio do Dia.</li>
+   <li><b>🏟️ Torneio Relâmpago</b>: duas semifinais e uma final. No Casual o Perseus completa a chave; na Casa são quatro pessoas e o campeão leva o pote.</li></ul>`},
   {t:'📼 Arcade: 4 jogos novos, medalhas e Desafio do Dia',w:'a',open:1,b:`<ul>
    <li><b>📼 Sinal de Interferência</b>: terror analógico numa cabine da D.S.I. Ligue os aparelhos, junte indícios e carimbe a entidade certa.</li>
    <li><b>🌀 Arena Elemental</b>: sobreviva às ondas, escolha cartas dos 5 Elementos e enfrente um chefe a cada minuto.</li>

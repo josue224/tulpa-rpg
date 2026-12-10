@@ -209,7 +209,7 @@ def carga(br, url):
     r = pg.eval("(()=>{const ids=T3.lote10.ach;return{n:ids.length,s:ids.filter(i=>ACH[i].secret).length,semAch:ids.filter(i=>!ACH[i]),semProg:ids.filter(i=>!PROG20[i]),prog:ids.map(i=>PROG20[i]()).filter(p=>!(p[1]>0)),nomes:Object.values(ACH).map(a=>a.n).filter((n,i,L)=>L.indexOf(n)!==i),jogo:['o7g_diner','o7g_pacman'].filter(i=>!ACH[i])}})()")
     ok(r['n'] == 16 and r['s'] == 4 and not r['semAch'] and not r['semProg'] and not r['prog'] and not r['nomes'] and not r['jogo'], '[carga] 16 conquistas novas (4 secretas), com progresso e sem nome repetido', r)
     r = pg.eval("[Object.keys(ACH).length,Object.values(ACH).filter(a=>a.secret).length,Object.keys(ACH).filter(k=>k.startsWith('o7')).length,Object.values(GAMES12).filter(g=>g.status!=='soon').length,Object.values(GAMES12).filter(g=>g.status==='soon').length]")
-    ok(r[0] == 319 and r[1] == 65 and r[3] == 42 and r[4] == 0, '[carga] 319 conquistas (65 secretas) e 42 jogos prontos', r)
+    ok(r[0] == 328 and r[1] == 67 and r[3] == 44 and r[4] == 0, '[carga] 328 conquistas (67 secretas) e 44 jogos prontos', r)
     NOTAS.append('conquistas: %d no total, %d secretas, %d do diário; %d jogos' % (r[0], r[1], r[2], r[3]))
     ok(pg.eval("MS30.some(m=>m.id==='play_diner')&&MS30.some(m=>m.id==='play_pm')&&BETG30.includes('pacman')&&!BETG30.includes('diner')"), '[carga] missões do dia; aposta só no duelo')
     ok(pg.eval("['dns','dnc','pms','pmt'].every(t=>MG_FAST.has(t))&&MG_MUST.has('pmf')"), '[carga] tráfego rápido no canal da sala e o relato final é garantido')

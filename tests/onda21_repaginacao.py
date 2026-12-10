@@ -396,6 +396,141 @@ def prontuario(br, url):
     fecha(br, pl, 'caso jogadora')
 
 
+# ------------------------------------------------------------------ fase 5: frequência e casa
+def frequencia(br, url):
+    import onda20_extraordinario as e20
+    pg = e20.nova(br, url, 'player')
+    e20.abrir_jogo(pg, 'frequencia', {'n': 1, 'm': 'livre'})
+    pg.pause(300)
+    ok(pg.eval("T3.frequencia.avalia([0,1,2,3],[0,2,1,4]).join()==='1,2'&&T3.frequencia.avalia([0,0,1,2],[0,1,0,0]).join()==='1,2'"), '[freq] LEDs')
+    ok(pg.eval("T3.frequencia.codigoDoDia(3,'2026-12-10').join()===T3.frequencia.codigoDoDia(3,'2026-12-10').join()&&T3.frequencia.codigoDoDia(3,'2026-12-10').join()!==T3.frequencia.codigoDoDia(3,'2026-12-11').join()"), '[freq] desafio do dia determinístico')
+    ok(pg.eval("new Set(MG.g.state().cod).size===4"), '[freq] Sinal Fraco não repete selo')
+    cod = pg.eval("MG.g.state().cod")
+    errado = [cod[1], cod[0], cod[2], cod[3]]
+    for c in errado:
+        tecla(pg, 'Digit%d' % (c + 1), str(c + 1))
+    tecla(pg, 'Enter', 'Enter')
+    ok(pg.eval("MG.g.state().rows.length===1&&MG.g.state().rows[0].v===2&&MG.g.state().rows[0].a===2"), '[freq] transmite pelo teclado', pg.eval("JSON.stringify(MG.g.state().rows)"))
+    st = pg.eval("MG.g.getState()")
+    ok(st and st['rows'], '[freq] getState')
+    pg.eval("MG.g.state().rows=[]")
+    ok(pg.eval("MG.g.restoreState(%s)&&MG.g.state().rows.length===1" % json.dumps(st)), '[freq] restoreState')
+    ok(pg.eval("!MG.g.restoreState({nv:3})"), '[freq] estado de outro nível é recusado')
+    foto(pg, 'frequencia')
+    moedas = pg.eval("PET.coins")
+    for c in cod:
+        tecla(pg, 'Digit%d' % (c + 1), str(c + 1))
+    tecla(pg, 'Enter', 'Enter')
+    pg.wait("MG.over", 8, 'vitória')
+    ok(pg.eval("MG.g.reward().ob>0&&prog38().fq.ok===1"), '[freq] vitória paga e registra', pg.eval("JSON.stringify(MG.g.reward())"))
+    ok(pg.eval("!!ARC.ach.fq_primeiro&&!!ARC.ach.fq_relampago"), '[freq] conquistas')
+    e20.sai(pg)
+    pg.viewport(390, 844, True)
+    e20.abrir_jogo(pg, 'frequencia', {'n': 3, 'm': 'diario'})
+    pg.pause(600)
+    ok(pg.eval("MG.g.state().cod.join()===T3.frequencia.codigoDoDia(3).join()&&MG.g.state().cod.length===5"), '[freq] nível Colapso no desafio do dia')
+    pg.pause(300)
+    pg.eval("MG.g.state().rest=.05")
+    pg.wait("MG.over", 8, 'tempo esgotado')
+    ok(pg.eval("MG.g.reward().ob<=2"), '[freq] o tempo encerra a partida')
+    e20.sai(pg)
+    e20.abrir_jogo(pg, 'frequencia', {'n': 2})
+    pg.pause(700)
+    foto(pg, 'frequencia-390')
+    tela_ok(pg, 'frequência 390')
+    e20.sai(pg)
+    fecha(br, pg, 'frequencia')
+
+
+def casa(br, url):
+    import onda16 as c
+    pg = c.pagina(br, url)
+    pg.call('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-motion', 'value': 'no-preference'}]})
+    c.entrar(pg, 500)
+    pg.eval("window.tulpaQ='alto';window.tulpaQF=1")
+    ok(pg.eval("document.querySelector('.ca-s-mult').textContent==='Maior: —'&&document.querySelector('.ca-s-seq').textContent==='Melhor sequência: 0'"), '[casa] números da sessão começam zerados')
+    api = "T3.casaApostas.api()"
+    for jogo, paga in (('dice', 20), ('keno', 60)):
+        pg.eval("%s.bet(10,'%s').then(t=>t.pay(%d,'teste'))" % (api, jogo, paga))
+        pg.pause(500)
+    ok(pg.eval("document.querySelector('.ca-s-mult').textContent==='Maior: 6.00×'&&document.querySelector('.ca-s-seq').textContent==='Melhor sequência: 2'"), '[casa] maior multiplicador e melhor sequência', pg.eval("document.querySelector('.ca-sess').textContent"))
+    ok(pg.eval("document.querySelectorAll('.ca-fx i').length>10&&document.querySelector('.ca-fx b').textContent==='6.00×'"), '[casa] prêmio grande solta partículas')
+    pg.wait("!document.querySelector('.ca-fx')", 5, 'partículas somem')
+    pg.eval("%s.bet(10,'crash').then(t=>t.pay(0,'Colapsou'))" % api)
+    pg.wait("!!document.querySelector('.ca-stage.ca-shake')", 3, 'tremor')
+    ok(True, '[casa] o colapso treme a mesa')
+    pg.eval("window.tulpaQ='leve';%s.bet(10,'dice').then(t=>t.pay(200,'teste'))" % api)
+    pg.pause(500)
+    ok(pg.eval("!document.querySelector('.ca-fx')&&document.querySelector('.ca-s-mult').textContent==='Maior: 20.00×'"), '[casa] em qualidade Leve não há festa, só o número')
+    pg.eval("window.tulpaQ='alto'")
+    tela_ok(pg, 'casa')
+    # roleta e plinko continuam girando e pagando com o brilho novo
+    c.abrir_jogo(pg, 'plinko')
+    pg.eval("[...document.querySelectorAll('.ca-stage button')].find(b=>/Soltar|Lançar|Largar/.test(b.textContent)).click()")
+    pg.wait("%s.history('plinko').length>=1" % api, 15, 'plinko paga')
+    ok(True, '[casa] plinko')
+    c.voltar(pg)
+    c.abrir_jogo(pg, 'roulette')
+    pg.eval("(()=>{const b=document.querySelector('.ca-stage table button, .ca-stage .cr-cell, .ca-stage [data-k]');b&&b.click()})();[...document.querySelectorAll('.ca-stage button')].find(b=>b.textContent==='Girar a roleta').click()")
+    pg.wait("%s.history('roulette').length>=1" % api, 20, 'roleta paga')
+    pg.pause(2200)
+    ok(True, '[casa] roleta')
+    c.limpa(br, pg, 'casa')
+
+
+# aperta o Elemento certo assim que o selo aparece (atraso em ms)
+ROBO = """clearInterval(window.__tr);window.__trn=-1;window.__tr=setInterval(()=>{const g=MG.g;if(!g||!g.state)return;const P=g.state();
+  if(P.fase!=='alvo'||P.n===window.__trn||!P.pairs[P.m].includes(uid3()))return;window.__trn=P.n;const k=(P.alvo+4)%%5+1,n=P.n;
+  setTimeout(()=>MG.g&&MG.g.key&&MG.g.key('Digit'+k,true),%d)},20)"""
+
+
+def torneio(br, url):
+    import onda20_extraordinario as e20
+    import onda6 as o6
+    pg = e20.nova(br, url, 'player')
+    e20.abrir_jogo(pg, 'torneio')
+    pg.eval("(()=>{const st=MG.g.state();window.__seats=st.seats.map(x=>x&&x.u)})()")
+    ok(pg.eval("__seats.length===4&&__seats.filter(u=>u&&u[0]==='~').length===3"), '[torneio] solo: chave de quatro com 3 Perseus')
+    pg.eval(ROBO % 60)
+    pg.wait("MG.g&&MG.g.state().fase==='alvo'", 15, 'primeiro selo')
+    foto(pg, 'torneio')
+    pg.wait("MG.over", 90, 'fim do torneio')
+    ok(pg.eval("MG.g.reward().ob>0"), '[torneio] solo termina e paga', pg.eval("JSON.stringify(MG.g.reward())"))
+    ok(pg.eval("!!ARC.ach.tr_campeao&&!!ARC.ach.tr_invicto"), '[torneio] quem acerta sempre é campeão sem ceder ponto', pg.eval("JSON.stringify(MG.g.state().win)"))
+    ok(pg.eval("!ARC.ach.tr_mesa"), '[torneio] só com bots não vale a conquista de mesa')
+    e20.sai(pg)
+    pg.viewport(390, 844, True)
+    e20.abrir_jogo(pg, 'torneio')
+    pg.pause(900)
+    foto(pg, 'torneio-390')
+    tela_ok(pg, 'torneio 390')
+    e20.sai(pg)
+    fecha(br, pg, 'torneio solo')
+
+    sala = o6.Sala(br, url)
+    h, g = sala.h, sala.g
+    sala.criar('torneio')
+    sala.comecar('torneio')
+    sala.ate(g, "MG.g.state().seats&&MG.g.state().pairs[0].filter(Boolean).length===2", '[torneio] a convidada recebe a chave', 8)
+    ok(h.eval("MG.g.state().seats.filter(p=>p&&p.bot).length===2"), '[torneio] casual: Perseus completa a chave')
+    ok(h.eval("MG.g.state().seats.map(p=>p.u).join()") == g.eval("MG.g.state().seats.map(p=>p.u).join()"), '[torneio] mesma chave nos dois aparelhos')
+    h.eval(ROBO % 700)
+    g.eval(ROBO % 80)
+    sala.ate(g, "MG.over", '[torneio] a partida em rede termina', 100)
+    sala.ate(h, "MG.over", '[torneio] também no anfitrião', 5)
+    ok(g.eval("MG.g.state().win[2]===uid3()"), '[torneio] a reação mais rápida da convidada vence, apesar da rede', h.eval("JSON.stringify(MG.g.state().win)"))
+    for p in (h, g):
+        p.eval("clearInterval(window.__tr)")
+
+    # Casa: só pessoas, quatro lugares
+    h.eval("mgLeaveRoom();mgIdle();mgCreate('torneio',true);Object.assign(MG.room,{casa:1,bet:10,max:4,bots:false,rdy:{}});MG.room.players.push({u:'x1',n:'Ana',c:1});mgStartHost()")
+    h.pause(400)
+    ok(h.eval("MG.view==='lobby'&&MG.room.st==='lobby'"), '[torneio] a Casa não começa com menos de quatro')
+    ok(h.eval("BETG30.includes('torneio')&&Object.keys(GAMES12).includes('torneio')"), '[torneio] aceita aposta na Casa')
+    o6.fecha(br, h, 'torneio anfitrião')
+    o6.fecha(br, g, 'torneio convidada')
+
+
 # ------------------------------------------------------------------ telas
 def telas(br, url):
     for w, h in TELAS:
@@ -417,7 +552,7 @@ def telas(br, url):
             fecha(br, pg, 'telas ' + tag)
 
 
-ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('prontuario', prontuario), ('telas', telas)]
+ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('prontuario', prontuario), ('frequencia', frequencia), ('torneio', torneio), ('casa', casa), ('telas', telas)]
 
 
 def main():
