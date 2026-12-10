@@ -26,6 +26,7 @@
     vila:'<path d="M3 21V11l5-4 5 4v10M13 21v-7l4-3 4 3v7M2 21h20"/><path d="M7 21v-5h2v5"/>',
     perseus:'<path d="M5 9l1-5 4 3h4l4-3 1 5v6a7 7 0 01-14 0z"/><circle cx="9.5" cy="12" r=".7"/><circle cx="14.5" cy="12" r=".7"/>',
     sistema:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    novidades:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
     esteticas:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
     voltar:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
     recolher:'<path d="M15 6l-6 6 6 6"/>',
@@ -81,6 +82,7 @@
     {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
     {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
+    {id:'novidades',label:'Novidades', group:'d', more:1,  go:function(){if(T3.openGuide)T3.openGuide('new')}},
     {id:'voltar',   label:'Campanhas',            group:'d', more:1,  go:function(){if(T3.back)T3.back()}}
   ];
 

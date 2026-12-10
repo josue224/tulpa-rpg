@@ -402,7 +402,7 @@
   /* emit('impacto'|...,x,y,{col,amount,ang,spread,size}) — usa o mesmo FX20 do C.fx */
   G.emit=(preset,X,Y,{col,amount=1,ang,spread,size=1}={})=>{
     const f=EMIT[preset];if(!f||typeof fx20==='undefined')return;
-    const red=G.reduced(),q=amount*(red?.3:G.low()?.6:1);
+    const red=G.reduced(),q=amount*(red?.3:G.low()?.6:1)*(window.tulpaQF??1);
     for(const o of f(col)){if(red&&o.kind==='onda')continue;const b={...o,n:Math.max(1,Math.round(o.n*q)),size:o.size*size,grav:o.g};if(ang!=null)b.ang=ang;if(spread!=null)b.spread=spread;fx20.burst(X,Y,b)}
   };
 

@@ -278,6 +278,9 @@ def cd_solo(br, url):
         t = 'cd solo %d' % w
         pg = nova(br, url, 'master', w, h, mob)
         pg.eval("window.__l8Fast=true")
+        # o Perseus erra de propósito por sorteio: aqui o sorteio fica na faixa alta (nunca erra),
+        # senão ele pode achar a Entidade ou parar antes e o roteiro muda a cada rodada
+        pg.eval("(()=>{let a=%d;Math.random=()=>{a=(a*48271)%%2147483647;return .9+.099*(a/2147483647)}})()" % w)
         tabuleiro(pg)
         abrir_solo(pg, 'codenames', 'ai', [('p', 'agente')])
         minha_vez(pg, t + ' o Perseus dá a primeira dica')
@@ -311,7 +314,10 @@ def cd_solo(br, url):
         for _ in range(12):
             if pg.eval("MG.over||MG.g.view().ph==='end'"):
                 break
-            if not minha_vez(pg, t + ' a vez volta'):
+            # o rival pode demorar a jogar, ou encerrar a partida enquanto esperamos
+            if not espera(pg, "MG.over||MG.g.view().ph==='end'||(MG.g.view().ph==='guess'&&MG.g.view().turn===0)", '[%s] a vez volta' % t, 40):
+                break
+            if pg.eval("MG.over||MG.g.view().ph==='end'"):
                 break
             while pg.eval("!MG.over&&MG.g.view().ph==='guess'&&MG.g.view().turn===0"):
                 falta = pg.eval("MG.g.view().rev.map((k,i)=>k<0&&i<9?i:-1).filter(i=>i>=0)")

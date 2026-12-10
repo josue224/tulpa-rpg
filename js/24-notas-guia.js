@@ -19,6 +19,14 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
+  {t:'🕯 Mesa, Mapa 3.0 e Vila 3.0',w:'a',open:1,b:`<ul>
+   <li><b>◔ Relógios de progresso</b> sobre o mapa. O Mestre cria pelo botão 🎞 da barra; os ocultos só ele vê.</li>
+   <li><b>📼 Gravador K7</b>: o Mestre toca uma fita para a mesa toda, com legenda.</li>
+   <li><b>Ficha</b>: vínculos, cicatrizes de Colapso e objetivos em Registros; <b>🔧 Preparar</b> nos itens do inventário.</li>
+   <li><b>20 e 1 naturais</b> ganham um botão para sortear um efeito dramático.</li>
+   <li><b>Mapa 3.0</b> (botão 🎞): zonas secretas, auras, puxar a câmera de todos e cenas prontas. Em combate aparece o rastro do turno.</li>
+   <li><b>Vila 3.0</b>: dia e noite, mascotes, eventos no Intervalo e álbum de selos com títulos.</li>
+   <li><b>Qualidade visual</b> em ⚙ Aparência: Alto, Equilibrado ou Leve.</li></ul>`},
   {t:'📼 Arcade: 4 jogos novos, medalhas e Desafio do Dia',w:'a',open:1,b:`<ul>
    <li><b>📼 Sinal de Interferência</b>: terror analógico numa cabine da D.S.I. Ligue os aparelhos, junte indícios e carimbe a entidade certa.</li>
    <li><b>🌀 Arena Elemental</b>: sobreviva às ondas, escolha cartas dos 5 Elementos e enfrente um chefe a cada minuto.</li>

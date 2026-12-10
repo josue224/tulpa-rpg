@@ -752,3 +752,12 @@ Todos carregam antes do `js/61-init.js`, em IIFE, e só publicam sob `T3`. Teste
 - `js/60zzj-leitura-imersiva.js` + `css/56`: `T3.leitura.open({id,title,code,html,img})`; post-it em `localStorage tulpa_postit_<campanha>_<uid>_<escopo:id>`.
 - `js/60zzk-vila-vitrine.js` + `css/57`: `T3.vitrine` (estante, missões da Casa/quarto/álbum, falas). Visuais salvos em `x30().looks` (`js/60zq`).
 - `js/60zzl-fila-nuvem.js` + `css/58`: `T3.fila`. Fila em `localStorage tulpa_fila_<uid>`, cópia recusada em `tulpa_fila_bkp_<uid>_<ficha>`; ganchos no `js/06`. O estado da mesa que falha é regravado pelo `retryState6` (`js/20`).
+
+## Extraordinário (Fase 3 de evolução)
+Camadas em IIFE. Teste: `tests/onda20_extraordinario.py`. Sem SQL.
+- `js/games/sinal.js`, `arena.js`, `vinteum.js`, `ritmo.js` (sob demanda, na `QUEUE` e no `GAME` do `60d`): Sinal de Interferência, Arena Elemental, 21 da Interferência e Ritmo da Ressonância. Todos têm `getState`/`restoreState`; o 21 tem mesa PvP. O Ritmo toca a própria música (`OWN` no `60zh`) e publica `T3.ritmoChart`.
+- `js/60zzm-medalhas.js` + `css/59`: `T3.medalhas`. Medalhas, Desafio do Dia e visuais de efeito (nuvem pessoal, id `med`).
+- `js/60zzn-mecanicas.js` + `css/60` (antes do 61): `T3.relogios` (visíveis em `state.relogios`; ocultos em `campaign_store` `relogios`, `audience=[Mestre]`), `T3.fita` (chave `fitas`; toca por `cast6 {t:'fita'}`), `T3.lacos` (`data.vinculos/cicatrizes/objetivos`, desfeitos pelo histórico do `60zv`), `T3.preparo` (`it.prep`, `data.prepLog`), `T3.drama` (envolve `window.tulpaRollFx`).
+- `js/60zzo-mapa-tatico3.js` + `css/61` (antes do 61): `T3.mapa3`. Botão 🎞 na `#mapTools`. Zonas (`gatilhos`) e cenas (`cenas`) só do Mestre; auras em `token.au`; tom de cor em `state.tint`; câmera por `cast6 {t:'cam'}`; rastro do turno é local.
+- `js/60zzp-vila3.js` + `css/62` (com a Vila): `T3.vila3`, ligado ao `60zq` por `frame`, `sprites`, `after`, `presence` e `close`. Dados em `PET.v3` (`pets`, `pet`, `st`, `ev`); hora em `localStorage tulpa_vila_hora`. A presença leva só os ids `pt` e `tt`.
+- `js/60zzq-qualidade.js` + `css/63` (antes do 61): `T3.qualidade`; `body[data-q]`, `window.tulpaQ` e `window.tulpaQF` (fator de partículas).

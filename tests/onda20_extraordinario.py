@@ -1,7 +1,7 @@
 """Fase 3 · Evolução Extraordinária: jogos novos, melhorias do Arcade e o que veio depois.
 
     python tests/onda20_extraordinario.py            (da raiz do repositório)
-    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3|vila3
+    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3|vila3|qualidade
     python tests/onda20_extraordinario.py --capturas  telas em tests/_saida/shots/onda20/
 
 Edge sem janela e Supabase falso; nada toca a produção. O som não é ouvido.
@@ -419,7 +419,33 @@ def vila3(br, url):
         ex.fecha(br, pg, tag)
 
 
-ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3), ('vila3', vila3)]
+# ------------------------------------------------------------------ fase 6: qualidade visual e Novidades
+def qualidade(br, url):
+    import onda19_expediente as ex
+    for w, h, mob in TELAS:
+        tag = 'qualidade %dx%d' % (w, h)
+        pg = ex.abre(br, url, 'player', w, h, mob)
+        ex.mesa_aberta(pg)
+        ok(pg.eval("T3.qualidade.get()==='alto'&&document.body.dataset.q==='alto'&&window.tulpaQF===1"), '[%s] começa no Alto' % tag)
+        pg.eval("T3.openSettings()")
+        pg.wait("document.querySelectorAll('.q-ops [data-q]').length===3", 6, 'seletor')
+        pg.eval("document.querySelector('.q-ops [data-q=leve]').click()")
+        ok(pg.eval("document.body.dataset.q==='leve'&&window.tulpaQF<.2&&localStorage.getItem('tulpa_qualidade')==='leve'"), '[%s] Leve aplicado e lembrado' % tag)
+        ok(pg.eval("getComputedStyle(document.querySelector('#modalWrap .modal')).boxShadow==='none'"), '[%s] Leve tira as sombras' % tag)
+        d = pg.eval("(()=>{const b=document.querySelector('.q-ops');const r=b.getBoundingClientRect();return{l:r.left,r:innerWidth-r.right,sw:document.documentElement.scrollWidth,W:innerWidth}})()")
+        ok(d['l'] >= 0 and d['r'] >= 0 and d['sw'] <= d['W'], '[%s] seletor cabe na tela' % tag, d)
+        foto(pg, 'qualidade-%d' % w)
+        pg.eval("document.querySelector('.q-ops [data-q=alto]').click();closeModal()")
+        # Novidades
+        pg.eval("(()=>{const b=document.querySelector('[data-id=novidades],[data-go=novidades],[data-i=novidades]');if(b)b.click();else T3.openGuide('new')})()")
+        pg.wait("!!document.querySelector('#modalWrap .modal.gd')", 6, 'guia')
+        ok(pg.eval("/Mapa 3\\.0|Vila 3\\.0|relógios/i.test(document.getElementById('gdList').textContent)"), '[%s] Novidades lista as mudanças desta versão' % tag)
+        foto(pg, 'novidades-%d' % w)
+        pg.eval("closeModal()")
+        ex.fecha(br, pg, tag)
+
+
+ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3), ('vila3', vila3), ('qualidade', qualidade)]
 
 
 def main():

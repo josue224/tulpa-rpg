@@ -713,7 +713,7 @@
     document.body.append(root);document.body.classList.add('vila-on');
     const ac=new AbortController(),sig={signal:ac.signal};
     V={root,ac,cv:root.querySelector('#vlCv'),cache:{},scene:null,sprites:[],baked:null,bg:null,dust:[],sparks:[],keys:new Set(),stick:null,run:false,raf:0,panel:false,near:null,busy:false,buying:false,
-      lite:innerWidth<=860||(navigator.deviceMemory||8)<=4,me:{x:0,y:0,dir:'down',moving:false,phase:0,path:[],goal:null,say:'',sayUntil:0,sid:0},prev:document.activeElement};
+      lite:innerWidth<=860||(navigator.deviceMemory||8)<=4||window.tulpaQ==='leve',me:{x:0,y:0,dir:'down',moving:false,phase:0,path:[],goal:null,say:'',sayUntil:0,sid:0},prev:document.activeElement};
     V.net=K.presence(()=>({...snapshot(),...(T3.vila3?T3.vila3.presence():{})}));
     const mineV=V;
     await K.loadSprites();

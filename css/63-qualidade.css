@@ -1,0 +1,11 @@
+/* Qualidade visual (js/60zzq): só desliga efeitos; layout, cores e fontes não mudam. */
+.q-ops{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.q-ops .btn{min-height:var(--touch)}
+.q-ops [aria-pressed="true"]{outline:2px solid var(--accent)}
+
+body[data-q="equilibrado"] *,body[data-q="leve"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body[data-q="leve"] .dc-clima,body[data-q="leve"] .dc-clima>i{animation:none!important}
+body[data-q="leve"] .m3-tint{mix-blend-mode:normal;opacity:.45}
+body[data-q="leve"] .panel,body[data-q="leve"] .modal,body[data-q="leve"] .mc-k7,body[data-q="leve"] .m3-alert,body[data-q="leve"] .v3-banner{box-shadow:none!important}
+body[data-q="leve"] #aeTex,body[data-q="leve"]::after{display:none!important}
+body[data-q="leve"] .mc-full,body[data-q="leve"] .mc-drama{animation:none}

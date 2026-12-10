@@ -42,7 +42,7 @@ function sky(x,sc,t,cx,cy,vw,vh){
     POSTES.forEach(([a,b],i)=>{const f=quieto()?0:Math.sin(t*2.3+i)*.025;glow(x,a,b-100,noite?130:80,warm,(noite?.4:.18)+f);glow(x,a,b,noite?90:50,warm,noite?.2:.08)});
     sc.objs.forEach(o=>{const s=o.solid;if(!s||!s.w||!o.door)return;const m=s.x+s.w/2,wy=s.y+s.h-68;[-1,1].forEach(k=>glow(x,m+k*s.w*.3,wy,noite?64:40,warm,noite?.5:.22));glow(x,o.door[0],s.y+s.h-20,noite?70:36,warm,noite?.28:.1)});
     /* vaga-lumes */
-    const n=noite?34:12;
+    const n=Math.round((noite?34:12)*(window.tulpaQF??1));
     for(let i=0;i<n;i++){const w=quieto()?0:t,a=((i*397)%sc.w)+Math.sin(w*.35+i*1.7)*46,b=((i*613)%sc.h)+Math.cos(w*.27+i*2.3)*34;if(a<cx-20||a>cx+vw+20||b<cy-20||b>cy+vh+20)continue;
       const al=quieto()?.7:.35+.55*Math.max(0,Math.sin(t*1.6+i*3.1));glow(x,a,b,11,'196,255,128',al);x.fillStyle='rgba(240,255,200,'+al+')';x.fillRect(a-1.5,b-1.5,3,3)}
   }else if(noite){glow(x,cx+vw/2,cy+vh/2,Math.max(vw,vh)*.6,'90,70,160',.12)}
