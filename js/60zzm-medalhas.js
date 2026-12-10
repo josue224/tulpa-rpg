@@ -18,7 +18,8 @@
   /* jogos medidos pela pontuação de uma partida: [bronze, prata, ouro, platina] */
   const SCORE={
     slither:{t:[80,150,280,400],u:'de massa'},agar:{t:[80,180,350,600],u:'de massa'},tank_boom:{t:[3,5,7,9],u:'abates'},
-    pacman:{t:[2000,5000,10000,20000],u:'pontos'}
+    pacman:{t:[2000,5000,10000,20000],u:'pontos'},
+    sinal:{t:[800,2000,4000,6500],u:'pontos'},arena:{t:[400,1200,2500,5000],u:'pontos'},ritmo:{t:[3000,8000,14000,22000],u:'pontos'}
   };
   const WINS=[1,5,15,30];
   /* metas possíveis do Desafio do Dia: kind win = vencer n vezes · play = jogar n partidas · score = n numa partida */
@@ -34,7 +35,11 @@
     {id:'vl1',g:'velha',kind:'play',n:2,t:'Jogue 2 partidas de Jogo da Velha'},
     {id:'sd1',g:'sudoku',kind:'play',n:1,t:'Termine 1 Sudoku Teosófico'},
     {id:'bj1',g:'blackjack',kind:'play',n:1,t:'Jogue 1 mesa de Blackjack Ritual'},
-    {id:'pm1',g:'pacman',kind:'score',n:2000,t:'Faça 2.000 pontos no Labirinto do Véu'}
+    {id:'pm1',g:'pacman',kind:'score',n:2000,t:'Faça 2.000 pontos no Labirinto do Véu'},
+    {id:'sn1',g:'sinal',kind:'score',n:800,t:'Faça 800 pontos no Sinal de Interferência'},
+    {id:'ar1',g:'arena',kind:'score',n:600,t:'Faça 600 pontos na Arena Elemental'},
+    {id:'rt1',g:'ritmo',kind:'play',n:1,t:'Toque 1 música no Ritmo da Ressonância'},
+    {id:'vt1',g:'vinteum',kind:'win',n:1,t:'Vença 1 duelo no 21 da Interferência'}
   ];
   const GOAL_PAY=15,BONUS=30;
   const SKINS=[

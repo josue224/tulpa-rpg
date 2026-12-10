@@ -56,7 +56,7 @@ const MS30=[
   {id:'visit',t:'Deixe um carinho no Perseus de alguém',g:'pet',k:'like',n:1,r:25},
 ];
 /* jogos competitivos que a Casa de Apostas aceita em mesa PvP (só entre pessoas; cooperativos ficam de fora) */
-const BETG30=['volley','rhythm','uno','rinha','velha','fuga','runner','vazio','corrida','blackjack','stop','codenames','gartic','pacman','dama','buckshot','battletabs','card_jitsu','termo','slither','agar','tank_boom','julgamento','poco','voo','salto','coleta','eco','abismo'];
+const BETG30=['volley','rhythm','uno','rinha','velha','fuga','runner','vazio','corrida','blackjack','stop','codenames','gartic','pacman','dama','buckshot','battletabs','card_jitsu','termo','slither','agar','tank_boom','vinteum','julgamento','poco','voo','salto','coleta','eco','abismo'];
 const BETV30=[0,10,25,50,100];
 
 /* ---------- estado salvo ---------- */

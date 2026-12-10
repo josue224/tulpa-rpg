@@ -73,6 +73,10 @@
    M('play_tank','Entre na arena de Tank! Tank! Boom! Boom!','tank_boom','play',1,25),
    M('play_frota','Comande uma Frota Tática','battletabs','play',1,30),
    M('play_jitsu','Duele no Card-Jitsu do Dojo','card_jitsu','play',1,25),
+   M('play_sinal','Faça um turno no Sinal de Interferência','sinal','play',1,30),
+   M('play_arena','Enfrente as ondas da Arena Elemental','arena','play',1,30),
+   M('play_vinte','Sente à mesa do 21 da Interferência','vinteum','play',1,25),
+   M('play_ritmo','Toque uma música no Ritmo da Ressonância','ritmo','play',1,25),
    M('dist3','Jogue 3 jogos diferentes','*','distinct',3,40),
    M('sell3','Venda 3 figurinhas','pet','sell',3,20),
    M('flaw','Vença sem errar nem apanhar: Sudoku sem erro, Julgamento sem levar golpe ou receita da Coleta com 3 vidas','*','flaw',1,60),
@@ -247,7 +251,8 @@
     elemental_duo:['🛕','Peregrino dos Templos','Chama & Abismo'],ice_breaker:['🍧','Freguês do Gelo','Sorvete Quebrado'],
     diner:['🧽','Gorjeta Certa','Taverna do Perseus'],pacman:['🕯️','Andarilho do Véu','Labirinto do Véu'],
     termo:['🔤','Dicionário do Véu','Termo do Véu'],slither:['🐍','Serpente Veterana','Serpente Astral'],agar:['🔮','Gota de Essência','Essência.io'],buckshot:['🎯','Nervos de Aço','Roleta do Cartucho'],
-    dama:['♟️','Estrategista do Véu','Dama do Véu'],tank_boom:['💥','Blindado do Véu','Tank! Tank! Boom! Boom!'],battletabs:['⚓','Lobo do Mar do Véu','Frota Tática'],card_jitsu:['🥋','Aprendiz do Dojo','Card-Jitsu do Dojo']};
+    dama:['♟️','Estrategista do Véu','Dama do Véu'],tank_boom:['💥','Blindado do Véu','Tank! Tank! Boom! Boom!'],battletabs:['⚓','Lobo do Mar do Véu','Frota Tática'],card_jitsu:['🥋','Aprendiz do Dojo','Card-Jitsu do Dojo'],
+    sinal:['📼','Plantonista','Sinal de Interferência'],arena:['🌀','Sobrevivente da Arena','Arena Elemental'],vinteum:['🂱','Carteador do Véu','21 da Interferência'],ritmo:['🎼','Ouvido do Véu','Ritmo da Ressonância']};
   const x0=()=>(PET&&PET.x30)||{},num=v=>Number(v)||0;
   const owned=()=>T3.col?T3.col.distinct(x30()):0;
   const maxAf=()=>Math.max(0,...Object.values(x0().af||{}).map(num));

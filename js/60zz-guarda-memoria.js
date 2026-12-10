@@ -64,6 +64,9 @@
     let vila=null,mg=null;
     try{vila=T3.vila&&T3.vila.gmCapture?T3.vila.gmCapture():null}catch(e){console.warn('[gm] vila',e)}
     try{mg=(typeof MG!=='undefined'&&MG.open&&T3.casaPvp)?T3.casaPvp.snapshot():null}catch(e){console.warn('[gm] mg',e)}
+    /* jogo solo que sabe se descrever volta de onde parou */
+    try{if(mg&&!mg.casa&&!mg.lobby&&mg.mode!=='multi'&&MG.view==='game'&&!MG.over&&MG.g&&typeof MG.g.getState==='function'){
+      const st=MG.g.getState();if(st){mg.st=st;mg.opt={...(MG.room&&MG.room.opt||{})}}}}catch(e){console.warn('[gm] estado',e)}
     const prev=G.get();
     /* a Vila já fechou e salvou há instantes (call começando): não pisa no que ficou melhor */
     let reused=false;
@@ -113,7 +116,7 @@
     if(s.pvp&&s.pvp.was)note.push('A mesa PvP foi interrompida'+(s.pvp.refunded?' e seu lance de 🪙 '+s.pvp.refunded+' voltou ao saldo':'')+'. Retomar leva você de volta à Casa para abrir outra mesa.');
     else if(s.mg&&s.mg.casa)note.push('Você estava numa sala de espera de mesa PvP: nenhum Óbolo foi cobrado.');
     if(loss)note.push('Havia uma rodada em andamento com lance de 🪙 '+loss+'. Se entrar normalmente, a rodada é abandonada e o lance se perde.');
-    if(s.mg&&!s.mg.casa&&!s.mg.lobby)note.push('Este mini-game recomeça do início com uma contagem de 3 segundos. Seus recordes e conquistas já estão guardados.');
+    if(s.mg&&!s.mg.casa&&!s.mg.lobby)note.push(s.mg.st?'Este mini-game volta de onde parou, depois de uma contagem de 3 segundos.':'Este mini-game recomeça do início com uma contagem de 3 segundos. Seus recordes e conquistas já estão guardados.');
     const html='<p>Você parou em: <b>'+esc2(labelOf(s))+'</b></p><p class="sub">Guardado '+ago(s.at)+'.</p>'+note.map(n=>'<p class="vl-note">'+esc2(n)+'</p>').join('')+
       '<p class="vl-acts"><button type="button" class="btn primary" data-go data-first>▶ Retomar de onde parou</button>'+
       '<button type="button" class="btn'+(loss?' danger':'')+'" data-new>'+(loss?'Entrar normalmente e abandonar a rodada (−🪙 '+loss+')':'Entrar normalmente')+'</button></p>';
@@ -150,12 +153,23 @@
         /* sala de rede casual ou sala de espera: não dá para refazer a sala dos outros, volta ao lugar */
         if(s.mg.lobby||s.mg.mode==='multi')return true;
         MG.gmDelay=3000;setTimeout(()=>{if(MG.gmDelay)MG.gmDelay=0},60000);
+        pend=s.mg.st?{g:s.mg.g,st:s.mg.st,opt:s.mg.opt||{},at:Date.now()}:null;
         await V.play(s.mg.g,s.mg.mode==='ai'?'ai':'solo');
         return true;
       }
       return await V.gmRestore(vila,{tickets:s.tickets||[],countdown:true});
     }catch(e){console.warn('[gm] retomar',e);try{T3.vila.ui.toast('Não deu para retomar tudo. Você entrou normalmente.')}catch(x){}return false}
   };
+
+  /* o estado salvo é aplicado quando a partida (depois da tela de opções) nasce */
+  let pend=null;
+  if(typeof mgStartLocal==='function'){const _start=mgStartLocal;mgStartLocal=function(room){
+    const p=pend&&room&&room.g===pend.g&&room.mode!=='multi'&&Date.now()-pend.at<300000?pend:null;
+    if(p){pend=null;room.opt={...(room.opt||{}),...p.opt}}
+    const out=_start.apply(this,arguments);
+    if(p&&MG.g&&typeof MG.g.restoreState==='function'){try{MG.g.restoreState(p.st)}catch(e){console.warn('[gm] restaurar',e)}}
+    return out;
+  }}
 
   /* ---------- gatilhos ---------- */
   /* o Mestre encerra o Intervalo: guarda, fecha o Arcade e a Vila e devolve a pessoa à mesa */

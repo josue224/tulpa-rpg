@@ -19,7 +19,15 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
-  {t:'🕹 Arcade: 8 minigames novos e Card-Jitsu com faixas no Dojo',w:'a',open:1,b:`<ul>
+  {t:'📼 Arcade: 4 jogos novos, medalhas e Desafio do Dia',w:'a',open:1,b:`<ul>
+   <li><b>📼 Sinal de Interferência</b>: terror analógico numa cabine da D.S.I. Ligue os aparelhos, junte indícios e carimbe a entidade certa.</li>
+   <li><b>🌀 Arena Elemental</b>: sobreviva às ondas, escolha cartas dos 5 Elementos e enfrente um chefe a cada minuto.</li>
+   <li><b>🂱 21 da Interferência</b>: duelo de 21 com Cartas de Interferência, contra o Perseus, um amigo ou numa Mesa PvP do Cassino.</li>
+   <li><b>🎼 Ritmo da Ressonância</b>: três músicas, quatro pistas (D F J K) e o Modo Ressonância.</li>
+   <li><b>🏅 Medalhas e Desafio do Dia</b>: no Balcão do Salão. Três metas por dia valem Óbolos, e as medalhas liberam peles da Serpente e da Essência.io.</li>
+   <li><b>Modos novos</b>: Sobrevivência Infinita na Roleta, Ondas no Tank, Desafio do Mestre no Card-Jitsu, Termo do Tulpa e Desafio do Dia no Termo.</li>
+  </ul>`},
+  {t:'🕹 Arcade: 8 minigames novos e Card-Jitsu com faixas no Dojo',w:'a',b:`<ul>
    <li><b>🔤 Termo do Véu</b> (Salão): palavra de 5 letras, digitada com ou sem acento. Clássico, Sequência Infinita e Duelo por convite com a mesma palavra. As palavras não se repetem enquanto houver palavra nova.</li>
    <li><b>🐍 Serpente Astral</b> e <b>🫧 Essência.io</b> (Salão): arenas contra bots ou em sala. Na Serpente, segure para o Boost; na Essência, <b>Espaço</b> divide e <b>W</b> ejeta massa (no celular, botões na tela).</li>
    <li><b>💣 Tank! Tank! Boom! Boom!</b> (Salão): tiros que ricocheteiam, tijolos que quebram e poderes. WASD e mouse; no celular, um polegar anda e o outro mira.</li>

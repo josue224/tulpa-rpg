@@ -150,7 +150,7 @@
       box(x,cx-40,cy-30,80,22,5,'hsl('+hue+',40%,22%)',OUT,3);oval(x,cx-18,cy-19,6,6,'#ff5d73',OUT,2);oval(x,cx+4,cy-19,5,5,'#ffd36b',OUT,2);oval(x,cx+20,cy-19,5,5,'#69e6b0',OUT,2);
       const n=String(d.short||d.name);plate(x,n.length>17?n.slice(0,16)+'…':n,cx,cy+30,13)}};
   }
-  const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman','buckshot','dama','battletabs'],DOJOG=['card_jitsu'];
+  const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman','buckshot','dama','battletabs','vinteum'],DOJOG=['card_jitsu'];
   function table(g,i,cx,cy){
     const d=GAMES12[g];
     return{id:'g:'+g,game:g,label:'Mesa PvP · '+d.name,solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>openCasa({tab:'pvp',game:g}),draw(x){
@@ -161,12 +161,12 @@
   const readyGames=()=>Object.keys(GAMES12).filter(g=>GAMES12[g].status!=='soon');
   /* ---------- setores das salas: cada um com tapete e placa ---------- */
   const SALAO=[
-    {t:'🏃 CORRIDA E PULO',c:'#9ff3ff',g:['rhythm','fuga','runner','vazio','corrida','voo','salto','elemental_duo','coleta']},
-    {t:'⚔ AÇÃO E ARENA',c:'#ff9fb8',g:['doom','julgamento','rinha','abismo','tank_boom','slither','agar','pacman','volley','ice_breaker']},
-    {t:'🧩 RACIOCÍNIO E CALMA',c:'#c9b6ff',g:['sudoku','blast','termo','eco','dama','velha','battletabs','santuario','trono','poco','clicker']},
-    {t:'🎲 MESA E GRUPO',c:'#ffe27a',g:['uno','blackjack','buckshot','card_jitsu','stop','codenames','gartic','diner']}];
+    {t:'🏃 CORRIDA E PULO',c:'#9ff3ff',g:['rhythm','fuga','runner','vazio','corrida','voo','salto','elemental_duo','coleta','ritmo']},
+    {t:'⚔ AÇÃO E ARENA',c:'#ff9fb8',g:['doom','julgamento','rinha','abismo','tank_boom','slither','agar','pacman','volley','ice_breaker','arena']},
+    {t:'🧩 RACIOCÍNIO E CALMA',c:'#c9b6ff',g:['sudoku','blast','termo','eco','dama','velha','battletabs','santuario','trono','poco','clicker','sinal']},
+    {t:'🎲 MESA E GRUPO',c:'#ffe27a',g:['uno','blackjack','buckshot','card_jitsu','stop','codenames','gartic','diner','vinteum']}];
   const CASSINO=[
-    {t:'🃏 CARTAS E MESA',c:'#69e6b0',x:270,g:['blackjack','uno','stop','velha','dama']},
+    {t:'🃏 CARTAS E MESA',c:'#69e6b0',x:270,g:['blackjack','uno','stop','velha','dama','vinteum']},
     {t:'⚔ DUELOS',c:'#ffb36b',x:830,g:['rinha','volley','pacman','buckshot','battletabs']}];
   function rug(x,a,b,w,h,c){x.save();x.globalAlpha=.1;box(x,a,b,w,h,26,c);x.globalAlpha=.55;box(x,a,b,w,h,26,null,c,4);x.restore()}
   const BUILD={

@@ -67,6 +67,10 @@
     'js/games/tank_boom.js',
     'js/games/battletabs.js',
     'js/games/card_jitsu.js',
+    'js/games/sinal.js',
+    'js/games/arena.js',
+    'js/games/vinteum.js',
+    'js/games/ritmo.js',
     'js/60zzm-medalhas.js',
     'js/60zx-casa-pvp.js',
     'js/60zy-tutoriais.js'
@@ -98,7 +102,11 @@
     dama:['js/games/dama.js'],
     tank_boom:['js/games/tank_boom.js'],
     battletabs:['js/games/battletabs.js'],
-    card_jitsu:['js/games/card_jitsu.js']
+    card_jitsu:['js/games/card_jitsu.js'],
+    sinal:['js/games/sinal.js'],
+    arena:['js/games/arena.js'],
+    vinteum:['js/games/vinteum.js'],
+    ritmo:['js/games/ritmo.js']
   };
   var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js'];
 

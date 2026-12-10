@@ -515,6 +515,10 @@ defineArcadeGame('santuario',{name:'Defesa do Santuário',short:'Defesa',ico:'�
   ['tank_boom','Tank! Tank! Boom! Boom!','💥','Arena de tanques com tiros que ricocheteiam e poderes dos Elementos.',['solo','mesa']],
   ['battletabs','Frota Tática','⚓','Batalha naval em que cada navio canaliza um Elemento.',['ai','pvp']],
   ['card_jitsu','Card-Jitsu do Dojo','🥋','Duelo de cartas dos 5 Elementos pelo Ciclo, com faixas do Dojo.',['ai','pvp']],
+  ['sinal','Sinal de Interferência','📼','Terror analógico: vigie a cabine da D.S.I. e carimbe a entidade certa.',['solo']],
+  ['arena','Arena Elemental','🌀','Sobreviva às ondas e desperte os 5 Elementos; um chefe a cada minuto.',['solo']],
+  ['vinteum','21 da Interferência','🂱','Duelo de 21 com Cartas de Interferência, contra o Perseus ou um rival.',['ai','pvp']],
+  ['ritmo','Ritmo da Ressonância','🎼','Quatro pistas e três músicas próprias, com Modo Ressonância.',['solo']],
 ].forEach(([id,name,ico,desc,modes])=>defineArcadeGame(id,{name,ico,desc,modes,status:'soon'}));
 T3.arcGames=GAMES12;
 

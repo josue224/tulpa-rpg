@@ -108,6 +108,18 @@
     card_jitsu:{n:'Tambores do Dojo',bpm:118,raiz:56,modo:'phrd',prog:[0,1,4,0],cut:5200,
       bat:{k:'x..x..x.x..x..x.',s:'....x.......x...',t:'..........x.x...'},baixo:['upright','0..0..1.0..0..4.'],acomp:['marimba','0.2.0.2.1.3.1.3.'],sino:'flute',
       a:['4.5.4.2.','0-------','4.5.7.5.','4-2-0---'],b:['7.9.7.5.','4-5-7---','9.b.9.7.','7---4---']},
+    sinal:{n:'Fita da Cabine',bpm:66,raiz:45,modo:'phr',prog:[0,1,0,5],cut:2600,vol:.6,
+      bat:{k:'x...............',z:'....x.......x...'},baixo:['bass','0...............'],acomp:['organ','0.......3.......'],sino:'flute',
+      a:['0-------','3-------','1-------','--------'],b:['7-------','--5-----','1-------','--------']},
+    arena:{n:'Círculo dos Despertos',bpm:132,raiz:52,modo:'aeo',prog:[0,5,3,4],cut:6200,vol:.8,
+      bat:{k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},baixo:['bass','0.0.0.0.3.3.4.4.'],acomp:['pluck','0.2.4.2.0.2.4.2.'],sino:'brass',
+      a:['0.4.7.4.','9-7-4---','0.4.7.9.','b-9-7---'],b:['9.b.9.7.','4-7-9---','7.9.b.c.','b-7-4---']},
+    vinteum:{n:'Mesa de Carteado',bpm:90,raiz:50,modo:'dor',prog:[0,3,4,0],swing:.2,cut:4600,vol:.8,
+      bat:{k:'x.......x.......',c:'....x.......x...',z:'x..xx..xx..xx..x'},baixo:['upright','0...2...4...5...'],acomp:['organ','0...2...3...2...'],sino:'brass',
+      a:['4.3.2.0.','2-------','4.5.7.5.','4-2-0---'],b:['7.5.4.2.','5-4-2---','0.2.4.7.','4---0---']},
+    ritmo:{n:'Antessala da Ressonância',bpm:110,raiz:58,modo:'lyd',prog:[0,1,4,0],cut:6000,vol:.7,
+      bat:{k:'x.......x.......',h:'..x...x...x...x.'},baixo:['upright','0...4...1...4...'],acomp:['marimba','0.2.4.2.1.3.5.3.'],sino:'marimba',
+      a:['4.5.7.9.','7-------','4.7.9.b.','9-7-4---'],b:['b.9.7.5.','4-5-7---','9.7.5.4.','2---0---']},
     vila:{n:'Praça do Perseus',bpm:104,raiz:60,modo:'ion',prog:[0,4,5,3],swing:.18,cut:6200,vol:.9,
       bat:{k:'x.......x.......',c:'....x.......x...',z:'x.x.x.x.x.x.x.x.'},baixo:['upright','0...4...5...3...'],acomp:['pluck','0.2.1.2.0.2.1.2.'],sino:'marimba',
       a:['4.5.7.5.','9-7-5---','4.5.7.9.','7-5-4---'],b:['9.7.9.b.','a-9-7---','7.9.7.5.','4-2-0---']},
@@ -476,7 +488,7 @@
   function scheduleStage(c,dest,fn){const bus=makeBus(c,dest,{cut:12000,bpm:118},1);return fn(stageApi(c,bus))}
 
   /* ---------- quem toca o quê ---------- */
-  const OWN={rhythm:1,fuga:1};
+  const OWN={rhythm:1,fuga:1,ritmo:1};
   const arcOpen=()=>!!document.querySelector('#mgRoot.show');
   /* Vila do Perseus à vista (o js/60zq põe body.vila-on e data-scene); o Arcade por cima tem prioridade */
   const vilaRoot=()=>document.getElementById('vilaRoot');
