@@ -590,6 +590,19 @@ def telas(br, url):
             pg.pause(150)
             ok(dentro(pg, '#mapTools .dk>.dk-pop:not([hidden])'), '[telas] menu do dock cabe em ' + tag)
             foto(pg, 'dock-%s-%dx%d' % (role, w, h))
+            tecla(pg, 'Escape', 'Escape')
+            # os painéis das outras fases, na mesma largura
+            abertos = [('prontuário', "T3.prontuario.open()"), ('mini-ficha', "document.getElementById('gvBtn').click()"),
+                       ('tour', "T3.tour.start()"), ('aparência', "T3.openSettings()")]
+            if role == 'master':
+                abertos.append(('mesa ao vivo', "document.querySelector('#mapTools .ck-open').click()"))
+            for nome, js in abertos:
+                pg.eval(js)
+                pg.pause(250)
+                tela_ok(pg, '%s aberto em %s' % (nome, tag))
+                tecla(pg, 'Escape', 'Escape')
+                pg.eval("T3.tour.close();typeof closeModal==='function'&&closeModal()")
+                pg.pause(120)
             fecha(br, pg, 'telas ' + tag)
 
 

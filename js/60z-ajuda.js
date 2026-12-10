@@ -309,7 +309,8 @@
     close(a===cur.btn||(pop&&pop.contains(a))||a===document.body);
   },true);
   var raf=0;
-  function reposition(){if(!cur.key||raf)return;raf=requestAnimationFrame(function(){raf=0;if(cur.btn&&!shown(cur.btn))close();else place()})}
+  /* a tela pode ter sido redesenhada: refresh() procura o botão novo antes de desistir */
+  function reposition(){if(!cur.key||raf)return;raf=requestAnimationFrame(function(){raf=0;if(cur.btn&&!shown(cur.btn))refresh();else place()})}
   window.addEventListener('scroll',function(e){if(pop&&e.target===pop)return;reposition()},true);
   window.addEventListener('resize',reposition);
 

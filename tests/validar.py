@@ -132,6 +132,9 @@ class Cena:
             const b=[...document.querySelectorAll('.aj-btn[data-aj="%s"]')].find(b=>b.getClientRects().length);
             if(b){
               b.scrollIntoView({block:'center',inline:'nearest'});await q2();
+              /* o clique é outra chamada: só mede com o botão parado há três leituras */
+              let antes='',iguais=0;
+              while(iguais<3&&performance.now()<fim){const p=b.getBoundingClientRect(),k=p.left+','+p.top;iguais=k===antes?iguais+1:0;antes=k;await new Promise(r=>setTimeout(r,60))}
               if(b.isConnected&&b.getClientRects().length){
                 const q=b.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
                 /* área de toque: 21 px para cada lado do centro ainda é o botão (quando nada legítimo fica por cima) */
