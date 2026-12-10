@@ -69,6 +69,7 @@ def index_confere():
     lazy = open(os.path.join(REPO, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()
     tok = next(iter(toks))
     check(tok in lazy, 'VER reserva do 60d igual ao token', tok)
+    lazy += open(os.path.join(REPO, 'js', '37-perseus-animator.js'), encoding='utf-8').read()  # baixa o 36 na 1ª reação
     fora = [os.path.basename(f) for f in glob.glob(os.path.join(REPO, 'js', '*.js'))
             if 'js/' + os.path.basename(f) not in scripts and os.path.basename(f)[:3] not in lazy and ("'" + os.path.basename(f)[:-3]) not in lazy and os.path.basename(f) not in lazy]
     check(not fora, 'todo js está no index ou na fila do Arcade', str(fora))

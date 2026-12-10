@@ -32,20 +32,41 @@ function paBox24(){
   b.querySelector('.pa24-off').onclick=()=>{prefs.perseusGifs=false;savePrefs();paHide24();toast('Reações animadas desligadas. Dá para religar no ⚙ do Perseus.')};
   return b;
 }
+/* As animações (js/36, ~525 KB) só descem no primeiro momento em que o gato vai reagir. */
+const PASRC24=(()=>{const s=document.currentScript?.src||'',v=s.match(/[?&]v=[^&]+/);return'js/36-assets-perseus-gif.js'+(v?v[0]:'')})();
+let PALOAD24=null;
+const paReady24=()=>typeof PGIF24!=='undefined';
+function paAssets24(){
+  if(paReady24())return Promise.resolve(true);
+  return PALOAD24||(PALOAD24=new Promise(res=>{
+    const s=document.createElement('script');s.src=PASRC24;
+    s.onload=()=>res(true);s.onerror=()=>{s.remove();PALOAD24=null;res(false)};
+    document.body.appendChild(s);
+  }));
+}
+/* guarda o momento mais importante pedido enquanto baixa */
+function paLater24(kind){
+  const first=!PA24.pend;
+  if(first||PAMAP24[kind].p>PAMAP24[PA24.pend].p)PA24.pend=kind;
+  if(first)paAssets24().then(ok=>{const k=PA24.pend;PA24.pend=null;if(ok&&k)react24(k)});
+  return true;
+}
 function paHide24(){const b=$('pa24');if(!b)return;b.classList.remove('show');PA24.pri=-1;clearTimeout(PA24.timer)}
 /* PerseusAnimator.react(kind): mostra a animação do momento (com fila por prioridade e intervalo mínimo) */
 function react24(kind){
   try{
     const M=PAMAP24[kind];if(!M||!paOn24())return false;
+    const still=reduce24();
+    if(!still&&!paReady24())return paLater24(kind);
     const now=Date.now(),showing=$('pa24')?.classList.contains('show');
     if(now-(PA24.at[kind]||0)<9000)return false;               /* o mesmo momento não repete em seguida */
     if(showing&&M.p<=PA24.pri)return false;                    /* algo mais importante já está na tela */
     if(!showing&&now-PA24.any<2500&&M.p<3)return false;
     PA24.at[kind]=now;PA24.any=now;PA24.pri=M.p;
-    let gs=M.g.filter(g=>PGIF24[g]);if(!gs.length)return false;if(gs.length>1)gs=gs.filter(g=>g!==PA24.lastG[kind]);
+    let gs=still?M.g:M.g.filter(g=>PGIF24[g]);if(!gs.length)return false;if(gs.length>1)gs=gs.filter(g=>g!==PA24.lastG[kind]);
     const g=gs[Math.floor(Math.random()*gs.length)];PA24.lastG[kind]=g;
     const b=paBox24(),img=b.querySelector('.pa24-img'),cap=rnd(M.t);
-    img.src=reduce24()?PERSEUS_IMG:PGIF24[g];img.dataset.g=g;b.querySelector('.pa24-cap').textContent=cap;b.dataset.kind=kind;
+    img.src=still?PERSEUS_IMG:PGIF24[g];img.dataset.g=g;b.querySelector('.pa24-cap').textContent=cap;b.dataset.kind=kind;
     b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
     clearTimeout(PA24.timer);PA24.timer=setTimeout(paHide24,M.p>=4?5200:4200);
     return true;

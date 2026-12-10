@@ -52,7 +52,7 @@ function mapSize7(){
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   MAP7.dpr=dpr;mapDraw7();
   /* aba do mapa aberta antes de o palco ter tamanho (0×0): tenta de novo a cada quadro até ele aparecer, sem depender só do ResizeObserver */
-  if(st.clientWidth<2||st.clientHeight<2){if(!MAP7.sizeRaf&&(MAP7.sizeTry=(MAP7.sizeTry||0)+1)<=180)MAP7.sizeRaf=requestAnimationFrame(()=>{MAP7.sizeRaf=0;mapSize7()})}
+  if(st.getClientRects().length&&(st.clientWidth<2||st.clientHeight<2)){if(!MAP7.sizeRaf&&(MAP7.sizeTry=(MAP7.sizeTry||0)+1)<=180)MAP7.sizeRaf=requestAnimationFrame(()=>{MAP7.sizeRaf=0;mapSize7()})}
   else MAP7.sizeTry=0;
 }
 function mapTools7(){
@@ -340,7 +340,8 @@ function mapPaint7(){
   if(T3.selPaint){try{if(T3.selPaint(x,v,g))again=true}catch(e){console.warn('[T19] desenho',e)}}
   if(MAP7.ruler)mapRuler7(v,g,MAP7.ruler.a,MAP7.ruler.b);
   const info=$('mapInfo');if(info){const m=M6.state.map,gg=geo10(),txt=(m?m.name:'Sem mapa')+' · '+g.mpc.toLocaleString('pt-BR')+' m por quadrado'+(gg.dark?' · 🌑 ambiente escuro':'')+(fog?.on?' · névoa ligada':'');if(info.textContent!==txt)info.textContent=txt}
-  if(again)mapDraw7();
+  /* mapa escondido (outra tela): nada de laço de quadros; o ResizeObserver redesenha quando ele voltar */
+  if(again&&cv.getClientRects().length)mapDraw7();
 }
 function mapRuler7(v,g,a,b){
   const x=MAP7.x,[ax,ay]=w2s7(v,a.x,a.y),[bx,by]=w2s7(v,b.x,b.y),cells=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y))/g.cell,m=Math.round(cells)*g.mpc;
