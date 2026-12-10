@@ -1,7 +1,7 @@
 """Fase 3 · Evolução Extraordinária: jogos novos, melhorias do Arcade e o que veio depois.
 
     python tests/onda20_extraordinario.py            (da raiz do repositório)
-    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria
+    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas
     python tests/onda20_extraordinario.py --capturas  telas em tests/_saida/shots/onda20/
 
 Edge sem janela e Supabase falso; nada toca a produção. O som não é ouvido.
@@ -217,7 +217,85 @@ def memoria(br, url):
     base.fecha(br, pg, 'memória')
 
 
-ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria)]
+# ------------------------------------------------------------------ fase 3: relógios, fitas, ficha, preparo, drama
+def mecanicas(br, url):
+    import onda19_expediente as ex
+    gm, pl = ex.par(br, url)
+    gm.pause(1500)
+    ok(gm.eval("!!T3.relogios.add({t:'A Entidade descobre',n:6})&&!!T3.relogios.add({t:'Segredo do porao',n:4,oculto:true})"), '[relogio] criar visível e oculto')
+    ok(gm.eval("M6.state.relogios.length===1&&!JSON.stringify(M6.state).includes('Segredo do porao')"), '[relogio] o oculto não entra no estado da mesa')
+    gm.wait("document.querySelectorAll('.mc-clk').length===2", 5, 'dois relógios')
+    gm.eval("document.querySelector('.mc-clk:not(.oculto) [data-clk-go]').click()")
+    ok(gm.eval("M6.state.relogios[0].v===1"), '[relogio] clique avança')
+    gm.eval("document.querySelector('.mc-clk:not(.oculto) [data-clk-go]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))")
+    ok(gm.eval("M6.state.relogios[0].v===0"), '[relogio] botão direito volta')
+    gm.eval("for(let i=0;i<6;i++)T3.relogios.step(M6.state.relogios[0].id,1)")
+    ok(gm.eval("!!document.querySelector('.mc-clk.cheio')"), '[relogio] completo marcado')
+    gm.eval("flushState6()")
+    gm.pause(500)
+    ex.leva(gm, pl)
+    pl.wait("document.querySelectorAll('.mc-clk').length===1", 8, 'relógio na jogadora')
+    ok(pl.eval("!document.querySelector('.mc-stage [data-mc=novo],.mc-stage button[data-clk-go]')"), '[relogio] jogadora só lê')
+    ok(pl.eval("T3.relogios.add({t:'x'})") is None, '[relogio] jogadora não cria')
+    foto(gm, 'relogios')
+    # fita K7
+    gm.eval("T3.fita.save({num:'7',title:'Zeladora',text:'Ouvi o *choro* no porao.',url:'http://nao.seguro/x.mp3'})")
+    gm.pause(300)
+    ok(gm.eval("(async()=>(await T3.fita.list()).length===1&&(await T3.fita.list())[0].url==='')()"), '[fita] guardada e link sem https recusado')
+    gm.eval("__fake.outbox.length=0")
+    gm.eval("T3.fita.play({num:'7',title:'Zeladora <i>',text:'Ouvi o *choro* no porao.'})")
+    ok(gm.eval("!!document.querySelector('.mc-k7 [data-k7=stop]')&&!document.querySelector('.mc-k7 header i')"), '[fita] toca no Mestre e escapa o texto')
+    ex.leva(gm, pl)
+    pl.wait("document.querySelector('.mc-k7')", 6, 'fita na jogadora')
+    pl.wait("document.querySelector('.mc-sub mark')", 8, 'palavra destacada')
+    ok(pl.eval("!document.querySelector('.mc-k7 [data-k7=stop]')"), '[fita] jogadora só fecha a própria')
+    foto(pl, 'fita')
+    gm.eval("document.querySelector('.mc-k7 [data-k7=stop]').click()")
+    ex.leva(gm, pl)
+    pl.wait("!document.querySelector('.mc-k7')", 6, 'fita parada')
+    ok(gm.eval("!document.querySelector('.mc-k7')"), '[fita] parar encerra para todos')
+    # ficha da jogadora
+    cid = pl.eval("chars3().find(c=>c.ownerId===uid3()).id")
+    pl.eval("loadCharacter('%s')" % cid)
+    pl.wait("viewKey().startsWith('sheet')&&document.getElementById('mcLacos')", 10, 'ficha com laços')
+    pl.eval("document.querySelector('[data-tab=records]').click()")
+    pl.eval("T3.lacos.add('objetivos','Achar o irmão');T3.lacos.add('vinculos','Dona Cida <b>')")
+    ok(pl.eval("data.objetivos.length===1&&data.vinculos.length===1&&!document.querySelector('#mcLacos li b b')"), '[ficha] objetivo e vínculo salvos e escapados')
+    pl.pause(900)  # o histórico da ficha junta mudanças feitas em menos de 0,7 s
+    pl.eval("document.querySelector('#mcLacos [data-pip=conf][data-v=\"3\"]').click()")
+    ok(pl.eval("data.vinculos[0].conf===3"), '[ficha] confiança marcada')
+    pl.eval("document.activeElement.blur();document.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true}))")
+    ok(pl.eval("data.vinculos[0].conf===0"), '[ficha] Ctrl+Z desfaz', pl.eval('JSON.stringify(data.vinculos)'))
+    pl.eval("document.dispatchEvent(new KeyboardEvent('keydown',{key:'y',ctrlKey:true,bubbles:true}))")
+    ok(pl.eval("data.vinculos[0].conf===3"), '[ficha] Ctrl+Y refaz')
+    pl.eval("document.querySelector('#mcLacos [data-sug]').click()")
+    ok(pl.eval("data.cicatrizes.length===1&&!!data.cicatrizes[0].d"), '[ficha] cicatriz sugerida')
+    foto(pl, 'ficha-lacos')
+    # preparo de item
+    pl.eval("E.autoPlace(data,{id:'it_prep',name:'Lanterna de bolso',kind:'item',peso:'Bolso',qty:1});save()")
+    pl.pause(300)
+    ok(pl.eval("T3.preparo.apply('it_prep','uv')&&T3.preparo.apply('it_prep','amuleto')"), '[preparo] dois preparos')
+    ok(pl.eval("T3.preparo.apply('it_prep','afiada')===false"), '[preparo] o terceiro é recusado')
+    ok(pl.eval("E.ensureInv(data).items.find(i=>i.id==='it_prep').prep.length===2&&data.prepLog.length===2"), '[preparo] marca e registro gravados')
+    pl.eval("document.querySelector('[data-tab=inventory]')?.click()")
+    ok(pl.eval("!!document.querySelector('#invBody .mc-prepbtn')&&!!document.querySelector('#invBody .mc-tags')"), '[preparo] botão e etiqueta no inventário')
+    pl.eval("document.querySelector('#invBody .mc-prepbtn').click()")
+    ok(pl.eval("document.querySelectorAll('.mc-prep').length===5"), '[preparo] cinco opções na janela')
+    pl.eval("closeModal()")
+    # efeito dramático
+    for nome, v, cls in (('20', 20, 'bom'), ('1', 1, 'ruim')):
+        gm.eval("(()=>{document.getElementById('dBox')?.remove();const d=document.createElement('div');d.id='dBox';d.innerHTML='<div class=\"dice\"><span class=\"die\">%d</span></div>';document.body.append(d);tulpaRollFx(d,{d20:true})})()" % v)
+        gm.wait("document.querySelector('#dBox .mc-drama.%s')" % cls, 5, 'drama ' + nome)
+        gm.eval("document.querySelector('#dBox .mc-drama button').click()")
+        ok(gm.eval("document.querySelector('#dBox .mc-drama p').textContent.length>10"), '[drama] %s natural sorteia um efeito' % nome)
+    gm.eval("(()=>{const d=document.getElementById('dBox');d.innerHTML='<div class=\"dice\"><span class=\"die\">11</span></div>';tulpaRollFx(d,{d20:true})})()")
+    gm.pause(900)
+    ok(gm.eval("!document.querySelector('#dBox .mc-drama')"), '[drama] rolagem comum não mostra nada')
+    ex.fecha(br, gm, 'mecanicas-gm')
+    ex.fecha(br, pl, 'mecanicas-pl')
+
+
+ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas)]
 
 
 def main():
