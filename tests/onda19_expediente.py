@@ -437,7 +437,57 @@ def bancada(br, url):
     fecha(br, pg, 'bancada390')
 
 
-ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada)]
+# ------------------------------------------------------------------ fase 6
+def vila(br, url):
+    pg = abre(br, url, 'player', 1440, 900)
+    mesa_aberta(pg)
+    pg.eval("(()=>{void T3.vilaOpen();return true})()")
+    pg.wait("window.T3&&T3.vila&&T3.vila.state()&&T3.vila.state().run", 25, 'Vila')
+    pg.wait("document.querySelector('#vilaRoot .pv-say')", 6, 'fala do Perseus')
+    ok(True, '[vila] Perseus recebe na primeira visita do dia')
+    foto(pg, 'vila-fala')
+    ok(pg.eval("['casa3','pvp1','decor2','card1'].every(i=>MS30.some(m=>m.id===i))"), '[vila] missões novas no catálogo')
+    # visuais salvos
+    pg.eval("T3.vila.teleport('boutique')")
+    pg.pause(900)
+    pg.eval("document.querySelector('#vlPanel [data-t=wear]')?.click()")
+    pg.wait("document.querySelector('#vlPanel [data-of]')", 8, 'guarda-roupa')
+    pg.eval("document.querySelector('#vlPanel [data-of^=save]').click()")
+    pg.wait("document.querySelector('#vlPanel [data-of^=use]')", 5, 'visual salvo')
+    ok(pg.eval("x30().looks.length===1"), '[vila] visual atual salvo')
+    pg.eval("document.querySelector('#vlPanel [data-of^=use]').click()")
+    pg.pause(300)
+    foto(pg, 'vila-guarda-roupa')
+    pg.eval("document.querySelector('#vlPanel [data-of^=del]').click()")
+    pg.pause(500)
+    ok(pg.eval("x30().looks.length===0"), '[vila] visual apagado')
+    # estante de troféus e missões
+    pg.eval("(()=>{void achieve('gato');return true})()")
+    pg.pause(400)
+    pg.eval("(()=>{T3.petOpen('room');return true})()")
+    pg.wait("MG.open&&MG.view==='pet'&&SPR.ok", 10, 'Perseus')
+    pg.eval("PS30.visit=null;PS20.tab='deco';PS20.mode='';petRender20()")
+    pg.wait("document.querySelector('.pv-shelf [data-vt]')", 5, 'estante')
+    pg.eval("(document.querySelector('.pv-cup:not(.off)')||document.querySelector('.pv-cup')).click()")
+    ok(pg.eval("/conquistado/.test(document.querySelector('.pv-info').textContent)"), '[vila] troféu conta como e quando', pg.eval("JSON.stringify([document.querySelectorAll('.pv-shelf').length,document.querySelector('.pv-info').textContent,document.querySelectorAll('.pv-cup').length,document.querySelectorAll('.pv-cup:not(.off)').length])"))
+    pg.eval("document.querySelector('.pv-shelf').scrollIntoView()")
+    foto(pg, 'vila-estante')
+    pg.eval("(()=>{T3.vitrine.note('card','Lua de Prata');return true})()")
+    ok(pg.eval("T3.vitrine.line().includes('Lua de Prata')"), '[vila] Perseus reage à figurinha nova')
+    antes = pg.eval("(missions=>missions)(T3.diario.missions().length)")
+    ok(antes == 4, '[vila] quatro missões por dia continuam', antes)
+    fecha(br, pg, 'vila')
+    pg = abre(br, url, 'player', 390, 844, True)
+    mesa_aberta(pg)
+    pg.eval("(()=>{void T3.vilaOpen();return true})()")
+    pg.wait("window.T3&&T3.vila&&T3.vila.state()&&T3.vila.state().run", 25, 'Vila no celular')
+    pg.wait("document.querySelector('#vilaRoot .pv-say')", 6, 'fala')
+    tela_ok(pg, 'vila 390')
+    foto(pg, 'vila-390')
+    fecha(br, pg, 'vila390')
+
+
+ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha), ('bancada', bancada), ('vila', vila)]
 
 
 def main():

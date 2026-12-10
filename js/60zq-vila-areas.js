@@ -477,13 +477,35 @@
         list=(cat==='sk'?[]:[['',{n:'Nenhum',ico:'🚫'}]]).concat(mineOf);
         return'<h3>'+title+' <small>('+mineOf.length+' de '+all.length+')</small></h3><div class="vl-chips" role="group" aria-label="'+title+'">'+list.map(([k,it])=>'<button type="button" class="btn small vl-wear" data-w="'+cat+'|'+k+'" aria-pressed="'+((p.eq[cat]||'')===k)+'">'+it.ico+' '+esc(it.n)+'</button>').join('')+'</div>'};
       panel('👗 Guarda-Roupa','<div class="vl-looks">'+SIDES.map(([d,n])=>'<figure><canvas width="240" height="280" data-look="'+d+'" role="img" aria-label="Seu Perseus visto de: '+n+'"></canvas><figcaption>'+n+'</figcaption></figure>').join('')+'</div>'+
-        WEAR.map(section).join('')+'<p class="vl-acts"><button type="button" class="btn primary" data-shop>🛍️ Comprar mais na loja</button></p>',b=>{
+        WEAR.map(section).join('')+outfitHtml()+'<p class="vl-acts"><button type="button" class="btn primary" data-shop>🛍️ Comprar mais na loja</button></p>',b=>{
         b.querySelectorAll('[data-look]').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);K.drawCat(x,60,128,{dir:c.dataset.look,moving:false,phase:0,eq:p.eq},true)});
         on(b,'[data-w]',el=>dress(...el.dataset.w.split('|')));
         on(b,'[data-shop]',()=>pet('shop'));
+        on(b,'[data-of]',el=>outfit(...el.dataset.of.split('|')));
         if(focus)b.querySelector('[data-w="'+focus+'"]')?.setAttribute('data-first','');
       },'wide');
     };
+    /* visuais salvos: só ids; veste apenas o que ainda é seu */
+    const looks=()=>Array.isArray(x30().looks)?x30().looks:[];
+    const lookName=L=>['sk','ht','ac'].map(c=>L[c]&&SHOP20[c].items[L[c]]?.n).filter(Boolean).join(' + ')||'Original';
+    const outfitHtml=()=>'<h3>Visuais salvos <small>('+looks().length+' de 8)</small></h3><div class="vl-chips" role="group" aria-label="Visuais salvos">'+looks().map((L,i)=>'<span class="vl-look"><button type="button" class="btn small" data-of="use|'+i+'">👕 '+esc(lookName(L))+'</button><button type="button" class="btn small" data-of="del|'+i+'" aria-label="Apagar o visual '+esc(lookName(L))+'">✕</button></span>').join('')+'<button type="button" class="btn small" data-of="save|0">💾 Salvar o visual atual</button></div>';
+    async function outfit(what,i){
+      let msg='';
+      await petTx20(P=>{
+        const x=x30(),L=looks().slice(),n=+i;
+        if(what==='save'){
+          const cur={sk:P.eq.sk||'',ht:P.eq.ht||'',ac:P.eq.ac||''};
+          if(L.some(o=>o.sk===cur.sk&&o.ht===cur.ht&&o.ac===cur.ac)){msg='Esse visual já está salvo.';return false}
+          if(L.length>=8){msg='Apague um visual antes: cabem 8.';return false}
+          x.looks=[...L,cur];msg='Visual salvo.';
+        }else if(what==='del'){x.looks=L.filter((_,j)=>j!==n)}
+        else{const o=L[n];if(!o)return false;['sk','ht','ac'].forEach(c=>{if(!o[c]){if(c!=='sk')P.eq[c]=''}else if(P.own[c]?.[o[c]])P.eq[c]=o[c]})}
+      });
+      if(msg)toast(msg);
+      if(!V)return;
+      if(what==='use'){fx5('confirm');V.net.now();announce('Visual trocado.')}
+      if(V.panel){const top=$v('#vlPanel .vl-body')?.scrollTop||0;paint();const body=$v('#vlPanel .vl-body');if(body)body.scrollTop=top}
+    }
     async function dress(cat,k){
       const done=await petTx20(P=>{if(k&&!P.own[cat]?.[k])return false;if((P.eq[cat]||'')===k)return false;P.eq[cat]=k;return true});
       if(!V)return;
