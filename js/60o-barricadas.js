@@ -35,6 +35,23 @@ const tokPos=t=>{const l=MAP7.live[t.id];return l&&l.until>Date.now()?{...t,x:l.
 const logRow=(ch,text)=>{if(online()&&ch)insertRow(ch,'Barricada',{detail:{cmb:'log',text}}).catch(e=>console.warn('[T4] registro',e))};
 const KIND={porta:'Porta barricada',cobertura:'Cobertura improvisada'};
 
+/* ---------- integridade: intacta, avariada (metade ou menos) e quebrada (some) ---------- */
+const hpMaxOf=b=>Number(b.hpMax)>0?Number(b.hpMax):E.regra('barricadaVida');
+const hpOf=b=>Number.isFinite(b.hp)?Math.max(0,Math.min(hpMaxOf(b),b.hp)):hpMaxOf(b);
+const stateOf=b=>hpOf(b)>hpMaxOf(b)/2?'intacta':'avariada';
+/* só o Mestre: n > 0 causa dano, n < 0 repara. Sem integridade, a barricada quebra e sai do mapa. */
+async function damage(id,n){
+  if(!isGM6()||!ready()||!Number.isFinite(n)||!n)return false;
+  const b=list().find(x=>x.id===id);if(!b)return false;
+  const max=hpMaxOf(b),hp=Math.max(0,Math.min(max,hpOf(b)-Math.round(n)));
+  if(hp<=0){
+    await commit(list().filter(x=>x.id!==id),'g-'+rid());
+    fx5('doorLocked');toast(`💥 ${KIND[b.kind]} quebrada.`);logRow(charById(b.by),`${KIND[b.kind]} quebrou.`);return true;
+  }
+  await commit(list().map(x=>x.id===id?{...x,hp,hpMax:max}:x),'g-'+rid());
+  toast(`🧱 ${KIND[b.kind]}: ${hp} de ${max} (${stateOf({...b,hp,hpMax:max})}).`);return true;
+}
+
 /* ---------- geometria ---------- */
 const cellOfTok=t=>{const g=mapCfg7(),[cx,cy]=tokCenter10(t,tokPos(t));return{x:Math.floor((cx-g.ox)/g.cell),y:Math.floor((cy-g.oy)/g.cell)}};
 const cellMid=(x,y)=>{const g=mapCfg7();return[g.ox+(x+.5)*g.cell,g.oy+(y+.5)*g.cell]};
@@ -210,7 +227,7 @@ function menu(ch){
   const fortify=E.vertSum(d,'dt',{alvo:'barricada'}),bonus=fortify?` (inclui +${fortify} de Fortificação)`:'';
   const html=`<p class="sub">${inCombat()?'Gasta a Ação Padrão. ':''}A DT para forçar ou derrubar é a base da mesa mais o bônus da Fortificação & Barricadas${bonus}.</p>`+
     (opts.length?`<h4 class="rp6-h">Montar</h4><div class="bar-opts">${opts.map((o,i)=>`<button type="button" class="btn primary" data-barset="${i}">🧱 ${esc(o.txt)} · DT ${o.dt}</button>`).join('')}</div>`:'<p class="sub">Nada para barricar aqui: chegue a uma porta fechada ou vire o token para uma célula livre.</p>')+
-    (near.length?`<h4 class="rp6-h">Barricadas ao alcance</h4><div class="bar-opts">${near.map((b,i)=>`<div class="bar-row"><span>${esc(KIND[b.kind])} · DT ${b.dt} · ${esc(b.byName||'')}</span><button type="button" class="btn" data-barbrk="${i}">Forçar (Força + Atletismo)</button>${isGM6()?`<button type="button" class="btn" data-barrm="${i}">Remover</button>`:''}</div>`).join('')}</div>`:'');
+    (near.length?`<h4 class="rp6-h">Barricadas ao alcance</h4><div class="bar-opts">${near.map((b,i)=>`<div class="bar-row"><span>${esc(KIND[b.kind])} · DT ${b.dt} · ${stateOf(b)} (${hpOf(b)}/${hpMaxOf(b)}) · ${esc(b.byName||'')}</span><button type="button" class="btn" data-barbrk="${i}">Forçar (Força + Atletismo)</button>${isGM6()?`<button type="button" class="btn" data-barrm="${i}">Remover</button>`:''}</div>`).join('')}</div>`:'');
   openModal('FORTIFICAÇÃO',nm(ch),html,'Fechar',()=>closeModal());
   $$('#modalBody [data-barset]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.barset];closeModal();o.k==='p'?place(ch,'porta',o.w.id):place(ch,'cobertura',{x:o.fc.x,y:o.fc.y})});
   $$('#modalBody [data-barbrk]').forEach(b=>b.onclick=()=>{const o=near[+b.dataset.barbrk];closeModal();force(ch,o)});
@@ -255,6 +272,12 @@ function paintBars(x,v,g,isM){
     x.font='700 '+fs+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
     const tx='DT '+b.dt,w=x.measureText(tx).width+8;
     x.fillStyle='rgba(8,6,4,.88)';x.fillRect(-w/2,r+3,w,fs+4);x.fillStyle='#f4ead6';x.fillText(tx,0,r+3+(fs+4)/2);
+    const frac=hpOf(b)/hpMaxOf(b);
+    if(frac<1){ /* rachaduras marcam o desgaste além da cor da barra */
+      x.strokeStyle='rgba(8,6,4,.95)';x.lineWidth=2;x.beginPath();x.moveTo(-r*.45,-r*.55);x.lineTo(-r*.1,-r*.1);x.lineTo(-r*.3,r*.2);x.lineTo(0,r*.55);
+      if(frac<=.5){x.moveTo(r*.55,-r*.5);x.lineTo(r*.2,-r*.05);x.lineTo(r*.45,r*.5)}x.stroke();
+      x.fillStyle='rgba(8,6,4,.88)';x.fillRect(-r,-r-9,r*2,6);x.fillStyle=frac>.5?'#e8c15a':'#e0574c';x.fillRect(-r+1,-r-8,Math.max(2,(r*2-2)*frac),4);
+    }
     x.restore();
   });
 }
@@ -308,5 +331,5 @@ onState6((st,why)=>{
 M6.hooks.leave.push(()=>{BR.ready=false;BR.pend={}});
 setInterval(tick,1500);
 
-Object.assign(BR,{place,force,menu,handle,list,tick});
+Object.assign(BR,{place,force,menu,handle,list,tick,damage,removeGM,hpOf,hpMaxOf,stateOf,kind:KIND});
 })();

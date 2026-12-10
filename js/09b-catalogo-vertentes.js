@@ -245,6 +245,7 @@ const REGRA_DEFS=(()=>{
   R('apneiaBase','Perícias','Apneia: rodadas sem respirar, base',3,0,60,{who:'vertente'});
   R('apneiaPorCon','Perícias','Apneia: rodadas a mais por ponto de CON',1,0,10,{who:'vertente'});
   R('barricadaDT','Perícias','Barricada (porta ou cobertura): DT base para forçar ou derrubar',10,1,40);
+  R('barricadaVida','Perícias','Barricada (porta ou cobertura): pontos de integridade antes de quebrar',20,1,200);
   R('autopsiaDT','Perícias','Autópsia: DT para o 1º achado',12,1,40,{who:'medicina'});
   R('autopsiaPasso','Perícias','Autópsia: margem acima da DT para cada achado a mais',4,1,20,{who:'medicina'});
   R('psiquiatriaDT','Perícias','Psiquiatria: DT para estabilizar um surto',12,1,40,{who:'medicina'});
