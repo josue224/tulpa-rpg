@@ -1,5 +1,5 @@
 """Onda 21 · Fase 4 · repaginação: dock, Barra do Grupo, densidade, modos de
-trabalho, mini-ficha, Zen e atalhos.
+trabalho, mini-ficha, Zen, atalhos e o cockpit do Mestre.
 
     python tests/onda21_repaginacao.py            (da raiz do repositório)
     python tests/onda21_repaginacao.py --so fase1
@@ -161,6 +161,130 @@ def fase2(br, url):
     fecha(br, pl, 'f2 jogadora')
 
 
+# ------------------------------------------------------------------ fase 3: cockpit
+def envia(de, para):
+    de.eval("flushState6&&isGM6()&&flushState6()")
+    de.pause(450)
+    leva(de, para)
+
+
+def pedidos(de, para):
+    """Entrega no Mestre as linhas de pedido gravadas pela jogadora (o tempo real)."""
+    linhas = de.eval("__fake.db.campaign_rolls.filter(r=>r.detail&&r.detail.cmb==='cockresp')")
+    para.eval("%s.forEach(r=>tulpaOnCombatRow(r))" % json.dumps(linhas))
+
+
+def cockpit(br, url):
+    gm, pl = par(br, url)
+    gm.pause(300)
+    ok(gm.eval("!!document.querySelector('#mapTools .ck-open')"), '[cockpit] botão no mapa')
+    gm.eval("T3.cockpit.open()")
+    ok(gm.eval("document.querySelectorAll('#modalBody [data-ckt]').length===4&&document.querySelectorAll('.ck-quem input').length===2"), '[cockpit] janela com as quatro ferramentas')
+    foto(gm, 'cockpit-janela')
+    gm.eval("closeModal()")
+
+    # teste em grupo
+    gm.eval("T3.cockpit.pedir({kind:'skill',key:BASE_SKILLS[0],cd:5})")
+    ok(gm.eval("document.querySelectorAll('#ckRoll li').length===2"), '[teste] o Mestre vê todos os personagens')
+    envia(gm, pl)
+    pl.wait("!!document.querySelector('#ckRoll [data-ck^=rolar]')", 8, 'pedido na jogadora')
+    ok(pl.eval("document.querySelectorAll('#ckRoll li').length===1&&!document.querySelector('#ckRoll').textContent.includes('DT ')"), '[teste] jogadora vê só o dela, sem a DT')
+    foto(pl, 'cockpit-teste-jogadora')
+    pl.eval("document.querySelector('#ckRoll [data-ck^=rolar]').click()")
+    pl.wait("!!document.querySelector('#ckRoll li.ck-feito')", 8, 'rolou')
+    pedidos(pl, gm)
+    gm.wait("Object.keys(M6.state.cockpit.roll.res).length===1", 8, 'resposta no Mestre')
+    ok(gm.eval("/1 de 2/.test(document.querySelector('#ckRoll').textContent)&&!!document.querySelector('#ckRoll li.ck-passou,#ckRoll li.ck-crit,#ckRoll li.ck-falha')"), '[teste] o Mestre vê quem passou, ao vivo')
+    gm.eval("document.querySelector('#ckRoll [data-ck^=rolar]').click()")
+    gm.wait("Object.keys(M6.state.cockpit.roll.res).length===2", 8, 'Mestre rola por quem falta')
+    foto(gm, 'cockpit-teste-mestre')
+    # uma resposta de quem não é dono é ignorada
+    ok(gm.eval("T3.cockpit.registra(Object.keys(M6.state.cockpit.roll.res)[0],{id:M6.state.cockpit.roll.id,total:99,best:20})===false"), '[teste] a primeira resposta vale')
+    gm.eval("document.querySelector('#ckRoll [data-ck=roll-x]').click()")
+    ok(gm.eval("!M6.state.cockpit.roll&&document.getElementById('ckRoll').hidden"), '[teste] o Mestre encerra')
+
+    # enquete
+    gm.eval("T3.cockpit.enquete('Por onde vão?',['Porão','Sótão','Rua'])")
+    envia(gm, pl)
+    pl.wait("document.querySelectorAll('#ckPoll [data-ck^=voto]').length===3", 8, 'enquete na jogadora')
+    pl.eval("document.querySelector('#ckPoll [data-ck=\\'voto|1\\']').click()")
+    pl.pause(400)
+    pedidos(pl, gm)
+    gm.wait("Object.values(M6.state.cockpit.poll.votes).includes(1)", 8, 'voto no Mestre')
+    gm.eval("document.querySelector('#ckPoll [data-ck=\\'voto|0\\']').click()")
+    ok(gm.eval("Object.keys(M6.state.cockpit.poll.votes).length===2"), '[enquete] um voto por pessoa')
+    envia(gm, pl)
+    pl.wait("/2 votos/.test(document.querySelector('#ckPoll').textContent)", 8, 'barras na jogadora')
+    ok(True, '[enquete] barras ao vivo para os dois')
+    foto(pl, 'cockpit-enquete')
+    gm.eval("document.querySelector('#ckPoll [data-ck=poll-fim]').click()")
+    ok(gm.eval("M6.state.cockpit.poll.closed&&[...document.querySelectorAll('#ckPoll [data-ck^=voto]')].every(b=>b.disabled)"), '[enquete] encerra')
+    gm.eval("document.querySelector('#ckPoll [data-ck=poll-x]').click()")
+    envia(gm, pl)
+    pl.wait("document.getElementById('ckPoll').hidden", 8, 'some na jogadora')
+    pl.eval("T3.cockpit.enquete('Descansamos?',['Sim','Não'])")
+    pl.pause(500)
+    pedidos(pl, gm)
+    gm.wait("M6.state.cockpit.poll&&M6.state.cockpit.poll.q==='Descansamos?'", 8, 'proposta')
+    ok(True, '[enquete] jogadora propõe e o Mestre recebe')
+    gm.eval("T3.cockpit.limpar()")
+
+    # cronômetro
+    gm.eval("T3.cockpit.timer(20,{label:'A porta cede',tick:true})")
+    envia(gm, pl)
+    pl.wait("!!document.querySelector('#ckTimer .ck-clock')", 8, 'cronômetro na jogadora')
+    ok(not pl.eval("!!document.querySelector('#ckTimer button')"), '[tempo] jogadora não comanda')
+    pl.wait("document.getElementById('ckTimer').classList.contains('urgente')", 10, 'alerta')
+    ok(True, '[tempo] alerta nos 15 segundos finais')
+    gm.eval("document.querySelector('#ckTimer [data-ck=pausa]').click()")
+    parado = gm.eval("document.querySelector('#ckTimer .ck-clock').textContent")
+    gm.pause(1300)
+    ok(gm.eval("document.querySelector('#ckTimer .ck-clock').textContent") == parado, '[tempo] pausa segura o relógio', parado)
+    gm.eval("document.querySelector('#ckTimer [data-ck=mais]').click()")
+    ok(gm.eval("M6.state.cockpit.timer.left>30"), '[tempo] soma 30 segundos')
+    foto(gm, 'cockpit-tempo')
+    gm.eval("T3.cockpit.limpar()")
+
+    # chefe
+    gm.eval("T3.cockpit.chefe({name:'O Zelador',sub:'O que sobrou',phases:3,max:90,hide:false,lair:'As luzes piscam'})")
+    envia(gm, pl)
+    pl.wait("/90 \\/ 90/.test(document.querySelector('#ckBoss')?.textContent||'')", 8, 'barra na jogadora')
+    gm.eval("T3.cockpit.golpe(-40)")
+    envia(gm, pl)
+    pl.wait("/50 \\/ 90/.test(document.querySelector('#ckBoss').textContent)&&/Fase 2 de 3/.test(document.querySelector('#ckBoss').textContent)&&/Ferido/.test(document.querySelector('#ckBoss').textContent)", 8, 'dano')
+    ok(True, '[chefe] dano, fase e estágio')
+    foto(pl, 'cockpit-chefe')
+    cand = gm.eval("(()=>{const t=(M6.state.tokens||[]).map(t=>charById(t.charId)).find(c=>c&&gmChar6(c));return t?t.id:''})()")
+    if cand:
+        gm.eval("T3.cockpit.chefe({charId:%s,name:'A Sombra',phases:2,hide:true})" % json.dumps(cand))
+        ok(gm.eval("M6.state.cockpit.boss.hp===null&&M6.state.cockpit.boss.max===null&&M6.state.cockpit.boss.pct>0"), '[chefe] números ocultos não vão para a mesa')
+        pct = gm.eval("M6.state.cockpit.boss.pct")
+        gm.eval("adjustResource(%s,'vital',-5)" % json.dumps(cand))
+        gm.wait("M6.state.cockpit.boss.pct<%d" % pct, 6, 'acompanha a ficha')
+        ok(True, '[chefe] a barra segue o Vital da criatura')
+        envia(gm, pl)
+        pl.wait("/Intacto|Ferido|Descontrolado|Colapso/.test(document.querySelector('#ckBoss').textContent)&&!/\\d+ \\/ \\d+/.test(document.querySelector('#ckBoss').textContent)", 8, 'oculto na jogadora')
+        ok(True, '[chefe] jogadora não vê números')
+    else:
+        ok(False, '[chefe] a campanha de teste tem criatura no mapa')
+    tela_ok(gm, 'cockpit no Mestre')
+    tela_ok(pl, 'cockpit na jogadora')
+    fecha(br, gm, 'cockpit gm')
+    fecha(br, pl, 'cockpit jogadora')
+
+    # celular
+    gm, pl = par(br, url, 390, 844)
+    gm.eval("T3.cockpit.chefe({name:'O Zelador do Porão Alagado',sub:'Uma frase longa o bastante para quebrar',phases:3,max:90,lair:''});T3.cockpit.timer(90);T3.cockpit.pedir({kind:'attr',key:'Força',cd:10});T3.cockpit.enquete('Uma pergunta comprida para o grupo inteiro?',['Primeira opção','Segunda','Terceira','Quarta'])")
+    envia(gm, pl)
+    pl.wait("!!document.querySelector('#ckRoll [data-ck^=rolar]')&&!!document.querySelector('#ckPoll button')&&!!document.querySelector('#ckBoss .ck-bar')", 8, 'tudo no celular')
+    pl.pause(500)
+    ok(dentro(pl, '#ckBoss') and dentro(pl, '#ckTimer'), '[celular] barra e cronômetro dentro da tela')
+    tela_ok(pl, 'cockpit 390')
+    foto(pl, 'cockpit-390')
+    fecha(br, gm, 'cockpit 390 gm')
+    fecha(br, pl, 'cockpit 390 jogadora')
+
+
 # ------------------------------------------------------------------ telas
 def telas(br, url):
     for w, h in TELAS:
@@ -182,7 +306,7 @@ def telas(br, url):
             fecha(br, pg, 'telas ' + tag)
 
 
-ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('telas', telas)]
+ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('telas', telas)]
 
 
 def main():
