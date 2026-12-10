@@ -108,7 +108,7 @@
     vinteum:['js/games/vinteum.js'],
     ritmo:['js/games/ritmo.js']
   };
-  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js'];
+  var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js','js/60zzp-vila3.js'];
 
   var TIPS=[
     'O Perseus recomenda: beba água entre uma partida e outra.',

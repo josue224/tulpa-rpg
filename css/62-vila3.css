@@ -1,0 +1,23 @@
+/* Fase 5 — Vila 3.0: botão, faixa de evento e janela de mascotes/selos (js/60zzp) */
+.v3-btn{pointer-events:auto}
+.v3-banner{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:5;max-width:calc(100% - 16px);display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-4);border-radius:999px;border:2px solid var(--accent);background:var(--panel);color:var(--text);font-weight:700;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:v3-desce .45s ease-out}
+.v3-banner small{white-space:nowrap}
+@keyframes v3-desce{from{transform:translate(-50%,-24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.v3-dlg{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:var(--sp-2);background:rgba(10,6,18,.7)}
+.v3-sheet{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2)}
+.v3-sheet header{display:flex;align-items:center;gap:var(--sp-2)}
+.v3-sheet header h2{flex:1;margin:0}
+.v3-sheet nav,.v3-horas{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+.v3-sheet button{min-height:var(--touch)}
+.v3-sheet [aria-pressed="true"]{outline:2px solid var(--accent)}
+.v3-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-2)}
+.v3-card{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center;border:1px solid var(--line);border-radius:var(--ae-brad,10px);padding:var(--sp-2);background:var(--panel2)}
+.v3-card.on,.v3-stamp.has{border:2px solid var(--accent)}
+.v3-card canvas{max-width:100%}
+.v3-card small{flex:1}
+.v3-ico{font-size:30px;line-height:1.2}
+@media (prefers-reduced-motion:reduce){.v3-banner{animation:none}}
+.v3-banner{width:max-content}
+@media (max-width:600px){
+  .v3-banner{top:184px;border-radius:var(--ae-brad,12px);width:calc(100% - 16px);justify-content:center}
+}

@@ -335,8 +335,11 @@
       if(hide)x.globalAlpha=.55;x.drawImage(s.c,s.x,s.y,s.w,s.h);x.globalAlpha=1;s.o.live&&s.o.live(x,t)}}));
     const cats=[{u:null,x:V.me.x,y:V.me.y,dir:V.me.dir,moving:V.me.moving,phase:V.me.phase,eq:mine()?.eq,n:myName(),say:V.me.sayUntil>performance.now()?V.me.say:''}];
     V.net.peers.forEach(q=>{if(q.s===sc.id)cats.push({...q,say:q.sayUntil>performance.now()?q.say:''})});
-    cats.forEach(c=>list.push({y:c.y,f(){if(!seen(c.x-60,c.y-140,120,180))return;if(!c.u)dojoAura(x,c);K.drawCat(x,c.x,c.y,c,still());if(!c.u)dojoBelt(x,c);nameTag(x,c.n,c.x,c.y,!c.u)}}));
+    cats.forEach(c=>list.push({y:c.y,f(){if(!seen(c.x-60,c.y-140,120,180))return;if(!c.u)dojoAura(x,c);K.drawCat(x,c.x,c.y,c,still());if(!c.u)dojoBelt(x,c)}}));
+    const v3=T3.vila3;v3&&v3.sprites(x,list,cats,sc,t);
     list.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+    v3&&v3.after(x,cats,sc,t,cx,cy,vw,vh);
+    cats.forEach(c=>{if(seen(c.x-60,c.y-140,120,180))nameTag(x,c.n,c.x,c.y,!c.u)});
     cats.forEach(c=>{if(c.say)bubble(x,c.say,c.x,c.y)});
     ambient(x,t,cx,cy,vw,vh,sc.id);
     V.sparks.forEach(p=>oval(x,p.x,p.y,3,3,'rgba(255,230,140,'+(1-p.t/.9)+')'));
@@ -345,7 +348,7 @@
   function loop(now){
     if(!V||!V.run)return;V.raf=requestAnimationFrame(loop);
     const dt=Math.min(.05,Math.max(0,(now-V.last)/1000));V.last=now;
-    try{step(dt);if(!V||!V.run)return;camera(dt);draw(now/1000)}catch(e){console.warn('[vila] quadro',e)}
+    try{step(dt);if(!V||!V.run)return;T3.vila3&&T3.vila3.frame(V.root,V.me,V.scene);camera(dt);draw(now/1000)}catch(e){console.warn('[vila] quadro',e)}
   }
   /* com um jogo, o quarto ou outra janela do Arcade por cima, a Vila para por completo */
   function setRun(on){
@@ -711,7 +714,7 @@
     const ac=new AbortController(),sig={signal:ac.signal};
     V={root,ac,cv:root.querySelector('#vlCv'),cache:{},scene:null,sprites:[],baked:null,bg:null,dust:[],sparks:[],keys:new Set(),stick:null,run:false,raf:0,panel:false,near:null,busy:false,buying:false,
       lite:innerWidth<=860||(navigator.deviceMemory||8)<=4,me:{x:0,y:0,dir:'down',moving:false,phase:0,path:[],goal:null,say:'',sayUntil:0,sid:0},prev:document.activeElement};
-    V.net=K.presence(snapshot);
+    V.net=K.presence(()=>({...snapshot(),...(T3.vila3?T3.vila3.presence():{})}));
     const mineV=V;
     await K.loadSprites();
     if(V!==mineV)return;
@@ -905,6 +908,7 @@
   /* sai de vez: laço, canal, ouvintes, timers e canvases */
   function close(reason){
     if(!V)return;const v=V;
+    try{T3.vila3&&T3.vila3.close()}catch(e){}
     /* Guarda-Memória: guarda onde a pessoa estava (e congela rodada de aposta) antes de desmontar tudo */
     try{if(window.T3&&T3.gm)T3.gm.save(typeof reason==='string'?reason:'manual')}catch(e){console.warn('[gm] salvar',e)}
     if(v.onClose){const f=v.onClose;v.onClose=null;v.hold=null;v.casaGet=null;try{f()}catch(e){}}

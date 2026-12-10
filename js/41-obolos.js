@@ -37,7 +37,12 @@ const CARDS30=[
 const RAR30={c:{n:'Comum',w:60,dup:4},r:{n:'Raro',w:27,dup:8},e:{n:'Épico',w:10,dup:15},m:{n:'Mítico',w:3,dup:30}};
 const CAP30=25;
 const FR30={fogo:{n:'Fogo Astral',ico:'🔥',p:120,d:'Chamas azuis giram em volta da foto.'},glitch:{n:'Glitch',ico:'📺',p:110,d:'A foto treme como fita velha.'},neon:{n:'Brilho Neon',ico:'💗',p:90,d:'Contorno rosa e ciano que pulsa.'},dourado:{n:'Dourado',ico:'🥇',p:180,d:'Moldura de ouro com brilho correndo.'}};
-const TT30={volei:{n:'Lenda do Vôlei',p:80},inabalavel:{n:'Mente Inabalável',p:80},uno:{n:'Mestre do UNO',p:70},rei:{n:'Rei do Arcade',p:150},gato:{n:'Tutor de Gato Astral',p:50},colecao:{n:'Colecionador do Véu',p:0,need:'Complete 20 figurinhas do Álbum.'},sortudo:{n:'Sortudo do 20',p:100},sombra:{n:'Andarilho das Sombras',p:90}};
+const TT30={volei:{n:'Lenda do Vôlei',p:80},inabalavel:{n:'Mente Inabalável',p:80},uno:{n:'Mestre do UNO',p:70},rei:{n:'Rei do Arcade',p:150},gato:{n:'Tutor de Gato Astral',p:50},colecao:{n:'Colecionador do Véu',p:0,need:'Complete 20 figurinhas do Álbum.'},sortudo:{n:'Sortudo do 20',p:100},sombra:{n:'Andarilho das Sombras',p:90},
+  cacador:{n:'Caçador de Interferências',p:0,need:'Álbum de selos da Vila: resolva um caso no Sinal de Interferência.'},
+  mdojo:{n:'Mestre do Dojo',p:0,need:'Álbum de selos da Vila: chegue a Mestre do Véu no Dojo.'},
+  robolos:{n:'Rei dos Óbolos',p:0,need:'Álbum de selos da Vila: tenha 1.000 Óbolos.'},
+  maestria:{n:'Maestria Rítmica',p:0,need:'Álbum de selos da Vila: tire S no Ritmo da Ressonância.'},
+  sobrevivente:{n:'Sobrevivente da Arena',p:0,need:'Álbum de selos da Vila: derrube um chefe na Arena Elemental.'}};
 const DX30={brasas:{n:'Brasas',ico:'🔥',p:70,col:['#ff9b3d','#ffd36b','#ff5a2a']},estrelas:{n:'Chuva de Estrelas',ico:'⭐',p:80,col:['#fff4b0','#ffd36b','#b9c8ff']},glitch:{n:'Glitch',ico:'👾',p:90,col:['#00f0ff','#ff2bd6','#ffffff']},ouro:{n:'Ouro',ico:'🪙',p:120,col:['#ffd36b','#e8b04a','#fff1c0']},coracoes:{n:'Corações',ico:'💜',p:60,col:['#ff7ab6','#c08cff','#ffd1e8']}};
 const MS30=[
   {id:'voo20',t:'Faça 20 pontos no Voo Além do Véu',g:'voo',k:'score',n:20,r:40},

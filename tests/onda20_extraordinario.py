@@ -1,7 +1,7 @@
 """Fase 3 · Evolução Extraordinária: jogos novos, melhorias do Arcade e o que veio depois.
 
     python tests/onda20_extraordinario.py            (da raiz do repositório)
-    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3
+    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3|vila3
     python tests/onda20_extraordinario.py --capturas  telas em tests/_saida/shots/onda20/
 
 Edge sem janela e Supabase falso; nada toca a produção. O som não é ouvido.
@@ -354,7 +354,72 @@ def mapa3(br, url):
     ex.fecha(br, pl, 'mapa3-pl')
 
 
-ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3)]
+# ------------------------------------------------------------------ fase 5: Vila 3.0
+def vila3(br, url):
+    import onda19_expediente as ex
+    for w, h, mob in [(1366, 768, False), (390, 844, True)]:
+        tag = 'vila3 %d' % w
+        pg = ex.abre(br, url, 'player', w, h, mob)
+        ex.mesa_aberta(pg)
+        pg.eval("(()=>{void T3.vilaOpen();return true})()")
+        pg.wait("window.T3&&T3.vila3&&T3.vila&&T3.vila.state()&&T3.vila.state().run&&document.querySelector('.v3-btn')", 25, 'Vila 3')
+        for hr in ('manha', 'tarde', 'noite'):
+            pg.eval("T3.vila3.setModo('%s')" % hr)
+            pg.pause(500)
+            ok(pg.eval("T3.vila3.hora()==='%s'" % hr), '[%s] %s' % (tag, hr))
+            foto(pg, 'vila3-%s-%d' % (hr, w))
+        pg.eval("petTx20(p=>{p.coins=2000})")
+        pg.eval("T3.vila3.open('pets')")
+        pg.wait("document.querySelector('.v3-dlg [data-buy=sombra]')", 5, 'loja')
+        pg.eval("document.querySelector('.v3-dlg [data-buy=sombra]').click()")
+        pg.wait("PET.v3&&PET.v3.pet==='sombra'&&PET.coins===1780", 6, 'mascote comprado')
+        ok(pg.eval("document.querySelectorAll('.v3-card canvas').length===5"), '[%s] cinco mascotes' % tag)
+        d = pg.eval("(()=>{const r=document.querySelector('.v3-sheet').getBoundingClientRect();return{l:r.left,r:innerWidth-r.right,sw:document.documentElement.scrollWidth,W:innerWidth}})()")
+        ok(d['l'] >= 0 and d['r'] >= 0 and d['sw'] <= d['W'], '[%s] janela cabe na tela' % tag, d)
+        foto(pg, 'vila3-pets-%d' % w)
+        pg.eval("document.querySelector('.v3-dlg [data-tab=selos]').click()")
+        pg.wait("document.querySelectorAll('.v3-stamp').length>=10&&document.querySelector('.v3-dlg [data-tt=robolos]')", 6, 'álbum')
+        pg.eval("document.querySelector('.v3-dlg [data-tt=robolos]').click()")
+        pg.wait("x30().cos.eq.tt==='robolos'", 5, 'título')
+        ok(pg.eval("T3.vila3.presence().tt==='robolos'&&T3.vila3.presence().pt==='sombra'"), '[%s] título e mascote vão na presença' % tag)
+        foto(pg, 'vila3-selos-%d' % w)
+        pg.eval("document.querySelector('.v3-dlg [data-x]').click()")
+        ok(pg.eval("!document.querySelector('.v3-dlg')"), '[%s] fecha a janela' % tag)
+        # outro morador com mascote
+        pg.eval("T3.vila.receive({t:'p',u:'u-x',s:T3.vila.state().scene,x:1100,y:900,d:'down',n:'Bia',eq:{},pt:'corvo',tt:'mdojo'})")
+        pg.pause(700)
+        ok(pg.eval("T3.vila.state().peers.some(q=>q.pt==='corvo'&&q.tt==='mdojo')"), '[%s] vê mascote e título do outro' % tag)
+        # eventos
+        pg.eval("T3.vila3.force('chuva')")
+        pg.pause(2800)
+        ok(pg.eval("!!document.querySelector('.v3-banner')&&T3.vila3.coinsAt().length>0"), '[%s] chuva anunciada' % tag)
+        antes = pg.eval("PET.coins")
+        pg.eval("(()=>{const c=T3.vila3.coinsAt()[0];T3.vila.walk(c[0],c[1])})()")
+        pg.wait("PET.coins>%d" % antes, 12, 'moeda')
+        ok(True, '[%s] pega moeda e ganha Óbolos' % tag)
+        foto(pg, 'vila3-chuva-%d' % w)
+        pg.eval("T3.vila.teleport('praca')")
+        pg.pause(900)
+        pg.eval("T3.vila3.force('bau')")
+        pg.pause(600)
+        ok(pg.eval("!T3.vila3.state().chest.open"), '[%s] o baú espera fechado' % tag)
+        antes = pg.eval("PET.coins")
+        pg.eval("(()=>{const b=T3.vila3.state().chest;T3.vila.walk(b.x,b.y)})()")
+        pg.wait("T3.vila3.state().chest.open&&PET.coins>%d" % antes, 15, 'baú')
+        ok(True, '[%s] baú abre uma vez' % tag)
+        pg.eval("T3.vila3.force('desconto');T3.vila3.open('pets')")
+        pg.wait("/210/.test(document.querySelector('.v3-dlg')?.textContent||'')", 5, 'desconto')
+        ok(True, '[%s] 30%% de desconto nos mascotes' % tag)
+        pg.eval("document.querySelector('.v3-dlg [data-x]').click();T3.vila3.force('')")
+        pg.pause(1200)
+        ok(pg.eval("!document.querySelector('.v3-banner')"), '[%s] a faixa some' % tag)
+        pg.eval("T3.vila.close('manual')")
+        pg.pause(400)
+        ok(pg.eval("!document.querySelector('.v3-btn,.v3-banner,.v3-dlg,#vilaRoot')"), '[%s] a Vila sai limpa' % tag)
+        ex.fecha(br, pg, tag)
+
+
+ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3), ('vila3', vila3)]
 
 
 def main():

@@ -139,7 +139,7 @@
     const peers=new Map();let ch=null,live=false,lastSend=0,lastSig='';
     function send(t,force){
       if(!ch||!live)return;const now=performance.now(),m=me();
-      const sig=[m.s,Math.round(m.x),Math.round(m.y),m.d,m.mv,m.eq?.sk,m.eq?.ht,m.eq?.ac].join();
+      const sig=[m.s,Math.round(m.x),Math.round(m.y),m.d,m.mv,m.eq?.sk,m.eq?.ht,m.eq?.ac,m.pt,m.tt].join();
       if(!force){const gap=now-lastSend;if(gap<150)return;if(sig===lastSig&&gap<2500)return}
       lastSend=now;lastSig=sig;
       try{ch.send({type:'broadcast',event:'v',payload:{...m,x:Math.round(m.x),y:Math.round(m.y),t,u:uid3()}})}catch(e){}
@@ -151,7 +151,7 @@
       let q=peers.get(p.u);const x=num(p.x,0,4000),y=num(p.y,0,4000),s=clean(p.s,12)||'vila';
       if(!q){q={u:p.u,x,y,phase:0};peers.set(p.u,q)}
       if(q.s!==s||Math.hypot(x-q.x,y-q.y)>420){q.x=x;q.y=y}
-      Object.assign(q,{s,tx:x,ty:y,n:clean(p.n,32)||'Alguém',dir:['up','down','left','right'].includes(p.d)?p.d:'down',walk:!!p.mv,eq:eqOk(p.eq),seen:performance.now()});
+      Object.assign(q,{s,tx:x,ty:y,n:clean(p.n,32)||'Alguém',dir:['up','down','left','right'].includes(p.d)?p.d:'down',walk:!!p.mv,eq:eqOk(p.eq),pt:clean(p.pt,12),tt:clean(p.tt,16),seen:performance.now()});
       const say=clean(p.say,60),id=num(p.sid,0,1e15);if(say&&id!==q.sid){q.sid=id;q.say=say;q.sayUntil=performance.now()+4500}
       if(p.t==='hi')send('p',true);
     }
