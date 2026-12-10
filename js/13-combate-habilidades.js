@@ -200,7 +200,7 @@ castRitual=async function(id){
   });
   for(const t of targets){if(perTarget[t].length)await sendFx([t],perTarget[t],`${nm(charById(activeCharacterId))} conjurou ${r.name} (${['Base','Avançada','Próspera'][power]}) em ${nm(charById(t))}`,charById(activeCharacterId))}
   data.ritualHistory=data.ritualHistory||[];data.ritualHistory.unshift({name:r.name,element:r.element,cost,date:new Date().toLocaleString('pt-BR')});
-  save();renderRituals();fx3('cast');setTimeout(()=>{try{window.tulpaFx('cast',r.element)}catch(e){}},50);
+  save();renderRituals();fx3('cast');T3.mesaViva?.aura(activeCharacterId,r.element);setTimeout(()=>{try{window.tulpaFx('cast',r.element)}catch(e){}},50);
   toast(r.name+' conjurado. −'+cost+' ES');
   if(!Object.values(perTarget).some(a=>a.length)&&camp3())insertRow(charById(activeCharacterId),'Ritual',{detail:{cmb:'log',text:`${nm(charById(activeCharacterId))} conjurou ${r.name} (${['Base','Avançada','Próspera'][power]}).`}}).catch(()=>{});
 };

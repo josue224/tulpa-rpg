@@ -1,0 +1,58 @@
+/* ==========================================================================
+   TULPA RPG — Mesa viva (js/60zzb): faixa da vez e Ações rápidas do Mestre.
+   Só estrutura: cor, fonte e raio vêm das variáveis das estéticas.
+   ========================================================================== */
+#mapStage>.mv-turn{
+  position:absolute;z-index:7;left:50%;top:var(--sp-7);transform:translateX(-50%);pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);box-sizing:border-box;max-width:calc(100% - 2*var(--sp-4));
+  padding:var(--sp-2) var(--sp-5);text-align:center;font-family:var(--f-ui,inherit);line-height:var(--lh-tight);
+  background:var(--panel,#171e28);color:var(--text,#edf2f7);border:1px solid var(--line,#2c3645);border-radius:var(--ae-rad,12px);
+  box-shadow:0 16px 34px -14px rgba(0,0,0,.7);
+}
+#mapStage>.mv-turn[hidden]{display:none}
+.mv-turn small{font-size:var(--fs-2xs);color:var(--text,#edf2f7);letter-spacing:.12em;text-transform:uppercase}
+.mv-turn b{font-family:var(--f-display,inherit);font-size:var(--fs-xl);overflow-wrap:anywhere}
+.mv-turn.mine{border:2px solid var(--accent,#f0c85a)}
+
+#mapStage>.mv-quick{
+  position:absolute;z-index:9;right:var(--sp-3);top:50%;transform:translateY(-50%);
+  box-sizing:border-box;width:min(264px,calc(100% - 2*var(--sp-3)));max-height:calc(100% - 2*var(--sp-3));overflow:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);touch-action:auto;
+  background:var(--panel,#171e28);color:var(--text,#edf2f7);border:1px solid var(--accent,#f0c85a);border-radius:var(--ae-rad,12px);
+  box-shadow:0 16px 34px -14px rgba(0,0,0,.7);font-family:var(--f-ui,inherit);font-size:var(--fs-xs);
+}
+#mapStage>.mv-quick[hidden]{display:none}
+/* com o painel aberto a barra da seleção sai de baixo dele; fechar devolve */
+#mapStage.mv-on>.sel-bar{display:none}
+.mv-quick .mv-head{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm)}
+.mv-quick .mv-who{margin:0;overflow-wrap:anywhere}
+.mv-quick .mv-row{display:flex;gap:var(--sp-2);align-items:flex-end}
+.mv-quick .mv-row>*{flex:1;min-width:0}
+.mv-quick label{display:flex;flex-direction:column;gap:var(--sp-1);margin:0;color:var(--text,#edf2f7);font-size:var(--fs-2xs)}
+html body #mapStage .mv-quick :is(input,select){
+  box-sizing:border-box;width:100%;min-width:0;min-height:var(--touch);margin:0;padding:0 var(--sp-2);
+  background:var(--panel2,#222b38);color:var(--text,#edf2f7);border:1px solid var(--line,#2c3645);border-radius:var(--ae-brad,10px);font:inherit;font-size:var(--fs-sm);
+}
+html body #mapStage .mv-quick .btn{min-height:var(--touch);margin:0}
+html body #mapStage .mv-quick .mv-x{
+  flex:0 0 auto;width:var(--touch);min-height:var(--touch);margin:0;padding:0;cursor:pointer;box-shadow:none;
+  background:transparent;color:var(--text,#edf2f7);border:1px solid var(--line,#2c3645);border-radius:var(--ae-brad,10px);
+}
+html body #mapStage .mv-quick :is(button,input,select):focus-visible{outline:2px solid var(--accent,#f0c85a);outline-offset:2px}
+html body #mapStage .mv-quick :disabled{cursor:default;background:transparent;border-style:dashed;color:var(--ink-dim,var(--text,#edf2f7))}
+body[data-ae-glass="1"].t3-pal #mapStage>:is(.mv-quick,.mv-turn){background:var(--ae-fill,var(--panel));backdrop-filter:blur(14px)}
+
+@media (max-width:860px){
+  #mapStage>.mv-quick{right:var(--sp-2);left:var(--sp-2);width:auto;top:auto;bottom:calc(var(--touch) + var(--sp-5));transform:none;max-height:calc(100% - var(--touch) - var(--sp-6))}
+  .mv-turn b{font-size:var(--fs-lg)}
+}
+@media (prefers-reduced-motion:no-preference){
+  #mapStage>.mv-turn.on{animation:mv-faixa 2.4s var(--mo-ease,ease-out) both}
+  #mapStage>.mv-quick:not([hidden]){animation:mv-surge var(--mo-med,220ms) var(--mo-ease,ease-out) backwards}
+}
+@keyframes mv-faixa{
+  0%{opacity:0;transform:translate(-50%,-10px)}
+  10%,82%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,-6px)}
+}
+@keyframes mv-surge{from{opacity:0}}

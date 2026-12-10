@@ -1,0 +1,211 @@
+"""Onda 18 · polimento: abertura leve, Mesa viva (números, faixa da vez, aura, Ações
+rápidas do Mestre).
+
+    python tests/onda18_polimento.py            (da raiz do repositório)
+    python tests/onda18_polimento.py --so carga|mesa|jogador
+    python tests/onda18_polimento.py --capturas
+
+Edge sem janela e Supabase falso; nada toca a produção.
+"""
+import os, sys, time, traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tulpa_cdp import Server, Browser, SAIDA, OVERFLOW_JS, abrir_app  # noqa: E402
+from onda6 import ok, FALHAS, TOTAL  # noqa: E402
+
+SO = sys.argv[sys.argv.index('--so') + 1] if '--so' in sys.argv else ''
+CAPTURAS = '--capturas' in sys.argv
+SHOTS = os.path.join(SAIDA, 'shots', 'onda18')
+ANIMA = {'features': [{'name': 'prefers-reduced-motion', 'value': 'no-preference'}]}
+
+
+def abre(br, url, role='master', w=1440, h=900, mob=False):
+    pg = br.page()
+    pg.call('Emulation.setFocusEmulationEnabled', {'enabled': True})
+    pg.call('Emulation.setEmulatedMedia', ANIMA)
+    abrir_app(pg, url, role, w, h, mob)
+    return pg
+
+
+def fecha(br, pg, tag):
+    ok(not pg.errors, '[%s] sem erros de console' % tag, ' | '.join(pg.errors[:5]))
+    br.call('Target.closeTarget', {'targetId': pg.tid})
+
+
+def foto(pg, nome):
+    if CAPTURAS:
+        pg.frames(3)
+        pg.shot(os.path.join(SHOTS, nome + '.png'))
+
+
+def tela_ok(pg, nome):
+    ov = pg.eval(OVERFLOW_JS)
+    ok(not ov['bad'] and ov['sw'] <= ov['W'], 'sem estouro horizontal em ' + nome, ov)
+
+
+def mesa_aberta(pg):
+    pg.eval("(()=>{const b=document.querySelector('#appRail60 [data-id=\"mesa\"]')||document.querySelector('#appMore60 [data-mid=\"mesa\"]');b.click()})()")
+    pg.wait("viewKey()==='hub:table'&&MAP7.cv&&MAP7.cv.getClientRects().length&&MAP7.cv.width>100&&M6.live", 12, 'Mesa aberta')
+    pg.pause(900)
+
+
+def tecla(pg, code, key, shift=False, alvo=None):
+    pg.eval("(%s||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'%s',key:'%s',shiftKey:%s,bubbles:true,cancelable:true}))"
+            % (alvo or 'document.activeElement', code, key, 'true' if shift else 'false'))
+
+
+def vt(pg, cid='ch-1'):
+    return pg.eval("(()=>{const c=charById('%s');return Number(dOf6(c).vital)})()" % cid)
+
+
+# espiona os números que sobem sobre os tokens
+ESPIA = "window.__txt=[];(()=>{const o=addFx14;addFx14=function(f){if(f.kind==='txt')__txt.push([f.cid,String(f.txt)]);return o.apply(this,arguments)}})()"
+
+
+def carga(br, url):
+    pg = abre(br, url)
+    ok(pg.eval("typeof PGIF24") == 'undefined', '[carga] animações do Perseus fora da abertura')
+    ok(pg.eval("!performance.getEntriesByType('resource').some(e=>/js\\/(games|casino)\\//.test(e.name))"), '[carga] nenhum jogo na abertura')
+    pg.eval("sessionStorage.setItem('tulpa_pa_hi','1');T3.perseusAnim.hide();T3.perseusAnim.react('nat20')")
+    pg.wait("document.querySelector('#pa24.show .pa24-img')&&document.querySelector('.pa24-img').src.startsWith('data:image/webp')", 10, 'reação animada')
+    ok(pg.eval("typeof PGIF24") == 'object', '[carga] a 1ª reação baixa as animações')
+    mesa_aberta(pg)
+    pg.eval("document.querySelector('#appRail60 [data-id=\"fichas\"]').click()")
+    pg.pause(400)
+    n = pg.eval("new Promise(r=>{let n=0;const o=requestAnimationFrame;window.requestAnimationFrame=f=>{if((new Error().stack||'').includes('21-mapa'))n++;return o(f)};setTimeout(()=>{window.requestAnimationFrame=o;r(n)},1200)})")
+    ok(n <= 3, '[carga] mapa escondido não fica redesenhando', n)
+    mesa_aberta(pg)
+    ok(pg.eval("MAP7.cv.width>100&&MAP7.cv.height>100"), '[carga] o mapa volta no tamanho certo')
+    fecha(br, pg, 'carga')
+
+
+def mesa(br, url):
+    pg = abre(br, url)
+    mesa_aberta(pg)
+    pg.eval(ESPIA)
+    ok(pg.eval("!!document.querySelector('#mapTools .mv-open')"), '[mesa] botão ⚡ na barra do mapa')
+    # R abre, sem alvo os botões ficam desligados
+    pg.eval("T3.sel.set([]);MAP7.cv.focus()")
+    tecla(pg, 'KeyR', 'r')
+    ok(pg.eval("!document.querySelector('.mv-quick').hidden"), '[mesa] R abre as Ações rápidas')
+    ok(pg.eval("document.querySelector('.mv-quick [data-q=minus]').disabled"), '[mesa] sem alvo, nada para aplicar')
+    pg.eval("T3.sel.set(['tk-1','tk-2'])")
+    pg.pause(700)
+    ok(pg.eval("/Helena/.test(document.querySelector('.mv-who').textContent)&&/Caio/.test(document.querySelector('.mv-who').textContent)"), '[mesa] mostra os alvos marcados')
+    a1, a2 = vt(pg), vt(pg, 'ch-2')
+    pg.eval("__txt.length=0;document.querySelector('.mv-quick [data-q=minus]').click()")
+    ok(vt(pg) == a1 - 5 and vt(pg, 'ch-2') == a2 - 5, '[mesa] dano de 5 nos dois', (a1, vt(pg), a2, vt(pg, 'ch-2')))
+    pg.wait("__txt.some(t=>t[0]==='ch-1'&&t[1]==='−5 VT')", 5, 'número de dano')
+    ok(True, '[mesa] número vermelho sobe no token')
+    foto(pg, 'mesa-acoes')
+    pg.eval("__txt.length=0;document.querySelector('.mv-quick [data-q=undo]').click()")
+    ok(vt(pg) == a1 and vt(pg, 'ch-2') == a2, '[mesa] Desfazer devolve o Vital', (vt(pg), vt(pg, 'ch-2')))
+    pg.wait("__txt.some(t=>t[1]==='+5 VT')", 5, 'número de cura')
+    ok(True, '[mesa] número de cura sobe no token')
+    # estados
+    pg.eval("(()=>{const s=document.querySelector('.mv-quick [data-in=st]');s.value='atordoado';s.dispatchEvent(new Event('input',{bubbles:true}))})();document.querySelector('.mv-quick [data-q=on]').click()")
+    tem = "(dOf6(charById('ch-1')).statuses||[]).some(s=>s.id==='atordoado')"
+    ok(pg.eval(tem), '[mesa] estado aplicado em um clique')
+    pg.eval("document.querySelector('.mv-quick [data-q=off]').click()")
+    ok(not pg.eval(tem), '[mesa] estado removido')
+    # Essência nunca fica negativa
+    pg.eval("(()=>{const s=document.querySelector('.mv-quick [data-in=res]');s.value='essence';s.dispatchEvent(new Event('input',{bubbles:true}));const n=document.querySelector('.mv-quick [data-in=n]');n.value='999';n.dispatchEvent(new Event('input',{bubbles:true}))})();document.querySelector('.mv-quick [data-q=minus]').click()")
+    ok(pg.eval("Number(dOf6(charById('ch-1')).essence)") == 0, '[mesa] Essência para em zero')
+    # digitando num campo, R não fecha nem abre nada
+    pg.eval("document.querySelector('.mv-quick [data-in=n]').focus()")
+    tecla(pg, 'KeyR', 'r')
+    ok(pg.eval("!document.querySelector('.mv-quick').hidden"), '[mesa] atalho ignorado dentro de campo')
+    tecla(pg, 'Escape', 'Escape')
+    ok(pg.eval("document.querySelector('.mv-quick').hidden"), '[mesa] Esc fecha')
+    # combate: iniciativa em dois toques, faixa da vez e Shift+N
+    pg.eval("T3.sel.set(['tk-1','tk-2']);T3.mesaViva.open()")
+    pg.eval("document.querySelector('.mv-quick [data-q=init]').click()")
+    ok(pg.eval("!(camp3().combat&&camp3().combat.active)"), '[mesa] 1º toque só pede confirmação')
+    pg.eval("document.querySelector('.mv-quick [data-q=init]').click()")
+    pg.wait("camp3().combat&&camp3().combat.active&&camp3().combat.phase==='active'", 10, 'combate iniciado')
+    pg.wait("document.querySelector('.mv-turn')&&!document.querySelector('.mv-turn').hidden", 5, 'faixa da vez')
+    ok(pg.eval("getComputedStyle(document.querySelector('.mv-turn')).pointerEvents==='none'"), '[mesa] a faixa não pega cliques')
+    foto(pg, 'mesa-faixa')
+    pg.pause(7000)
+    ok(pg.eval("camp3().combat.active&&!M6.state.aiCb"), '[mesa] o combate do Mestre não se encerra sozinho')
+    ok(pg.eval("(()=>{const b=document.querySelector('.mv-quick [data-q=next]');return keyOk10({target:b,code:'ArrowUp',key:'ArrowUp'})===false})()"), '[mesa] teclas no painel não movem token')
+    k = pg.eval("camp3().combat.round+':'+camp3().combat.turnIndex")
+    tecla(pg, 'KeyN', 'N', shift=True)
+    pg.pause(600)
+    ok(pg.eval("camp3().combat.round+':'+camp3().combat.turnIndex") == k, '[mesa] com janela aberta o atalho não vale')
+    pg.eval("closeModal();T3.mesaViva.close();MAP7.cv.focus()")
+    tecla(pg, 'KeyN', 'N', shift=True)
+    pg.wait("camp3().combat.round+':'+camp3().combat.turnIndex!=='%s'" % k, 8, 'turno passou')
+    ok(True, '[mesa] Shift+N passa o turno')
+    # aura e colapso desenham sem erro
+    pg.eval("T3.mesaViva.aura('ch-1','Verdade')")
+    ok(pg.eval("CB14.fx.some(f=>f.kind==='aura')"), '[mesa] aura no token')
+    pg.eval("__txt.length=0;mutateChar(charById('ch-2'),d=>{d.collapseCount=(d.collapseCount||0)+1})")
+    pg.wait("__txt.some(t=>t[1]==='COLAPSO')", 5, 'colapso')
+    ok(pg.eval("CB14.fx.some(f=>f.kind==='pulse')"), '[mesa] pulso sombrio no Colapso')
+    pg.frames(4)
+    tela_ok(pg, 'Mesa 1440')
+    pg.viewport(1366, 768)
+    pg.pause(300)
+    pg.eval("T3.mesaViva.open()")
+    d = pg.eval("(()=>{const b=document.querySelector('.mv-quick').getBoundingClientRect(),s=MAP7.stage.getBoundingClientRect();return {l:b.left-s.left,r:s.right-b.right,t:b.top-s.top,b:s.bottom-b.bottom}})()")
+    ok(min(d.values()) >= -1, '[mesa] painel dentro do mapa em 1366x768', d)
+    tela_ok(pg, 'Mesa 1366')
+    fecha(br, pg, 'mesa')
+    # celular
+    pg = abre(br, url, 'master', 390, 844, True)
+    mesa_aberta(pg)
+    pg.eval("T3.sel.set(['tk-1']);T3.mesaViva.open()")
+    pg.pause(300)
+    ok(pg.eval("(()=>{const b=document.querySelector('#mapTools .mv-open').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth})()"), '[mesa] botão ✦ visível no celular')
+    d = pg.eval("(()=>{const b=document.querySelector('.mv-quick').getBoundingClientRect();return {l:b.left,r:innerWidth-b.right,h:Math.min(...[...document.querySelectorAll('.mv-quick button,.mv-quick select,.mv-quick input')].map(e=>e.getBoundingClientRect().height))}})()")
+    ok(d['l'] >= 0 and d['r'] >= 0 and d['h'] >= 43, '[mesa] painel cabe no celular com alvos de toque', d)
+    tela_ok(pg, 'Mesa 390')
+    foto(pg, 'mesa-acoes-390')
+    fecha(br, pg, 'mesa390')
+
+
+def jogador(br, url):
+    pg = abre(br, url, 'player')
+    mesa_aberta(pg)
+    ok(pg.eval("!document.querySelector('#mapTools .mv-open')"), '[jogador] sem botão de ações do Mestre')
+    pg.eval("MAP7.cv.focus()")
+    tecla(pg, 'KeyR', 'r')
+    ok(pg.eval("!document.querySelector('.mv-quick')||document.querySelector('.mv-quick').hidden"), '[jogador] R não abre nada')
+    ok(pg.eval("T3.mesaViva.open()") is False, '[jogador] painel recusado')
+    pg.eval(ESPIA)
+    pg.pause(900)
+    # criatura do Mestre: o jogador não vê número
+    pg.eval("mutateChar(charById('ch-3'),d=>{d.vital=(Number(d.vital)||0)-3})")
+    pg.pause(1500)
+    ok(not pg.eval("__txt.some(t=>t[0]==='ch-3')"), '[jogador] ficha do Mestre não solta número')
+    fecha(br, pg, 'jogador')
+
+
+def main():
+    srv = Server()
+    br = Browser()
+    try:
+        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador)):
+            if SO and SO != nome:
+                continue
+            print('==', nome, flush=True)
+            try:
+                fn(br, srv.url)
+            except Exception:
+                FALHAS.append('[%s] o roteiro quebrou: %s' % (nome, traceback.format_exc()[-1200:]))
+    finally:
+        br.close()
+        srv.close()
+    print('%d verificações, %d falhas' % (TOTAL[0], len(FALHAS)))
+    for f in FALHAS:
+        print(' ✗', f)
+    sys.exit(1 if FALHAS else 0)
+
+
+if __name__ == '__main__':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+    main()

@@ -36,6 +36,7 @@
       gm()?'<b>Vários de uma vez:</b> arraste uma caixa no fundo, use <b>Shift + clique</b> ou o botão <b>▣</b>. Arrastar um deles move o grupo; parede e porta fechada param o grupo inteiro; em combate só o token da vez anda.':'',
       gm()?'<b>Duplicar:</b> Ctrl+C e Ctrl+V, ou <b>Duplicar Token</b> no menu. Token de jogador nunca é duplicado. Ctrl+X recorta para colar em outro lugar ou mapa; Ctrl+Z desfaz o grupo movido ou a cópia.':'',
       gm()?'<b>👁 Visão</b> escolhe entre o cone e <b>Sala inteira + portas</b>.':'Quando o Mestre usa a visão por sala, você vê o cômodo inteiro e, pela porta aberta, o que está na direção em que o seu token olha.',
+      gm()?'<b>✦ Ações rápidas</b> (tecla R): dano, cura, Essência, Lucidez, estados e iniciativa nos tokens marcados, com Desfazer. <b>Shift+N</b> passa o turno.':'',
       '<b>Régua:</b> arraste para medir a distância em metros.',
       'Em combate, só o token de quem está na vez se move'+(gm()?' (vale também para você; há o botão de destravar para emergências).':'.'),
       'No teclado: vírgula e ponto trocam de token, Enter ou M abrem o menu dele, WASD ou setas andam, Espaço interage e F liga a lanterna, quando o token tiver uma.'])}},
