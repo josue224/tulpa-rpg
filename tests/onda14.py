@@ -107,6 +107,13 @@ def bancadas(br, url):
     pg.eval("T3.bancada.setView('bancadas')")
     time.sleep(0.8)
     ok(pg.eval("!!document.querySelector('#bnBancadas *')"), '[bancadas] a visão Bancadas desenha para o Mestre')
+    # o token aparece com o retrato (lista e card), sem precisar salvar liberações antes
+    pg.eval("""(function(){var c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').fillRect(0,0,16,16);
+      var ch=chars3()[0];ch.data.tokenAvatar=c.toDataURL('image/png');window.__tid=ch.id;
+      document.querySelector('#bnBancadas [data-tab="toks"]').click()})()""")
+    espera(pg, "!!document.querySelector('#bxPanel [data-face=\"'+__tid+'\"] img')", '[bancadas] a lista de tokens mostra o retrato', 6)
+    pg.eval("document.querySelector('#bxPanel [data-ins=\"tok\"][data-k=\"'+__tid+'\"]').click()")
+    espera(pg, "!!document.querySelector('#bxCanvas .bx-tok .bx-face img')", '[bancadas] o token inserido mostra o retrato', 8)
     limpa(br, pg, 'bancadas-mestre')
     # jogador: não vê a bancada do Mestre
     pj = pagina(br, url, role='player')

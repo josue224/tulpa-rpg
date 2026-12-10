@@ -50,6 +50,8 @@
 .bx-thumb{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .bx-face{width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:40px;border:2px solid var(--accent);background:var(--panel2,var(--panel))}
 .bx-face img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.bx-face.bx-mini{width:40px;height:40px;font-size:22px;flex:none}
+.bx-ul li>.bx-mini+div{flex:1}
 .bx-lock{border:2px dashed var(--line);border-radius:10px}
 @media (max-width:860px){
   .bx-wrap{flex-direction:column;gap:var(--sp-2)}

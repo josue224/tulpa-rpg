@@ -357,11 +357,7 @@
         var tid=n.d&&n.d.id,name=(n.d&&n.d.n)||'Token',id=n.id;
         if(!tokAllowed(tid,ctx.parts())){blocked(d,'Este token não foi liberado para todos os participantes desta bancada.');return}
         d.innerHTML='<div class="qd-in bx-node bx-tok"><div class="bx-face" aria-hidden="true">'+esc((n.d&&n.d.e)||'🙂')+'</div><p class="bx-cap">'+esc(name)+'</p></div>';
-        var face=d.querySelector('.bx-face');
-        Promise.resolve(assetData6('bchimg:'+safe(tid))).then(function(src){
-          if(!src||!face.isConnected||d.dataset.id!==id)return;
-          var im=new Image();im.alt='';im.draggable=false;im.onload=function(){face.textContent='';face.appendChild(im)};im.src=src;
-        }).catch(function(){});
+        fillFace(d.querySelector('.bx-face'),tid);
       },
       pick:function(){focusTab('toks')}};
     return t;
@@ -499,7 +495,7 @@
       if(!tl.length)h+='<p class="sub">Nenhum token liberado por enquanto.</p>';
       h+='<ul class="bx-ul">'+tl.map(function(t){
         var miss=gm()&&!REL.map[t.id]&&parts.length?parts.map(pname):tokMissing(t.id,parts).map(pname),ok=gm()&&!parts.length?true:!miss.length;
-        return '<li><div><b>'+esc(t.e||'🙂')+' '+esc(t.n)+'</b><small>'+esc(t.r||'')+'</small>'+(ok?'':'<small class="bx-no">Bloqueado: '+esc(miss.join(', '))+' não '+(miss.length>1?'viram':'viu')+' este token.</small>')+'</div>'+
+        return '<li><span class="bx-face bx-mini" data-face="'+esc(t.id)+'" aria-hidden="true">'+esc(t.e||'🙂')+'</span><div><b>'+esc(t.n)+'</b><small>'+esc(t.r||'')+'</small>'+(ok?'':'<small class="bx-no">Bloqueado: '+esc(miss.join(', '))+' não '+(miss.length>1?'viram':'viu')+' este token.</small>')+'</div>'+
           '<button type="button" class="btn small" data-ins="tok" data-k="'+esc(t.id)+'"'+(ok&&edit?'':' disabled')+'>Inserir</button></li>'}).join('')+'</ul>';
     }else if(TAB==='imgs'){
       h+='<p class="bx-hint">Envie imagens suas (desenhos, fotos, mapas). Ficam só nesta bancada e são vistas por quem participa dela.</p><button type="button" class="btn primary" data-act="upimg"'+(edit?'':' disabled')+'>Enviar imagem…</button>'+(edit?'':'<p class="sub">Você só pode ler esta bancada.</p>');
@@ -507,7 +503,8 @@
       h+=masterPanel();
     }
     h+='</div>';
-    var P=$('#bxPanel');if(P.dataset.h!==h){P.dataset.h=h;P.innerHTML=h}
+    var P=$('#bxPanel');if(P.dataset.h!==h){P.dataset.h=h;P.innerHTML=h;
+      [].forEach.call(P.querySelectorAll('[data-face]'),function(el){fillFace(el,el.dataset.face)})}
   }
   function tokenCandidates(){
     var seen={},out=[];
@@ -559,10 +556,29 @@
   function portrait(tid){
     try{
       var ch=charById(tid),d=ch&&ch.data;
-      var v=d&&(d.tokenAvatar||d.avatar);if(typeof v==='string'&&/^data:image\//.test(v)&&v.length<200000)return v;
-      if(String(tid).slice(0,4)==='npc:'){var nid=String(tid).slice(4),k=T3.npc&&T3.npc.photoKey?T3.npc.photoKey(nid):nid;return assetData6('npcimg:'+k)}
+      var v=d&&(d.tokenAvatar||d.avatar);if(typeof v!=='string'||!/^data:image\//.test(v)||v.length>=200000)v=null;
+      /* NPC rápido: a foto vem antes do avatar, que é só a sigla enquanto a foto não carregou */
+      if(String(tid).slice(0,4)==='npc:'){
+        var nid=String(tid).slice(4),tk=(M6.state.tokens||[]).filter(function(x){return x.charId===tid})[0];
+        var k=(tk&&tk.npc&&tk.npc.ph)||nid;
+        return Promise.resolve(assetData6('npcimg:'+k)).then(function(f){return f||v},function(){return v});
+      }
+      return v;
     }catch(e){}
     return null;
+  }
+  /* retrato para mostrar neste aparelho: o Mestre tem a ficha à mão; o jogador usa a cópia publicada na liberação */
+  function faceSrc(tid){
+    var pub=function(){return Promise.resolve(assetData6('bchimg:'+safe(tid))).catch(function(){return null})};
+    var own=function(){return Promise.resolve(portrait(tid)).catch(function(){return null})};
+    var a=gm()?own:pub,b=gm()?pub:own;
+    return a().then(function(src){return src||b()});
+  }
+  function fillFace(el,tid){
+    faceSrc(tid).then(function(src){
+      if(!src||!el.isConnected)return;
+      var im=new Image();im.alt='';im.draggable=false;im.onload=function(){el.textContent='';el.appendChild(im)};im.src=src;
+    });
   }
 
   /* ---------- inserir ---------- */
