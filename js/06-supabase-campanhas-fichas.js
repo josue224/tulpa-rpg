@@ -449,11 +449,18 @@
    list.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>cloudOpenCampaign(b.dataset.campaign));
    list.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=()=>deleteCloudCampaign(b.dataset.deleteCampaign));
  };
+ // retrato do cartão: a foto da ficha; criatura antiga sem foto usa o ícone do Bestiário
+ const charFace=ch=>{
+   const d=ch.data||{},ok=v=>/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'');
+   let src=[d.tokenAvatar,d.avatar].find(ok);
+   if(!src&&d.beastId&&window.T3?.bestia){const b=(T3.beasts?.()||[]).find(x=>x.id===d.beastId);if(b)src=T3.bestia.cached(b.id)||T3.bestia.icon(b)}
+   return src?`<img class="ci-av" alt="" src="${src}">`:'';
+ };
  renderCharacters=function(){
    const c=currentCampaign(),list=$id('characterList');if(!c||!list)return;
    const chars=c.characters||[];
    const visible=chars.filter(ch=>role()==='master'||ch.ownerId===uid());
-   list.innerHTML=visible.length?visible.map(ch=>`<div class="campaign-item"><h3>${escapeHtml(ch.data.name||'Personagem sem nome')}</h3><p>Estágio ${ch.data.stage||1} · ${escapeHtml(ch.ownerLabel||'Jogador')}</p><button class="btn primary small" data-open-char="${ch.id}">Abrir ficha</button> ${canDeleteCharacter(ch)?`<button class="btn danger small" data-delete-char="${ch.id}">Excluir</button>`:''}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">Nenhum personagem seu nesta campanha.</div>';
+   list.innerHTML=visible.length?visible.map(ch=>`<div class="campaign-item">${charFace(ch)}<h3>${escapeHtml(ch.data.name||'Personagem sem nome')}</h3><p>Estágio ${ch.data.stage||1} · ${escapeHtml(ch.ownerLabel||'Jogador')}</p><button class="btn primary small" data-open-char="${ch.id}">Abrir ficha</button> ${canDeleteCharacter(ch)?`<button class="btn danger small" data-delete-char="${ch.id}">Excluir</button>`:''}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">Nenhum personagem seu nesta campanha.</div>';
    list.querySelectorAll('[data-open-char]').forEach(b=>b.onclick=()=>loadCharacter(b.dataset.openChar));
    list.querySelectorAll('[data-delete-char]').forEach(b=>b.onclick=()=>deleteCloudCharacter(b.dataset.deleteChar));
  };

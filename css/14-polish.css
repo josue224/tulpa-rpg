@@ -315,3 +315,7 @@ html body:not([data-ae-sh="bevel"]):not([data-ae-sh="hard"]) :is(#mesaBar,#sheet
     animation-duration:.01ms!important;
   }
 }
+
+/* retrato nos cartões de personagem da campanha */
+#characterList .campaign-item::after{content:"";display:block;clear:both}
+#characterList .ci-av{float:right;width:64px;height:64px;object-fit:cover;aspect-ratio:1/1;margin:0 0 var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--surface-r)}

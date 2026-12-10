@@ -610,6 +610,19 @@ def copiar(br, url):
         c.j("T3.sel.undo()")
         pg.pause(200)
         ok(c.j("M6.state.tokens.length===2&&camp3().characters.length===5"), '[%s] desfazer tira o token e mantém a ficha' % tag, c.j("camp3().characters.length"))
+        # o que o Mestre editou na ficha da criatura vai para a cópia (ficha própria, Vital cheio)
+        c.j("(()=>{const d=charById(%s).data;d.notes='NOTA DO MESTRE';d.attributes['Força']=5})()" % json.dumps(o['cid']))
+        c.j("T3.sel.set([M6.state.tokens[1].id]);T3.vttKey('c');T3.vttKey('v')")
+        espera(pg, "M6.state.tokens.length===3&&!T3.sel.busy()", '[%s] copiar e colar a criatura editada' % tag, 12)
+        r = c.j("""(()=>{const d=charById(M6.state.tokens[2].charId).data,b=T3.beasts().find(b=>b.id==='bb-santo');
+          return{n:d.notes,f:d.attributes['Força'],cheio:d.vital+(d.vitalTemp||0)===b.vital,st:d.statuses.length}})()""")
+        ok(r == {'n': 'NOTA DO MESTRE', 'f': 5, 'cheio': True, 'st': 0}, '[%s] a cópia leva a ficha editada, com Vital cheio' % tag, r)
+        c.j("T3.sel.undo()")
+        pg.pause(200)
+        # lista de personagens da campanha mostra o retrato da criatura
+        r = c.j("""(()=>{renderCharacters();const i=[...document.querySelectorAll('#characterList .campaign-item')].filter(e=>/Santo Sem Nome/.test(e.textContent));
+          return{n:i.length,img:i.every(e=>{const m=e.querySelector('img.ci-av');return !!m&&m.src.startsWith('data:image/')})}})()""")
+        ok(r['n'] >= 2 and r['img'], '[%s] cartões das criaturas têm o retrato' % tag, r)
         # ficha do Mestre: cópia dos dados
         monta(c, toks=[tk('tk-3', 'ch-3', 10, 7)])
         c.j("T3.sel.set(['tk-3']);T3.vttKey('c');T3.vttKey('v')")

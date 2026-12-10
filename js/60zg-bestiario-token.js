@@ -125,19 +125,22 @@
   });
 
   /* ---------- ficha própria para a cópia de um token (js/32, "Duplicar Token" e Ctrl+V) ----------
-     Criatura do Bestiário nasce de novo pela ficha do Bestiário (Vital cheio, independente do original);
-     outra ficha do Mestre é copiada como está. Retrato e visibilidade vêm do original. Devolve o id ou null. */
+     A cópia leva a ficha do original como está (com o que o Mestre editou) e passa a ser independente.
+     Criatura do Bestiário entra inteira: recursos cheios e sem estados. Devolve o id ou null. */
   function cloneSheet(charId){
     var nada=Promise.resolve(null),src=charById(charId),c=camp3();
     if(!isGM6()||!src||src.npcLite||(src.ownerId&&!gmChar6(src)))return nada; /* ficha de jogador nunca é copiada */
     if(!c||typeof window.tulpaInsertChar!=='function'||!cloud6()){toast('Entre numa campanha na nuvem para duplicar fichas.');return nada}
     if(!src._sheetAvailable&&charId!==activeCharacterId){toast('A ficha de '+nm(src)+' ainda não foi carregada. Tente de novo.');return nada}
-    var d0=dOf6(src),b=d0.beastId?beast(d0.beastId):null,d,nome=nomeLivre(String(nm(src)).replace(/\s+\d+$/,''));
-    if(b){d=T3.npcData(b);d.avatar=d0.avatar||d0.tokenAvatar||icon(b);d.tokenAvatar=d0.tokenAvatar||d.avatar}
-    else{d=JSON.parse(JSON.stringify(d0));delete d.dropsIn}
+    var d0=dOf6(src),d=JSON.parse(JSON.stringify(d0)),nome=nomeLivre(String(nm(src)).replace(/\s+\d+$/,''));
+    delete d.dropsIn;
+    if(d.beastId){
+      var mx=E.maxStats(d),vt=Number(d.beastMax)||mx.vt;
+      d.vital=Math.min(mx.vt,vt);d.vitalTemp=Math.max(0,vt-mx.vt);d.essence=mx.es;d.lucidity=mx.luc;
+      d.statuses=[];d.activeEffects=[];d.phaseDone=[];delete d.reacao;delete d.lucShieldUsed;
+    }
     d.name=nome;PEND[nome]=1;
-    var opts={hidden:!inScene(src),boss:!!d0.hideStats,data:d,open:false};
-    if(!b){opts.vocations=src.vocations;opts.tracks=src.tracks}
+    var opts={hidden:!inScene(src),boss:!!d0.hideStats,data:d,open:false,vocations:src.vocations,tracks:src.tracks};
     return Promise.resolve(window.tulpaInsertChar('Mestre',opts)).catch(function(e){console.warn('[bestiário] duplicar',e);return null})
       .then(function(id){delete PEND[nome];return id||null});
   }

@@ -491,6 +491,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 - **Bancadas sem a aba Quadro (`?v=2026120907`)**: a aba "Quadro de Pesquisa" saiu (pedido do Mestre); o mural continua, com os mesmos dados, na **Bancada Compartilhada**. Não recrie a aba. Os tokens aparecem com o retrato na lista e no card.
 
+- **Cópia de token leva a ficha editada (`?v=2026120908`)**: duplicar ou colar uma criatura copia a ficha atual do original (o que o Mestre editou), como ficha própria, com recursos cheios e sem estados (`cloneSheet`, `js/60zg`). Os cartões de personagem da campanha mostram o retrato.
+
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
 - Generalista: metade do grau + **+V inteiro**. Treino antigo ainda sem vertente vale cheio (menos no que exige treino). Rolagem comum da perícia usa o maior grau.
