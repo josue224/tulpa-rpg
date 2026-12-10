@@ -2,7 +2,7 @@
    Layout só com variáveis do tema. */
 
 /* relógios sobre o palco */
-.mc-stage{position:absolute;left:var(--sp-2);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:var(--sp-1);max-width:min(240px,calc(100% - 16px));max-height:62%}
+.mc-stage{position:absolute;left:var(--sp-2);top:112px;z-index:5;display:flex;flex-direction:column;gap:var(--sp-1);max-width:min(240px,calc(100% - 16px));max-height:62%}
 .mc-head{display:flex;gap:var(--sp-1)}
 .mc-tg{min-width:var(--touch);min-height:var(--touch);border:1px solid var(--line);border-radius:var(--ae-brad,10px);background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
 .mc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-1);overflow:auto}
@@ -73,7 +73,7 @@ button.mc-go{cursor:pointer}
 @keyframes mc-entra{from{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}to{transform:scale(1);opacity:1}}
 
 @media (max-width:860px){
-  .mc-stage{max-width:min(190px,calc(100% - 16px));max-height:46%}
+  .mc-stage{max-width:min(190px,calc(100% - 16px));max-height:40%}
 }
 @media (prefers-reduced-motion:reduce){
   .mc-full,.mc-rolando .reel,.mc-drama{animation:none}

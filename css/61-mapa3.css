@@ -1,0 +1,12 @@
+/* Fase 4 — ferramentas de cena do mapa, avisos de zona e tons de cor (js/60zzo) */
+.m3-menu{display:flex;flex-direction:column;gap:var(--sp-2)}
+.m3-menu .btn{min-height:var(--touch);text-align:left}
+#m3Alerts{position:fixed;right:var(--sp-3);top:calc(var(--sp-7) + var(--sp-6) + env(safe-area-inset-top));z-index:255;display:flex;flex-direction:column;gap:var(--sp-2);max-width:min(340px,calc(100vw - 24px))}
+.m3-alert{background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:var(--ae-rad,12px);padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-1);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.m3-alert>div{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+.m3-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
+.m3-t-sangue{background:radial-gradient(circle at 50% 50%,rgba(255,120,120,.25),rgba(150,10,20,.55))}
+.m3-t-gelo{background:radial-gradient(circle at 50% 50%,rgba(170,220,255,.25),rgba(20,60,140,.5))}
+.m3-t-toxico{background:radial-gradient(circle at 50% 50%,rgba(180,255,150,.2),rgba(20,100,40,.5))}
+.m3-t-sepia{background:rgba(190,150,90,.42)}
+.m3-t-violeta{background:radial-gradient(circle at 50% 50%,rgba(200,170,255,.2),rgba(70,20,130,.5))}

@@ -1,7 +1,7 @@
 """Fase 3 · Evolução Extraordinária: jogos novos, melhorias do Arcade e o que veio depois.
 
     python tests/onda20_extraordinario.py            (da raiz do repositório)
-    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas
+    python tests/onda20_extraordinario.py --so arcade|sinal|arena|vinteum|ritmo|modos|memoria|mecanicas|mapa3
     python tests/onda20_extraordinario.py --capturas  telas em tests/_saida/shots/onda20/
 
 Edge sem janela e Supabase falso; nada toca a produção. O som não é ouvido.
@@ -295,7 +295,66 @@ def mecanicas(br, url):
     ex.fecha(br, pl, 'mecanicas-pl')
 
 
-ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas)]
+# ------------------------------------------------------------------ fase 4: mapa 3.0
+def mapa3(br, url):
+    import onda19_expediente as ex
+    import onda5
+    gm, pl = ex.par(br, url)
+    ok(gm.eval(ex.TOKENS), '[mapa3] dois tokens')
+    gm.pause(1500)
+    ok(gm.eval("!document.querySelector('.mc-stage')&&!!document.querySelector('#mapTools .m3-open')"), '[mapa3] nada flutua sobre o mapa sem relógio')
+    gm.eval("document.querySelector('#mapTools .m3-open').click()")
+    ok(gm.eval("document.querySelectorAll('.m3-menu [data-m3]').length===7"), '[mapa3] menu de cena com sete ferramentas')
+    gm.eval("closeModal()")
+    gm.eval("T3.mapa3.addZone({x:6,y:6,w:2,h:2,name:'Bercario',note:'Choro',card:'Silêncio',sfx:'sino',reveal:true})")
+    ok(gm.eval("T3.mapa3.zonesNow().length===1&&!JSON.stringify(M6.state).includes('Bercario')"), '[zona] só o Mestre guarda')
+    gm.eval("setState6({tokens:M6.state.tokens.map(t=>t.id==='tkA'?{...t,x:6,y:6}:t)})")
+    gm.wait("document.querySelector('.m3-alert')", 6, 'aviso')
+    ok(gm.eval("document.querySelectorAll('.m3-alert [data-a]').length===4"), '[zona] aviso com cartão, som, névoa e dispensar')
+    foto(gm, 'zona')
+    gm.eval("document.querySelector('.m3-alert [data-a=fog]').click()")
+    ok(gm.eval("M6.state.fog.open.length===4"), '[zona] revela a área')
+    gm.eval("document.querySelector('.m3-alert [data-a=x]').click();setState6({fog:{on:false,open:[]}})")
+    gm.eval("setState6({tokens:M6.state.tokens.map(t=>t.id==='tkA'?{...t,x:2,y:2}:t)})")
+    gm.pause(600)
+    gm.eval("setState6({tokens:M6.state.tokens.map(t=>t.id==='tkA'?{...t,x:6,y:6}:t)})")
+    gm.pause(900)
+    ok(gm.eval("!document.querySelector('.m3-alert')"), '[zona] avisa só uma vez')
+    # auras
+    gm.eval("T3.mapa3.setAura('tkA','uv',3);flushState6()")
+    gm.pause(500)
+    ex.leva(gm, pl)
+    pl.wait("(M6.state.tokens||[]).some(t=>t.au&&t.au.k==='uv')", 6, 'aura na jogadora')
+    ok(pl.eval("T3.mapa3.setAura('tkA','')===false&&!document.querySelector('.m3-open,.m3-alert')"), '[aura] jogadora vê e não comanda')
+    ok(not pl.errors, '[aura] desenha sem erro')
+    # câmera
+    gm.eval("__fake.outbox.length=0;MAP7.cam={x:.2,y:.3,z:2};T3.mapa3.pull()")
+    ex.leva(gm, pl)
+    pl.wait("Math.abs(MAP7.cam.x-.2)<.01&&Math.abs(MAP7.cam.z-2)<.05", 6, 'câmera')
+    ok(True, '[camera] a visão da jogadora vai ao ponto do Mestre')
+    # cena pronta
+    gm.eval("(async()=>{const id=await T3.mapa3.saveScene({name:'Porão',clima:'chuva',tint:'gelo',title:'O porão',sub:'Noite'});await T3.mapa3.apply(id)})()")
+    gm.wait("M6.state.clima&&M6.state.clima.id==='chuva'&&M6.state.tint==='gelo'&&!!document.querySelector('.m3-t-gelo')", 6, 'cena')
+    ok(gm.eval("(async()=>(await T3.mapa3.scenes()).length===1)()"), '[cena] salva e aplicada em um clique')
+    gm.eval("T3.mapa3.scenesPanel()")
+    gm.wait("document.querySelector('[data-s-go]')", 5, 'painel de cenas')
+    gm.eval("closeModal()")
+    # rastro em combate
+    ids = gm.eval("M6.state.tokens.map(t=>t.charId)")
+    onda5.combate(gm, ids)
+    gm.pause(900)
+    gm.eval("setState6({tokens:M6.state.tokens.map(t=>t.charId===cur14().id?{...t,x:t.x+3}:t)})")
+    gm.wait("Math.abs(T3.mapa3.trailMeters()-4.5)<.2", 8, 'rastro')
+    ok(gm.eval("Math.abs(T3.mapa3.trailMeters()-4.5)<.2"), '[rastro] 3 quadrados = 4,5 m', gm.eval("T3.mapa3.trailMeters()"))
+    foto(gm, 'rastro')
+    onda5.combate(gm, ids, ativo=False)
+    gm.pause(900)
+    ok(gm.eval("T3.mapa3.trailMeters()===0"), '[rastro] some quando o combate acaba')
+    ex.fecha(br, gm, 'mapa3-gm')
+    ex.fecha(br, pl, 'mapa3-pl')
+
+
+ROTEIROS = [('arcade', arcade), ('sinal', sinal), ('arena', arena), ('vinteum', vinteum), ('ritmo', ritmo), ('modos', modos), ('memoria', memoria), ('mecanicas', mecanicas), ('mapa3', mapa3)]
 
 
 def main():

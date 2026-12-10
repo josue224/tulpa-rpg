@@ -113,7 +113,8 @@ function ring(n,v,full){
 function paintClocks(){
   const st=typeof MAP7!=='undefined'&&MAP7.stage;if(!st)return;
   const list=all(),isG=gm();
-  if(!isG&&!list.length){if(CL.el){CL.el.remove();CL.el=null}return}
+  /* sem relógio nenhum, nada fica sobre o mapa (o Mestre cria o primeiro pelo 🎞 da barra) */
+  if(!list.length){if(CL.el){CL.el.remove();CL.el=null}return}
   if(!CL.el||CL.el.parentNode!==st){
     CL.el&&CL.el.remove();CL.el=document.createElement('div');CL.el.className='mc-stage';
     CL.el.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -163,7 +164,7 @@ function clockDialog(id){
     });
   const del=$('mcDel');if(del)del.onclick=()=>{patchClock(c.id,()=>null);closeModal()};
 }
-T3.relogios={add:addClock,step,reveal,remove:id=>patchClock(id,()=>null),list:all,paint:paintClocks};
+T3.relogios={novo:()=>clockDialog(),add:addClock,step,reveal,remove:id=>patchClock(id,()=>null),list:all,paint:paintClocks};
 
 /* ===================== gravador K7 ===================== */
 const K={el:null,tape:null,audio:null,hiss:null,raf:0,t0:0,dur:0,ate:0};
