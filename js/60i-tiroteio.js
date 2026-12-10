@@ -273,7 +273,7 @@ async function suppress(ch,w,tid,ctx,det){
   const d=sheet(ch),fx=E.shotEffects(d,w,{...ctx,suppress:true}),c=calc(ch,w.skill,undefined,fx.spec.calc||undefined);
   const r=E.rollTest(d,w.skill,c.SA,{mods:c.mods,bonus:c.bonus+fx.bonus,disadv:c.dis,extraDice:fx.extraDice,consumeDelta:true});fx3('dice');
   spend(ch);lockMove14(ch);
-  mutateChar(ch,x=>{consumeOnce(x,c,{attack:true});if(w._draw){const it=E.ensureInv(x).items.find(i=>i.id===w._itemId);if(it)it.loc='maos'}if(w._ammo){const am=ammoOf(x);if(am){if(fx.recover)E.registerRecovery(x,am);am.qty=(Number(am.qty)||1)-1;if(am.qty<=0)x.inventory.items=x.inventory.items.filter(i=>i!==am)}}});
+  mutateChar(ch,x=>{consumeOnce(x,c,{attack:true});if(w._draw){const it=E.ensureInv(x).items.find(i=>i.id===w._itemId);if(it)it.loc='maos'}if(w._ammo){const am=ammoOf(x);if(am){if(fx.recover)E.registerRecovery(x,am);am.qty=(Number(am.qty)||1)-1;if(am.qty<=0)x.inventory.items=x.inventory.items.filter(i=>i!==am)}const g=E.ensureInv(x).items.find(i=>i.id===w._itemId);if(g?.mag){g.mag.cur=Math.max(0,g.mag.cur-1);if(!g.mag.cur)toast(g.name+': carregador vazio. Recarregue no Inventário.')}}});
   showRollPopup({eyebrow:'FOGO DE SUPRESSÃO',title:`${nm(ch)} · ${w.name}`,sub:'Alvo: '+nm(tc),sets:[{label:`${w.skill} ${r.n}d20`,dice:r.dice,bonus:r.bonus,total:r.total,hi:'max',note:r.mode!=='normal'?r.mode:''}],big:r.total,detail:(fx.notes.map(esc).join(' · ')||'Aguardando a Resistência do alvo…')});
   traceFx14(ch.id,tid,'shot',true);shotAfter(ch,w,{shot:ctx});
   const t=tok14(tid),round=camp3().combat.round||1,turnIndex=camp3().combat.turnIndex||0,sid=rid();

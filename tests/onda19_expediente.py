@@ -289,7 +289,97 @@ def escudo(br, url):
     fecha(br, pg, 'escudo390')
 
 
-ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo)]
+# ------------------------------------------------------------------ fase 4
+def ficha(br, url):
+    pg = abre(br, url, 'player', 1440, 900)
+    mesa_aberta(pg)
+    cid = pg.eval("chars3().find(c=>c.ownerId===uid3()).id")
+    pg.eval("loadCharacter('%s')" % cid)
+    pg.wait("viewKey().startsWith('sheet')&&document.querySelector('#favBar')", 10, 'ficha')
+    ok(pg.eval("/Escolher ações/.test(document.querySelector('#favBar').textContent)&&!!document.querySelector('#dossieBtn')"), '[ficha] faixa de favoritos e dossiê no topo')
+    # inventário e munição
+    pg.eval("""(()=>{const inv=E.ensureInv(data);inv.mochila=true;inv.items=[
+      {id:'w1',kind:'weapon',name:'Pistola Calibre 38',peso:'Leve',loc:'cintura',useAmmo:true,w:{skill:'Armas de Disparo',cat:'Distância',dado:'1d8',critMin:19,effects:[]}},
+      {id:'g1',kind:'gear',name:'Lanterna velha',peso:'Leve',loc:'mochila',qty:1},
+      {id:'a1',kind:'gear',name:'Munição solta',peso:'Minúsculo',loc:'bolso',qty:20}];save()})()""")
+    pg.eval("document.querySelector('.side [data-tab=inventory]').click()")
+    pg.wait("document.querySelector('#invQ')", 5, 'filtro do inventário')
+    pg.eval("(()=>{const q=document.querySelector('#invQ');q.value='municao';q.dispatchEvent(new Event('input'))})()")
+    ok(pg.eval("[...document.querySelectorAll('#invBody .t3-zones .t3-item')].filter(l=>!l.hidden).length===1"), '[ficha] busca sem acento no inventário')
+    pg.eval("(()=>{const q=document.querySelector('#invQ');q.value='';q.dispatchEvent(new Event('input'));const k=document.querySelector('#invKind');k.value='weapon';k.dispatchEvent(new Event('change'))})()")
+    ok(pg.eval("[...document.querySelectorAll('#invBody .t3-zones .t3-item')].filter(l=>!l.hidden).length===1"), '[ficha] filtro por categoria')
+    pg.eval("(()=>{const k=document.querySelector('#invKind');k.value='';k.dispatchEvent(new Event('change'))})()")
+    pg.eval("document.querySelector('.fv-on').click()")
+    ok(pg.eval("E.ensureInv(data).items.find(i=>i.id==='w1').loc==='maos'"), '[ficha] botão Equipar')
+    pg.eval("document.querySelector('[data-mg=cap]').click()")
+    pg.wait("document.querySelector('.tdlg input, #tdlg input, dialog input')", 5, 'diálogo do carregador')
+    pg.eval("(()=>{const i=document.querySelector('.tdlg input, #tdlg input, dialog input');i.value='6';i.dispatchEvent(new Event('input'));i.closest('form')?i.closest('form').requestSubmit():i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()")
+    pg.wait("E.ensureInv(data).items.find(i=>i.id==='w1').mag?.cap===6", 5, 'carregador')
+    pg.eval("E.ensureInv(data).items.find(i=>i.id==='w1').mag.cur=1;save();renderInventory()")
+    ok(pg.eval("/1\\/6/.test(document.querySelector('.fv-mag').textContent)"), '[ficha] balas no carregador')
+    pg.eval("document.querySelector('[data-mg=reload]').click()")
+    ok(pg.eval("E.ensureInv(data).items.find(i=>i.id==='w1').mag.cur===6&&E.ensureInv(data).items.find(i=>i.id==='a1').qty===20"), '[ficha] recarregar enche o pente sem gastar munição')
+    foto(pg, 'ficha-inventario')
+    # rituais
+    pg.eval("data.knownRituals=[RITUALS[0].id];data.essence=E.maxStats(data).es;data.ritualHistory=[];save();render()")
+    pg.eval("document.querySelector('.side [data-tab=records]').click()")
+    pg.wait("document.querySelector('#ritChips')", 5, 'chips')
+    total = pg.eval("document.querySelectorAll('#ritualCatalog .ritual-card:not([hidden])').length")
+    pg.eval("document.querySelector('.fv-star').click()")
+    pg.eval("document.querySelector('#ritChips [data-rc=fav]').click()")
+    ok(pg.eval("document.querySelectorAll('#ritualCatalog .ritual-card:not([hidden])').length") == 1 and total > 1, '[ficha] favoritar e filtrar rituais')
+    pg.eval("document.querySelector('#ritChips [data-rc=fav]').click()")
+    pg.eval("void castRitual(RITUALS[0].id)")
+    pg.wait("document.querySelector('#ritualPower')", 5, 'diálogo de conjuração')
+    pg.eval("document.querySelector('#modalConfirm').click()")
+    for _ in range(4):
+        pg.pause(300)
+        pg.eval("document.querySelector('#modalWrap.open #modalConfirm')?.click()")
+    pg.wait("document.querySelector('.conj-card')", 6, 'cartão da conjuração')
+    ok(pg.eval("data.essence===E.maxStats(data).es-5&&/Custo: 5 ES/.test(document.querySelector('.conj-card').textContent)"), '[ficha] custo gasto e cartão')
+    foto(pg, 'ficha-conjuracao')
+    tem = pg.eval("!!data.ritualHistory[0]?.refund")
+    ok(pg.eval("!!document.querySelector('#conjHist li')"), '[ficha] histórico das conjurações')
+    if tem:
+        pg.eval("T3.conj.undo()")
+        ok(pg.eval("data.essence===E.maxStats(data).es&&data.ritualHistory.length===0"), '[ficha] desfazer devolve a Essência', pg.eval("data.essence+'/'+data.ritualHistory.length+'/'+E.maxStats(data).es"))
+        pg.pause(900)  # o histórico da ficha junta alterações muito próximas num passo só
+        pg.eval("void castRitual(RITUALS[0].id)")
+        pg.wait("document.querySelector('#ritualPower')", 5, 'diálogo')
+        pg.eval("document.querySelector('#modalConfirm').click()")
+        pg.pause(900)
+        pg.eval("document.querySelector('#modalWrap.open #modalConfirm')?.click()")
+        pg.pause(900)
+        pg.eval("T3.conj.close();document.querySelector('#hist60 [data-h=u]').click()")
+        ok(pg.eval("data.essence===E.maxStats(data).es&&data.ritualHistory.length===0"), '[ficha] Desfazer da ficha também devolve', pg.eval("data.essence+'/'+data.ritualHistory.length"))
+    ok(pg.eval("T3.conj.cycleText('Fé','Natureza').includes('logo depois')&&T3.conj.cycleText('Fé','Ilusão').includes('não são vizinhos')"), '[ficha] relação no Ciclo')
+    # favoritos
+    pg.eval("void T3.favoritos.edit()")
+    pg.wait("document.querySelector('[data-fvk]')", 5, 'escolha de favoritos')
+    pg.eval("document.querySelector('[data-fvk=ritual]').checked=true;document.querySelector('[data-fvk=skill]').checked=true;document.querySelector('[data-fvk=atk]').checked=true;document.querySelector('#modalConfirm').click()")
+    ok(pg.eval("data.macros.length===3&&document.querySelectorAll('#favBar [data-fv]').length===4"), '[ficha] três favoritos na faixa')
+    pg.eval("document.querySelector('#favBar [data-fv=\"2\"]').click()")
+    pg.wait("document.querySelector('#modalWrap.open')", 5, 'rolagem do favorito')
+    ok(True, '[ficha] favorito rola a perícia')
+    pg.eval("closeModal()")
+    h = pg.eval("T3.dossie.html()")
+    ok('Pistola Calibre 38' in h and 'Elemento Base' in h and 'Graus de Colapso' in h and 'undefined' not in h and 'NaN' not in h, '[ficha] dossiê completo')
+    pg.eval("(()=>{const f=document.createElement('iframe');f.id='prova';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:99999;background:#fff';document.body.append(f);f.srcdoc=T3.dossie.html()})()")
+    pg.pause(500)
+    foto(pg, 'ficha-dossie')
+    pg.eval("document.querySelector('#prova').remove()")
+    fecha(br, pg, 'ficha')
+    pg = abre(br, url, 'player', 390, 844, True)
+    mesa_aberta(pg)
+    pg.eval("loadCharacter('%s')" % cid)
+    pg.wait("viewKey().startsWith('sheet')&&document.querySelector('#favBar')", 10, 'ficha no celular')
+    pg.eval("data.macros=[{t:'skill',id:'Acrobacia'},{t:'skill',id:'Armas de Disparo'}];save()")
+    tela_ok(pg, 'ficha 390')
+    foto(pg, 'ficha-390')
+    fecha(br, pg, 'ficha390')
+
+
+ROTEIROS = [('cena', cena), ('mapa', mapa), ('escudo', escudo), ('ficha', ficha)]
 
 
 def main():

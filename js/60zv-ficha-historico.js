@@ -39,6 +39,14 @@
     busy=true;
     try{
       var o=JSON.parse(target);
+      /* conjuração desfeita pelo histórico devolve o custo (e refazer cobra de novo) */
+      var had=data.ritualHistory||[],will=o.ritualHistory||[],key=function(e){return e.name+'|'+e.date+'|'+e.cost},cnt={};
+      will.forEach(function(e){cnt[key(e)]=(cnt[key(e)]||0)+1});
+      var gone=had.filter(function(e){if(cnt[key(e)]>0){cnt[key(e)]--;return false}return true});
+      var back=will.filter(function(e){return cnt[key(e)]>0&&cnt[key(e)]--});
+      [[gone,1],[back,-1]].forEach(function(p){p[0].forEach(function(e){if(!e.refund)return;
+        data.essence=Math.max(0,(Number(data.essence)||0)+p[1]*e.refund.es);
+        if(e.refund.luc)data.lucidity=Math.max(0,(Number(data.lucidity)||0)+p[1]*e.refund.luc)})});
       Object.keys(data).forEach(function(k){if(!SKIP[k]&&!(k in o))delete data[k]});
       Object.keys(o).forEach(function(k){data[k]=o[k]});
       last=snap(data);save();
