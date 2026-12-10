@@ -1,0 +1,52 @@
+/* ==========================================================================
+   TULPA RPG · Fase 4 · Prontuário, facções, pessoas, sinergia e trocas
+   ========================================================================== */
+.pr-hud{
+  display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:44px;padding:0 var(--sp-2);cursor:pointer;
+  font:700 var(--fs-xs)/1.2 var(--f-ui,system-ui);color:var(--text,#edf2f7);font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--surf-1,var(--panel)) 92%,transparent);border:1px solid var(--border-subtle,var(--line));border-radius:var(--shell-r,10px);box-shadow:var(--shadow-2);
+}
+.pr-hud.novo{animation:pr-pulso .8s 3}
+@keyframes pr-pulso{50%{transform:scale(1.18);box-shadow:0 0 0 3px var(--accent,#c9a227),0 0 22px var(--accent,#c9a227)}}
+@media (max-width:860px){.pr-hud{min-height:var(--touch,44px)}}
+
+#prRoot,#trRoot{color:var(--text)}
+.pr-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pr-cab{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:end}
+.pr-cab .field{flex:1 1 180px;min-width:0}
+.pr-cab h4{margin:0;font:700 var(--fs-md,16px)/1.3 var(--f-display,var(--f-ui,system-ui))}
+.pr-st{font-weight:700}
+.pr-h{display:flex;justify-content:space-between;gap:var(--sp-2);margin:var(--sp-3) 0 var(--sp-1)}
+.pr-ev,.pr-notas,.pr-fac,.pr-npc,.tr-lista,.tr-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.pr-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pr-ev li{display:flex;align-items:center;gap:var(--sp-1);border:1px dashed var(--border-strong,var(--line));border-radius:var(--shell-r,10px);min-height:var(--touch,44px);padding:0 var(--sp-1);overflow:hidden}
+.pr-ev li.on{border-style:solid;border-width:2px;border-color:var(--accent);font-weight:700}
+.pr-ev li>button:first-child{flex:1;min-width:0;min-height:40px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.pr-del{flex:none;width:32px;min-height:32px;background:none;border:0;color:inherit;cursor:pointer}
+.pr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pr-add{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin:var(--sp-2) 0}
+.pr-add input{flex:1 1 160px;min-width:0}
+.pr-notas li,.pr-fac li,.pr-npc li{border:1px solid var(--border-subtle,var(--line));border-radius:var(--shell-r,10px);padding:var(--sp-2);display:flex;flex-direction:column;gap:var(--sp-1);overflow-wrap:anywhere}
+.pr-notas li{flex-direction:row;flex-wrap:wrap;align-items:center}
+.pr-susp{margin-top:var(--sp-2)}
+.pr-fim{margin-top:var(--sp-3)}
+.pr-linha{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.pr-linha select{min-width:140px}
+.pr-barra{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.pr-barra i{height:10px;border:1px solid var(--border-strong,var(--line));border-radius:3px}
+.pr-barra.v0 i.on{background:#b3261e}
+.pr-barra.v1 i.on{background:#c96a1b}
+.pr-barra.v2 i.on{background:#8a8f98}
+.pr-barra.v3 i.on{background:#4a8f5c}
+.pr-barra.v4 i.on{background:#2e9e63}
+.pr-barra i.on{border-width:2px;border-color:var(--text)}
+.pr-acoes{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+.sy-af{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-2) var(--sp-3);border:1px solid var(--border-strong,var(--line));border-radius:var(--shell-r,10px);margin:var(--sp-2) 0}
+.sy-sub{border:2px solid var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.sy-ressonancia{border:2px double var(--accent)}
+.tr-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--sp-1) var(--sp-3)}
+.tr-lista li{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;border:1px solid var(--border-subtle,var(--line));border-radius:var(--shell-r,10px);padding:var(--sp-2)}
+.tr-lista li>span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.tr-log{font-size:var(--fs-sm)}
+#trRoot h4{margin:var(--sp-3) 0 var(--sp-1)}
+@media (prefers-reduced-motion:reduce){.pr-hud.novo{animation:none;outline:2px solid var(--accent)}}

@@ -168,6 +168,11 @@ def envia(de, para):
     leva(de, para)
 
 
+def pedidos_de(de, para, cmb):
+    r = de.eval("__fake.db.campaign_rolls.filter(r=>r.detail&&r.detail.cmb===%s)" % json.dumps(cmb))
+    para.eval("%s.forEach(r=>tulpaOnCombatRow(r))" % json.dumps(r))
+
+
 def pedidos(de, para):
     """Entrega no Mestre as linhas de pedido gravadas pela jogadora (o tempo real)."""
     linhas = de.eval("__fake.db.campaign_rolls.filter(r=>r.detail&&r.detail.cmb==='cockresp')")
@@ -285,6 +290,112 @@ def cockpit(br, url):
     fecha(br, pl, 'cockpit 390 jogadora')
 
 
+# ------------------------------------------------------------------ fase 4: prontuário e trocas
+def linhas(de, para, cmb):
+    r = de.eval("__fake.db.campaign_rolls.filter(r=>r.detail&&r.detail.cmb===%s)" % json.dumps(cmb))
+    para.eval("%s.forEach(r=>{const t=__fake.db.campaign_rolls;if(!t.some(x=>x.id===r.id))t.push(r);tulpaOnCombatRow(r)})" % json.dumps(r))
+
+
+def prontuario(br, url):
+    gm, pl = par(br, url)
+    gm.pause(500)
+    gm.eval("T3.prontuario.open('caso')")
+    gm.eval("document.querySelector('#prRoot [data-pr=novo]').click()")
+    ok(gm.eval("document.querySelectorAll('#prRoot .pr-ev li').length===6&&M6.state.caso.status==='aberto'"), '[caso] abre com a lista de evidências')
+    gm.eval("document.querySelector('#prRoot [data-pr^=\\'ev|\\']').click()")
+    ok(gm.eval("M6.state.caso.ev.filter(e=>e.on).length===1"), '[caso] marca evidência')
+    envia(gm, pl)
+    pl.wait("/1\\/6/.test(document.getElementById('prHud')?.textContent||'')", 8, 'selo na jogadora')
+    gm.eval("document.querySelector('#prRoot [data-pr^=\\'ev|\\']:not([aria-pressed=true])').click()")
+    envia(gm, pl)
+    pl.wait("document.getElementById('prHud')?.classList.contains('novo')", 8, 'pulso')
+    ok(True, '[caso] o selo pulsa a cada evidência nova')
+    pl.eval("T3.prontuario.open('caso')")
+    ok(pl.eval("!document.querySelector('#prRoot [data-pr^=\\'ev|\\'],#prRoot #prT,#prRoot #prH')"), '[caso] jogadora só lê')
+    pl.eval("document.getElementById('prTipo').value='Possessão';document.getElementById('prTx').value='O zelador não é ele <b>';document.querySelector('#prRoot [data-pr=susp]').click()")
+    pl.pause(500)
+    pedidos_de(pl, gm, 'casoreq')
+    gm.wait("Object.values(M6.state.caso.notas).some(n=>n.tipo==='Possessão')", 8, 'suspeita no Mestre')
+    ok(gm.eval("document.querySelector('#prRoot .pr-notas').textContent.includes('<b>')&&!document.querySelector('#prRoot .pr-notas li span b')"), '[caso] a suspeita chega e vai escapada')
+    foto(gm, 'caso-mestre')
+    gm.eval("document.querySelector('#prRoot #prS').value='proximo';document.querySelector('#prRoot #prS').dispatchEvent(new Event('change',{bubbles:true}))")
+    ok(gm.eval("M6.state.caso.status==='proximo'"), '[caso] situação do caso')
+
+    # facções e pessoas: o oculto não vai para a mesa
+    gm.eval("document.querySelector('#prRoot [data-pr=\\'aba|fac\\']').click()")
+    gm.eval("T3.prontuario.faccao('A Ordem do Véu',2,false);T3.prontuario.faccao('Vizinhos',3,true);T3.prontuario.pessoa('Dona Irene','Suspeito','Guarda as chaves',true);T3.prontuario.pessoa('Segredo Total','Morto','',false)")
+    ok(gm.eval("M6.state.registro.fac.length===1&&M6.state.registro.npc.length===1&&!JSON.stringify(M6.state).includes('Segredo Total')&&!JSON.stringify(M6.state).includes('Ordem do')"), '[registro] só o visível vai para a mesa')
+    envia(gm, pl)
+    pl.eval("closeModal();T3.prontuario.open('fac')")
+    pl.wait("document.querySelector('#prRoot').textContent.includes('Vizinhos')", 8, 'facções')
+    ok(pl.eval("!document.querySelector('#prRoot').textContent.includes('Ordem')&&!document.querySelector('#prRoot .pr-acoes')"), '[registro] jogadora vê só o liberado')
+    pl.eval("document.querySelector('#prRoot [data-pr=\\'aba|npc\\']').click()")
+    ok(pl.eval("document.querySelector('#prRoot').textContent.includes('Dona Irene')&&document.querySelector('#prRoot').textContent.includes('Suspeito')"), '[registro] pessoas e situação')
+    foto(pl, 'registro-jogadora')
+    pl.eval("closeModal()")
+    gm.eval("closeModal()")
+
+    # sinergia
+    ok(gm.eval("T3.prontuario.afinidade('Fé','Natureza').sub==='Sol'&&T3.prontuario.afinidade('Verdade','Fé').sub==='Metáfora'&&T3.prontuario.afinidade('Ilusão','Ilusão').tipo==='ressonancia'&&T3.prontuario.afinidade('Fé','Ilusão').tipo==='sem'"), '[sinergia] Ciclo Elemental')
+    ids = pl.eval("(()=>{const m=T3.mesaSeats().players.map(s=>s.ch);return [m.find(c=>c.ownerId===uid3()).id,m.find(c=>c.ownerId!==uid3()).id]})()")
+    meu, outro = ids
+    vital = pl.eval("JSON.stringify(dOf6(charById(%s)))" % json.dumps(meu))
+    pl.eval("T3.prontuario.ajudar(%s)" % json.dumps(outro))
+    ok(pl.eval("!!document.querySelector('#syAf b')"), '[sinergia] mostra a afinidade antes de registrar')
+    pl.eval("document.getElementById('modalConfirm').click()")
+    pl.wait("__fake.db.campaign_rolls.some(r=>r.skill==='Sinergia')", 8, 'registro')
+    ok(pl.eval("JSON.stringify(dOf6(charById(%s)))" % json.dumps(meu)) == vital, '[sinergia] não mexe na ficha')
+    tela_ok(pl, 'prontuário na jogadora')
+
+    # trocas: item da jogadora para o outro personagem
+    dono = pl.eval("charById(%s).ownerId" % json.dumps(outro))
+    pl.eval("mutateChar(charById(%s),d=>{const i=E.ensureInv(d);i.items=[...i.items,{id:'it-t21',name:'Lanterna de Teste',kind:'gear',peso:'Leve',qty:3,loc:'mochila'}];i.mochila=true})" % json.dumps(meu))
+    saldo = pl.eval("petTx20(p=>{p.coins=100;return true}).then(()=>PET.coins)")
+    ok(saldo == 100, '[troca] carteira de teste', saldo)
+    itens = "E.ensureInv(dOf6(charById(%s))).items.filter(i=>i.name==='Lanterna de Teste')" % json.dumps(meu)
+    ok(pl.eval("T3.trocas.oferecer({de:%s,para:%s,coins:500})" % (json.dumps(meu), json.dumps(outro))) is None, '[troca] não oferece mais do que tem')
+    t1 = pl.eval("T3.trocas.oferecer({de:%s,para:%s,itemId:'it-t21',qtd:2})" % (json.dumps(meu), json.dumps(outro)))
+    ok(t1 and pl.eval(itens + "[0].qty===1"), '[troca] o item oferecido fica reservado', t1)
+    t2 = pl.eval("T3.trocas.oferecer({de:%s,para:%s,coins:40})" % (json.dumps(meu), json.dumps(outro)))
+    ok(t2 and pl.eval("PET.coins===60"), '[troca] os Óbolos também')
+    resp = ("__fake.db.campaign_rolls.push({id:'r-'+%s,campaign_id:camp3().id,roller_id:%s,created_at:new Date().toISOString(),detail:{cmb:'trade',t:%s,tid:%s}})")
+    pl.eval(resp % (json.dumps(t1), json.dumps(dono), json.dumps('refuse'), json.dumps(t1)))
+    pl.eval("T3.trocas.confere()")
+    pl.wait(itens + ".reduce((a,i)=>a+i.qty,0)===3", 8, 'devolvido')
+    ok(True, '[troca] recusou: o item volta')
+    pl.eval(resp % (json.dumps(t2), json.dumps(dono), json.dumps('accept'), json.dumps(t2)))
+    pl.eval("T3.trocas.confere()")
+    pl.wait("(PET.esc2||[]).length===0", 8, 'entregue')
+    ok(pl.eval("PET.coins===60"), '[troca] aceitou: os Óbolos não voltam')
+    pl.eval("T3.trocas.confere()")
+    pl.pause(500)
+    ok(pl.eval("PET.coins===60&&" + itens + ".reduce((a,i)=>a+i.qty,0)===3"), '[troca] conferir de novo não duplica')
+    t3 = pl.eval("T3.trocas.oferecer({de:%s,para:%s,coins:10})" % (json.dumps(meu), json.dumps(outro)))
+    pl.eval("T3.trocas.cancelar(%s)" % json.dumps(t3))
+    pl.wait("PET.coins===60&&(PET.esc2||[]).length===0", 8, 'cancelada')
+    ok(True, '[troca] cancelar devolve')
+    pl.eval(resp % (json.dumps(t3 + 'x'), json.dumps(dono), json.dumps('accept'), json.dumps(t3)))
+    pl.eval("T3.trocas.confere()")
+    pl.pause(400)
+    ok(pl.eval("PET.coins===60"), '[troca] aceitar depois do cancelamento não vale')
+    # alguém me dá: aceito uma vez
+    pl.eval("__fake.db.campaign_rolls.push({id:'o-in',campaign_id:camp3().id,roller_id:%s,created_at:new Date().toISOString(),detail:{cmb:'trade',t:'offer',tid:'in1',fromU:%s,toU:uid3(),fromC:%s,toC:%s,fromN:'Caio',toN:'Helena',coins:25}})" % (json.dumps(dono), json.dumps(dono), json.dumps(outro), json.dumps(meu)))
+    pl.eval("T3.trocas.open()")
+    pl.wait("!!document.querySelector('#trRoot [data-tr=\\'sim|in1\\']')", 8, 'oferta recebida')
+    foto(pl, 'trocas')
+    pl.eval("document.querySelector('#trRoot [data-tr=\\'sim|in1\\']').click()")
+    pl.wait("!!document.querySelector('.dlg-ok,.t3dlg [data-ok],[data-dlg=ok]')||!!document.querySelector('[role=alertdialog] button,[role=dialog] .btn.primary')", 5, 'confirmação')
+    pl.eval("(()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='Aceitar'&&b.getClientRects().length);b[b.length-1].click()})()")
+    pl.wait("PET.coins===85", 8, 'recebido')
+    pl.eval("T3.trocas.confere()")
+    pl.pause(500)
+    ok(pl.eval("PET.coins===85&&PET.trk.length===1"), '[troca] recebe uma única vez')
+    ok(pl.eval("!!document.querySelector('#trRoot .tr-log li')"), '[troca] registro da sessão')
+    tela_ok(pl, 'trocas')
+    fecha(br, gm, 'caso gm')
+    fecha(br, pl, 'caso jogadora')
+
+
 # ------------------------------------------------------------------ telas
 def telas(br, url):
     for w, h in TELAS:
@@ -306,7 +417,7 @@ def telas(br, url):
             fecha(br, pg, 'telas ' + tag)
 
 
-ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('telas', telas)]
+ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('prontuario', prontuario), ('telas', telas)]
 
 
 def main():

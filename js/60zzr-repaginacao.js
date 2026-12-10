@@ -15,7 +15,7 @@ if(window.__repag)return;window.__repag=true;
 const CATS=[
   {id:'mapa',   ico:'🗺', nome:'Mapa',    itens:[['[data-mt=edit]','Paredes e portas'],['[data-mt=fog]','Névoa'],['[data-mt=grid]','Grade'],['[data-mt=maps]','Mapas'],['[data-mt=dark]','Escuridão'],['[data-mt=power]','Queda de luz']]},
   {id:'combate',ico:'⚔',  nome:'Combate', itens:[['[data-m2=tpl]','Molde de área'],['[data-m2=mping]','Ping'],['[data-mt=laser]','Laser'],['[data-m2=bars]','Barricadas'],['[data-mt=torch]','Lanterna']]},
-  {id:'cena',   ico:'🎬', nome:'Cena',    itens:[['.ck-open','Mesa ao vivo'],['.dc-open','Clima e cartões'],['.m3-open','Zonas e câmera']]},
+  {id:'cena',   ico:'🎬', nome:'Cena',    itens:[['.ck-open','Mesa ao vivo'],['.pr-open','Prontuário'],['.dc-open','Clima e cartões'],['.m3-open','Zonas e câmera']]},
   {id:'mestre', ico:'🛡', nome:'Mestre',  itens:[['[data-mt=tokens]','Tokens'],['.es-open','Escudo']]},
   {id:'vista',  ico:'🔍', nome:'Vista',   itens:[['[data-mt=zout]','Afastar'],['[data-mt=zin]','Aproximar'],['[data-mt=fit]','Enquadrar'],['[data-mt=full]','Tela cheia'],['[data-mt=follow]','Seguir token']]}
 ];

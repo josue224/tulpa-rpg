@@ -86,7 +86,7 @@ function clique(e){
   if(d.gvc){if(ativa(ch))rola(Promise.resolve(castRitual(d.gvc)).then(paint));return}
   if(d.gvf){if(ativa(ch))rola(Promise.resolve(T3.favoritos.run(Number(d.gvf))).then(paint));return}
   if(b.hasAttribute('data-gvfull')){fecha();loadCharacter(ch.id);return}
-  const x=extras.find(x=>x.click&&b.closest('section'));if(x)extras.forEach(y=>y.click?.(b,ch));
+  if(d.gvt)extras.forEach(y=>y.click?.(b,ch));
 }
 function abre(id){
   const ch=charById(id);
