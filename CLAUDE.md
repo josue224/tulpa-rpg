@@ -59,12 +59,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120903`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026120909`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120903'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026120909'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
@@ -492,6 +492,9 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Bancadas sem a aba Quadro (`?v=2026120907`)**: a aba "Quadro de Pesquisa" saiu (pedido do Mestre); o mural continua, com os mesmos dados, na **Bancada Compartilhada**. Não recrie a aba. Os tokens aparecem com o retrato na lista e no card.
 
 - **Cópia de token leva a ficha editada (`?v=2026120908`)**: duplicar ou colar uma criatura copia a ficha atual do original (o que o Mestre editou), como ficha própria, com recursos cheios e sem estados (`cloneSheet`, `js/60zg`). Os cartões de personagem da campanha mostram o retrato.
+
+- **Madrugada de polimento (`?v=2026120909`)**: relatório em `RELATORIO-MADRUGADA.md`. Mesa viva (`js/60zzb`: números sobre os tokens, faixa da vez, aura, **Ações rápidas** do Mestre em `R`/✦, `Shift+N`), diálogos próprios (`js/60zzc`), busca rápida `Ctrl+K` (`js/60zzd`), efeitos curtos (`js/60zze`), animações do Perseus sob demanda e emotes `1`–`6` na Vila. Teste: `tests/onda18_polimento.py`.
+  - **Regras para código novo:** pergunta ao usuário usa `await T3.dlg.confirm/prompt/alert`, nunca `confirm()`/`prompt()` do navegador; combate começado pelo Mestre não pode ficar com `aiCb` (a IA encerra a luta sem inimigo em contato).
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

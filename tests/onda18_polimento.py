@@ -330,11 +330,34 @@ def memoria(br, url):
     fecha(br, pg, 'memoria')
 
 
+def notebook(br, url):
+    """1366×768: telas principais sem estouro, com a navegação aberta e fechada"""
+    pg = abre(br, url, 'master', 1366, 768)
+    mesa_aberta(pg)
+    nav = lambda i: pg.eval("document.querySelector('#appRail60 [data-id=\"%s\"]').click()" % i)
+    for rail in ('fechada', 'aberta'):
+        for tela in ('mesa', 'fichas', 'ficha', 'manual', 'bancada'):
+            if tela == 'ficha':
+                pg.eval("loadCharacter('ch-1')")
+            else:
+                nav(tela)
+            pg.pause(700)
+            tela_ok(pg, '%s 1366 (navegação %s)' % (tela, rail))
+        nav('mesa')
+        pg.pause(300)
+        if rail == 'fechada':
+            pg.eval("document.querySelector('#appRail60 .rl-brand').click()")
+            pg.pause(500)
+    ctrlk(pg)
+    ok(pg.eval("(()=>{const b=document.querySelector('.pal-box').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight})()"), '[notebook] a busca cabe na altura')
+    fecha(br, pg, 'notebook')
+
+
 def main():
     srv = Server()
     br = Browser()
     try:
-        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador), ('busca', busca), ('dialogos', dialogos), ('vila', vila), ('memoria', memoria)):
+        for nome, fn in (('carga', carga), ('mesa', mesa), ('jogador', jogador), ('busca', busca), ('dialogos', dialogos), ('vila', vila), ('memoria', memoria), ('notebook', notebook)):
             if SO and SO != nome:
                 continue
             print('==', nome, flush=True)
