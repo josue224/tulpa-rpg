@@ -1,0 +1,55 @@
+/* ==========================================================================
+   TULPA RPG · Fase 4 · Letra grande, alto contraste, tour e barra do celular
+   ========================================================================== */
+html[data-fonte="grande"]{font-size:112.5%}
+html[data-fonte="grande"] body{--fs-2xs:13px;--fs-xs:14px;--fs-sm:15px;--fs-md:16.5px;--fs-lg:19px;--fs-xl:25px;font-size:19px}
+
+html[data-contraste="alto"] body{
+  --border-subtle:color-mix(in srgb,var(--text,#fff) 55%,transparent);
+  --border-strong:var(--text,#fff);
+  --ink-dim:var(--text,#fff);
+}
+html[data-contraste="alto"] body :focus-visible{outline:3px solid var(--text,#fff)!important;outline-offset:2px;box-shadow:0 0 0 6px var(--bg,#000)!important}
+html[data-contraste="alto"] body .btn,html[data-contraste="alto"] body .panel,html[data-contraste="alto"] body .seat{border-color:var(--border-strong)}
+html[data-contraste="alto"] body .sub,html[data-contraste="alto"] body .muted{color:var(--text);opacity:1}
+/* Vital liso, Essência listrada, Lucidez pontilhada */
+html[data-contraste="alto"] body .pb-bar.es i,html[data-contraste="alto"] body .resource-bar.es span{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.65) 0 3px,transparent 3px 6px)!important}
+html[data-contraste="alto"] body .pb-bar.luc i,html[data-contraste="alto"] body .resource-bar.luc span{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 2px,transparent 2px 5px)!important}
+html[data-contraste="alto"] body .pb-bar{height:8px;border:1px solid var(--text)}
+/* fios da Bancada: grosso (investigação), traço-ponto (fluxo), tracejado (hipótese) */
+html[data-contraste="alto"] body g[data-t="fio"] path{stroke-width:4}
+html[data-contraste="alto"] body g[data-t="fluxo"] path:nth-child(2){stroke-dasharray:16 5 2 5}
+
+.ac-bloco{margin:var(--sp-4) 0}
+.ac-linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin:var(--sp-2) 0}
+.ac-linha>span{flex:1 1 140px;font-weight:700}
+.ac-linha .btn{min-height:var(--touch,44px)}
+.ac-linha .btn[aria-pressed="true"]{border:2px solid var(--accent);font-weight:800}
+.ac-linha .btn[aria-pressed="true"]::before{content:"✓ "}
+
+#tourLuz{position:fixed;z-index:9990;pointer-events:none;border:3px solid var(--accent,#c9a227);border-radius:12px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);transition:all var(--dur-3,.3s) ease}
+#tourCaixa{position:fixed;z-index:9991;width:min(340px,calc(100vw - 16px));padding:var(--sp-4);color:var(--text,#edf2f7);background:var(--panel,#17202c);border:1px solid var(--border-strong,#888);border-radius:var(--surface-r,14px);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#tourCaixa h4{margin:var(--sp-1) 0;font:700 var(--fs-lg,17px)/1.3 var(--f-display,var(--f-ui,system-ui))}
+#tourCaixa p{margin:0 0 var(--sp-3);font-size:var(--fs-sm,13px);line-height:1.5}
+#tourCaixa small{opacity:.85;font-size:var(--fs-xs,12px)}
+#tourCaixa div{display:flex;gap:var(--sp-2);align-items:center}
+#tourCaixa div span{flex:1}
+#tourCaixa .btn{min-height:var(--touch,44px)}
+
+/* barra inferior do celular: Mesa, Fichas, Bancada, Vila e Mais */
+#appMore60 .rl-mob{display:none}
+@media (max-width:768px){
+  #appRail60 [data-id="manual"]{display:none!important}
+  #appRail60 .rl-list>li:has(>[data-id="manual"]){display:none}
+  #appMore60 .rl-mob{display:flex}
+}
+@media (prefers-reduced-motion:reduce){#tourLuz{transition-duration:0s}}
+
+/* o tour fica em "Mais" no celular e no "?" da Mesa: na barra lateral não sobra altura */
+@media (min-width:861px){#appRail60 .rl-list>li:has(>[data-id="tour"]){display:none}}
+/* notebook estreito: a barra da Mesa cabe mesmo com mãos levantadas */
+@media (min-width:861px) and (max-width:1000px){
+  html body.mesa-view #mesaBar .mb-live60{display:none}
+  html body.mesa-view #mesaBar .btn.small{padding:0 6px}
+  html body.mesa-view #mesaBar .mb-shell60{gap:2px}
+}

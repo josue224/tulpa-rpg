@@ -478,6 +478,47 @@ def casa(br, url):
     c.limpa(br, pg, 'casa')
 
 
+def acesso(br, url):
+    for w, h in [(390, 844), (768, 1024)]:
+        pg = abre(br, url, 'player', w, h, True)
+        mesa_aberta(pg)
+        tag = '[acesso %d]' % w
+        barra = pg.eval("[...document.querySelectorAll('#appRail60 .rl-item')].filter(e=>e.getClientRects().length).map(e=>[e.dataset.id||'mais',Math.round(e.getBoundingClientRect().height),Math.round(e.getBoundingClientRect().width)])")
+        ok([b[0] for b in barra] == ['mesa', 'fichas', 'bancada', 'vila', 'mais'], tag + ' barra inferior com os 5 destinos', barra)
+        ok(all(b[1] >= 44 and b[2] >= 44 for b in barra), tag + ' alvos de 44 px', barra)
+        pg.eval("document.querySelector('#appRail60 .rl-more').click()")
+        ok(pg.eval("!!document.querySelector('#appMore60 [data-mid=manual]').getClientRects().length"), tag + ' Manual está em "Mais"')
+        pg.eval("document.querySelector('#appRail60 .rl-more').click()")
+        antes = pg.eval("parseFloat(getComputedStyle(document.body).fontSize)")
+        pg.eval("T3.acesso.set('fonte','grande');T3.acesso.set('contraste','alto')")
+        pg.pause(700)
+        ok(pg.eval("parseFloat(getComputedStyle(document.body).fontSize)") > antes, tag + ' letra grande')
+        ok(pg.eval("localStorage.getItem('tulpa_fonte')==='grande'&&document.documentElement.dataset.contraste==='alto'"), tag + ' preferências no aparelho')
+        ok(pg.eval("getComputedStyle(document.querySelector('#partyBar .pb-bar.es i')||document.body).backgroundImage.includes('gradient')||!document.querySelector('#partyBar .pb-bar.es i')"), tag + ' barras por padrão')
+        tela_ok(pg, 'letra grande %d' % w)
+        foto(pg, 'acesso-%d' % w)
+        pg.eval("T3.openSettings()")
+        ok(pg.eval("document.querySelectorAll('.ac-bloco [data-ac]').length===4"), tag + ' opções na tela de Aparência')
+        pg.eval("document.querySelector('[data-ac=\\'fonte|padrao\\']').click();document.querySelector('[data-ac=\\'contraste|normal\\']').click();closeModal()")
+        ok(pg.eval("document.documentElement.dataset.fonte==='padrao'&&document.documentElement.dataset.contraste==='normal'"), tag + ' volta ao padrão')
+        # tour
+        pg.eval("T3.tour.start()")
+        for n in range(1, 6):
+            ok(pg.eval("T3.tour.passo===%d" % n), tag + ' passo %d' % n)
+            dentro = pg.eval("(()=>{const r=document.getElementById('tourCaixa').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})()")
+            ok(dentro, tag + ' cartão %d dentro da tela' % n)
+            if n == 3:
+                foto(pg, 'tour-%d' % w)
+            pg.eval("document.querySelector('#tourCaixa [data-t=a]').click()")
+            pg.pause(150)
+        ok(pg.eval("!document.getElementById('tourCaixa')"), tag + ' conclui')
+        pg.eval("T3.tour.start()")
+        tecla(pg, 'Escape', 'Escape')
+        ok(pg.eval("!document.getElementById('tourCaixa')"), tag + ' Esc pula')
+        ok(pg.eval("T3.ajuda.topics.mesa.h().includes('data-tour')"), tag + ' reabre pela Ajuda')
+        fecha(br, pg, 'acesso %d' % w)
+
+
 # aperta o Elemento certo assim que o selo aparece (atraso em ms)
 ROBO = """clearInterval(window.__tr);window.__trn=-1;window.__tr=setInterval(()=>{const g=MG.g;if(!g||!g.state)return;const P=g.state();
   if(P.fase!=='alvo'||P.n===window.__trn||!P.pairs[P.m].includes(uid3()))return;window.__trn=P.n;const k=(P.alvo+4)%%5+1,n=P.n;
@@ -552,7 +593,7 @@ def telas(br, url):
             fecha(br, pg, 'telas ' + tag)
 
 
-ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('prontuario', prontuario), ('frequencia', frequencia), ('torneio', torneio), ('casa', casa), ('telas', telas)]
+ROTEIROS = [('fase1', fase1), ('fase2', fase2), ('cockpit', cockpit), ('prontuario', prontuario), ('frequencia', frequencia), ('torneio', torneio), ('casa', casa), ('acesso', acesso), ('telas', telas)]
 
 
 def main():

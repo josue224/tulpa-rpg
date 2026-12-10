@@ -502,6 +502,9 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Extraordinário · Fase 3 de evolução (`?v=2026121002`)**: relatório em `RELATORIO-EXTRAORDINARIO.md`. 4 jogos (Sinal de Interferência, Arena Elemental, 21 da Interferência, Ritmo da Ressonância), medalhas e Desafio do Dia (`js/60zzm`), relógios, gravador K7, vínculos e preparo (`js/60zzn`), Mapa 3.0 (`js/60zzo`, botão 🎞), Vila 3.0 (`js/60zzp`) e Qualidade visual (`js/60zzq`). Teste: `tests/onda20_extraordinario.py`.
   - **Regras para código novo:** nada flutua sobre as casas do mapa sem conteúdo (ferramenta nova vai para a `#mapTools` ou o menu 🎞); efeito com partículas multiplica por `window.tulpaQF`; item novo da Praça nasce em ponto livre (`T3.vilaKit.blockedAt`).
 
+- **Repaginação · Fase 4 de evolução (`?v=2026121005`)**: relatório em `RELATORIO-REPAGINACAO.md`. Layout novo da Mesa (dock, Barra do Grupo, espaços de trabalho, mini-ficha, Zen), mesa ao vivo, Prontuário, Ajudar Aliado, trocas, Código da Frequência, Torneio Relâmpago, acessibilidade e tour (arquivos em `ARQUITETURA.md` › Repaginação). Teste: `tests/onda21_repaginacao.py`.
+  - **Regras para código novo:** botão novo sobre o mapa entra em uma categoria do `CATS` (`js/60zzr`); ação sobre personagem entra em `T3.party.add`/`T3.gaveta.add`; informação por cor também vai por padrão ou texto no alto contraste (`html[data-contraste="alto"]`); tamanho de letra novo usa `--fs-*`.
+
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
 - Generalista: metade do grau + **+V inteiro**. Treino antigo ainda sem vertente vale cheio (menos no que exige treino). Rolagem comum da perícia usa o maior grau.

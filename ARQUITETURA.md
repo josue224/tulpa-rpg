@@ -761,3 +761,16 @@ Camadas em IIFE. Teste: `tests/onda20_extraordinario.py`. Sem SQL.
 - `js/60zzo-mapa-tatico3.js` + `css/61` (antes do 61): `T3.mapa3`. Botão 🎞 na `#mapTools`. Zonas (`gatilhos`) e cenas (`cenas`) só do Mestre; auras em `token.au`; tom de cor em `state.tint`; câmera por `cast6 {t:'cam'}`; rastro do turno é local.
 - `js/60zzp-vila3.js` + `css/62` (com a Vila): `T3.vila3`, ligado ao `60zq` por `frame`, `sprites`, `after`, `presence` e `close`. Dados em `PET.v3` (`pets`, `pet`, `st`, `ev`); hora em `localStorage tulpa_vila_hora`. A presença leva só os ids `pt` e `tt`.
 - `js/60zzq-qualidade.js` + `css/63` (antes do 61): `T3.qualidade`; `body[data-q]`, `window.tulpaQ` e `window.tulpaQF` (fator de partículas).
+
+## Repaginação (Fase 4 de evolução)
+
+Todos são camadas IIFE antes do `js/61-init.js`; nada pede SQL.
+
+- `js/60zzr` + `css/64-65`: tokens de desenho, dock das ferramentas do mapa por categoria (`CATS`: botão novo no `#mapTools` entra numa categoria), Barra do Grupo (`#partyBar`, ações por `T3.party.add`) e densidade.
+- `js/60zzt` + `css/66`: quatro espaços de trabalho (`T3.trabalho.add`) e modo Zen; `js/60zzu`: mini-ficha sobre o mapa (`T3.gaveta.add`).
+- `js/60zzv` + `css/67`: mesa ao vivo do Mestre (rolagem em grupo, barra de chefe, cronômetro, enquete).
+- `js/60zzw` + `css/68`: Prontuário (`state.caso`, `state.registro`, `state.elems`; registro completo do Mestre em `campaign_store` `registro` com `audience=[Mestre]`) e Ajudar Aliado.
+- `js/60zzx`: trocas entre jogadores (linhas `trade`; custódia do item em `d.trocas`, de Óbolos em `PET.esc2`; recibos impedem aplicar duas vezes).
+- `js/games/frequencia.js` e `js/games/torneio.js`: Código da Frequência e Torneio Relâmpago (o anfitrião decide; na Casa o torneio exige 4 pessoas).
+- `js/60zzy` + `css/69`: letra grande e alto contraste (`html[data-fonte]`, `html[data-contraste]`; `T3.acesso`), tour (`T3.tour`) e barra inferior do celular (até 768 px o Manual fica em "Mais").
+- Teste: `tests/onda21_repaginacao.py`.

@@ -31,6 +31,7 @@
     voltar:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
     recolher:'<path d="M15 6l-6 6 6 6"/>',
     mais:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+    tour:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
     sigil:'<path d="M12 2l10 10-10 10L2 12z"/><path d="M12 8v8M8 12h8"/>'
   };
   function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IC[n]+'</svg>'}
@@ -83,6 +84,7 @@
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
     {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
     {id:'novidades',label:'Novidades', group:'d', more:1,  go:function(){if(T3.openGuide)T3.openGuide('new')}},
+    {id:'tour',     label:'Tour guiado',        group:'d', more:1,  go:function(){if(T3.tour)T3.tour.start()}},
     {id:'voltar',   label:'Campanhas',            group:'d', more:1,  go:function(){if(T3.back)T3.back()}}
   ];
 
@@ -167,6 +169,9 @@
     moreBg.onclick=closeMore;
 
     more=document.createElement('div');more.id='appMore60';more.hidden=true;more.setAttribute('role','menu');
+    /* no celular estreito o Manual sai da barra e vem para cá (css/69) */
+    var man=ITEMS.filter(function(x){return x.id==='manual'})[0];
+    if(man){var mm=mkItem(man,true);mm.dataset.mid='manual';mm.classList.add('rl-mob');mm.setAttribute('role','menuitem');more.appendChild(mm)}
     ITEMS.forEach(function(it){
       if(!it.more)return;
       var b=mkItem(it,true);b.dataset.mid=it.id;b.setAttribute('role','menuitem');more.appendChild(b);
