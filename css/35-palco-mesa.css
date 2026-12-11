@@ -5,62 +5,51 @@
    estéticas. Tudo vive dentro de #mapStage, então acompanha a tela cheia e a
    trava do Intervalo.
    ========================================================================== */
-#mapStage>.palco,#mapStage>.mesa-hud,#mapStage>.mesa-res{position:absolute;z-index:5}
-/* o retrato fica por cima do guia do mapa em branco */
-#mapStage :is(.palco,.palco-card,.palco-gm,.palco-sel,.mesa-hud,.mesa-res,.mesa-rolls)[hidden],
-#mapStage .palco [hidden],#mapStage .mesa-pop [hidden]{display:none!important}
-#mapStage :is(.palco,.mesa-hud,.mesa-res,.mesa-pop){touch-action:auto;color:var(--text);font-family:var(--f-ui,inherit);line-height:var(--lh-tight);text-align:left}
+:is(.palco,.palco-card,.palco-gm,.palco-sel,.mesa-hud,.mesa-rolls)[hidden],.palco [hidden],#mapStage .mesa-pop [hidden]{display:none!important}
+:is(.palco,.mesa-hud,.mesa-pop){touch-action:auto;color:var(--text-primary);font-family:var(--f-ui,inherit);line-height:var(--lh-tight);text-align:left}
 
-/* ---------- palco ---------- */
-#mapStage>.palco{
-  --palco-w:clamp(136px,17vw,184px);
-  z-index:7;left:var(--sp-3);top:calc(var(--sp-3) + var(--touch) + var(--sp-3));
-  display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);pointer-events:none;
-}
-.palco>*{pointer-events:auto}
+/* ---------- quem fala: dentro do Grupo ---------- */
+.palco{position:relative;display:flex;align-items:center;gap:var(--sp-2)}
 .palco-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 .palco-card{
-  position:relative;display:flex;flex-direction:column;width:var(--palco-w);overflow:hidden;
-  background:var(--panel);border:2px solid color-mix(in srgb,var(--accent) 70%,var(--line));
-  border-radius:var(--ae-rad,12px);box-shadow:0 14px 34px -12px rgba(0,0,0,.65);
+  position:relative;display:flex;align-items:center;max-width:240px;overflow:hidden;
+  background:var(--surface-card);border:2px solid color-mix(in srgb,var(--accent) 70%,var(--line));border-radius:var(--ae-rad,12px);
 }
-.palco-face{display:block;width:100%;aspect-ratio:1/1;padding:0;margin:0;border:0;background:var(--panel2);cursor:pointer;overflow:hidden}
+.palco-face{display:block;flex:none;width:56px;height:56px;padding:0;margin:0;border:0;background:var(--panel2);cursor:pointer;overflow:hidden}
 .palco-face img{display:block;width:100%;height:100%;object-fit:cover}
 .palco-face.speaking{box-shadow:0 0 0 4px var(--ok,#35c26b)}
-.palco-face.speaking img{opacity:.96;outline:4px solid var(--ok,#35c26b);outline-offset:-4px}
+.palco-face.speaking img{outline:4px solid var(--ok,#35c26b);outline-offset:-4px}
 .palco-face:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
-.palco-name{display:flex;flex-direction:column;gap:2px;padding:var(--sp-2);text-align:center;min-width:0}
-.palco-name b{font-family:var(--f-display,inherit);font-size:var(--fs-lg);line-height:var(--lh-tight);color:var(--text);overflow-wrap:anywhere;
+.palco-name{display:flex;flex-direction:column;gap:2px;padding:var(--sp-1) var(--sp-2);min-width:0;flex:1 1 auto}
+.palco-name b{font-family:var(--f-display,inherit);font-size:var(--fs-sm);line-height:var(--lh-tight);color:var(--text-primary);overflow-wrap:anywhere;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.palco-name small{font-size:var(--fs-2xs);color:var(--ink-dim,var(--text))}
+.palco-name small{font-size:var(--fs-2xs);color:var(--text-secondary)}
 .palco-min{
-  position:absolute;top:0;right:0;width:var(--touch);height:var(--touch);display:grid;place-items:center;padding:0;
-  border:1px solid var(--line);border-radius:0 0 0 var(--ae-brad,10px);background:color-mix(in srgb,var(--panel) 90%,transparent);
-  color:var(--text);cursor:pointer;font:700 var(--fs-md)/1 var(--f-ui,inherit);
+  flex:none;align-self:stretch;width:var(--touch,44px);display:grid;place-items:center;padding:0;
+  border:0;border-left:1px solid var(--line);background:transparent;color:var(--text-primary);cursor:pointer;font:700 var(--fs-md)/1 var(--f-ui,inherit);
 }
 .palco-min:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-/* retrato reduzido: miniatura com o nome ao lado */
-.palco.mini .palco-card{flex-direction:row;align-items:center;width:auto;max-width:240px}
-.palco.mini .palco-face{flex:none;width:56px;height:56px}
-.palco.mini .palco-name{text-align:left;padding:var(--sp-1) var(--sp-2);flex:1 1 auto}
-.palco.mini .palco-name b{font-size:var(--fs-sm)}
-.palco.mini .palco-min{position:static;flex:none;height:56px;border-width:0 0 0 1px;border-radius:0}
+/* retrato reduzido: só a miniatura e o botão */
+.palco.mini .palco-name{display:none}
+.palco.mini .palco-face{width:40px;height:40px}
 
-.palco-gm{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2)}
+.palco-gm{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1)}
 .palco-open,.mh-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--touch);min-width:var(--touch);padding:0 var(--sp-3);
-  background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);
-  font:600 var(--fs-xs)/var(--lh-tight) var(--f-ui,inherit);white-space:nowrap;cursor:pointer;box-shadow:0 8px 20px -12px rgba(0,0,0,.6);
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--touch,44px);min-width:var(--touch,44px);padding:0 var(--sp-2);
+  background:transparent;color:var(--text-primary);border:1px solid var(--border-subtle,var(--line));border-radius:var(--ae-brad,10px);
+  font:600 var(--fs-xs)/var(--lh-tight) var(--f-ui,inherit);white-space:nowrap;cursor:pointer;
 }
 .palco-open[aria-expanded="true"],.mh-btn[aria-expanded="true"],.mh-btn[aria-pressed="true"]{
   border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel));box-shadow:inset 0 0 0 1px var(--accent);
 }
-.palco-open:focus-visible,.mh-btn:focus-visible,.palco-rec:focus-visible,.mesa-pop :focus-visible,.mesa-res:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.palco-open:focus-visible,.mh-btn:focus-visible,.palco-rec:focus-visible,.mesa-pop :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .palco-recent{display:flex;gap:var(--sp-1)}
 .palco-recent:empty{display:none}
-.palco-rec{width:var(--touch);height:var(--touch);flex:none;padding:0;border-radius:50%;overflow:hidden;cursor:pointer;
-  border:2px solid var(--line);background:var(--panel);color:var(--text);font:700 var(--fs-sm)/1 var(--f-ui,inherit)}
+.palco-rec{width:var(--touch,44px);height:var(--touch,44px);flex:none;padding:0;border-radius:50%;overflow:hidden;cursor:pointer;
+  border:2px solid var(--line);background:var(--panel);color:var(--text-primary);font:700 var(--fs-sm)/1 var(--f-ui,inherit)}
 .palco-rec img{display:block;width:100%;height:100%;object-fit:cover}
+.mesa-hud{display:flex;gap:var(--sp-1)}
+.mh-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- painéis sobre o mapa (seletor e rolagens) ---------- */
 #mapStage>.mesa-pop{
@@ -99,30 +88,6 @@
 .ps-act{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-top:var(--sp-2)}
 .ps-act .btn{min-height:var(--touch);margin:0}
 
-/* ---------- botões rápidos ---------- */
-#mapStage>.mesa-hud{right:var(--sp-3);top:calc(var(--sp-3) + var(--touch) + var(--sp-3));display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-2)}
-.mh-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-
-/* quadro de recursos: entra quando os cartões não estão à vista */
-#mapStage>.mesa-res{
-  display:none;right:var(--sp-3);top:calc(var(--sp-3) + 3*var(--touch) + 2*var(--sp-3) + var(--sp-2));width:208px;
-  max-height:max(96px,calc(100% - 3*var(--touch) - 128px));overflow:auto;overscroll-behavior:contain;
-  background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:var(--ae-rad,12px);box-shadow:0 14px 30px -16px rgba(0,0,0,.65);
-}
-body.mesa-seats-off #mapStage>.mesa-res,body.mesa-focus #mapStage>.mesa-res,#mesaWrap.no-seats #mapStage>.mesa-res,
-#mapStage:fullscreen>.mesa-res,#mapStage.cb-full>.mesa-res{display:block}
-body.mesa-res-off #mapStage>.mesa-res{display:none}
-.mres-it{padding:var(--sp-1) var(--sp-2) var(--sp-2)}
-.mres-it+.mres-it{border-top:1px solid var(--line)}
-.mres-it>b{display:block;font-size:var(--fs-xs);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:var(--sp-1)}
-.mres-it>b small{font-weight:600}
-.mres-hid{font-size:var(--fs-2xs);color:var(--ink-dim,var(--text))}
-.mres-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-1)}
-.mres-v{display:flex;flex-direction:column;gap:2px;min-width:0}
-.mres-t{display:flex;flex-direction:column;font-size:var(--fs-2xs);font-weight:700;font-variant-numeric:tabular-nums}
-.mres-t em{font-style:normal;font-weight:600;white-space:nowrap}
-#mapStage .mres-v .resource-bar{height:4px;min-height:0;margin:0}
-
 /* "Recursos" desligado: os cartões ficam só com nome e estados */
 body.mesa-res-off #tableCharacters .table-char :is(.resource-row,.resource-actions,.def-chip,.t3-temp,.t3-hidres){display:none!important}
 
@@ -139,7 +104,7 @@ body.mesa-res-off #tableCharacters .table-char :is(.resource-row,.resource-actio
 #mapStage .mr-hist{max-height:none;overflow:visible}
 
 /* no painel aberto o Perseus sai do caminho (volta ao fechar) */
-body.mesa-view:not(.doc-open):is(.palco-aberto,.rolls-aberto) :is(#t3Cat,#t3CatBubble,#t3BubStack){visibility:hidden}
+body.mesa-view:not(.doc-open):is(.palco-aberto,.rolls-aberto) :is(#t3CatBubble,#t3BubStack){visibility:hidden}
 
 /* ---------- menu do token (Mestre) ---------- */
 #mapStage .map-menu{max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;z-index:9}
@@ -157,18 +122,8 @@ body.mesa-view:not(.doc-open):is(.palco-aberto,.rolls-aberto) :is(#t3Cat,#t3CatB
 .bt-form .sub{margin:0}
 .beast36-gm .btn{min-height:var(--touch)}
 
-/* o guia do mapa em branco com botões (Mestre) fica acima do retrato; o aviso sem botões fica por baixo */
+/* o guia do mapa em branco com botões (Mestre) */
 #mapStage>.map-guide20:has(.btn){z-index:6}
-
-@media (min-width:861px){
-  body.mesa-view #mapStage>.npc-fab:not(.vis-fab){bottom:calc(var(--sp-3) + var(--sp-6))}
-  body.mesa-view #mapStage>.vis-fab{bottom:calc(var(--sp-3) + var(--sp-6) + var(--touch) + var(--sp-2))}
-}
-
-/* combate em tela cheia: a ordem e as ações ficam por cima do retrato */
-#mapStage.cb-full>.palco{z-index:5}
-#mapStage.cb-full.has-joy>:is(.palco,.mesa-hud){top:calc(3*var(--sp-7) + var(--sp-6))}
-#mapStage.cb-full.has-joy>.mesa-res{display:none}
 
 /* ---------- entrada do retrato ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -180,26 +135,10 @@ body.mesa-view:not(.doc-open):is(.palco-aberto,.rolls-aberto) :is(#t3Cat,#t3CatB
 
 /* ---------- celular ---------- */
 @media (max-width:860px){
-  #mapStage>.palco{--palco-w:112px;left:var(--sp-2);top:calc(var(--sp-2) + var(--touch) + var(--sp-4))}
-  .palco-name{padding:var(--sp-1)}
-  .palco-name b{font-size:var(--fs-sm)}
-  .palco.mini .palco-card{max-width:184px}
-  .palco.mini .palco-face{width:var(--touch);height:var(--touch)}
-  .palco.mini .palco-min{height:var(--touch)}
-  .palco-recent .palco-rec:not(.palco-off){display:none}
-  #mapStage>.mesa-hud{right:var(--sp-2);top:calc(var(--sp-2) + var(--touch) + var(--sp-4) + var(--touch) + var(--sp-2))}
-  #mapStage>.mesa-res{display:block;right:var(--sp-2);top:calc(var(--sp-2) + 4*var(--touch) + var(--sp-5) + var(--sp-2));width:168px;
-    max-height:max(88px,calc(100% - 4*var(--touch) - 120px))}
-  body.mesa-res-off #mapStage>.mesa-res{display:none}
   #mapStage>.mesa-pop{top:var(--sp-2);bottom:var(--sp-2);left:var(--sp-2);right:var(--sp-2);width:auto}
-  /* Mestre: "Quem fala" e "Ninguém" lado a lado e acima do retrato, longe das ferramentas de baixo */
-  .palco-gm{order:-1;flex-direction:row;align-items:center}
+  .palco-open .palco-lbl,.mh-btn .mh-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .palco-open,.mh-btn{min-height:var(--touch);min-width:var(--touch)}
+  .palco-recent .palco-rec:not(.palco-off){display:none}
   .palco-name small{display:none}
-  .palco-recent .palco-rec.palco-off{border-radius:var(--ae-brad,10px)}
-  /* com alguém no palco, o guia do mapa em branco desce para não ficar por baixo do retrato */
-  #mapStage:has(.palco-card:not([hidden]))>.map-guide20{top:auto;bottom:calc(2*var(--touch) + var(--sp-6));transform:translateX(-50%)}
-  /* botões do Mestre acima das visões (Edição, Limpa, Players), lado a lado */
-  body.mesa-view #mapStage>.npc-fab{bottom:calc(var(--touch) + var(--sp-4))}
-  body.mesa-view #mapStage>.vis-fab{left:auto;right:var(--sp-2)}
-  body.mesa-view #mapStage:has(>.npc-fab) .map-info{display:none}
 }
+#mapStage>.mesa-pop{z-index:var(--z-popover);max-height:calc(100% - 2*var(--sp-3))}

@@ -38,9 +38,8 @@
   onState6(function(){try{TAC10.vs=null;mapDraw7()}catch(e){}});
   function ensure(){
     try{
-      var gm=isGM6()&&camp3(),st=MAP7&&MAP7.stage,b=st&&st.querySelector('.vis-fab');
-      if(st&&gm&&!b){b=document.createElement('button');b.type='button';b.className='btn small npc-fab vis-fab';b.textContent='👁 Visão';b.setAttribute('aria-label','Configurar a visão dos jogadores');b.onclick=openDlg;st.appendChild(b)}
-      else if(b&&!gm)b.remove();
+      /* o botão mora no dock do mapa (js/60zzr) */
+      if(isGM6()&&camp3()&&T3.dock)T3.dock.paint();
     }catch(e){}
   }
   setInterval(function(){if(!document.hidden)ensure()},1500);

@@ -332,15 +332,14 @@
   M6.hooks.leave.push(function(){closeCard();CH={};IMGK={};secLoaded=''});
 
   /* ---------- botões: mapa e barra da Visão de Mesa ---------- */
+  T3.npcForm=function(){openForm()};
   function ensureUi(){
     try{
       var gm=isGM6()&&camp3();
-      var st=MAP7&&MAP7.stage,fab=st&&st.querySelector('.npc-fab');
-      if(st&&gm&&!fab){var b=document.createElement('button');b.type='button';b.className='btn small primary npc-fab';b.textContent='＋ Novo Token NPC';b.setAttribute('aria-label','Criar um novo token de NPC sem ficha');b.onclick=function(){openForm()};st.appendChild(b)}
-      else if(fab&&!gm)fab.remove();
+      /* o botão do mapa mora no dock (js/60zzr); aqui só garante a atualização */
       var bar=$('#mbImg'),nb=$('#mbNpc');
-      if(bar&&gm&&!nb){var b2=document.createElement('button');b2.type='button';b2.className='btn small';b2.id='mbNpc';b2.textContent='＋ Novo Token NPC';b2.onclick=function(){openForm()};bar.after(b2)}
-      else if(nb&&!gm)nb.remove();
+      if(gm&&T3.dock)T3.dock.paint();
+      if(nb)nb.remove();
     }catch(e){}
   }
   setInterval(function(){if(!document.hidden)ensureUi()},1500);

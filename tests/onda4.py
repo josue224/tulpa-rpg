@@ -215,7 +215,7 @@ def mestre(br, url):
         # recursos: o Mestre começa vendo
         ok(j("T3.resShown()&&!document.body.classList.contains('mesa-res-off')"), '[%s] Mestre começa com os recursos à vista' % tag)
         clica(pg, '[data-hud=res]')
-        ok(j("!T3.resShown()&&[...document.querySelectorAll('#tableCharacters .resource-row')].every(e=>!e.getClientRects().length)&&document.getElementById('mesaRes').hidden"), '[%s] Recursos escondidos' % tag)
+        ok(j("!T3.resShown()&&[...document.querySelectorAll('#tableCharacters .resource-row')].every(e=>!e.getClientRects().length)"), '[%s] Recursos escondidos' % tag)
         clica(pg, '[data-hud=res]')
         # menu do token com as ações da ficha
         j("mapMenu7(M6.state.tokens.find(t=>t.charId==='ch-3'))"); pg.pause(120)
@@ -310,26 +310,22 @@ def jogador(br, url):
         # recursos
         limpa(pl)
         r = j("""({off:document.body.classList.contains('mesa-res-off'),s:T3.resShown(),rows:[...document.querySelectorAll('#tableCharacters .resource-row')].filter(e=>e.getClientRects().length).length,
-          ov:!!document.getElementById('mesaRes').getClientRects().length,p:document.querySelector('[data-hud=res]').getAttribute('aria-pressed')})""")
-        ok(r['off'] and not r['s'] and r['rows'] == 0 and not r['ov'] and r['p'] == 'false', '[%s] recursos começam recolhidos para o jogador' % tag, r)
+          quadro:!!document.getElementById('mesaRes'),p:document.querySelector('[data-hud=res]').getAttribute('aria-pressed')})""")
+        ok(r['off'] and not r['s'] and r['rows'] == 0 and not r['quadro'] and r['p'] == 'false', '[%s] recursos começam recolhidos para o jogador' % tag, r)
         clica(pl, '[data-hud=res]')
-        r = j("""({s:T3.resShown(),ls:localStorage.getItem('tulpa_res_u-p1'),ov:!!document.getElementById('mesaRes').getClientRects().length,
-          itens:[...document.querySelectorAll('#mesaRes .mres-it>b')].map(b=>b.textContent),txt:document.getElementById('mesaRes').textContent,
-          rows:[...document.querySelectorAll('#tableCharacters .resource-row')].filter(e=>e.getClientRects().length).length})""")
+        r = j("""({s:T3.resShown(),ls:localStorage.getItem('tulpa_res_u-p1'),itens:document.querySelectorAll('#partyBar .pb-it').length,barras:document.querySelectorAll('#partyBar .pb-bar').length})""")
         ok(r['s'] and r['ls'] == '1', '[%s] mostrar recursos fica salvo neste aparelho' % tag, r)
-        if mob:
-            ok(r['ov'] and len(r['itens']) == 2 and 'VT' in r['txt'] and 'ES' in r['txt'] and 'LU' in r['txt'], '[%s] quadro de recursos sobre o mapa' % tag, r)
-        else:
-            ok(r['rows'] >= 6 and not r['ov'], '[%s] com os cartões à vista, os recursos aparecem neles' % tag, r)
-            j("document.getElementById('mbSeats60').click()"); pl.pause(250)
-            ok(j("!!document.getElementById('mesaRes').getClientRects().length&&document.querySelectorAll('#mesaRes .mres-it').length===2"), '[%s] cartões recolhidos: quadro sobre o mapa' % tag)
+        ok(r['itens'] == 2 and r['barras'] == 6, '[%s] o Grupo mostra as três barras de cada um' % tag, r)
+        j("document.getElementById('mbSeats60').click()"); pl.pause(250)
+        ok(j("[...document.querySelectorAll('#tableCharacters .resource-row')].filter(e=>e.getClientRects().length).length>=6&&!document.querySelector('#partyBar .pb-list').getClientRects().length"), '[%s] fichas abertas: recursos nos cartões, sem lista repetida' % tag)
+        j("document.getElementById('mbSeats60').click()"); pl.pause(250)
         tela(pl, tag, 'recursos')
         clica(pl, '[data-hud=res]')
         ok(j("!T3.resShown()&&localStorage.getItem('tulpa_res_u-p1')==='0'"), '[%s] esconder de novo' % tag)
         # combate liga sozinho e depois volta à preferência
         combate(pl, ['ch-1', 'ch-3'])
-        espera(pl, "T3.resShown()&&!document.body.classList.contains('mesa-res-off')&&!!document.querySelector('#mesaRes .mres-it')", '[%s] combate: recursos aparecem sozinhos' % tag)
-        ok(j("!document.getElementById('mesaRes').textContent.includes('Sombra')&&localStorage.getItem('tulpa_res_u-p1')==='0'"), '[%s] criatura do Mestre fora do quadro; preferência intacta' % tag)
+        espera(pl, "T3.resShown()&&!document.body.classList.contains('mesa-res-off')&&!!document.querySelector('#partyBar .pb-bar')", '[%s] combate: recursos aparecem sozinhos' % tag)
+        ok(j("!document.querySelector('#partyBar .pb-list').textContent.includes('Sombra')&&localStorage.getItem('tulpa_res_u-p1')==='0'"), '[%s] criatura do Mestre fora do Grupo; preferência intacta' % tag)
         limpa(pl)
         tela(pl, tag, 'recursos-combate')
         clica(pl, '[data-hud=res]')
@@ -345,8 +341,8 @@ def jogador(br, url):
         pl.wait("charById('ch-2').data.hideStats", 8)
         limpa(pl)
         clica(pl, '[data-hud=res]'); pl.pause(200)
-        r = j("""({q:[...document.querySelectorAll('#mesaRes .mres-it')].map(e=>e.textContent),cartao:[...document.querySelectorAll('.table-char[data-cid="ch-2"] .resource-row')].length})""")
-        ok(any('Status ocultos' in t and 'VT' not in t for t in r['q']) and r['cartao'] == 0, '[%s] status ocultos continuam ocultos' % tag, r)
+        r = j("""({q:[...document.querySelectorAll('#partyBar .pb-it')].map(e=>({t:e.textContent,b:e.querySelectorAll('.pb-bar').length})),cartao:[...document.querySelectorAll('.table-char[data-cid="ch-2"] .resource-row')].length})""")
+        ok(any('Status ocultos' in x['t'] and x['b'] == 0 for x in r['q']) and r['cartao'] == 0, '[%s] status ocultos continuam ocultos' % tag, r)
         # intervalo: palco e botões ficam travados com o mapa
         j("(()=>{const row=__fake.db.campaign_store.find(x=>x.key==='state');row.value=Object.assign({},row.value,{pause:{on:true,since:Date.now()},rev:Date.now()});__fake.emit('campaign_store','UPDATE',row)})()")
         espera(pl, "document.body.classList.contains('iv-lock')&&!!document.querySelector('#mesaHud').closest('[inert]')&&!!document.querySelector('#mesaPalco').closest('[inert]')", '[%s] Intervalo trava palco e botões do mapa' % tag)

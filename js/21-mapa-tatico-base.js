@@ -27,6 +27,12 @@ function tokPos7(t){return pos10(t)}
 /* este token está sendo arrastado neste aparelho (sozinho ou em grupo)? */
 function dragHas7(id){const d=MAP7.drag;return!!d&&(d.id===id||!!d.ids?.includes(id))}
 
+/* coluna única, no alto à esquerda do mapa, para tudo que a cena empilha */
+function pilhaDeCena(st){
+  let p=st.querySelector(':scope>#mapOverlays');
+  if(!p){p=document.createElement('div');p.id='mapOverlays';st.appendChild(p)}
+  return p;
+}
 /* ---------- montagem ---------- */
 function mapMount7(){
   const st=$('mapStage');if(!st)return false;

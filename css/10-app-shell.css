@@ -30,7 +30,7 @@
   --lh-tight:1.22;
   --lh-body:1.5;
 
-  --rail-w:64px;
+  --rail-w:56px;
   --rail-w-open:228px;
   --bar-h:62px;
   --mesa-bar-h:48px;
@@ -108,7 +108,7 @@ body.has-shell :is(button,a,input,select,textarea):focus-visible{
 #appRail60{
   position:fixed;z-index:var(--shell-z);top:0;left:0;bottom:0;width:var(--rail-w);
   display:flex;flex-direction:column;gap:var(--sp-1);
-  padding:var(--sp-3) var(--sp-2);
+  padding:var(--sp-3) var(--sp-1);
   background:color-mix(in srgb,var(--surf-1) 96%,var(--bg,#090b10));
   color:var(--text,#edf2f7);
   border-right:1px solid var(--border-subtle);
@@ -300,15 +300,6 @@ body.mesa-view #mesaBar .mb-shell60 .btn[aria-pressed="true"],
 body.mesa-view #mesaBar #mbMoreBtn60[aria-expanded="true"]{
   border-color:var(--border-strong);background:var(--surf-active);color:var(--text,#edf2f7);
 }
-body.mesa-view #mesaBar .mb-live60{
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:var(--fs-2xs);font-weight:600;color:var(--ink-dim);padding:0 var(--sp-2);
-}
-body.mesa-view #mesaBar .mb-live60 i{
-  width:7px;height:7px;border-radius:50%;
-  background:var(--accent,#78b9a8);box-shadow:0 0 8px var(--accent,#78b9a8);
-}
-
 /* Popover "Mais": música, envio de imagem, Arcade, Perseus, transmissão */
 #mbMore60{
   position:absolute;z-index:8;top:calc(100% + var(--sp-2));right:0;width:min(360px,92vw);
@@ -335,46 +326,88 @@ body.mesa-view #mesaBar .mb-live60 i{
 #mbMore60 .mb-now{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-dim)}
 #mbMore60 .btn{min-height:36px;padding:0 var(--sp-3);font-size:var(--fs-xs)}
 
-/* Grade principal: [roster] [palco] */
-body.mesa-view #mesaWrap{
-  --seat:216px;
-  display:grid;
-  grid-template-columns:var(--seat) minmax(0,1fr);
-  grid-template-rows:minmax(0,1fr);
-  gap:var(--sp-2);align-items:stretch;
-  height:calc(100dvh - var(--mesa-bar-h) - 3*var(--sp-3));
-  min-height:440px;
-}
-body.mesa-view.mesa-seats-off #mesaWrap,
-body.mesa-view.mesa-focus #mesaWrap,
-body.mesa-view #mesaWrap.no-seats{grid-template-columns:0 minmax(0,1fr);column-gap:0}
-body.mesa-view #mesaWrap>#tableCharacters{
-  display:flex;flex-direction:column;gap:var(--sp-2);
-  grid-column:1;grid-row:1;min-height:0;min-width:0;
-  overflow-y:auto;overflow-x:hidden;padding:0 2px 0 0;
-}
-body.mesa-view #mesaWrap>#mesaCenter{grid-column:2;grid-row:1;min-height:0}
-body.mesa-view.mesa-seats-off #mesaWrap>#tableCharacters,
-body.mesa-view.mesa-focus #mesaWrap>#tableCharacters{display:none!important}
+/* ==========================================================================
+   VISÃO DE MESA · casca de 4 zonas
+   rail · cabeçalho de 48 px · palco · painel lateral
+   Toda a geometria da Mesa mora aqui. As estéticas só vestem.
+   ========================================================================== */
 
-/* Cartões de jogadores: linha compacta; controles sob demanda (⋯) */
-body.mesa-view #mesaWrap .table-char.seat{
+/* ---------- cabeçalho ---------- */
+body.mesa-view #mbLeft{flex:0 1 auto;min-width:0}
+body.mesa-view #mesaBar>.mb-group:not(#mbLeft):not(#mbHand){flex-shrink:0}
+body.mesa-view #mbScene{
+  min-width:0;max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:700 var(--fs-sm)/1.2 var(--f-display,inherit);color:var(--text-primary);
+}
+body.mesa-view #wsSeg{display:flex;flex:none;gap:2px;padding:2px;border:1px solid var(--border-subtle);border-radius:var(--shell-r)}
+body.mesa-view #wsSeg button{
+  display:inline-flex;align-items:center;gap:var(--sp-1);min-height:32px;min-width:32px;padding:0 var(--sp-2);cursor:pointer;
+  border:0;border-radius:calc(var(--shell-r) - 2px);background:transparent;color:var(--text-secondary);
+  font:600 var(--fs-xs)/1 var(--f-ui,inherit);white-space:nowrap;
+}
+body.mesa-view #wsSeg button:hover{background:var(--surface-hover);color:var(--text-primary)}
+body.mesa-view #wsSeg button[aria-pressed="true"]{background:var(--surf-active);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--border-strong)}
+body.mesa-view #wsBtn .ws-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.mesa-view #mbMore60 #wsBtn .ws-l{position:static;width:auto;height:auto;clip-path:none}
+
+/* pílula da call: estado, microfone e o resto no ⋯ */
+body.mesa-view #mesaBar>#mbCall{margin-inline:auto;position:relative}
+body.mesa-view #mbCall .vc-more{position:relative}
+body.mesa-view #mbCall .vc-more>summary{list-style:none;display:inline-flex;align-items:center;cursor:pointer}
+body.mesa-view #mbCall .vc-more>summary::-webkit-details-marker{display:none}
+body.mesa-view #mbCall .vc-menu{
+  position:absolute;top:calc(100% + var(--sp-2));right:0;z-index:var(--z-popover);width:max-content;max-width:min(320px,92vw);
+  display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-2);padding:var(--sp-3);
+  background:var(--surface-elevated);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--surface-r);box-shadow:var(--shadow-3);
+}
+body.mesa-view #mbCall .vc-warn,body.mesa-view #mbCall .vc-whisper{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-xs)}
+body.mesa-view #mesaBar .mb-ico{min-width:36px;padding:0 var(--sp-2)}
+
+/* ---------- grade principal: [palco] [painel] ---------- */
+body.mesa-view #mesaWrap{
+  display:block;height:calc(100dvh - var(--mesa-bar-h) - 3*var(--sp-3));min-height:440px;
+}
+body.mesa-view #mesaCenter{
+  display:grid;position:relative;height:100%;min-width:0;
+  grid-template-columns:minmax(0,1fr) var(--dockw,0px);
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  column-gap:0;row-gap:var(--sp-2);
+}
+body.mesa-view.mesa-dock-on:not(.mesa-focus){--mesa-dock-w:340px}
+body.mesa-view.mesa-dock-on:not(.mesa-focus) #mesaCenter{--dockw:var(--mesa-dock-w)}
+body.mesa-view #mesaCenter>#cbBar{grid-column:1;grid-row:1;min-width:0}
+body.mesa-view #mesaCenter>#mapStage{grid-column:1;grid-row:2;min-width:0;min-height:0}
+body.mesa-view #mesaCenter>#partyBar{grid-column:1;grid-row:3;min-width:0}
+body.mesa-view #mesaCenter>#cbHud{grid-column:1;grid-row:4;min-width:0}
+
+/* gaveta das fichas completas: borda esquerda do palco, rolagem própria */
+body.mesa-view #grupoFichas{
+  grid-column:1;grid-row:2;justify-self:start;z-index:var(--z-drawer);
+  display:flex;flex-direction:column;width:min(300px,100%);min-height:0;overflow:hidden;
+  background:var(--surface-panel);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--surface-r);box-shadow:var(--shadow-3);
+}
+body.mesa-seats-off #grupoFichas,body.mesa-focus #grupoFichas{display:none}
+#grupoFichas .gf-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-sm)}
+#grupoFichas .gf-x{width:var(--touch);height:var(--touch);flex:none;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--border-subtle);border-radius:var(--shell-r)}
+body.mesa-view #grupoFichas>#tableCharacters{
+  display:flex;flex-direction:column;gap:var(--sp-2);flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0;padding:var(--sp-2);
+}
+body.mesa-view #grupoFichas .table-char.seat{
   grid-column:auto;grid-row:auto;flex:none;
   padding:var(--sp-2) var(--sp-3)!important;gap:var(--sp-1);
   border:1px solid var(--border-subtle);
-  transition:border-color .15s ease;
 }
-body.mesa-view #mesaWrap .table-char.seat::before{height:3px}
-body.mesa-view #mesaWrap .table-char.seat.mine{border-color:var(--border-strong)}
-body.mesa-view #mesaWrap .table-char.seat.absent{opacity:.7}
+body.mesa-view #grupoFichas .table-char.seat::before{height:3px}
+body.mesa-view #grupoFichas .table-char.seat.mine{border-color:var(--border-strong)}
+body.mesa-view #grupoFichas .table-char.seat.absent{opacity:.7}
 body.mesa-view .seat .tc-head{
   flex-direction:row;align-items:center;text-align:left;
   gap:var(--sp-2);margin:0;padding:0 38px 0 0;min-height:40px;
 }
 body.mesa-view .seat .tc-head .av{--s:36px;flex:none}
 body.mesa-view .seat .tc-id{width:auto;min-width:0;flex:1 1 auto}
-body.mesa-view .seat.table-char h3{font-size:var(--fs-md);line-height:var(--lh-tight);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
-body.mesa-view .seat .tc-id .owner{font-size:var(--fs-2xs);letter-spacing:0;text-transform:none;margin:1px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.mesa-view .seat.table-char h3{font-size:var(--fs-md);line-height:var(--lh-tight);overflow-wrap:anywhere;margin:0}
+body.mesa-view .seat .tc-id .owner{font-size:var(--fs-2xs);letter-spacing:0;text-transform:none;margin:1px 0 0}
 body.mesa-view .seat .tc-head .scene-eye{left:auto;right:36px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;display:none;place-items:center}
 body.mesa-view .seat.open .tc-head .scene-eye{display:grid}
 body.mesa-view .seat.open .tc-head{padding-right:72px}
@@ -387,131 +420,131 @@ body.mesa-view .seat .resource-row .inline>.sub{display:none}
 body.mesa-view .seat:not(.open):not(.mine)>.btn,
 body.mesa-view .seat:not(.open):not(:focus-within):not(.mine)>.table-actions{display:none}
 
-/* Palco central: [combate] / [MAPA]  +  dock à direita */
-body.mesa-view #mesaCenter{
-  display:grid;
-  grid-template-columns:auto minmax(0,1fr) var(--dockw,0px);
-  grid-template-rows:auto minmax(0,1fr);
-  column-gap:0;row-gap:var(--sp-2);align-items:stretch;
-  min-width:0;height:100%;
-}
-body.mesa-view.mesa-dock-on:not(.mesa-focus){--mesa-dock-w:min(336px,28vw)}
-body.mesa-view.mesa-dock-on:not(.mesa-focus) #mesaCenter{--dockw:var(--mesa-dock-w)}
-body.mesa-view #mesaCenter>#cbBar{grid-column:1 / 3;grid-row:1;min-width:0}
-body.mesa-view #mesaCenter>#mapStage{grid-column:1 / 3;grid-row:2;min-width:0;min-height:0}
-body.mesa-view #mesaCenter>#cbHud{grid-column:1 / 3;grid-row:3;min-width:0}
+/* ---------- painel lateral: abas · corpo que rola · rodapé de mídia ---------- */
 body.mesa-view #mesaCenter>#mesaDock{
-  grid-column:3;grid-row:1 / -1;margin-left:var(--sp-2);
-  position:relative;top:auto;align-self:stretch;height:auto;max-height:none;
+  grid-column:2;grid-row:1 / -1;margin-left:var(--sp-2);
+  position:relative;top:auto;align-self:stretch;height:auto;max-height:none;min-height:0;
   display:flex;flex-direction:column;overflow:hidden;
   padding:0!important;border:1px solid var(--border-subtle);
 }
 body.mesa-view:not(.mesa-dock-on) #mesaCenter>#mesaDock,
 body.mesa-view.mesa-focus #mesaCenter>#mesaDock{display:none!important}
-
-/* Dock: 6 abas em grade 3×2 (nenhuma cortada) */
 body.mesa-view #mesaCenter>#mesaDock .dock-tabs{
-  flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;
-  padding:var(--sp-1) var(--sp-1) 0;
-  border-bottom:1px solid var(--border-subtle);overflow:visible;
+  flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+  padding:var(--sp-1) var(--sp-1) 0;margin:0;border-bottom:1px solid var(--border-subtle);overflow:visible;
 }
 body.mesa-view #mesaCenter>#mesaDock .dock-tabs>[role="tab"]{
-  min-width:0;border:0;border-bottom:2px solid transparent;border-radius:var(--shell-r) var(--shell-r) 0 0;
-  padding:8px 4px;background:transparent;color:var(--ink-dim);
-  font:600 var(--fs-xs)/1.2 var(--f-ui,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  transition:color .14s ease,border-color .14s ease,background-color .14s ease;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:0;min-height:48px;padding:var(--sp-1) 0;cursor:pointer;
+  border:0;border-bottom:2px solid transparent;border-radius:var(--shell-r) var(--shell-r) 0 0;
+  background:transparent;color:var(--text-secondary);font:600 var(--fs-2xs)/1.1 var(--f-ui,inherit);white-space:nowrap;
 }
-body.mesa-view #mesaCenter>#mesaDock .dock-tabs>[role="tab"]:hover{color:var(--text,#edf2f7);background:var(--surf-hover)}
+body.mesa-view #mesaDock .dt-i{font-size:var(--fs-md);line-height:1}
+body.mesa-view #mesaDock .dt-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}
+body.mesa-view #mesaCenter>#mesaDock .dock-tabs>[role="tab"]:hover{color:var(--text-primary);background:var(--surface-hover)}
 body.mesa-view #mesaCenter>#mesaDock .dock-tabs>[role="tab"].active{
-  color:var(--text,#edf2f7);border-bottom-color:var(--accent,#b7d7d5);
-  background:color-mix(in srgb,var(--accent,#b7d7d5) 10%,transparent);
+  color:var(--text-primary);border-bottom-color:var(--accent-primary);
+  background:color-mix(in srgb,var(--accent-primary) 10%,transparent);
 }
-body.mesa-view #mesaCenter>#mesaDock .dock-pane{overflow:auto;min-height:0;flex:1 1 auto;padding:var(--sp-3)}
+body.mesa-view #mesaCenter>#mesaDock .dock-pane{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;padding:14px}
+body.mesa-view #mesaDock .dock-pane>*+*{margin-top:var(--sp-3)}
+body.mesa-view #mesaDock #cbStartSlot:empty{display:none}
+body.mesa-view #mesaDock .cb-start,body.mesa-view #mesaDock .mesa-rolar{width:100%;min-height:var(--touch)}
+.dock-midia{flex:none;border-top:1px solid var(--border-subtle);max-height:45%;overflow:auto}
+.dock-midia[hidden]{display:none}
+.dock-midia>summary{min-height:var(--touch);display:flex;align-items:center;padding:0 14px;cursor:pointer;font-size:var(--fs-xs);font-weight:700}
+.dock-midia .sc28{position:static;width:auto;max-width:none;inset:auto;margin:0;box-shadow:none;border-width:1px 0 0}
 
-/* Combate: linha única acima do mapa (sem laje escura) */
+/* ---------- ordem de combate: linha única acima do mapa ---------- */
 html body.mesa-view #cbBar{
   margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important;
   display:flex;align-items:center;gap:var(--sp-2);min-height:var(--mesa-bar-h);
   overflow-x:auto;scrollbar-width:none;
 }
+html body.mesa-view #cbBar[hidden]{display:none}
 body.mesa-view #cbBar::-webkit-scrollbar{display:none}
-body.mesa-view #cbBar .cb-start{min-height:36px;padding:0 var(--sp-4);white-space:nowrap}
 body.mesa-view #cbBar .cb-ord li{max-width:184px;overflow:hidden;text-overflow:ellipsis}
-/* rodada e fila tinham creme e amarelo fixos, ilegíveis em temas claros */
 html body.mesa-view #cbBar:not(.in-full) .cb-round{color:var(--ink-bg,var(--text))}
-html body.mesa-view #cbBar:not(.in-full) .cb-ord li:not(.on){
-  color:var(--text,#edf2f7);background:var(--surf-1);border-color:var(--border-subtle);
-}
-/* o css/09 declara a fonte deste botão com um atalho inválido e ele crescia */
-body.mesa-view #mapStage .cb-unlock26{font-size:var(--fs-xs);font-weight:600;line-height:var(--lh-tight)}
+html body.mesa-view #cbBar:not(.in-full) .cb-ord li:not(.on){color:var(--text-primary);background:var(--surface-panel);border-color:var(--border-subtle)}
+body.mesa-view #mapStage .cb-unlock26{font-size:var(--fs-xs);font-weight:600;line-height:var(--lh-tight);left:50%;right:auto;transform:translateX(-50%);bottom:var(--sp-3)}
 
-/* Mapa: ocupa todo o espaço restante; ferramentas flutuam sobre ele */
+/* ---------- palco: mapa com 3 âncoras (topo-centro, topo-esquerda, base-esquerda) ---------- */
 body.mesa-view #mapStage:not(:fullscreen):not(.cb-full){
   width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0;
   border-radius:var(--surface-r);border:1px solid var(--border-subtle);overflow:hidden;
 }
 body.mesa-view #mapStage #mapTools{
   position:absolute;inset:0;width:auto;max-width:none;height:auto;margin:0;padding:0;
-  background:none;border:0;box-shadow:none;display:block;pointer-events:none;z-index:4;
+  background:none;border:0;box-shadow:none;display:block;pointer-events:none;z-index:var(--z-stage-hud);
 }
 body.mesa-view #mapStage #mapTools>.mt-row:not(.mt-view){
-  position:absolute;left:50%;top:var(--sp-3);transform:translateX(-50%);
-  max-width:calc(100% - 2*var(--sp-3));
-  display:flex;flex-wrap:nowrap;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;
+  position:absolute;left:50%;top:var(--sp-2);transform:translateX(-50%);
+  width:max-content;max-width:calc(100% - 2*var(--sp-2));
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;
   padding:var(--sp-1);pointer-events:auto;
-  background:color-mix(in srgb,var(--surf-1) 90%,transparent);
-  border:1px solid var(--border-subtle);border-radius:var(--surface-r);
-  box-shadow:0 8px 24px -10px rgba(0,0,0,.5);
+  background:color-mix(in srgb,var(--surface-panel) 92%,transparent);
+  border:1px solid var(--border-subtle);border-radius:var(--surface-r);box-shadow:var(--shadow-2);
 }
-body.mesa-view #mapStage #mapTools>.mt-row:not(.mt-view)::-webkit-scrollbar{display:none}
 body.mesa-view #mapStage #mapTools .mt-btn{
-  flex:none;min-width:34px;min-height:34px;color:var(--text,#edf2f7);opacity:1;
+  flex:none;min-width:34px;min-height:34px;color:var(--text-primary);opacity:1;
   background:transparent;border:1px solid transparent;border-radius:var(--shell-r);
 }
-body.mesa-view #mapStage #mapTools .mt-btn:hover{background:var(--surf-hover)}
+body.mesa-view #mapStage #mapTools .mt-btn:hover{background:var(--surface-hover)}
 body.mesa-view #mapStage #mapTools .mt-btn.on,
 body.mesa-view #mapStage #mapTools .mt-btn[aria-pressed="true"]{background:var(--surf-active);border-color:var(--border-strong)}
 body.mesa-view #mapStage #mapTools .mt-btn:disabled{opacity:.45}
 body.mesa-view #mapStage #mapTools .mt-sep{flex:none;align-self:stretch;width:1px;margin:4px var(--sp-1);background:var(--border-subtle)}
+body.mesa-view #mapStage #mapTools>.mt-view,
+body.mesa-view #mapStage .map-info{
+  position:absolute;left:var(--sp-2);right:auto;top:auto;transform:none;
+}
 body.mesa-view #mapStage #mapTools>.mt-view{
-  position:absolute;left:50%;bottom:var(--sp-3);right:auto;top:auto;transform:translateX(-50%);
-  display:flex;flex-wrap:nowrap;gap:2px;padding:var(--sp-1);pointer-events:auto;
-  background:color-mix(in srgb,var(--surf-1) 96%,transparent);
-  border:1px solid var(--border-subtle);border-radius:var(--surface-r);
-  box-shadow:0 8px 24px -10px rgba(0,0,0,.5);
+  bottom:var(--sp-2);display:flex;flex-wrap:nowrap;gap:2px;padding:var(--sp-1);pointer-events:auto;max-width:calc(100% - 2*var(--sp-2));overflow-x:auto;
+  background:color-mix(in srgb,var(--surface-panel) 96%,transparent);
+  border:1px solid var(--border-subtle);border-radius:var(--surface-r);box-shadow:var(--shadow-2);
 }
-body.mesa-view #mapStage #mapTools .mt-chip{
+body.mesa-view #mapStage .map-info{bottom:var(--sp-2);max-width:calc(100% - 2*var(--sp-2));pointer-events:none}
+body.mesa-view #mapStage:has(#mtView) .map-info{bottom:calc(var(--sp-2) + 44px + var(--sp-1))}
+body.mesa-view #mapStage .mt-chip{
   flex:none;min-height:32px;padding:0 var(--sp-3);white-space:nowrap;
-  background:transparent;color:var(--text,#edf2f7);border:1px solid transparent;border-radius:var(--shell-r);
+  background:transparent;color:var(--text-primary);border:1px solid transparent;border-radius:var(--shell-r);
 }
-body.mesa-view #mapStage #mapTools .mt-chip:hover{background:var(--surf-hover);color:var(--text,#edf2f7)}
-body.mesa-view #mapStage #mapTools .mt-chip.on,
-body.mesa-view #mapStage #mapTools .mt-chip[aria-checked="true"]{background:var(--surf-active);color:var(--text,#edf2f7);border-color:var(--border-strong)}
-/* a legenda do mapa para antes dos botões de visão, que ficam no centro */
-body.mesa-view #mapStage .map-info{left:var(--sp-3);bottom:var(--sp-3);top:auto;max-width:calc(50% - 168px)}
-body.mesa-view #mapStage:not(:has(#mtView)) .map-info{max-width:calc(100% - 2*var(--sp-3))}
+body.mesa-view #mapStage .mt-chip:hover{background:var(--surface-hover)}
+body.mesa-view #mapStage .mt-chip.on,
+body.mesa-view #mapStage .mt-chip[aria-checked="true"]{background:var(--surf-active);border-color:var(--border-strong)}
 
-/* Barra de abas mobile da Mesa (oculta no desktop) */
+/* pilha de cena (relógios, cronômetro, chefe, enquete): uma coluna, sem colisão */
+#mapOverlays{
+  position:absolute;z-index:var(--z-stage-hud);left:var(--sp-2);top:calc(var(--touch) + var(--sp-5));bottom:calc(2*var(--touch) + var(--sp-4));
+  width:min(260px,calc(100% - 2*var(--sp-2)));display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;pointer-events:none;
+}
+#mapOverlays>*{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:auto;max-width:100%;flex:none}
+#mapOverlays>*>*{pointer-events:auto}
+
 #mesaMobTabs60{display:none}
 #mbMoreBtn60{flex:none}
 
-/* mapa estreito: o botão de destravar sobe para não cobrir as visões */
-@media (min-width:861px) and (max-width:1100px){
-  body.mesa-view #mapStage .cb-unlock26{bottom:calc(var(--sp-3) + 56px)}
+/* O Perseus não passeia sobre a Mesa: ele fica no item "Perseus" da navegação. */
+body.has-shell:not(.cat-solto) #t3Cat,body.mesa-view #t3Cat{display:none}
+body.has-shell:not(.cat-solto) #t3CatBubble,body.mesa-view #t3CatBubble{
+  left:auto;right:var(--sp-4);top:auto;bottom:var(--sp-4);pointer-events:none;
 }
+body.has-shell #t3CatBubble:has(button,a){pointer-events:auto}
+/* na Mesa, balão sem pergunta nem aparece: o gato está guardado na navegação */
+body.mesa-view #t3CatBubble:not(:has(button,a)){display:none}
+@media (max-width:860px){body.has-shell #t3CatBubble{bottom:calc(var(--bar-h) + var(--sp-2))!important}}
+.toast{pointer-events:none}
+/* a reação animada do Perseus não cobre o Grupo nem o painel */
+body.mesa-view #pa24{display:none}
+/* na Mesa o aviso desce do topo, sem cobrir o Grupo nem os controles da base */
+html body.has-shell.mesa-view:not(.doc-open) .toast{top:calc(var(--mesa-bar-h) + var(--sp-7));bottom:auto}
 
-/* ---------- 4. Notebooks e Telas Médias (861px–1360px) ---------- */
+/* ---------- notebooks ---------- */
 @media (max-width:1360px) and (min-width:861px){
-  body.mesa-view #mesaWrap{--seat:184px}
-  body.mesa-view.mesa-dock-on:not(.mesa-focus){--mesa-dock-w:min(312px,32vw)}
-}
-
-/* O Perseus e seus balões nascem à esquerda do painel, nunca em cima dele.
-   Se a pessoa arrastar o gato, o estilo inline do js/39 continua mandando. */
-@media (min-width:861px){
-  body.mesa-view.mesa-dock-on:not(.mesa-focus) #t3Cat{right:calc(var(--mesa-dock-w) + var(--sp-6))}
-  body.mesa-view.mesa-dock-on:not(.mesa-focus) #t3CatBubble{right:calc(var(--mesa-dock-w) + 120px)}
-  body.mesa-view.mesa-dock-on:not(.mesa-focus) :is(#pa24,#t3BubStack){right:calc(var(--mesa-dock-w) + var(--sp-6))}
+  body.mesa-view.mesa-dock-on:not(.mesa-focus){--mesa-dock-w:min(340px,30vw)}
+  body.mesa-view #wsSeg .ws-n{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.mesa-view #mbScene{max-width:12ch}
 }
 
 /* ---------- 5. Mobile / Janela Estreita (≤ 860px) ---------- */
@@ -577,74 +610,55 @@ body.mesa-view #mapStage:not(:has(#mtView)) .map-info{max-width:calc(100% - 2*va
     font-size:var(--fs-md);text-align:left;
   }
   body.has-shell .toast{bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
+}
 
-  /* Mesa no celular: barra única rolável -> combate -> MAPA -> alternador (Painel / Jogadores) */
+/* menu lateral aberto: os modos ficam só com o ícone para o cabeçalho caber */
+@media (min-width:861px) and (max-width:1640px){
+  body.mesa-view.rail-open #wsSeg .ws-n{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+/* ---------- celular: palco, grupo e painel em folha por baixo ---------- */
+@media (min-width:861px){ #partyBar .pb-painel{display:none} }
+@media (max-width:860px){
   html body.mesa-view #portal{padding:var(--sp-2) var(--sp-2) var(--sp-4)!important}
-  html body.mesa-view #mesaBar{
-    height:auto;padding:var(--sp-1) var(--sp-2);flex-wrap:wrap;overflow:visible;
-    row-gap:var(--sp-1);
-  }
-  body.mesa-view #mesaBar>.mb-group{flex:0 1 auto;flex-wrap:wrap}
-  body.mesa-view #mesaBar .mb-live60,
-  body.mesa-view #mesaBar .mb-shell60{display:none!important}
+  html body.mesa-view #mesaBar{height:var(--mesa-bar-h);flex-wrap:nowrap;overflow:visible;padding:0 var(--sp-1)}
+  body.mesa-view #mbLeft{display:none}
+  /* no celular os modos ficam no botão 🧭, sem a fileira */
+  html body #wsSeg{display:none}
+  /* com mãos levantadas, a lista ganha uma linha própria no cabeçalho */
+  html body.mesa-view #mesaBar:has(#mbHand .hand-chip){height:auto;flex-wrap:wrap}
+  html body.mesa-view #mesaBar:has(#mbHand .hand-chip)>#mbHand{flex:1 1 100%;flex-wrap:wrap;min-width:0}
+  body.mesa-view #mesaBar>#mbCall{margin-inline:0;flex:1 1 auto;min-width:0}
+  body.mesa-view #mesaBar .mb-shell60,body.mesa-view #mesaBar .vc-live~.vc-vol{display:none!important}
   body.mesa-view #mesaBar .btn,body.mesa-view #mesaBar .btn.small{min-height:var(--touch)}
   #mbMoreBtn60{margin-left:auto}
   #mbMore60{left:0;right:0;width:auto;max-height:70dvh;overflow:auto}
   #mbMore60 .btn{min-height:var(--touch)}
 
-  body.mesa-view #mesaWrap,
-  body.mesa-view.mesa-seats-off #mesaWrap,
-  body.mesa-view.mesa-focus #mesaWrap{
-    display:flex;flex-direction:column;gap:var(--sp-2);height:auto;min-height:0;
+  body.mesa-view #mesaWrap{height:auto;min-height:0}
+  body.mesa-view #mesaCenter,body.mesa-view.mesa-dock-on #mesaCenter{display:flex;flex-direction:column;gap:var(--sp-2);height:auto}
+  body.mesa-view #mapStage:not(:fullscreen):not(.cb-full){width:100%;height:calc(100dvh - var(--bar-h) - var(--mesa-bar-h) - 240px);min-height:340px;flex:none}
+  body.mesa-view #grupoFichas{
+    position:fixed;left:var(--sp-2);right:var(--sp-2);width:auto;max-height:70dvh;
+    bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px) + var(--sp-2));
   }
-  body.mesa-view #mesaWrap>#mesaCenter,
-  body.mesa-view.mesa-dock-on #mesaWrap>#mesaCenter{display:flex;flex-direction:column;gap:var(--sp-2);width:100%;height:auto}
-  body.mesa-view #mesaCenter>#cbBar,
-  body.mesa-view #mesaCenter>#mapStage,
-  body.mesa-view #mesaCenter>#cbHud,
-  body.mesa-view #mesaCenter>#mesaDock{grid-column:auto;grid-row:auto}
-  html body.mesa-view #cbBar{min-height:0}
-  body.mesa-view #mapStage:not(:fullscreen):not(.cb-full){
-    width:100%;height:60dvh;min-height:300px;max-height:540px;flex:none;
-  }
-  body.mesa-view #mapStage #mapTools>.mt-row:not(.mt-view){max-width:calc(100% - var(--sp-3))}
-  /* visões à esquerda; o canto direito fica livre para o Perseus */
-  body.mesa-view #mapStage #mapTools>.mt-view{left:var(--sp-2);right:auto;max-width:calc(100% - 72px);bottom:var(--sp-2);transform:none;overflow-x:auto}
-  body.mesa-view #mapStage .cb-unlock26{left:var(--sp-2);right:auto;bottom:calc(var(--sp-2) + var(--touch) + 56px);min-height:var(--touch)}
-  body.mesa-view #mapStage #mapTools .mt-chip{min-height:var(--touch)}
-  body.mesa-view #mapStage .map-info,
-  body.mesa-view #mapStage:not(:has(#mtView)) .map-info{left:var(--sp-2);bottom:calc(var(--sp-2) + var(--touch) + var(--sp-4));max-width:calc(100% - 2*var(--sp-2))}
-  body.mesa-view #t3Cat{width:56px;height:56px}
-
-  #mesaMobTabs60{
-    display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1);
-    padding:4px;border-radius:var(--surface-r);
-    background:var(--surf-1);border:1px solid var(--border-subtle);
-  }
-  #mesaMobTabs60 button{
-    min-height:var(--touch);border:0;border-radius:var(--shell-r);
-    background:transparent;color:var(--ink-dim);
-    font:600 var(--fs-sm)/1 var(--f-ui,inherit);
-  }
-  #mesaMobTabs60 button[aria-selected="true"]{
-    background:var(--surf-active);color:var(--text,#edf2f7);
-    box-shadow:inset 0 0 0 1px var(--border-strong);
-  }
-
+  /* o painel vira folha que sobe de baixo */
   body.mesa-view #mesaCenter>#mesaDock{
-    position:static;height:auto;max-height:none;margin-left:0;overflow:visible;
+    position:fixed;left:0;right:0;top:auto;margin:0;z-index:var(--z-drawer);height:min(68dvh,640px);
+    bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));border-radius:var(--surface-r) var(--surface-r) 0 0;box-shadow:var(--shadow-3);
   }
-  body.mesa-view[data-mob-pane="seats"] #mesaCenter>#mesaDock{display:none!important}
-  body.mesa-view[data-mob-pane="dock"] #mesaWrap>#tableCharacters{display:none!important}
-  body.mesa-view[data-mob-pane="dock"] #mesaCenter>#mesaDock{display:flex!important}
-  body.mesa-view[data-mob-pane="seats"] #mesaWrap>#tableCharacters{
-    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);overflow:visible;
+  body.mesa-view:not(.mesa-sheet) #mesaCenter>#mesaDock{display:none!important}
+  body.mesa-view.mesa-sheet #mesaCenter>#mesaDock{display:flex!important}
+  body.mesa-view.mesa-sheet #partyBar{position:relative;z-index:var(--z-drawer)}
+  body.mesa-view.mesa-sheet #partyBar .pb-head{
+    position:fixed;left:0;right:0;z-index:var(--z-drawer);margin:0;padding:var(--sp-1) var(--sp-2);
+    bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px) + min(68dvh,640px));
+    background:var(--surface-panel);border-top:1px solid var(--border-strong);
   }
-  body.mesa-view[data-mob-pane="seats"] #mesaWrap .table-char.seat{display:flex!important}
-}
-
-@media (max-width:520px){
-  body.mesa-view[data-mob-pane="seats"] #mesaWrap>#tableCharacters{grid-template-columns:1fr}
+  body.mesa-view #mapStage .mt-chip,body.mesa-view #mapStage #mapTools .mt-btn{min-height:var(--touch);min-width:var(--touch)}
+  body.mesa-view #mapStage:has(#mtView) .map-info{bottom:calc(var(--sp-2) + var(--touch) + var(--sp-3))}
+  body.mesa-view #mapStage .cb-unlock26{bottom:calc(2*var(--touch) + var(--sp-5));min-height:var(--touch)}
+  #mapOverlays{top:calc(2*var(--touch) + var(--sp-6));width:min(220px,70%)}
 }
 
 /* Barra de ações do combate (css/07) respeita a navegação: antes cobria a

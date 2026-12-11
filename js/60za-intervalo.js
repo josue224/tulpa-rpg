@@ -37,6 +37,8 @@
     return [
       document.getElementById('mapStage'),document.getElementById('cbBar'),
       document.getElementById('cbHud'),document.getElementById('tableCharacters'),
+      /* no Grupo travam os personagens e atalhos; o botão do Painel segue vivo */
+      document.querySelector('#partyBar .pb-row'),document.querySelector('#partyBar [data-slot="tools"]'),document.querySelector('#partyBar .pb-toggle'),
       document.querySelector('#mesaDock [data-pane="combate"]'),document.querySelector('#mesaDock [data-pane="rolagens"]')
     ];
   }

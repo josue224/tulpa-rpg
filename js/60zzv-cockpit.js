@@ -220,7 +220,7 @@
       c.addEventListener('click',clique);
       ['pointerdown','wheel','dblclick'].forEach(t=>c.addEventListener(t,e=>{if(e.target!==c)e.stopPropagation()}));
     }
-    if(c.parentNode!==st)st.appendChild(c);
+    if(!st.contains(c))pilhaDeCena(st).appendChild(c);
     return c;
   }
   function poe(id,html,sig){

@@ -147,7 +147,8 @@
 
   /* ---------- palco ---------- */
   function build(st){
-    if(nodes&&nodes.box.parentNode===st)return nodes;
+    if(nodes&&nodes.sel.parentNode===st&&nodes.box.isConnected)return nodes;
+    if(nodes){nodes.box.remove();nodes.sel.remove()}
     var box=document.createElement('div');box.id='mesaPalco';box.className='palco';
     box.innerHTML='<div class="palco-card" hidden><button type="button" class="palco-face" data-pl="face"><img alt=""></button>'+
       '<div class="palco-name"><b></b><small></small></div>'+
@@ -162,7 +163,7 @@
       '<div class="ps-ficha" hidden></div>'+
       '<input type="search" class="ps-q" aria-label="Buscar personagem, NPC ou criatura" placeholder="Buscar nome…" autocomplete="off">'+
       '<div class="ps-list"></div>';
-    st.appendChild(box);st.appendChild(sel);
+    (T3.party&&T3.party.slot('speaker')||st).appendChild(box);st.appendChild(sel);
     nodes={box:box,card:box.querySelector('.palco-card'),face:box.querySelector('.palco-face'),img:box.querySelector('.palco-face img'),
       name:box.querySelector('.palco-name b'),role:box.querySelector('.palco-name small'),min:box.querySelector('.palco-min'),
       gm:box.querySelector('.palco-gm'),open:box.querySelector('.palco-open'),recent:box.querySelector('.palco-recent'),live:box.querySelector('.palco-live'),
@@ -198,13 +199,14 @@
     var n=build(st),gm=isGM6(),r=current(),v=r.mode==='none'?null:view(r);
     if(gm&&r.mode==='char')watchChar(r);
     var rec=gm?recent().filter(function(x){return !(x.mode===r.mode&&x.id===r.id)}).map(function(x){var f=refOf(x.mode,x.id);if(!f)return null;var w=view(f);return{mode:f.mode,id:f.id,name:w.name,img:w.img}}).filter(Boolean).slice(0,3):[];
-    var sig=[gm,r.mode,r.id,v&&v.name,v&&v.role,v&&tail(v.img),mini,rec.map(function(x){return x.mode+x.id+x.name+tail(x.img)}).join(',')].join('|');
+    var noGrupo=!!v&&r.mode==='char'&&!!(T3.party&&T3.party.has(r.id));
+    var sig=[noGrupo,gm,r.mode,r.id,v&&v.name,v&&v.role,v&&tail(v.img),mini,rec.map(function(x){return x.mode+x.id+x.name+tail(x.img)}).join(',')].join('|');
     if(n.box.dataset.sig!==sig){
       var who=r.mode+'|'+r.id,novo=n.box.dataset.who!==who;
       n.box.dataset.sig=sig;n.box.dataset.who=who;n.box.dataset.mode=r.mode;
-      n.box.hidden=!gm&&!v;
+      n.box.hidden=!gm&&(!v||noGrupo);
       n.box.classList.toggle('mini',mini);
-      n.card.hidden=!v;
+      n.card.hidden=!v||noGrupo;
       if(v){
         if(n.img.getAttribute('src')!==v.img)n.img.setAttribute('src',v.img);
         n.img.alt='Retrato de '+v.name;

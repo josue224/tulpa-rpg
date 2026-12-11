@@ -13,12 +13,24 @@ if(window.__repag)return;window.__repag=true;
 
 /* ===================== dock ===================== */
 const CATS=[
-  {id:'mapa',   ico:'🗺', nome:'Mapa',    itens:[['[data-mt=edit]','Paredes e portas'],['[data-mt=fog]','Névoa'],['[data-mt=grid]','Grade'],['[data-mt=maps]','Mapas'],['[data-mt=dark]','Escuridão'],['[data-mt=power]','Queda de luz']]},
-  {id:'combate',ico:'⚔',  nome:'Combate', itens:[['[data-m2=tpl]','Molde de área'],['[data-m2=mping]','Ping'],['[data-mt=laser]','Laser'],['[data-m2=bars]','Barricadas'],['[data-mt=torch]','Lanterna']]},
-  {id:'cena',   ico:'🎬', nome:'Cena',    itens:[['.ck-open','Mesa ao vivo'],['.pr-open','Prontuário'],['.dc-open','Clima e cartões'],['.m3-open','Zonas e câmera']]},
-  {id:'mestre', ico:'🛡', nome:'Mestre',  itens:[['[data-mt=tokens]','Tokens'],['.es-open','Escudo']]},
-  {id:'vista',  ico:'🔍', nome:'Vista',   itens:[['[data-mt=zout]','Afastar'],['[data-mt=zin]','Aproximar'],['[data-mt=fit]','Enquadrar'],['[data-mt=full]','Tela cheia'],['[data-mt=follow]','Seguir token']]}
+  {id:'mapa',   ico:'🗺', nome:'Mapa & Tokens', itens:[['[data-mt=tokens]','Tokens'],['.npc-fab:not(.vis-fab)','Novo Token NPC'],['[data-mt=maps]','Mapas'],['[data-mt=grid]','Grade'],['[data-mt=edit]','Paredes e portas'],['[data-mt=zout]','Afastar'],['[data-mt=zin]','Aproximar'],['[data-mt=fit]','Enquadrar'],['[data-mt=full]','Tela cheia'],['[data-mt=follow]','Seguir token']]},
+  {id:'luz',    ico:'🌫', nome:'Névoa & Luz',   itens:[['[data-mt=fog]','Névoa'],['.vis-fab','Visão dos jogadores'],['[data-mt=dark]','Escuridão'],['[data-mt=power]','Queda de luz'],['[data-mt=torch]','Lanterna']]},
+  {id:'moldes', ico:'📐', nome:'Moldes',        itens:[['[data-m2=tpl]','Molde de área'],['[data-m2=mping]','Ping'],['[data-mt=laser]','Laser'],['[data-m2=bars]','Barricadas']]},
+  {id:'cena',   ico:'🎬', nome:'Direção',       itens:[['.ck-open','Mesa ao vivo'],['.pr-open','Prontuário'],['.dc-open','Clima e cartões'],['.m3-open','Zonas e câmera']]},
+  {id:'mestre', ico:'🛡', nome:'Mestre & Escudo', itens:[['.es-open','Escudo do Mestre']]}
 ];
+/* os botões do Mestre que antes ficavam soltos no mapa nascem aqui */
+function proprios(row){
+  const gm=isGM6()&&!!camp3();
+  [['npc-fab','＋','Criar um novo token de NPC',()=>T3.npcForm?.()],['npc-fab vis-fab','👁','Configurar a visão dos jogadores',()=>T3.visionCfg?.open()]].forEach(([cls,ico,rot,run])=>{
+    const sel=cls.includes('vis-fab')?'.vis-fab':'.npc-fab:not(.vis-fab)';
+    let b=row.querySelector(sel);
+    if(!gm){b?.remove();return}
+    if(b)return;
+    b=document.createElement('button');b.type='button';b.className='mt-btn '+cls;b.textContent=ico;b.setAttribute('aria-label',rot);b.title=rot;b.onclick=run;
+    row.appendChild(b);
+  });
+}
 let aberta='',obs=null,alvo=null,visto=null;
 /* barra em duas linhas (celular do Mestre): o que flutua logo abaixo desce junto */
 const vendo=window.ResizeObserver?new ResizeObserver(es=>{
@@ -65,6 +77,7 @@ function encosta(p){
 function dock(){
   const box=document.getElementById('mapTools');if(!box)return;
   const row=box.querySelector(':scope>.mt-row:not(.mt-view)');if(!row)return;
+  proprios(row);
   for(const cat of CATS){
     const achados=[];
     for(const [sel,rot] of cat.itens){
@@ -73,7 +86,8 @@ function dock(){
     }
     let g=row.querySelector(':scope>.dk[data-dk="'+cat.id+'"]');
     /* um único botão não vira menu: fica solto na barra */
-    if(achados.length<2&&!g)continue;
+    /* o Escudo é um grupo por si: vale mesmo com um botão só */
+    if(achados.length<(cat.id==='mestre'?1:2)&&!g)continue;
     if(!achados.length){g.remove();if(aberta===cat.id)aberta='';continue}
     g=g||pop(row,cat);
     const p=g.lastChild;

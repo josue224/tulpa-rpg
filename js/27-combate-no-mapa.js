@@ -543,11 +543,15 @@ function mount14(){
 }
 function bar14(){
   const b=$('cbBar');if(!b)return;const c=camp3(),cm=c?.combat,isM=isGM6();
+  let slot=$('cbStartSlot');const pane=$q('#mesaDock [data-pane="combate"]');
+  if(!slot&&pane){slot=document.createElement('div');slot.id='cbStartSlot';pane.prepend(slot);CB14.barSig=null}
   if(!inCb14()){
     const sig=isM&&c?'start':'';if(CB14.barSig===sig)return;CB14.barSig=sig;
-    if(!sig){b.hidden=true;b.innerHTML='';return}
-    b.hidden=false;b.innerHTML='<button type="button" class="cb-start" id="cbStart">⚔ Iniciar Combate</button>';$('cbStart').onclick=beginCombat14;return;
+    b.hidden=true;b.innerHTML='';
+    if(slot){slot.innerHTML=sig?'<button type="button" class="cb-start" id="cbStart">⚔ Iniciar Combate</button>':'';if(sig)$('cbStart').onclick=beginCombat14}
+    return;
   }
+  if(slot&&slot.firstChild)slot.innerHTML='';
   const order=cm.order||[],ti=Math.min(cm.turnIndex||0,order.length-1);
   const sig=JSON.stringify([retalOn14()?CB14.retal.cid:'',cm.round,ti,order.map(o=>[o.characterId,isDeadCh(charById(o.characterId)),isDyingCh(charById(o.characterId)),T3.cacBadge?.(charById(o.characterId))||'']),isM]);
   if(CB14.barSig===sig)return;CB14.barSig=sig;b.hidden=false;

@@ -48,16 +48,16 @@
     vida:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-8-4.9-8-11a4.4 4.4 0 018-2.5A4.4 4.4 0 0120 9c0 6.1-8 11-8 11z"/><path d="M5 12h4l1.5-3 3 6 1.5-3h4"/></svg>'
   };
   function build(st){
-    if(nodes&&nodes.hud.parentNode===st)return nodes;
+    if(nodes&&nodes.rolls.parentNode===st&&nodes.hud.isConnected)return nodes;
+    if(nodes){nodes.hud.remove();nodes.rolls.remove()}
     var hud=document.createElement('div');hud.id='mesaHud';hud.className='mesa-hud';hud.setAttribute('role','group');hud.setAttribute('aria-label','Atalhos da Mesa');
     hud.innerHTML='<button type="button" class="mh-btn" data-hud="rolls" aria-expanded="false" aria-controls="mesaRolls" title="Rolagens: rolar e ver o histórico">'+SVG.dado+'<span class="mh-lbl">Rolagens</span></button>'+
-      '<button type="button" class="mh-btn" data-hud="res" aria-pressed="false" title="Recursos: mostrar ou esconder Vital, Essência e Lucidez">'+SVG.vida+'<span class="mh-lbl">Recursos</span></button>';
-    var res=document.createElement('div');res.id='mesaRes';res.className='mesa-res';res.hidden=true;res.setAttribute('role','region');res.setAttribute('aria-label','Recursos dos personagens');res.tabIndex=0;
+      '<button type="button" class="mh-btn" data-hud="res" aria-pressed="false" title="Recursos: barras nos tokens e nas fichas do grupo">'+SVG.vida+'<span class="mh-lbl">Recursos</span></button>';
     var rolls=document.createElement('div');rolls.id='mesaRolls';rolls.className='mesa-rolls mesa-pop';rolls.hidden=true;rolls.setAttribute('role','dialog');rolls.setAttribute('aria-labelledby','mesaRollsT');
     rolls.innerHTML='<div class="mp-head"><h3 id="mesaRollsT">Rolagens</h3><button type="button" class="mp-x" data-hud="close" aria-label="Fechar as rolagens">✕</button></div>'+
       '<div class="mr-body"><div class="mr-who" role="group" aria-label="Rolar por"></div><div class="mr-roll"></div><h4>Histórico</h4><div class="mr-hist roll-history-list" aria-live="polite"></div></div>';
-    st.appendChild(hud);st.appendChild(res);st.appendChild(rolls);
-    nodes={hud:hud,res:res,rolls:rolls,btnRolls:hud.querySelector('[data-hud="rolls"]'),btnRes:hud.querySelector('[data-hud="res"]'),
+    (T3.party&&T3.party.slot('tools')||st).appendChild(hud);st.appendChild(rolls);
+    nodes={hud:hud,rolls:rolls,btnRolls:hud.querySelector('[data-hud="rolls"]'),btnRes:hud.querySelector('[data-hud="res"]'),
       who:rolls.querySelector('.mr-who'),roll:rolls.querySelector('.mr-roll'),hist:rolls.querySelector('.mr-hist')};
     hud.addEventListener('click',onClick);rolls.addEventListener('click',onClick);
     rolls.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRolls()}});
@@ -77,23 +77,6 @@
 
   /* ---------- quadro de recursos sobre o mapa ---------- */
   /* só personagens de jogadores, os mesmos que já aparecem nos cartões */
-  function rows(){
-    var gm=isGM6(),me=uid3();
-    return seats6().players.filter(function(s){return gm||inScene(s.ch)||s.uid===me}).map(function(s){
-      var ch=s.ch,d=dOf6(ch),hid=!!d.hideStats&&!gm&&s.uid!==me,mx=hid?null:dmax(d);
-      return{id:ch.id,n:nm(ch),hid:hid,v:hid?[]:[['VT','vt',Number(d.vital)||0,mx.vt],['ES','es',Number(d.essence)||0,mx.es],['LU','luc',Number(d.lucidity)||0,mx.luc]],tmp:hid?0:Math.max(0,Number(d.vitalTemp)||Number(d.temp)||0)};
-    });
-  }
-  function paintRes(on){
-    var box=nodes.res,list=on?rows():[];
-    var sig=JSON.stringify(list);
-    if(box.hidden!==!list.length)box.hidden=!list.length;
-    if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-    box.innerHTML=list.map(function(r){
-      return '<div class="mres-it"><b>'+h(r.n)+(r.tmp?' <small>+'+r.tmp+' temp.</small>':'')+'</b>'+(r.hid?'<span class="mres-hid">Status ocultos</span>':'<div class="mres-bars">'+r.v.map(function(x){var p=x[3]?Math.max(0,Math.min(100,x[2]/x[3]*100)):0;return '<span class="mres-v"><span class="mres-t">'+x[0]+' <em>'+x[2]+'/'+x[3]+'</em></span><span class="resource-bar '+x[1]+'" aria-hidden="true"><span style="width:'+p+'%"></span></span></span>'}).join('')+'</div>')+'</div>';
-    }).join('');
-  }
-
   /* ---------- rolagens ---------- */
   function mine(){
     var me=uid3(),gm=isGM6(),l=chars3().filter(function(c){return gm||(!!me&&c.ownerId===me)});
@@ -149,14 +132,14 @@
     if(n.btnRes.getAttribute('aria-pressed')!==p)n.btnRes.setAttribute('aria-pressed',p);
     var lbl=(on?'Esconder':'Mostrar')+' Vital, Essência e Lucidez'+(combat?' (combate em andamento)':'');
     if(n.btnRes.getAttribute('aria-label')!==lbl)n.btnRes.setAttribute('aria-label',lbl);
-    paintRes(on);paintRolls();
+    paintRolls();
     if(last!==on){last=on;try{mapDraw7()}catch(e){}}
   }
   function safe(){try{apply()}catch(e){console.warn('[mesa] atalhos',e)}}
   var _lay=layoutMesa6;layoutMesa6=function(){_lay.apply(this,arguments);safe()};T3.mesaLayout=layoutMesa6;
   var _rc=renderCombatUI;renderCombatUI=function(){_rc.apply(this,arguments);safe()};
   onState6(safe);
-  M6.hooks.leave.push(function(){closeRolls();if(nodes){nodes.hud.remove();nodes.res.remove();nodes.rolls.remove()}nodes=null;pick='';camp='';combat=false;over=null;prefKey='';last=null;document.body.classList.remove('mesa-res-off')});
+  M6.hooks.leave.push(function(){closeRolls();if(nodes){nodes.hud.remove();nodes.rolls.remove()}nodes=null;pick='';camp='';combat=false;over=null;prefKey='';last=null;document.body.classList.remove('mesa-res-off')});
 
   /* ---------- menu do token (Mestre) ---------- */
   var _menu=mapMenu7;

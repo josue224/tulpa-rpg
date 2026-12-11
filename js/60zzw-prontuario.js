@@ -220,7 +220,7 @@
     const n=marcadas(c);
     if(bar){
       if(!b){b=document.createElement('button');b.type='button';b.id='prHud';b.className='pr-hud';b.onclick=()=>abre('caso')}
-      if(b.parentNode!==bar)bar.insertBefore(b,bar.querySelector('.pb-list'));
+      const faixa=bar.querySelector('.pb-tools');if(b.parentNode!==faixa)faixa.prepend(b);
       const t='🗂 '+n+'/'+c.ev.length,rot='Prontuário: '+c.t+', '+n+' de '+c.ev.length+' evidências, '+STATUS[c.status];
       if(b.textContent!==t)b.textContent=t;
       if(b.getAttribute('aria-label')!==rot){b.setAttribute('aria-label',rot);b.title=rot}

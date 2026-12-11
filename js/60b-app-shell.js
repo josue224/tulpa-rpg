@@ -27,6 +27,7 @@
     perseus:'<path d="M5 9l1-5 4 3h4l4-3 1 5v6a7 7 0 01-14 0z"/><circle cx="9.5" cy="12" r=".7"/><circle cx="14.5" cy="12" r=".7"/>',
     sistema:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     novidades:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    perseus:'<path d="M5 9 4 3.5 9 6.5h6l5-3L19 9v4.5a7 7 0 0 1-14 0z"/><path d="M9 12h.01M15 12h.01M10.5 16l1.5 1 1.5-1"/>',
     esteticas:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
     voltar:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
     recolher:'<path d="M15 6l-6 6 6 6"/>',
@@ -82,6 +83,7 @@
     {id:'buscar',   label:'Busca rápida', short:'Buscar',  group:'d', more:1, over:1, tip:'Busca rápida (Ctrl+K)', go:function(){if(T3.paleta)T3.paleta.open()}},
     {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
+    {id:'perseus',  label:'Perseus (assistente)', short:'Perseus', group:'d', more:1, go:function(){var c=document.getElementById('t3Cat');if(c)c.click()}, over:1},
     {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
     {id:'novidades',label:'Novidades', group:'d', more:1,  go:function(){if(T3.openGuide)T3.openGuide('new')}},
     {id:'tour',     label:'Tour guiado',        group:'d', more:1,  go:function(){if(T3.tour)T3.tour.start()}},
@@ -92,7 +94,6 @@
   var rail=null,more=null,moreBg=null,moreBtn=null,railBg=null,els={},caps={};
   var railPinned=lsGet('rail')==='1';
   var focusMode=false;
-  var mobPane=lsGet('mobPane')==='seats'?'seats':'dock';
 
   function mkItem(it,inMore){
     var b=document.createElement('button');
@@ -256,12 +257,8 @@
   }
 
   /* ---- Painéis Retráteis & Modo Foco da Mesa (VTT) ---- */
-  function seatsOn(){
-    var v=lsGet('seats');
-    if(v==='1')return true;
-    if(v==='0')return false;
-    return window.innerWidth>=1200;
-  }
+  /* "seats" é a gaveta das fichas completas: fechada, o Grupo na base do palco basta */
+  function seatsOn(){return lsGet('fichas')==='1'}
   function dockOn(){
     var v=lsGet('dock');
     if(v==='1')return true;
@@ -278,7 +275,6 @@
     b.classList.toggle('mesa-seats-off',!seatsOn());
     b.classList.toggle('mesa-dock-on',dockOn());
     b.classList.toggle('mesa-focus',focusMode);
-    b.dataset.mobPane=mobPane;
 
     var s=document.getElementById('mbSeats60');
     var d=document.getElementById('mbDock60');
@@ -287,12 +283,6 @@
     if(d)d.setAttribute('aria-pressed',(!focusMode&&dockOn())?'true':'false');
     if(f)f.setAttribute('aria-pressed',focusMode?'true':'false');
 
-    var mt=document.getElementById('mesaMobTabs60');
-    if(mt){
-      mt.querySelectorAll('button').forEach(function(btn){
-        btn.setAttribute('aria-selected',btn.dataset.mp===mobPane?'true':'false');
-      });
-    }
     try{window.dispatchEvent(new Event('resize'))}catch(e){}
   }
 
@@ -338,25 +328,23 @@
     if(bar&&!document.getElementById('mbShell60')){
       var g=document.createElement('div');
       g.id='mbShell60';g.className='mb-group mb-shell60';
-      g.innerHTML='<span class="mb-live60" title="Sincronizado em tempo real"><i></i>Ao vivo</span>'+
-                  '<button type="button" class="btn small" id="mbSeats60" title="Mostrar ou ocultar cartões dos jogadores">Jogadores</button>'+
-                  '<button type="button" class="btn small" id="mbDock60" title="Mostrar ou ocultar painel de combate, rolagens, chat e notas">Painel</button>'+
-                  '<button type="button" class="btn small" id="mbFocus60" title="Modo Foco: mapa em tela máxima (Alt+F)">⛶ Foco</button>';
+      var ib=function(id,ico,rot,tip){return '<button type="button" class="btn small mb-ico" id="'+id+'" title="'+tip+'" aria-label="'+rot+'"><span aria-hidden="true">'+ico+'</span></button>'};
+      g.innerHTML=ib('mbK','🔎','Busca rápida','Busca rápida (Ctrl+K)')+
+                  ib('mbSeats60','🪪','Fichas do grupo','Fichas completas do grupo')+
+                  ib('mbFocus60','⛶','Modo Foco','Modo Foco: mapa em tela máxima (Alt+F). Modo Zen: Shift+F')+
+                  ib('mbDock60','◨','Painel lateral','Mostrar ou recolher o painel de combate, rolagens, chat e notas');
       bar.appendChild(g);
+      document.getElementById('mbK').onclick=function(){if(T3.paleta)T3.paleta.open()};
 
       document.getElementById('mbSeats60').onclick=function(){
-        if(focusMode){focusMode=false;lsSet('seats','1');applyMesa();return}
-        var next=!seatsOn();
-        lsSet('seats',next?'1':'0');
-        /* Em telas médias, evita espremer o mapa abrindo tudo ao mesmo tempo */
-        if(next&&window.innerWidth<1260&&dockOn())lsSet('dock','0');
+        if(focusMode){focusMode=false;lsSet('fichas','1');applyMesa();return}
+        lsSet('fichas',seatsOn()?'0':'1');
         applyMesa();
       };
       document.getElementById('mbDock60').onclick=function(){
         if(focusMode){focusMode=false;lsSet('dock','1');applyMesa();return}
         var next=!dockOn();
         lsSet('dock',next?'1':'0');
-        if(next&&window.innerWidth<1260&&seatsOn())lsSet('seats','0');
         applyMesa();
       };
       document.getElementById('mbFocus60').onclick=toggleFocus;
@@ -364,23 +352,6 @@
     }
 
     adoptMore();
-
-    /* Alternador mobile limpo (Painel vs Jogadores) logo abaixo do mapa */
-    var center=document.getElementById('mesaCenter');
-    var dock=document.getElementById('mesaDock');
-    if(center&&dock&&!document.getElementById('mesaMobTabs60')){
-      var mt=document.createElement('div');
-      mt.id='mesaMobTabs60';mt.setAttribute('role','tablist');mt.setAttribute('aria-label','Painéis da mesa');
-      mt.innerHTML='<button type="button" role="tab" data-mp="dock">⚔ Painel & Chat</button>'+
-                   '<button type="button" role="tab" data-mp="seats">👥 Jogadores</button>';
-      center.insertBefore(mt,dock);
-      mt.querySelectorAll('button').forEach(function(btn){
-        btn.onclick=function(){
-          mobPane=btn.dataset.mp;lsSet('mobPane',mobPane);applyMesa();
-        };
-      });
-      applyMesa();
-    }
   }
 
   /* ---- Sincronização de Estado ----

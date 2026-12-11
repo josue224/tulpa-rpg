@@ -15,10 +15,10 @@ const clica=sel=>{const b=document.querySelector(sel);if(b)b.click();return!!b};
 
 /* ===================== modos de trabalho ===================== */
 const MODOS=[
-  {id:'narrativa',ico:'🎭',nome:'Narrativa',desc:'Palco, cartões, chat, fitas e relógios',seats:false,dock:true,aba:'chat',grupo:false},
+  {id:'narrativa',ico:'🎭',nome:'Narrativa',desc:'Palco, chat, fitas e relógios',seats:false,dock:true,aba:'chat',grupo:true},
   {id:'combate',ico:'⚔',nome:'Combate',desc:'Mapa amplo, iniciativa, grupo e ações',seats:false,dock:true,aba:'combate',grupo:true},
   {id:'investigacao',ico:'🔎',nome:'Investigação',desc:'Bancada, documentos e prontuário',seats:false,dock:true,aba:'docs',grupo:false},
-  {id:'intervalo',ico:'🏕',nome:'Intervalo',desc:'Vila do Perseus, Arcade e Casa de Apostas',seats:true,dock:true,aba:'chat',grupo:true}
+  {id:'intervalo',ico:'🏕',nome:'Vila',desc:'Vila do Perseus, Arcade e Casa de Apostas',seats:false,dock:true,aba:'chat',grupo:true}
 ];
 let modo=MODOS.some(m=>m.id===ls('tulpa_modo'))?ls('tulpa_modo'):'';
 
@@ -29,7 +29,7 @@ function painel(sel,ligado){
 }
 function arruma(m){
   if(!naMesa())return;
-  if(window.innerWidth>860){painel('seats',m.seats&&window.innerWidth>=1260);painel('dock',m.dock)}
+  if(window.innerWidth>860){painel('seats',m.seats);painel('dock',m.dock)}
   setDock6(m.aba,true);
   const t=document.querySelector('#partyBar .pb-toggle');
   if(t&&(t.getAttribute('aria-expanded')==='true')!==(m.grupo&&window.innerWidth>860))t.click();
@@ -123,7 +123,7 @@ function barra(){
 }
 function rotulo(){
   const b=$('wsBtn');if(!b)return;
-  const m=MODOS.find(x=>x.id===modo),h='<span aria-hidden="true">'+(m?m.ico:'🧭')+'</span><span class="ws-l"> '+(m?m.nome:'Modos')+'</span>';
+  const m=MODOS.find(x=>x.id===modo),h='<span aria-hidden="true">🧭</span><span class="ws-l"> Atalhos</span>';
   if(b.__h!==h){b.__h=h;b.innerHTML=h;b.setAttribute('aria-label','Modos de trabalho'+(m?': '+m.nome:''))}
 }
 function botao(){
@@ -134,8 +134,22 @@ function botao(){
     b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');b.title='Modos de trabalho, Modo Zen e atalhos';
     b.onclick=abreMenu;
   }
-  T3.trabalho.encaixa(b,$('mbMoreBtn60'));
+  const esq=$('mbLeft');
+  if(window.innerWidth<=860||!esq)T3.trabalho.encaixa(b,$('mbMoreBtn60'));
+  else if(b.parentNode!==esq)esq.appendChild(b);
+  segmentos(b);
   rotulo();
+}
+/* os quatro modos à vista; o 🧭 ao lado guarda os atalhos do modo */
+function segmentos(antes){
+  let s=$('wsSeg');
+  if(!s){
+    s=document.createElement('div');s.id='wsSeg';s.setAttribute('role','group');s.setAttribute('aria-label','Modo de trabalho');
+    s.innerHTML=MODOS.map(m=>'<button type="button" data-seg="'+m.id+'" title="'+m.desc+'"><span aria-hidden="true">'+m.ico+'</span><span class="ws-n">'+m.nome+'</span></button>').join('');
+    s.onclick=e=>{const x=e.target.closest('[data-seg]');if(x)define(modo===x.dataset.seg?'':x.dataset.seg)};
+  }
+  if(antes.parentNode&&(s.parentNode!==antes.parentNode||s.nextSibling!==antes))antes.parentNode.insertBefore(s,antes);
+  s.querySelectorAll('[data-seg]').forEach(x=>{const on=String(x.dataset.seg===modo);if(x.getAttribute('aria-pressed')!==on)x.setAttribute('aria-pressed',on)});
 }
 
 /* ===================== modo zen ===================== */

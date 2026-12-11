@@ -304,19 +304,23 @@ function ensureMesaDom6(){
   const _ib=tp.insertBefore.bind(tp);
   tp.insertBefore=function(n,ref){if(ref&&ref.parentNode!==tp)ref=$('mesaWrap')&&$('mesaWrap').parentNode===tp?$('mesaWrap'):null;return _ib(n,ref)};
   const bar=document.createElement('div');bar.id='mesaBar';bar.className='mesa-bar';
-  bar.innerHTML=`<div class="mb-group" id="mbCall"></div><div class="mb-group mb-right"><div class="mb-vol" id="mbMusic"></div><span id="mbGm"></span></div>`;
+  bar.innerHTML=`<div class="mb-group mb-left" id="mbLeft"><b id="mbScene"></b></div><div class="mb-group" id="mbCall"></div><div class="mb-group mb-right"><div class="mb-vol" id="mbMusic"></div><span id="mbGm"></span></div>`;
   w=document.createElement('div');w.id='mesaWrap';
   const center=document.createElement('div');center.id='mesaCenter';
   center.innerHTML=`<section id="mapStage" class="map-stage" aria-label="Mesa: mapa tático"><div class="map-empty"><b>MESA</b><span>O mapa aparece aqui.</span></div></section>
-   <section id="mesaDock" class="mesa-dock"><div class="dock-tabs" role="tablist">${[['combate','⚔ Combate'],['rolagens','🎲 Rolagens'],['chat','💬 Chat'],['docs','📂 Documentos'],['musica','🎵 Música'],['notas','📝 Notas']].map(([id,l])=>`<button type="button" role="tab" data-dock="${id}">${l}</button>`).join('')}</div>${['combate','rolagens','chat','docs','musica','notas'].map(id=>`<div class="dock-pane" data-pane="${id}" hidden></div>`).join('')}</section>`;
-  tp.insertBefore(bar,box);tp.insertBefore(w,box);w.append(center,box);
+   <section id="mesaDock" class="mesa-dock" aria-label="Painel da mesa"><div class="dock-tabs" role="tablist">${[['combate','⚔','Combate'],['rolagens','🎲','Rolagens'],['chat','💬','Chat'],['docs','📂','Docs','Documentos'],['musica','🎵','Áudio','Música e ambientes'],['notas','📝','Notas']].map(([id,i,l,t])=>`<button type="button" role="tab" data-dock="${id}" title="${t||l}"><span class="dt-i" aria-hidden="true">${i}</span><span class="dt-l">${l}</span></button>`).join('')}</div>${['combate','rolagens','chat','docs','musica','notas'].map(id=>`<div class="dock-pane" data-pane="${id}" hidden></div>`).join('')}<details class="dock-midia" id="dockMidia" hidden><summary>📺 Transmissão</summary><div class="dm-box"></div></details></section>
+   <aside id="grupoFichas" aria-label="Fichas do grupo"><div class="gf-head"><b>Fichas do grupo</b><button type="button" class="gf-x" aria-label="Fechar as fichas do grupo">✕</button></div></aside>`;
+  tp.insertBefore(bar,box);tp.insertBefore(w,box);w.append(center);
+  center.querySelector('#grupoFichas').append(box);
+  center.querySelector('.gf-x').onclick=()=>$('mbSeats60')?.click();
   const gate=document.createElement('div');gate.id='mesaGate';gate.hidden=true;w.append(gate);
-  $$('[data-dock]',center).forEach(b=>b.onclick=()=>setDock6(b.dataset.dock,true));
-  paneEl6('rolagens').innerHTML='<div id="mesaQuick" class="mesa-quick"></div>';
+  $$('[data-dock]',center).forEach(b=>b.onclick=()=>{setDock6(b.dataset.dock,true);if(window.innerWidth<=860)document.body.classList.add('mesa-sheet')});
+  paneEl6('rolagens').innerHTML='<button type="button" class="btn primary mesa-rolar" id="mesaRolar">🎲 Rolar perícia ou atributo</button><div id="mesaQuick" class="mesa-quick"></div>';
   paneEl6('chat').innerHTML='<div id="mesaChat"></div>';
   paneEl6('docs').innerHTML='<div id="mesaDocs"></div>';
   paneEl6('musica').innerHTML='<div id="mesaMusic"></div>';
   paneEl6('notas').innerHTML='<div id="mesaNotes"></div>';
+  $('mesaRolar').onclick=()=>T3.mesaHud?.openRolls();
   setDock6(M6.tab||'rolagens');
   return w;
 }
@@ -396,6 +400,7 @@ function renderBar6(){
     if(isM){$('mbImg').onclick=openSendDoc6;$('mbPause').onclick=()=>togglePause6()}
   }
   renderVol6();T3.voiceBar?.();
+  const sc=$('mbScene'),nome=camp3()?.name||'Mesa';if(sc&&sc.textContent!==nome){sc.textContent=nome;sc.title=nome}
 }
 onState6(()=>{if(tableOpen6())renderBar6()});
 

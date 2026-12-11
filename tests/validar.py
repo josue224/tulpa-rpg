@@ -173,14 +173,14 @@ class Cena:
     def rail(self, onde, sel):
         for aberto in (True, False):
             self.js("(()=>{const r=document.getElementById('appRail60');if(r.classList.contains('open')!==%s)r.querySelector('.rl-brand').click()})()" % ('true' if aberto else 'false'))
-            self.espera("Math.abs(document.getElementById('appRail60').getBoundingClientRect().right-%d)<=1" % (228 if aberto else 64), 'barra termina de abrir/fechar em ' + onde, 3)
+            self.espera("Math.abs(document.getElementById('appRail60').getBoundingClientRect().right-%d)<=1" % (228 if aberto else 56), 'barra termina de abrir/fechar em ' + onde, 3)
             self.quadros()
             m = self.js("""(()=>{const r=document.getElementById('appRail60'),R=r.getBoundingClientRect();
               const alvo=[%s].map(s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const b=e.getBoundingClientRect();return [s,Math.round(b.left),Math.round(b.right)]}).filter(Boolean);
               return {rail:Math.round(R.right),open:r.classList.contains('open'),exp:r.querySelector('.rl-brand').getAttribute('aria-expanded'),alvo,W:document.documentElement.clientWidth,
               topo:(()=>{const e=document.elementFromPoint(20,200);return !!(e&&e.closest('#appRail60'))})()}})()""" % ','.join(json.dumps(s) for s in sel))
             estado = 'aberta' if aberto else 'fechada'
-            larg = 228 if aberto else 64
+            larg = 228 if aberto else 56
             self.ok(m['open'] == aberto and m['exp'] == str(aberto).lower(), 'barra %s mantém o estado em %s' % (estado, onde), str(m))
             self.ok(abs(m['rail'] - larg) <= 1, 'largura da barra %s em %s' % (estado, onde), str(m))
             self.ok(len(m['alvo']) > 0 and all(l >= larg - 1 and r <= m['W'] + 1 for _, l, r in m['alvo']), 'conteúdo alinhado à barra %s em %s' % (estado, onde), str(m))
@@ -324,7 +324,7 @@ def extras(br, url):
     m.espera("Math.abs(document.getElementById('appRail60').getBoundingClientRect().right-228)<=1", 'gaveta aberta', 6)
     m.quadros()
     d = m.js("""(()=>{const h=(x,y)=>document.elementFromPoint(x,y);const M=document.getElementById('man31');return {rail:!!h(150,300)?.closest('#appRail60'),fundo:h(700,300)?.id,man:Math.round(M.getBoundingClientRect().left),cls:M.className,larg:Math.round(M.getBoundingClientRect().width),body:document.body.className,left:getComputedStyle(M).left,anim:M.getAnimations({subtree:false}).map(a=>a.animationName)}})()""")
-    m.ok(d['rail'] and d['fundo'] == 'appRailBg60' and d['man'] == 64, 'gaveta por cima do Manual, sem empurrar', str(d))
+    m.ok(d['rail'] and d['fundo'] == 'appRailBg60' and d['man'] == 56, 'gaveta por cima do Manual, sem empurrar', str(d))
     m.tela('gaveta', True)
     m.pg.click(700, 300)
     m.espera("!document.getElementById('appRail60').classList.contains('open')", 'gaveta fechada', 3)

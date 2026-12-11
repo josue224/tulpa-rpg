@@ -144,12 +144,12 @@ GRUPOS = [
     # palco, botões rápidos e painéis sobre o mapa (Onda 4)
     ("T3.palco.select('char','ch-3');T3.palco.open()", ['#mesaPalco .palco-name b', '#mesaPalco .palco-name small', '#mesaPalco .palco-open', '#palcoSelT', '#palcoSel .ps-it[aria-pressed=false] b', '#palcoSel .ps-it[aria-pressed=false] small', '#palcoSel .ps-it[aria-pressed=true] b', '#palcoSel .ps-it[aria-pressed=true] small', '#palcoSel h4', '#palcoSel .ps-ficha summary', '.mh-btn[data-hud=rolls] .mh-lbl', '.mh-btn[aria-pressed=true] .mh-lbl']),
     ("T3.palco.close();T3.mesaHud.openRolls()", ['#mesaRollsT', '#mesaRolls h4', '#mesaRolls .mesa-skill b', '#mesaRolls .mesa-skill small', '#mesaRolls .mr-main', '#mesaRolls .mr-hist .empty']),
-    ("T3.mesaHud.closeRolls();document.body.classList.add('mesa-seats-off');if(!T3.resShown())T3.mesaHud.toggleRes()", ['#mesaRes .mres-it>b', '#mesaRes .mres-t', '#mesaRes .mres-t em']),
+    ("T3.mesaHud.closeRolls();document.body.classList.add('mesa-seats-off');if(!T3.resShown())T3.mesaHud.toggleRes()", ['#partyBar .pb-n', '#partyBar .pb-toggle', '#partyBar .pb-more', '#mesaDock .aj-head h3']),
     ("document.body.classList.remove('mesa-seats-off')", []),
     # barra da seleção de tokens (Onda 5): ações ligadas e desligadas
     ("T3.sel.multi(true);T3.sel.set([M6.state.tokens[2].id])", ['#mapStage .sel-bar .sel-txt b', '#mapStage .sel-bar .sel-txt span', '#mapStage .sel-bar [data-sb=dup]', '#mapStage .sel-bar [data-sb=done]', '#mapStage .sel-bar [data-sb=paste]', '#mapStage .sel-bar [data-sb=undo]']),
     ("T3.sel.multi(false);T3.sel.set([])", []),
-    ("T3.ajuda.open('mapa')", ['#ajPop h4', '#ajPop li', '#ajPop .aj-x', 'button.aj-btn[data-aj=mesa]', '#mesaBar .aj-titulo h2', '#mesaDock .aj-head h3', '#appRail60 .rl-cap']),
+    ("T3.ajuda.open('mapa')", ['#ajPop h4', '#ajPop li', '#ajPop .aj-x', 'button.aj-btn[data-aj=mesa]', '#mesaBar .aj-titulo h2', '#appRail60 .rl-cap']),
     ("T3.ajuda.close();togglePause6(true)", ['#mesaPause h2', '#mesaPause .pause-card>p', '#pauseTime', '#mesaPause .pause-vol span', '#pauseMute .iv-lbl', '#mgBoardPause h3', '#mgBoardPause .sub', '#pauseMin']),
     ("document.getElementById('pauseMin').click()", ['#ivDock .iv-go .iv-lbl', '#ivDock .iv-mute .iv-lbl', '#ivDock .iv-resume .iv-lbl']),
     ("T3.musicOut.mute(true)", ['#ivDock .iv-mute .iv-lbl']),

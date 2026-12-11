@@ -277,16 +277,18 @@ function voiceBar8(){
   const outCall=!!(c.on&&!isM&&!V8.on&&V8.leftId&&V8.leftId===c.id);
   const sig=[outCall,isM,c.on,V8.on,V8.muted,V8.listenOnly,V8.blocked,V8.joining,vCount8(),names,w&&w.includes(uid3()),badN,hasTurn,cfgTurn].join('|');
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  if(!c.on){box.innerHTML=isM?'<button type="button" class="btn small primary" id="vcStart">📞 Iniciar call</button><button type="button" class="btn small '+(cfgTurn?'':'warn')+'" id="vcTurn" title="Ajuda a voz a conectar em redes difíceis (4G, Wi-Fi de empresa)">🌐 Servidor TURN'+(cfgTurn?' ✓':'')+'</button><span class="sub">Todos na mesa entram na hora.</span>':'<span class="sub vc-off">📞 Sem call no momento</span>';const s=$('vcStart');if(s)s.onclick=voiceStart8;const tb=$('vcTurn');if(tb)tb.onclick=vTurnModal8;return}
+  if(!c.on){box.innerHTML=isM?'<button type="button" class="btn small primary" id="vcStart">📞 Iniciar call</button><button type="button" class="btn small '+(cfgTurn?'':'warn')+'" id="vcTurn" title="Servidor TURN'+(cfgTurn?' (configurado)':'')+': ajuda a voz a conectar em redes difíceis (4G, Wi-Fi de empresa)" aria-label="Servidor TURN'+(cfgTurn?' configurado':'')+'">🌐'+(cfgTurn?' ✓':'')+'</button><span class="sub">Todos na mesa entram na hora.</span>':'<span class="sub vc-off">📞 Sem call no momento</span>';const s=$('vcStart');if(s)s.onclick=voiceStart8;const tb=$('vcTurn');if(tb)tb.onclick=vTurnModal8;return}
   if(outCall){box.innerHTML='<span class="sub vc-off">🎧 Você está fora da call</span><button type="button" class="btn small vc-enter" id="vcEnter">📞 Entrar na Call</button>';const e=$('vcEnter');if(e)e.onclick=voiceReenter8;return}
   box.innerHTML=`<span class="vc-live"><i></i>${V8.joining?'Entrando na call…':`Na call · ${vCount8()}`}</span>
    ${V8.listenOnly?'<button type="button" class="btn small primary" id="vcMic">🎙 Ligar microfone</button>':`<button type="button" class="btn small ${V8.muted?'danger':''}" id="vcMute" aria-pressed="${V8.muted}">${V8.muted?'🔇 Mudo':'🎙 Microfone'}</button>`}
+   <details class="vc-more"><summary class="btn small" aria-label="Mais opções da call" title="Mais opções da call">⋯</summary><div class="vc-menu">
    <label class="mb-vol vc-vol" title="Volume das vozes (só para você)"><span aria-hidden="true">🗣</span><input type="range" id="vcVol" min="0" max="100" step="1" value="${prefs.callVol??100}" aria-label="Volume das vozes"></label>
    ${V8.blocked?'<button type="button" class="btn small primary" id="vcUnlock">▶ Ativar áudio</button>':''}
    ${isM?`<button type="button" class="btn small ${w?'primary':''}" id="vcWhisper">🤫 Sussurro</button>${w?'<button type="button" class="btn small" id="vcAll">↩ Áudio geral</button>':''}<button type="button" class="btn small danger" id="vcEnd">Encerrar call</button>`:''}
    ${!isM&&V8.on?'<button type="button" class="btn small vc-quit" id="vcQuit">📞 Sair da Call</button>':''}
    <button type="button" class="btn small" id="vcDiag" title="Ver como está a conexão de voz" aria-label="Diagnóstico da voz">🔎</button>
    ${isM?`<button type="button" class="btn small ${hasTurn?'':'warn'}" id="vcTurn" title="Servidor TURN">🌐 TURN${hasTurn?' ✓':''}</button>`:''}
+   </div></details>
    ${badN?`<span class="vc-warn" role="status">⚠ A voz não conectou com ${esc(badN)}. ${isM?'Provável rede restrita: configure o servidor TURN (🌐) e reinicie a call.':'Avise o Mestre: pode faltar um servidor TURN.'}</span>`:''}
    ${w?`<span class="vc-whisper">${isM?'Falando só com '+esc(names):w.includes(uid3())?'🤫 Conversa particular com o Mestre':'🤫 O Mestre está em conversa particular'}</span>`:''}`;
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -431,6 +433,7 @@ function voicePaint8(){
     card.classList.toggle('out-call',!!out);
     card.classList.toggle('in-call',!!s.inCall);card.classList.toggle('whisper',!!(w&&w.has(u)&&(isGM6()||w.has(me))));
   });
+  $$('#partyBar .pb-it[data-uid]').forEach(it=>{const u=it.dataset.uid,s=st(u),av=it.querySelector('.pb-face');if(!av)return;av.classList.toggle('speaking',!!(s.inCall&&s.speaking&&vAllowed8(u)));av.classList.toggle('muted',!!(s.inCall&&s.muted))});
   /* retrato do palco (js/60ze): contorno quando o Mestre está falando na call */
   const face=$q('#mesaPalco .palco-face');if(face){const s=st(gm);face.classList.toggle('speaking',!!(s.inCall&&s.speaking&&vAllowed8(gm)))}
 }

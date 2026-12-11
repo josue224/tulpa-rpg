@@ -16,7 +16,7 @@ body #mesaPause{
 body #mesaPause.show{display:grid;place-items:center;align-content:safe center}
 body.iv-min #mesaPause.show{display:none}
 @media (min-width:861px){
-  body.mesa-view #mesaCenter>#mesaPause{grid-column:1 / 3;grid-row:1 / span 3;align-self:stretch;min-height:0}
+  body.mesa-view #mesaCenter>#mesaPause{grid-column:1;grid-row:1 / span 4;z-index:var(--z-drawer,40);align-self:stretch;min-height:0}
 }
 body #mesaPause .pause-card{
   width:min(100%,440px);gap:var(--sp-2);text-align:center;color:var(--text,#edf2f7);margin:auto;

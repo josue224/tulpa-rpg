@@ -46,7 +46,7 @@ def fase1(br, url):
     gm, pl = par(br, url)
     gm.pause(300)
     cats = gm.eval("[...document.querySelectorAll('#mapTools>.mt-row>.dk')].map(g=>g.dataset.dk)")
-    ok(set(['mapa', 'cena', 'mestre', 'vista', 'combate']) <= set(cats), '[dock] cinco categorias para o Mestre', cats)
+    ok(cats == ['mapa', 'luz', 'moldes', 'cena', 'mestre'], '[dock] cinco categorias para o Mestre', cats)
     soltos = gm.eval("[...document.querySelectorAll('#mapTools>.mt-row:not(.mt-view)>.mt-btn')].length")
     ok(soltos <= 6, '[dock] poucos botões soltos na barra', soltos)
     ok(gm.eval("['edit','fog','grid','maps','tokens','zin','zout','fit'].every(i=>document.querySelector('#mapTools [data-mt='+i+']'))"), '[dock] todos os botões antigos continuam')
@@ -61,7 +61,7 @@ def fase1(br, url):
     gm.eval("document.querySelector('.dk[data-dk=mapa]>.dk-cat').click()")
     tecla(gm, 'Escape', 'Escape')
     ok(gm.eval("document.querySelector('.dk[data-dk=mapa]>.dk-pop').hidden"), '[dock] Esc fecha o menu')
-    ok(not pl.eval("!!document.querySelector('#mapTools .dk[data-dk=mapa], #mapTools .es-open')"), '[dock] jogadora sem ferramentas do Mestre')
+    ok(not pl.eval("!!document.querySelector('#mapTools [data-mt=tokens], #mapTools [data-mt=maps], #mapTools .npc-fab, #mapTools .es-open')"), '[dock] jogadora sem ferramentas do Mestre')
 
     # barra do grupo
     gm.wait("document.querySelectorAll('#partyBar .pb-it').length===2", 6, 'grupo')
@@ -69,8 +69,8 @@ def fase1(br, url):
     gm.eval("(()=>{const c=chars3().find(c=>nm(c)==='Helena Prado');adjustResource(c.id,'vital',-3)})()")
     gm.wait("[...document.querySelectorAll('#partyBar .pb-bar.vt')].some(b=>b.getAttribute('aria-label')==='Vital 9 de 27')", 6, 'vital ao vivo')
     ok(True, '[grupo] recurso muda ao vivo')
-    gm.eval("document.querySelector('#partyBar .pb-face').click()")
-    ok(gm.eval("[...document.querySelectorAll('.pb-menu [data-pba]')].map(b=>b.dataset.pba)").__contains__('ficha'), '[grupo] menu do retrato')
+    gm.eval("document.querySelector('#partyBar .pb-more').click()")
+    ok(gm.eval("[...document.querySelectorAll('.pb-menu [data-pba]')].map(b=>b.dataset.pba)").__contains__('ficha'), '[grupo] menu do personagem')
     foto(gm, 'grupo-menu')
     gm.eval("T3.party.close();document.querySelector('#partyBar .pb-toggle').click()")
     ok(gm.eval("document.querySelector('#partyBar .pb-list').hidden"), '[grupo] recolhe')

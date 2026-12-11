@@ -362,7 +362,7 @@ function pop29(e,h){
 function badges29(){
   const A=alerts29(),c=camp3();if(!c)return;
   const mineHas=Object.keys(A).some(id=>{const ch=charById(id);return ch&&ch.ownerId===uid3()&&Object.keys(A[id].tabs||{}).length});
-  $$('#tableCharacters .table-char[data-uid]').forEach(card=>{
+  $$('#tableCharacters .table-char[data-uid],#partyBar .pb-it[data-uid]').forEach(card=>{
     const on=card.dataset.uid===uid3()&&mineHas;let b=card.querySelector('.rn29-card-bang');
     if(on&&!b){b=document.createElement('span');b.className='rn29-card-bang';b.textContent='!';b.title='O Mestre mudou regras que afetam a sua ficha';card.append(b)}
     if(!on&&b)b.remove();

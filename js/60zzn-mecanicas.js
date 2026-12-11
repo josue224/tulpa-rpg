@@ -115,7 +115,7 @@ function paintClocks(){
   const list=all(),isG=gm();
   /* sem relógio nenhum, nada fica sobre o mapa (o Mestre cria o primeiro pelo 🎞 da barra) */
   if(!list.length){if(CL.el){CL.el.remove();CL.el=null}return}
-  if(!CL.el||CL.el.parentNode!==st){
+  if(!CL.el||!st.contains(CL.el)){
     CL.el&&CL.el.remove();CL.el=document.createElement('div');CL.el.className='mc-stage';
     CL.el.addEventListener('pointerdown',e=>e.stopPropagation());
     CL.el.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
@@ -130,7 +130,7 @@ function paintClocks(){
       else if(b.dataset.clkEdit)clockDialog(b.dataset.clkEdit);
     });
     CL.el.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-clk-go]');if(!b||!gm())return;e.preventDefault();e.stopPropagation();step(b.dataset.clkGo,-1)});
-    st.appendChild(CL.el);CL.sig='';
+    pilhaDeCena(st).appendChild(CL.el);CL.sig='';
   }
   const sig=JSON.stringify([isG,CL.open,list]);if(sig===CL.sig)return;CL.sig=sig;
   let o='<div class="mc-head">';

@@ -320,6 +320,7 @@ function scPanel28(from,name,audio){
   if(!p){p=document.createElement('section');p.id='sc28';p.className='sc28';p.setAttribute('aria-label','Tela transmitida');
     p.innerHTML=`<header class="sc28-h"><b class="sc28-t"></b><span class="sc28-btns"><button type="button" data-sca="snd" title="Ouvir o som da tela" aria-pressed="false">🔇</button><button type="button" data-sca="min" title="Minimizar">▁</button><button type="button" data-sca="full" title="Tela cheia">⛶</button><button type="button" data-sca="kill" class="sc28-kill" title="Encerrar esta transmissão">⛔</button><button type="button" data-sca="x" title="Fechar">✕</button></span></header><div class="sc28-au"><label class="sub">Volume <input type="range" class="sc28-vol" min="0" max="100" step="1" value="60" aria-label="Volume do áudio transmitido"></label></div><div class="sc28-v"><video playsinline autoplay muted></video></div>`;
     document.body.append(p);
+    setTimeout(scHost28,0);
     p.querySelector('[data-sca="snd"]').onclick=e=>{const v=p.querySelector('video');v.muted=!v.muted;e.currentTarget.textContent=v.muted?'🔇':'🔊';e.currentTarget.setAttribute('aria-pressed',!v.muted)};
     p.querySelector('.sc28-vol').oninput=e=>{const v=p.querySelector('video');v.volume=Number(e.target.value)/100;if(v.muted&&v.volume>0){v.muted=false;const b=p.querySelector('[data-sca="snd"]');b.textContent='🔊';b.setAttribute('aria-pressed','true')}};
     p.querySelector('[data-sca="min"]').onclick=e=>{
@@ -338,6 +339,16 @@ function scPanel28(from,name,audio){
   p.querySelector('.sc28-kill').hidden=!isGM6();
   return p;
 }
+/* na Mesa com o painel à vista, a transmissão fica no rodapé recolhível dele; fora, flutua */
+function scHost28(){
+  const p=$('sc28'),d=$('dockMidia');
+  const dentro=!!(p&&d&&document.body.classList.contains('mesa-view')&&document.body.classList.contains('mesa-dock-on')&&!document.body.classList.contains('mesa-focus')&&!document.body.classList.contains('doc-open'));
+  if(d&&d.hidden===dentro){d.hidden=!dentro;if(dentro)d.open=true}
+  if(!p)return;
+  const alvo=dentro?d.querySelector('.dm-box'):document.body;
+  if(p.parentNode!==alvo){alvo.appendChild(p);const v=p.querySelector('video');v&&v.srcObject&&v.play?.().catch(()=>{})}
+}
+setInterval(()=>{if(!document.hidden&&($('sc28')||$('dockMidia')?.hidden===false))scHost28()},700);
 function scViewClose28(){const v=SC28.view;if(v){try{v.pc.close()}catch(e){}}SC28.view=null;const p=$('sc28');if(p){const vid=p.querySelector('video');if(vid)vid.srcObject=null;p.remove()}if(SC28.sharer!==uid3())SC28.sharer=null;scBar28()}
 /* ---------- mensagens ---------- */
 function scMsg28(m){
