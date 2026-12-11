@@ -64,7 +64,7 @@ html body.t3-pal.t3-pal textarea::placeholder{
 }
 /* Em temas claros o campo é o painel clareado (antes puxava o fundo da página
    e virava um bloco verde-azulado ilegível no Webcore) */
-html body.t3-pal.t3-pal:not(.t3-dark) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"]),select,textarea,.search){
+html body.t3-pal.t3-pal:not(.t3-dark) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"]),select,textarea,.search):not(.ca-root *){
   background:color-mix(in srgb,var(--panel) 45%,#fff)!important;
 }
 

@@ -88,6 +88,14 @@ function clique(e){
   if(b.hasAttribute('data-gvfull')){fecha();loadCharacter(ch.id);return}
   if(d.gvt)extras.forEach(y=>y.click?.(b,ch));
 }
+/* a gaveta ocupa a borda esquerda do mapa e acompanha o tamanho dele */
+let ro=null;
+function encaixaMapa(){
+  if(!el)return;const r=$('mapStage')?.getBoundingClientRect();if(!r||!r.width)return;
+  el.style.setProperty('--gv-l',Math.round(r.left)+'px');
+  el.style.setProperty('--gv-t',Math.round(r.top)+'px');
+  el.style.setProperty('--gv-b',Math.max(0,Math.round(innerHeight-r.bottom))+'px');
+}
 function abre(id){
   const ch=charById(id);
   if(!pode(ch)){toast('Você só pode abrir a sua própria mini-ficha.');return false}
@@ -100,14 +108,16 @@ function abre(id){
     document.body.appendChild(el);
   }
   el.__h='';document.body.classList.add('gaveta-on');
-  paint();
+  paint();encaixaMapa();
+  const palco=$('mapStage');ro?.disconnect();
+  if(palco&&window.ResizeObserver){ro=new ResizeObserver(encaixaMapa);ro.observe(palco)}
   el.querySelector('[data-gvx]')?.focus({preventScroll:true});
   return true;
 }
 let volta=null;
 function fecha(foco){
   if(!el)return;
-  el.remove();el=null;quem='';document.body.classList.remove('gaveta-on');
+  ro?.disconnect();ro=null;el.remove();el=null;quem='';document.body.classList.remove('gaveta-on');
   if(foco)(volta&&volta.isConnected?volta:$('gvBtn'))?.focus?.({preventScroll:true});
 }
 function minha(){

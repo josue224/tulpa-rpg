@@ -184,6 +184,8 @@ function aeTokens25(){
   set('--text-secondary',aeGarante25(aeMix25(texto,panel,.14),fundos,5.5));
   set('--text-muted',aeGarante25(v('--muted','#74634e'),fundos,4.6));
   set('--accent-text',aeGarante25(acento,fundos,4.6));
+  /* título: o mesmo tom de sempre; só escurece ou clareia na estética em que não se lê */
+  set('--head-text',aeGarante25(aeMix25(acento,aeSobre25(texto,panel),.31),fundos,4.6));
   set('--gold-text',aeGarante25(ouroBase,fundos.concat([aeMix25(card,ouroBase,.14)]),4.6));
   set('--text-on-accent',aeCon25([255,255,255,1],acento)>=aeCon25([0,0,0,1],acento)?[255,255,255,1]:[0,0,0,1]);
   set('--danger-bg',perigo);set('--danger-text',aeGarante25(v('--red','#c0392b'),[perigo,panel,card],4.6));

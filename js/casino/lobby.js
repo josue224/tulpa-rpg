@@ -16,6 +16,8 @@ const GAMES=[
 ];
 const CSS=`
 .ca-root{--ca-bg:#150b20;--ca-bg2:#1f1130;--ca-bg3:#2b1a42;--ca-line:#4a3069;--ca-txt:#f6edff;--ca-mut:#cdbce3;--ca-gold:#f4c95d;--ca-gold2:#c98f1e;--ca-vio:#9b6bff;--ca-ok:#7be3a0;--ca-bad:#ff8c9a;
+  /* o salão é escuro em qualquer estética: as regras de texto da estética calculam em cima destas cores */
+  --text:#f6edff;--accent:#f4c95d;--panel:#150b20;--panel2:#1f1130;--line:#4a3069;--head-text:#f4c95d;
   display:flex;flex-direction:column;gap:12px;color:var(--ca-txt);background:linear-gradient(180deg,var(--ca-bg),#0e0716);border:1px solid var(--ca-line);border-radius:14px;padding:12px;font-size:15px;line-height:1.4;min-width:0}
 .ca-root *{box-sizing:border-box}
 .ca-root button,.ca-root input,.ca-root select{font:inherit;color:inherit}

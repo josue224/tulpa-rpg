@@ -792,7 +792,7 @@ html body.t3-pal .side{background:color-mix(in oklab,var(--panel) 83%,var(--bg))
 html body.t3-pal .navbtn:hover,html body.t3-pal .navbtn.active{background:color-mix(in oklab,var(--text) 11%,var(--panel))!important;color:var(--text)!important}
 html body.t3-pal .panel,html body.t3-pal .portal-panel,html body.t3-pal .portal-card{background:linear-gradient(145deg,color-mix(in oklab,var(--text) 2%,var(--panel)),color-mix(in oklab,var(--panel) 81%,var(--bg)))!important;border-color:var(--line)!important;color:var(--text)!important}
 html body.t3-pal .panel h1,html body.t3-pal .panel h2,html body.t3-pal .portal-panel h2,html body.t3-pal .portal-card h2,html body.t3-pal .hero h1,html body.t3-pal .portal-hero h1,html body.t3-pal h1,html body.t3-pal h2,html body.t3-pal h4,html body.t3-pal .portal-brand b{color:var(--text)!important}
-html body.t3-pal .panel h3,html body.t3-pal h3{color:color-mix(in oklab,var(--text) 31%,var(--accent))!important}
+html body.t3-pal .panel h3,html body.t3-pal h3{color:var(--head-text,color-mix(in oklab,var(--text) 31%,var(--accent)))!important}
 html body.t3-pal p,html body.t3-pal .sub,html body.t3-pal .muted,html body.t3-pal .hero p,html body.t3-pal .portal-hero p,html body.t3-pal .portal-card p,html body.t3-pal .portal-brand small{color:color-mix(in oklab,var(--text) 78%,var(--panel))!important}
 html body.t3-pal .eyebrow,html body.t3-pal .status{color:color-mix(in oklab,var(--text) 11%,var(--accent))!important}
 html body.t3-pal label,html body.t3-pal .field label{color:color-mix(in oklab,var(--text) 82%,var(--panel))!important}
@@ -802,7 +802,7 @@ html body.t3-pal option{background:color-mix(in oklab,var(--panel) 32%,var(--bg)
 html body.t3-pal .stat,html body.t3-pal .skill,html body.t3-pal .attr-card,html body.t3-pal .talent,html body.t3-pal .choice,html body.t3-pal .empty,html body.t3-pal .ritual-card,html body.t3-pal .campaign-item,html body.t3-pal .vocation-card,html body.t3-pal .track-card{background:color-mix(in oklab,var(--text) 4%,var(--panel))!important;color:var(--text)!important;border-color:color-mix(in oklab,var(--text) 3%,var(--line))!important}
 html body.t3-pal .skill-name,html body.t3-pal .stat .value,html body.t3-pal .attr-top b,html body.t3-pal .talent h4,html body.t3-pal .choice h4,html body.t3-pal .ritual-card h4,html body.t3-pal .campaign-item h3{color:var(--text)!important}
 html body.t3-pal .stat .name,html body.t3-pal .skill-attr,html body.t3-pal .stat .max{color:color-mix(in oklab,var(--text) 72%,var(--panel))!important}
-html body.t3-pal .skill-val,html body.t3-pal .attr-top strong{color:color-mix(in oklab,var(--text) 31%,var(--accent))!important}
+html body.t3-pal .skill-val,html body.t3-pal .attr-top strong{color:var(--head-text,color-mix(in oklab,var(--text) 31%,var(--accent)))!important}
 html body.t3-pal .btn{background:color-mix(in oklab,var(--text) 9%,var(--panel))!important;border-color:color-mix(in oklab,var(--text) 10%,var(--line))!important;color:var(--text)!important}
 html body.t3-pal .btn:hover{background:color-mix(in oklab,var(--text) 14%,var(--panel))!important;border-color:var(--accent)!important}
 html body.t3-pal .btn.primary{background:var(--accent2)!important;border-color:color-mix(in oklab,var(--accent) 44%,var(--accent2))!important;color:var(--on-accent2)!important}
@@ -832,7 +832,7 @@ html body.t3-pal .resource-actions button{background:color-mix(in oklab,var(--te
 html body.t3-pal .roll-history-panel{background:linear-gradient(145deg,color-mix(in oklab,var(--text) 2%,var(--panel)),color-mix(in oklab,var(--panel) 81%,var(--bg)))!important;border-color:color-mix(in oklab,var(--text) 3%,var(--line))!important}
 html body.t3-pal .roll-hist-item{background:color-mix(in oklab,var(--text) 5%,var(--panel))!important;border-color:color-mix(in oklab,var(--text) 7%,var(--line))!important;color:var(--text)!important}
 html body.t3-pal .rh-name{color:var(--text)!important}
-html body.t3-pal .rh-skill{color:color-mix(in oklab,var(--text) 31%,var(--accent))!important}
+html body.t3-pal .rh-skill{color:var(--head-text,color-mix(in oklab,var(--text) 31%,var(--accent)))!important}
 html body.t3-pal .rh-total{color:color-mix(in oklab,var(--text) 16%,var(--accent))!important}
 html body.t3-pal .rh-meta,html body.t3-pal .rh-bonus{color:color-mix(in oklab,var(--text) 72%,var(--panel))!important}
 html body.t3-pal .rh-die{background:color-mix(in oklab,var(--text) 11%,var(--panel))!important;border-color:color-mix(in oklab,var(--text) 17%,var(--line))!important}

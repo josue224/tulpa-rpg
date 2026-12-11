@@ -74,7 +74,7 @@ body.vila-on{overflow:hidden}
 /* ---------- janelas da Vila ---------- */
 .vl-panel{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(8,6,14,.55);user-select:text;-webkit-user-select:text}
 .vl-panel[hidden]{display:none}
-.vl-sheet{display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;animation:vlIn var(--mo-med,220ms) var(--mo-ease,ease)}
+.vl-sheet{--head-text:var(--text);display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;animation:vlIn var(--mo-med,220ms) var(--mo-ease,ease)}
 .vl-panel.wide .vl-sheet{width:min(920px,100%)}
 @keyframes vlIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){background:var(--ae-fill);backdrop-filter:blur(14px)}

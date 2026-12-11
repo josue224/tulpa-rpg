@@ -100,6 +100,9 @@ body.iv-on.mesa-view:not(.doc-open):not(.iv-min) #ivDock{display:none}
   #appRail60 #ivDock .iv-resume{display:none}
   body.iv-on #appRail60 .rl-item{min-height:36px}
   body.iv-on #appRail60 .rl-cap{display:none!important}
+  body.iv-on #appRail60{gap:2px;padding-block:var(--sp-1)}
+  body.iv-on #appRail60 .rl-list{gap:1px}
+  body.iv-on #appRail60 .rl-sep{margin-block:var(--sp-1)}
 }
 @media (max-width:860px){
   body.iv-on{--iv-h:56px}

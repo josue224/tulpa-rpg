@@ -45,11 +45,12 @@ body.zen .modal-wrap{z-index:var(--z-modal,170)}
 
 /* ---------- gaveta da mini-ficha ---------- */
 #fichaDrawer{
-  position:fixed;z-index:132;top:0;right:0;bottom:0;width:min(380px,100vw);display:flex;flex-direction:column;
-  background:var(--panel,#11151d);color:var(--text,#edf2f7);border-left:1px solid var(--border-strong,var(--line));box-shadow:var(--shadow-3);font-family:var(--f-ui,system-ui);
+  /* por cima da borda esquerda do mapa, sem tocar no Grupo nem no Inspetor (a caixa vem do js/60zzu) */
+  position:fixed;z-index:132;top:var(--gv-t,0px);left:var(--gv-l,var(--rail-w,56px));bottom:var(--gv-b,0px);width:min(340px,calc(100vw - var(--rail-w,56px)));display:flex;flex-direction:column;
+  background:var(--panel,#11151d);color:var(--text,#edf2f7);border-right:1px solid var(--border-strong,var(--line));box-shadow:var(--shadow-3);font-family:var(--f-ui,system-ui);
   animation:gv-entra var(--dur-3,.32s) var(--ease-ui,ease);
 }
-@keyframes gv-entra{from{transform:translateX(40px);opacity:0}}
+@keyframes gv-entra{from{transform:translateX(-40px);opacity:0}}
 #fichaDrawer header{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--border-subtle,var(--line))}
 #fichaDrawer h3{margin:0;font-size:var(--fs-lg)}
 #fichaDrawer header>div{min-width:0;flex:1}
@@ -68,7 +69,7 @@ body.zen .modal-wrap{z-index:var(--z-modal,170)}
 .gv-vazio{font-weight:700;text-decoration:underline}
 .gv-full{width:100%}
 @media (max-width:860px){
-  #fichaDrawer{top:auto;left:0;width:auto;height:min(72dvh,640px);border-left:0;border-top:1px solid var(--border-strong,var(--line));border-radius:var(--surface-r,14px) var(--surface-r,14px) 0 0;bottom:var(--bar-h,62px)}
+  #fichaDrawer{top:auto;left:0;right:0;width:auto;height:min(72dvh,640px);border-right:0;border-top:1px solid var(--border-strong,var(--line));border-radius:var(--surface-r,14px) var(--surface-r,14px) 0 0;bottom:var(--bar-h,62px)}
   body.zen #fichaDrawer{bottom:0}
   .gv-pm button,.gv-body .btn{min-height:var(--touch,44px)}
 }

@@ -14,9 +14,9 @@ Hospedado no **GitHub Pages** (`josue224/tulpa-rpg`, branch `main`), backend **S
 
 ```
 index.html                 markup + <link>/<script> na ordem de execução
-css/01…43-*.css            estilos (a ordem importa: é a cascata original)
+css/01…69-*.css            estilos (a ordem importa: é a cascata original)
 js/01…61-*.js              scripts clássicos (escopo global compartilhado)
-css/35, js/60ze-60zg       Mesa: palco de quem fala, Rolagens/Recursos e Bestiário no mapa
+css/35, js/60ze-60zg       Mesa: quem fala, Rolagens/Recursos e Bestiário no mapa (js/60zzs: o Grupo)
 js/games/*.js              8 jogos do Arcade dos Elementos (sob demanda, 1 arquivo por jogo)
 js/09b-catalogo-vertentes.js  18 perícias, vertentes, atributos e números das regras (dados; editáveis pela chave rules)
 supabase/functions/perseus-ai/index.ts   Edge Function da IA do Perseus (Gemini)
@@ -59,17 +59,17 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026121005`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026121006`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026121005'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026121006'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
 - Sintaxe de cada arquivo: `for f in js/*.js; do node --check "$f" || echo "ERRO $f"; done`.
-- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos), `tests/onda8.py` (Blackjack e Stop!), `tests/onda9.py` (Código do Véu e Esboço Oculto), `tests/onda10.py` (Chama & Abismo e Sorvete Quebrado) e `tests/onda11.py` (Taverna do Perseus e Labirinto do Véu) e `tests/onda13.py` (os 8 jogos de `js/games/`). Mudou o carregador, a Vila do Perseus ou nome/modos/conquistas de um jogo: `tests/onda12.py` e `tests/gerar_arcade_meta.py --conferir`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py` e `tests/contraste.py`.
+- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos), `tests/onda8.py` (Blackjack e Stop!), `tests/onda9.py` (Código do Véu e Esboço Oculto), `tests/onda10.py` (Chama & Abismo e Sorvete Quebrado) e `tests/onda11.py` (Taverna do Perseus e Labirinto do Véu) e `tests/onda13.py` (os 8 jogos de `js/games/`). Mudou o carregador, a Vila do Perseus ou nome/modos/conquistas de um jogo: `tests/onda12.py` e `tests/gerar_arcade_meta.py --conferir`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py`, `tests/contraste.py` e `tests/onda22_redesign.py` (sobreposição, duplicação, contraste e recorte em todas as estéticas; demora, rode em segundo plano; `--so tela`, `--tam 390`, `--temas a,b`).
 - Rodar local: `python3 -m http.server 8000` e abrir `http://localhost:8000/`.
   - O console (F12) não pode mostrar `ReferenceError`, `is not defined` nem `already declared`.
 - Testar em **1440×900 e 390×844**, com algumas estéticas: sem rolagem horizontal, foco de teclado visível e contraste ≥ 4,5:1.
@@ -169,6 +169,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 ### Visão de Mesa: palco, atalhos, NPC rápido e criaturas (`js/60ze`–`js/60zg`, `js/60w`)
 - O **mapa é o protagonista**: nada de faixa ou cartões de NPC acima dele. O que flutua sobre o mapa vive dentro de `#mapStage` (herda a tela cheia e o `inert` do Intervalo).
 - **Quem está falando:** `state.speaker` guarda só uma referência (tipo, id, nome, papel e a chave do retrato). **Imagem nunca vai para o estado:** `campaign_blobs` (`npcimg:`, ou `spk:<tipo>:<id>` publicado só quando o Mestre escolhe). Só o Mestre grava. Jogadores veem **só retrato e nome**: nota secreta, status e NPC não escolhido nunca aparecem.
+- **Disposição da Mesa (reconstrução de 12/2026):** rail (56 px) · cabeçalho de uma linha (`#mesaBar`) · palco (`#mapStage`, com `#partyBar`, o **Grupo**, logo abaixo) · inspetor à direita (`#mesaDock`, abas em uma linha; mídia em `#dockMidia`; no celular vira gaveta inferior). A geometria fica no `css/10`; estética só pinta. O Grupo é a **única** lista de personagens visível: a gaveta de cartões detalhados (`#grupoFichas`) abre pelo menu "..." › Controles, e "Quem fala" (`#mesaPalco`) e Rolagens/Recursos (`#mesaHud`) moram dentro do Grupo (`T3.party.slot`). Nada novo flutua solto sobre o mapa: ferramenta entra numa categoria do `CATS` (`js/60zzr`), aviso de cena entra em `#mapOverlays` (`pilhaDeCena`, `js/21`). Há um só botão de iniciar combate (`#cbStart`, no topo da aba Combate). Fora da Vila o gato do Perseus fica guardado (rail: Perseus abre o chat de ajuda como "Assistente").
+- **Cores de texto:** escreva com os tokens `--text-primary/-secondary/-muted`, `--accent-text`, `--gold-text`, `--danger-text`, `--success-text`, `--head-text` (calculados por estética em `aeTokens25`, `js/38`, com contraste garantido); nunca cor fixa em tela que segue a estética. `tests/onda22_redesign.py` confere todas as telas em todas as estéticas.
 - **Recursos** (`T3.resShown`): escolha local, recolhida por padrão para o jogador; combate ativo liga para todos e, no fim, volta a escolha anterior. Não amplia o que alguém pode ver: `hideStats` continua oculto e criaturas do Mestre não entram no quadro do jogador.
 - **NPC rápido é só interpretação:** sem Vital, Defesa, Reflexo ou iniciativa, e nunca é alvo de ataque, área ou IA. Não apague os campos antigos já salvos; um combate salvo com ele tem de continuar abrindo.
 - **Criatura no mapa** sai sempre do Bestiário vivo (`T3.beasts` + `T3.npcData`, com `beastId`): não soma benefícios de atributo; iniciativa e `canMove7` não mudam. A foto da criatura (`beastimg:<id>`) é restrita ao Mestre.
@@ -504,6 +506,9 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 - **Repaginação · Fase 4 de evolução (`?v=2026121005`)**: relatório em `RELATORIO-REPAGINACAO.md`. Layout novo da Mesa (dock, Barra do Grupo, espaços de trabalho, mini-ficha, Zen), mesa ao vivo, Prontuário, Ajudar Aliado, trocas, Código da Frequência, Torneio Relâmpago, acessibilidade e tour (arquivos em `ARQUITETURA.md` › Repaginação). Teste: `tests/onda21_repaginacao.py`.
   - **Regras para código novo:** botão novo sobre o mapa entra em uma categoria do `CATS` (`js/60zzr`); ação sobre personagem entra em `T3.party.add`/`T3.gaveta.add`; informação por cor também vai por padrão ou texto no alto contraste (`html[data-contraste="alto"]`); tamanho de letra novo usa `--fs-*`.
+
+- **Reconstrução do layout (`?v=2026121006`, branch `reconstrucao-layout`)**: relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Mesa em quatro zonas (rail, cabeçalho de uma linha, palco com um só Grupo, inspetor), cores de texto calculadas por estética, menus do Perseus em grade de cartões e mini-ficha na borda esquerda do mapa. Teste: `tests/onda22_redesign.py` (demora perto de 50 minutos).
+  - **Pendente:** ficha em 2 colunas, cartões do portal e padronização das barras de Bancada, Grimório e Arcade não foram refeitos.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

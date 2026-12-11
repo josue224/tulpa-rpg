@@ -15,4 +15,4 @@
 .vl-look{display:inline-flex;gap:2px;max-width:100%}
 .vl-look .btn:first-child{min-width:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.x30-miss .pt-xp i,.x30-miss li.done [data-claim]{animation:none}.pv-cup:hover{transform:none}}
-@media (max-width:860px){#vilaRoot .pv-say{top:168px;pointer-events:auto}}
+@media (max-width:860px){#vilaRoot .pv-say{top:216px;pointer-events:auto}}

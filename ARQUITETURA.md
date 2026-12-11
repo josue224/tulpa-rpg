@@ -385,7 +385,7 @@ O jogador usa o arquivo publicado (funciona mesmo que a ficha esteja oculta e n�
 
 **`T3.palco`.** `select(tipo,id,{quiet})`, `open()`, `close()`, `changed(tipo,id)` (a fonte mudou: publica de novo; o nome e a foto de ficha são acompanhados sozinhos), `dropped(tipo,id)` (excluído: sai do palco), `current()`, `view()`, `paint()`. Local: `tulpa_palco_mini`, `tulpa_palco_rec_<camp>`.
 
-**Recursos.** `T3.resShown()` decide cartões (`body.mesa-res-off`), quadro `#mesaRes` e barras do token (`js/32`). Preferência por aparelho `tulpa_res_<uid>` (padrão: Mestre ligado, jogador recolhido). Combate ativo liga para todos; a escolha feita durante o combate vale só até ele acabar. O quadro lista só os personagens dos lugares (nunca criaturas do Mestre) e respeita `hideStats`.
+**Recursos.** `T3.resShown()` decide as barras do Grupo, os cartões da gaveta (`body.mesa-res-off`) e as barras do token (`js/32`); o quadro `#mesaRes` saiu na reconstrução do layout. Preferência por aparelho `tulpa_res_<uid>` (padrão: Mestre ligado, jogador recolhido). Combate ativo liga para todos; a escolha feita durante o combate vale só até ele acabar. O Grupo lista só os personagens dos lugares (nunca criaturas do Mestre) e respeita `hideStats`.
 
 **NPC rápido (`js/60w`).** Sem Vital, Defesa, Reflexo nem iniciativa. `vt/vm/df/rf` antigos continuam nos tokens e na biblioteca (editar mistura sobre o registro). O personagem virtual (`T3.npcLiteChar`) permanece para `canMove7` e combates já salvos; `pickAllowed14`, `evalAtk14`, área de arremesso, IA (`isTarget22`) e o HUD do token ignoram `ch.npcLite`. API: `T3.npc.list()`, `photo(id)`, `avatar({n,c,g})`; evento `tulpa:npclib`.
 
@@ -774,3 +774,13 @@ Todos são camadas IIFE antes do `js/61-init.js`; nada pede SQL.
 - `js/games/frequencia.js` e `js/games/torneio.js`: Código da Frequência e Torneio Relâmpago (o anfitrião decide; na Casa o torneio exige 4 pessoas).
 - `js/60zzy` + `css/69`: letra grande e alto contraste (`html[data-fonte]`, `html[data-contraste]`; `T3.acesso`), tour (`T3.tour`) e barra inferior do celular (até 768 px o Manual fica em "Mais").
 - Teste: `tests/onda21_repaginacao.py`.
+
+## Reconstrução do layout (12/2026)
+
+Relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Estrutura no CSS de base (`css/10`, `css/31`, `css/35`, `css/65`, `css/66`); o antigo `css/44-mesa-limpa.css` foi removido.
+
+- **Camadas:** `--z-canvas 1 · --z-stage-hud 20 · --z-drawer 40 · --z-popover 60 · --z-modal 80 · --z-toast 100` (`:root`, `css/10`).
+- **Mesa:** `#mesaCenter` é uma grade `[palco | inspetor]`; linhas: ordem de combate, mapa, Grupo, HUD de combate.
+- **Grupo (`js/60zzs`):** `#partyBar` com `.pb-head` (recolher, `[data-slot=tools]`) e `.pb-row` (`[data-slot=speaker]`, `#pbList`). API `T3.party.{paint,center,close,add,slot,has}`.
+- **Contraste:** `aeTokens25` (`js/38`) calcula as cores de texto de cada estética.
+- Teste: `tests/onda22_redesign.py`.
