@@ -96,6 +96,8 @@
     setState6({clima:id?{id:id,at:Date.now()}:null});
     var amb=por(CLIMAS,id)[2];
     if(comTrilha&&amb)playAmbient6(amb);
+    /* Limpo: o som ambiente de clima também acaba (música de arquivo ou link não é mexida) */
+    else if(!id){var m=M6.state&&M6.state.music;if(m&&m.amb)stopMusic6()}
     return true;
   }
 
