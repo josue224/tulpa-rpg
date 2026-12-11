@@ -212,7 +212,7 @@ html body.t3-pal[data-ae-glass="1"] #mgRoot .mg-top{
   background:var(--surf-active,rgba(255,255,255,.12));
 }
 #mgRoot .pt-food{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:var(--sp-2,8px);
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:var(--sp-3,12px);
 }
 #mgRoot .pt-tools{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2,8px);

@@ -152,3 +152,11 @@ html body[data-aesthetic="webcore"] #mgRoot :is(.pt-tab,.pt-tab.on,.pt-chip.on,.
 @media (max-width:860px){
   html body #mgRoot :is(.pt-shopwrap,.o7-deco) .pt-shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2,8px)}
 }
+
+/* sem Óbolos ou exclusivo: o botão muda de forma, o preço continua legível */
+html body #mgRoot .pt-item .btn:is(:disabled,[aria-disabled="true"]){
+  opacity:1;filter:none;box-shadow:none;cursor:not-allowed;
+  background:var(--surface-input);color:var(--text-secondary);border:1px dashed var(--border-strong);
+}
+html body #mgRoot .pt-item .btn:is(:disabled,[aria-disabled="true"]) *{color:inherit}
+

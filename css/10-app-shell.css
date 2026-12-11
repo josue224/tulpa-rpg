@@ -531,8 +531,8 @@ body.has-shell:not(.cat-solto) #t3CatBubble,body.mesa-view #t3CatBubble{
   left:auto;right:var(--sp-4);top:auto;bottom:var(--sp-4);pointer-events:none;
 }
 body.has-shell #t3CatBubble:has(button,a){pointer-events:auto}
-/* na Mesa, balão sem pergunta nem aparece: o gato está guardado na navegação */
-body.mesa-view #t3CatBubble:not(:has(button,a)){display:none}
+/* gato guardado na navegação: balão sem pergunta nem aparece (não tapa ficha nem cartão) */
+body.has-shell:not(.cat-solto) #t3CatBubble:not(:has(button,a)),body.mesa-view #t3CatBubble:not(:has(button,a)){display:none}
 @media (max-width:860px){body.has-shell #t3CatBubble{bottom:calc(var(--bar-h) + var(--sp-2))!important}}
 .toast{pointer-events:none}
 /* a reação animada do Perseus não cobre o Grupo nem o painel */

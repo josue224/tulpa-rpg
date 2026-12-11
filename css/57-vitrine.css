@@ -11,7 +11,7 @@
 .x30-miss li.done:has([data-claim]) .grow>b::after{content:'PRONTA';margin-left:var(--sp-2,8px);padding:1px 6px;border:1px solid var(--accent);border-radius:99px;font-size:var(--fs-2xs,11px);letter-spacing:.06em;white-space:nowrap}
 @keyframes pv-ready{50%{transform:scale(1.07)}}
 
-#vilaRoot .pv-say{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--sp-7,48px) + var(--sp-6,32px));z-index:5;display:flex;gap:var(--sp-2,8px);align-items:center;max-width:min(420px,calc(100% - 24px));min-height:var(--touch,44px);padding:var(--sp-2,8px) var(--sp-3,12px);background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:var(--ae-rad,14px);box-shadow:0 10px 26px rgba(0,0,0,.35);text-align:left;cursor:pointer}
+#vilaRoot .pv-say{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--sp-7,48px) + var(--sp-6,32px));z-index:2;display:flex;gap:var(--sp-2,8px);align-items:center;max-width:min(420px,calc(100% - 24px));min-height:var(--touch,44px);padding:var(--sp-2,8px) var(--sp-3,12px);background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:var(--ae-rad,14px);box-shadow:0 10px 26px rgba(0,0,0,.35);text-align:left;cursor:pointer}
 .vl-look{display:inline-flex;gap:2px;max-width:100%}
 .vl-look .btn:first-child{min-width:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.x30-miss .pt-xp i,.x30-miss li.done [data-claim]{animation:none}.pv-cup:hover{transform:none}}
