@@ -45,3 +45,15 @@ html body #mapStage>button.aj-mapa{top:auto;bottom:calc(var(--sp-3) + 56px);righ
 
 /* 5. Vila do Perseus: os avisos sobem para o topo, longe da barra de chat e dos emotes do rodapé */
 body.vila-on .toast{top:calc(var(--sp-3) + 64px);bottom:auto}
+
+/* 6. Menu ⋯ da call: abre como faixa dentro da barra da Mesa e empurra o mapa para baixo.
+      Antes ele flutuava por cima das ferramentas do mapa e as cobria. */
+html body.mesa-view #mbCall .vc-menu{
+  position:static;inset:auto;width:100%;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;
+  gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);box-shadow:none;margin-top:var(--sp-2);z-index:auto;
+}
+html body.mesa-view #mesaBar:has(#mbCall .vc-more[open]){flex-wrap:wrap;height:auto}
+html body.mesa-view #mesaBar:has(#mbCall .vc-more[open])>#mbCall{flex:1 1 100%;width:100%;max-width:none;min-width:0}
+html body.mesa-view #mesaBar:has(#mbCall .vc-more[open])>#mbCall .vc-more{width:100%}
+html body.mesa-view #mbCall .vc-menu .vc-vol{min-width:160px}
+html body.mesa-view #mbCall .vc-menu .btn{min-height:var(--touch)}
