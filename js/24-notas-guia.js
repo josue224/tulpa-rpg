@@ -19,6 +19,10 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
  {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
+  {t:'📞 Call que se reconecta sozinha',w:'a',open:1,b:`<ul>
+   <li>Se a internet oscilar ou você trocar de Wi-Fi para 4G, a voz procura outro caminho e volta sozinha.</li>
+   <li>Cada aparelho recebe a própria credencial do servidor TURN quando o serviço automático está ligado. Ninguém precisa colar nada.</li>
+   <li>Em <b>⋯ › 🔎</b> na barra da call há o botão <b>Testar o servidor TURN neste aparelho</b>.</li></ul>`},
   {t:'🕯 Mesa, Mapa 3.0 e Vila 3.0',w:'a',open:1,b:`<ul>
    <li><b>◔ Relógios de progresso</b> sobre o mapa. O Mestre cria pelo botão 🎞 da barra; os ocultos só ele vê.</li>
    <li><b>📼 Gravador K7</b>: o Mestre toca uma fita para a mesa toda, com legenda.</li>

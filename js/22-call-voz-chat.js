@@ -2,18 +2,47 @@
    TULPA · ETAPA 8 — chamada de voz da mesa (estilo Discord)
    WebRTC em malha (cada participante fala direto com os outros).
    A sinalização usa o Realtime Broadcast do Supabase no canal
-   "tulpa-voice-<campanha>" e servidores STUN públicos, sem custo.
+   "tulpa-voice-<campanha>", STUN público e TURN temporário (turn-credentials).
    Só o Mestre inicia e encerra; todos entram automaticamente.
    Sussurro: o Mestre isola o áudio com um ou mais jogadores.
    =================================================================== */
 const BUILD8=(()=>{try{const m=document.querySelector('meta[name="tulpa-build"]');return(m&&m.content&&m.content.trim())||'21/11 22:28'}catch(e){return'21/11 22:28'}})();
-const V8={on:false,callId:'',ch:null,live:false,stream:null,peers:new Map(),muted:false,listenOnly:false,blocked:false,states:{},me:{speaking:false},vad:null,beat:null,joining:false,bad:new Set(),sid:'',dead:new Set(),vers:{}};
+const V8={tries:{},on:false,callId:'',ch:null,live:false,stream:null,peers:new Map(),muted:false,listenOnly:false,blocked:false,states:{},me:{speaking:false},vad:null,beat:null,joining:false,bad:new Set(),sid:'',dead:new Set(),vers:{}};
 T3.voice=V8;
 if(prefs.callVol===undefined)prefs.callVol=100;
 const ICE8=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
 /* servidores TURN (opcional): o Mestre cola o endereço de credenciais uma vez; ao iniciar a call, as credenciais vão no estado da mesa e todos usam */
 const turnClean8=l=>(Array.isArray(l)?l:[]).slice(0,12).map(o=>{const u=[].concat(o&&o.urls||[]).filter(x=>typeof x==='string'&&/^(turns?|stuns?):/i.test(x)).slice(0,8);if(!u.length)return null;const r={urls:u};if(typeof o.username==='string')r.username=o.username.slice(0,200);if(typeof o.credential==='string')r.credential=o.credential.slice(0,300);return r}).filter(Boolean);
-const iceServers8=()=>{const x=turnClean8(M6.state.call?.ice);return x.length?[...ICE8,...x]:ICE8};
+/* credenciais temporárias da Edge Function "turn-credentials" (Cloudflare e, de reserva, Metered). Cada aparelho busca as suas ao entrar;
+   sem a função ou sem as chaves, vale o servidor colado pelo Mestre (call.ice) e, sem ele, só o STUN */
+const TN8={list:[],prov:[],exp:0,wait:0,p:null};
+const turnMan8=()=>{const a=turnClean8(M6.state.call?.ice);return a.length?a:turnClean8(M6.state.turn)};
+const turnList8=()=>TN8.list.length&&TN8.exp>Date.now()?TN8.list:turnMan8();
+const iceServers8=()=>[...ICE8,...turnList8()];
+const turnSrc8=()=>TN8.list.length&&TN8.exp>Date.now()?'automático ('+(TN8.prov.join(' + ')||'servidor do site')+')':turnMan8().length?'colado pelo Mestre':'nenhum';
+const iceConf8=relay=>({iceServers:iceServers8(),bundlePolicy:'max-bundle',iceTransportPolicy:relay&&turnList8().length?'relay':'all'});
+/* nunca rejeita e nunca segura a entrada na call por mais de 5 s */
+function iceEnsure8(force){
+  const now=Date.now();
+  if(!force&&(TN8.exp-now>432e5||now<TN8.wait))return Promise.resolve();
+  if(TN8.p)return TN8.p;
+  const c=camp3();if(!c||!cloud6()||!sb().functions?.invoke)return Promise.resolve();
+  TN8.wait=now+60000;
+  const job=(async()=>{
+    try{
+      const {data,error}=await sb().functions.invoke('turn-credentials',{body:{campaign_id:c.id}});
+      if(error||!data)throw error||new Error('sem resposta');
+      const l=turnClean8(data.iceServers).filter(x=>x.username&&x.credential);
+      if(!l.length){TN8.wait=Date.now()+6e5;return}
+      TN8.list=l;TN8.prov=(Array.isArray(data.provedores)?data.provedores:[]).map(x=>String(x).slice(0,20)).slice(0,3);TN8.exp=Date.now()+Math.max(600,Number(data.ttl)||3600)*1000;
+      /* quem já está conectado passa a usar a credencial nova na próxima renegociação */
+      V8.peers.forEach(p=>{try{p.pc.setConfiguration(iceConf8(p.relay))}catch(e){}});voiceBar8();
+    }catch(e){console.warn('[T8] credenciais TURN indisponíveis; sigo com a reserva',e?.message||e)}
+  })();
+  TN8.p=Promise.race([job,new Promise(r=>setTimeout(r,5000))]).finally(()=>{TN8.p=null});
+  return TN8.p;
+}
+T3.turnEnsure=iceEnsure8;
 const rtcOk8=()=>typeof RTCPeerConnection==='function';
 const vGm8=()=>camp3()?.createdBy||null;
 /* quem eu ouço e para quem meu microfone vai, de acordo com o sussurro */
@@ -33,7 +62,7 @@ function vResend8(){
     if(p.pc.signalingState!=='have-local-offer'||!p.pc.localDescription)return;
     if(now-(p.offerAt||p.made)<5000||(p.resent||0)>=3)return;
     p.resent=(p.resent||0)+1;p.offerAt=now;
-    vSend8({t:'offer',to:p.uid,sdp:{type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}});
+    vSend8({t:'offer',to:p.uid,pid:p.cid,sdp:{type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}});
   });
 }
 function vClosePeer8(uid){
@@ -45,28 +74,51 @@ function vClosePeer8(uid){
 }
 function vPeer8(uid,sid){
   let p=V8.peers.get(uid);if(p)return p;
-  const pc=new RTCPeerConnection({iceServers:iceServers8()});
+  /* a cada três tentativas, uma vai só pelo TURN: contorna rede que parece aberta mas descarta os pacotes diretos */
+  const relay=(V8.tries[uid]||0)%3===2&&turnList8().length>0,pc=new RTCPeerConnection(iceConf8(relay));
   const audio=document.createElement('audio');audio.autoplay=true;audio.setAttribute('playsinline','');audio.style.display='none';document.body.append(audio);
-  p={uid,pc,audio,track:null,pending:[],iceOut:[],iceTimer:null,made:Date.now(),wd:null,sid:sid||'',lc:{},rc:{}};V8.peers.set(uid,p);
+  p={uid,pc,audio,track:null,pending:[],iceOut:[],iceTimer:null,made:Date.now(),wd:null,sid:sid||'',lc:{},rc:{},relay,cid:rid()};V8.peers.set(uid,p);
   /* se em 14 s não ligar, avisa na barra: quase sempre é rede restritiva e falta servidor TURN */
   p.wd=setTimeout(()=>{if(V8.peers.get(uid)===p&&pc.connectionState!=='connected'){V8.bad.add(uid);voiceBar8()}},14000);
   if(V8.stream&&V8.stream.getAudioTracks()[0]){p.track=V8.stream.getAudioTracks()[0].clone();pc.addTrack(p.track,V8.stream)}
   else{try{pc.addTransceiver('audio',{direction:'recvonly'})}catch(e){}}
   /* os candidatos de conexão saem em lotes para não estourar o limite de mensagens por segundo do Realtime */
-  pc.onicecandidate=e=>{if(!e.candidate)return;{const t=(e.candidate.candidate||'').match(/ typ (\w+)/);if(t)p.lc[t[1]]=(p.lc[t[1]]||0)+1}p.iceOut.push(e.candidate.toJSON?e.candidate.toJSON():e.candidate);clearTimeout(p.iceTimer);p.iceTimer=setTimeout(()=>{const cs=p.iceOut.splice(0);if(cs.length)vSend8({t:'ice',to:uid,cs})},220)};
+  pc.onicecandidate=e=>{if(!e.candidate)return;{const t=(e.candidate.candidate||'').match(/ typ (\w+)/);if(t)p.lc[t[1]]=(p.lc[t[1]]||0)+1}p.iceOut.push(e.candidate.toJSON?e.candidate.toJSON():e.candidate);clearTimeout(p.iceTimer);p.iceTimer=setTimeout(()=>{const cs=p.iceOut.splice(0);if(cs.length)vSend8({t:'ice',to:uid,cs,pid:p.cid})},220)};
   pc.ontrack=e=>{audio.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);vRoute8();const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{V8.blocked=true;voiceBar8()})};
   pc.onconnectionstatechange=()=>{
     const s=pc.connectionState;
-    if(s==='connected'){V8.bad.delete(uid);clearTimeout(p.wd)}
-    if(s==='disconnected'){setTimeout(()=>{if(V8.peers.get(uid)===p&&pc.connectionState==='disconnected'&&uid3()<uid){try{pc.restartIce();vOffer8(uid)}catch(e){}}},3000)}
-    if(s==='failed'||s==='closed'){if(s==='failed')V8.bad.add(uid);vClosePeer8(uid);if(V8.on&&uid3()<uid)setTimeout(()=>{if(V8.on&&!V8.peers.has(uid))vOffer8(uid,(V8.states[uid]&&V8.states[uid].sid)||'')},1500)}
+    if(s==='connected'){p.downAt=0;p.okAt=Date.now();V8.bad.delete(uid);clearTimeout(p.wd)}
+    else if(!p.downAt&&p.okAt)p.downAt=Date.now();
+    if(s==='disconnected')setTimeout(()=>{if(V8.peers.get(uid)===p&&pc.connectionState==='disconnected')vRestart8(uid)},2500);
+    if(s==='failed'||s==='closed')vRetry8(uid);
     voiceBar8();voicePaint8();
   };
   vRoute8();
   return p;
 }
+/* troca o caminho de rede sem derrubar a conversa. Só um lado oferta (o de id menor); o outro pede */
+function vRestart8(uid){
+  const p=V8.peers.get(uid);if(!p||Date.now()-(p.riAt||0)<5000)return;p.riAt=Date.now();
+  if(uid3()<uid){try{p.pc.setConfiguration(iceConf8(p.relay))}catch(e){}try{p.pc.restartIce()}catch(e){}vOffer8(uid,p.sid)}
+  else vSend8({t:'ri',to:uid});
+}
+/* a conexão não tem mais conserto: os dois lados descartam a antiga e tentam de novo, com espera crescente */
+function vRetry8(uid){
+  const p=V8.peers.get(uid);if(!p)return;
+  const n=V8.tries[uid]=(p.okAt&&Date.now()-p.okAt>30000?0:V8.tries[uid]||0)+1,sid=p.sid,st=V8.states[uid];
+  vClosePeer8(uid);if(!V8.on)return;
+  if(!st||Date.now()-st.at>20000){V8.bad.delete(uid);voiceBar8();return} /* a pessoa sumiu da mesa: quando voltar, ela mesma chama */
+  V8.bad.add(uid);vSend8({t:'bye',to:uid,r:1});
+  setTimeout(()=>{if(!V8.on||V8.peers.has(uid))return;if(uid3()<uid)vOffer8(uid,V8.states[uid]?.sid||sid);else vSend8({t:'hello',to:uid})},Math.min(15000,1200*2**(n-1)));
+}
+/* conexão parada no meio do caminho (o navegador não acusa falha quando a resposta se perde) */
+function vStall8(){
+  const now=Date.now();
+  [...V8.peers].forEach(([u,p])=>{if(p.pc.connectionState!=='connected'&&now-Math.max(p.made,p.downAt||0)>25000)vRetry8(u);
+    else if(p.okAt&&!p.downAt&&now-p.okAt>30000)V8.tries[u]=0});
+}
 async function vOffer8(uid,sid){
-  try{const p=vPeer8(uid,sid);const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);p.offerAt=Date.now();vSend8({t:'offer',to:uid,sdp:{type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}})}
+  try{const p=vPeer8(uid,sid);const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);p.offerAt=Date.now();p.resent=0;vSend8({t:'offer',to:uid,pid:p.cid,sdp:{type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}})}
   catch(e){console.warn('[T8] oferta',e)}
 }
 async function vSignal8(m){
@@ -90,20 +142,24 @@ async function vSignal8(m){
       if(!V8.peers.has(from)){if(uid3()<from)await vOffer8(from,m.sid);else if(!m.to)vSend8({t:'hello',to:from})}
       if(m.t==='hello'){V8.states[from]=V8.states[from]||{muted:false,speaking:false,at:Date.now(),sid:m.sid};voiceBar8();voicePaint8()}
     }else if(m.t==='offer'){
-      let p=V8.peers.get(from);if(p&&p.pc.signalingState!=='stable'){vClosePeer8(from);p=null}
-      p=p||vPeer8(from,m.sid);
+      let p=V8.peers.get(from);
+      /* pid diferente = o outro lado recomeçou do zero: a conexão antiga daqui não aceita essa oferta */
+      if(p&&(p.pc.signalingState!=='stable'||(m.pid&&p.pc.remoteDescription&&p.cid!==m.pid))){vClosePeer8(from);p=null}
+      p=p||vPeer8(from,m.sid);if(m.pid)p.cid=m.pid;
       await p.pc.setRemoteDescription(m.sdp);
       for(const c of p.pending.splice(0))try{await p.pc.addIceCandidate(c)}catch(e){}
-      const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);vSend8({t:'answer',to:from,sdp:{type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}});
+      const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);vSend8({t:'answer',to:from,pid:p.cid,sdp:{type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}});
     }else if(m.t==='answer'){
-      const p=V8.peers.get(from);if(!p)return;
+      const p=V8.peers.get(from);if(!p||(m.pid&&m.pid!==p.cid)||p.pc.signalingState!=='have-local-offer')return;
       await p.pc.setRemoteDescription(m.sdp);
       for(const c of p.pending.splice(0))try{await p.pc.addIceCandidate(c)}catch(e){}
     }else if(m.t==='ice'){
-      const p=V8.peers.get(from),cs=m.cs||(m.c?[m.c]:[]);if(!p||!cs.length)return;
+      const p=V8.peers.get(from),cs=m.cs||(m.c?[m.c]:[]);if(!p||!cs.length||(m.pid&&m.pid!==p.cid))return;
       for(const c of cs){{const t=(c&&c.candidate||'').match(/ typ (\w+)/);if(t)p.rc[t[1]]=(p.rc[t[1]]||0)+1}if(p.pc.remoteDescription&&p.pc.remoteDescription.type){try{await p.pc.addIceCandidate(c)}catch(e){}}else p.pending.push(c)}
     }else if(m.t==='fix'){vMicSwap8('fix');
-    }else if(m.t==='bye'){vClosePeer8(from);V8.bad.delete(from);delete V8.states[from];(V8.gone=V8.gone||{})[from]=1;voiceBar8();voicePaint8()}
+    }else if(m.t==='ri'){if(uid3()<from)vRestart8(from);
+    }else if(m.t==='bye'&&m.r){vClosePeer8(from);
+    }else if(m.t==='bye'){vClosePeer8(from);V8.bad.delete(from);delete V8.states[from];delete V8.tries[from];(V8.gone=V8.gone||{})[from]=1;voiceBar8();voicePaint8()}
   }catch(e){console.warn('[T8] sinal '+m.t,e)}
 }
 /* detecção de voz: contorno verde enquanto a pessoa fala */
@@ -128,39 +184,51 @@ async function vMic8(){
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('este navegador não libera o microfone aqui');
   return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
 }
+/* canal da sinalização: se cair, é refeito com espera; as conversas já conectadas seguem sem ele */
+function vChan8(id,camp){
+  try{
+    const old=V8.ch;V8.ch=null;V8.live=false;clearTimeout(V8.chT);if(old)try{sb()?.removeChannel(old)}catch(e){}
+    const ch=sb().channel('tulpa-voice-'+camp,{config:{broadcast:{self:false}}});V8.ch=ch;
+    ch.on('broadcast',{event:'v'},({payload})=>{if(V8.ch===ch)vSignal8(payload)});
+    ch.subscribe(st=>{
+      if(V8.ch!==ch||V8.callId!==id)return;
+      if(st==='SUBSCRIBED'){V8.live=true;V8.chN=0;clearTimeout(V8.chT);vSend8({t:'hello'});vSend8({t:'st',muted:V8.muted,speaking:false})}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
+        V8.live=false;clearTimeout(V8.chT);V8.chN=(V8.chN||0)+1;
+        V8.chT=setTimeout(()=>{if(V8.on&&V8.ch===ch&&V8.callId===id&&!V8.live)vChan8(id,camp)},Math.min(30000,2000*2**(V8.chN-1)));
+      }
+    });
+  }catch(e){console.warn('[T8] canal de voz',e)}
+}
 /* entra na call da mesa (chamado sozinho quando o Mestre inicia) */
 async function voiceJoin8(id){
   if(!id||V8.callId===id||V8.joining)return;
   if(!rtcOk8()||!cloud6()||typeof sb().channel!=='function'){if(!V8.warned){V8.warned=true;toast('Este navegador não consegue entrar na chamada de voz.')}return}
   voiceLeave8(true);
-  V8.joining=true;V8.callId=id;V8.sid=Math.random().toString(36).slice(2,10);V8.on=true;V8.muted=false;V8.listenOnly=false;V8.states={};
+  V8.joining=true;V8.callId=id;V8.sid=Math.random().toString(36).slice(2,10);V8.on=true;V8.muted=false;V8.listenOnly=false;V8.states={};V8.tries={};V8.chN=0;
   const camp=camp3().id,gm=isGM6();
   if(!gm){fx5('start');say('📞 O Mestre iniciou a <b>call</b>. Você já está dentro: é só falar. Use 🎙 no topo da mesa para mutar.')}
   vBg8(true);voiceBar8();
+  const net=iceEnsure8();
   try{V8.stream=await vMic8();vMicWatch8()}
   catch(e){V8.listenOnly=true;V8.stream=null;toast('Sem acesso ao microfone: você entrou só ouvindo. Libere o microfone no navegador e toque em “Ligar microfone”.')}
-  V8.joining=false;
+  await net;if(V8.callId===id)V8.joining=false;
   if(V8.callId!==id||M6.campId!==camp){vStopStream8();return}
   vVad8();
-  try{
-    const ch=sb().channel('tulpa-voice-'+camp,{config:{broadcast:{self:false}}});
-    ch.on('broadcast',{event:'v'},({payload})=>vSignal8(payload));
-    ch.subscribe(st=>{if(st==='SUBSCRIBED'&&V8.callId===id){V8.live=true;vSend8({t:'hello'});vSend8({t:'st',muted:V8.muted,speaking:false})}});
-    V8.ch=ch;
-  }catch(e){console.warn('[T8] canal de voz',e)}
+  vChan8(id,camp);
   clearInterval(V8.beat);
-  V8.beat=setInterval(()=>{if(!V8.on)return;vResend8();vSend8({t:'st',muted:V8.muted,speaking:V8.me.speaking});const now=Date.now();Object.keys(V8.states).forEach(u=>{if(now-V8.states[u].at>15000&&!V8.peers.has(u))delete V8.states[u]});voiceBar8()},4000);
+  V8.beat=setInterval(()=>{if(!V8.on)return;iceEnsure8();vResend8();vStall8();vSend8({t:'st',muted:V8.muted,speaking:V8.me.speaking});const now=Date.now();Object.keys(V8.states).forEach(u=>{if(now-V8.states[u].at>15000&&!V8.peers.has(u))delete V8.states[u]});voiceBar8()},4000);
   voiceBar8();voicePaint8();
 }
 function vStopStream8(){try{V8.stream&&V8.stream.getTracks().forEach(t=>t.stop())}catch(e){}V8.stream=null}
 function voiceLeave8(silent=false){
   if(!V8.on&&!V8.ch)return;
   vSend8({t:'bye'});
-  clearInterval(V8.beat);V8.beat=null;vVadStop8();
+  clearInterval(V8.beat);V8.beat=null;clearTimeout(V8.chT);vVadStop8();
   [...V8.peers.keys()].forEach(vClosePeer8);
   vStopStream8();
-  try{if(V8.ch)sb()?.removeChannel(V8.ch)}catch(e){}
-  V8.bad.clear();V8.ch=null;V8.live=false;V8.on=false;V8.callId='';V8.states={};V8.gone={};V8.me.speaking=false;V8.blocked=false;V8.joining=false;vBg8(false);
+  {const ch=V8.ch;V8.ch=null;try{if(ch)sb()?.removeChannel(ch)}catch(e){}}
+  V8.bad.clear();V8.tries={};V8.live=false;V8.on=false;V8.callId='';V8.states={};V8.gone={};V8.me.speaking=false;V8.blocked=false;V8.joining=false;vBg8(false);
   if(!silent){voiceBar8();voicePaint8()}
 }
 async function voiceRetryMic8(){
@@ -187,7 +255,7 @@ function voiceWhisper8(uids){if(!isGM6()||!M6.state.call?.on)return;const w=(uid
 T3.voiceJoin=voiceJoin8;T3.voiceLeave=voiceLeave8;T3.voiceStart=voiceStart8;T3.voiceEnd=voiceEnd8;T3.voiceWhisper=voiceWhisper8;T3.voiceMute=voiceMute8;T3._vAllowed=vAllowed8;
 
 onState6(st=>{
-  const c=st.call||{};
+  const c=st.call||{};if(isGM6())iceEnsure8();
   if(c.on&&c.id){if(V8.leftId&&V8.leftId!==c.id)V8.leftId='';if(V8.callId!==c.id&&V8.leftId!==c.id)voiceJoin8(c.id)}
   else if(V8.leftId){V8.leftId=''}
   else if(V8.on){const was=V8.on;voiceLeave8();if(was&&!isGM6())toast('O Mestre encerrou a call.')}
@@ -230,21 +298,19 @@ function vBg8(on){
   }}catch(e){}
   if(on)vWake8();else{try{V8.wl&&V8.wl.release()}catch(e){}V8.wl=null}
 }
-function vRecover8(){
+function vRecover8(net){
   if(!V8.on)return;
   vResume8();vWake8();
   try{
-    V8.peers.forEach((p,u)=>{
-      const s=p.pc.connectionState;
-      if(s==='connected')return;
-      if(uid3()<u){try{p.pc.restartIce()}catch(e){}vOffer8(u,p.sid)}
-    });
+    /* rede trocada (Wi-Fi ↔ 4G): refaz o caminho até de quem ainda parece conectado */
+    V8.peers.forEach((p,u)=>{if(p.pc.connectionState==='connected'?net===true:Date.now()-p.made>8000)vRestart8(u)});
     vSend8({t:'hello'});
   }catch(e){console.warn('[T8] recuperar',e)}
 }
 T3.voiceRecover=vRecover8;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vRecover8()});
-window.addEventListener('online',()=>setTimeout(vRecover8,600));
+window.addEventListener('online',()=>setTimeout(()=>vRecover8(true),600));
+{let tp=navigator.connection?.type;try{navigator.connection?.addEventListener?.('change',()=>{const t=navigator.connection.type;if(t===tp)return;tp=t;if(t&&t!=='none')setTimeout(()=>vRecover8(true),900)})}catch(e){}}
 window.addEventListener('pageshow',()=>vRecover8());
 /* som bloqueado pelo navegador (voz ou música): aviso grande e liga no primeiro toque na tela */
 const audioNeed8=()=>!window.tulpaAbaMuda?.()&&!!((V8.on&&V8.blocked)||(MU6.blocked&&wantMusic6()?.playing));
@@ -273,7 +339,7 @@ function vCount8(){const s=new Set(Object.keys(V8.states));V8.peers.forEach((p,u
 function voiceBar8(){
   const box=$('mbCall');if(!box)return;
   const isM=isGM6(),c=M6.state.call||{},w=Array.isArray(c.whisper)&&c.whisper.length?c.whisper:null,names=w?w.map(u=>nm(charOfUser6(u))||'jogador').join(', '):'';
-  const gmU=vGm8(),badN=vBad8().map(u=>u===gmU?'Mestre':(nm(charOfUser6(u))||'jogador')).join(', '),hasTurn=!!(c.ice&&c.ice.length),cfgTurn=!!String(prefs.turnUrl||'').trim()||turnClean8(M6.state.turn).length>0;
+  const gmU=vGm8(),badN=vBad8().map(u=>u===gmU?'Mestre':(nm(charOfUser6(u))||'jogador')).join(', '),hasTurn=turnList8().length>0,cfgTurn=!!String(prefs.turnUrl||'').trim()||hasTurn;
   const outCall=!!(c.on&&!isM&&!V8.on&&V8.leftId&&V8.leftId===c.id);
   const sig=[outCall,isM,c.on,V8.on,V8.muted,V8.listenOnly,V8.blocked,V8.joining,vCount8(),names,w&&w.includes(uid3()),badN,hasTurn,cfgTurn].join('|');
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
@@ -289,7 +355,7 @@ function voiceBar8(){
    <button type="button" class="btn small" id="vcDiag" title="Ver como está a conexão de voz" aria-label="Diagnóstico da voz">🔎</button>
    ${isM?`<button type="button" class="btn small ${hasTurn?'':'warn'}" id="vcTurn" title="Servidor TURN">🌐 TURN${hasTurn?' ✓':''}</button>`:''}
    </div></details>
-   ${badN?`<span class="vc-warn" role="status">⚠ A voz não conectou com ${esc(badN)}. ${isM?'Provável rede restrita: configure o servidor TURN (🌐) e reinicie a call.':'Avise o Mestre: pode faltar um servidor TURN.'}</span>`:''}
+   ${badN?`<span class="vc-warn" role="status">⚠ A voz não conectou com ${esc(badN)}. ${hasTurn?'Tentando de novo sozinho. Se demorar, abra ⋯ › 🔎 e teste o servidor.':isM?'Provável rede restrita: configure o servidor TURN em ⋯ › 🌐.':'Tentando de novo. Avise o Mestre: pode faltar um servidor TURN.'}</span>`:''}
    ${w?`<span class="vc-whisper">${isM?'Falando só com '+esc(names):w.includes(uid3())?'🤫 Conversa particular com o Mestre':'🤫 O Mestre está em conversa particular'}</span>`:''}`;
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('vcMute',()=>voiceMute8());on('vcMic',voiceRetryMic8);on('vcEnd',async()=>{if(await T3.dlg.confirm('Encerrar a call para todos?',{ok:'Encerrar',perigo:true}))voiceEnd8()});on('vcAll',()=>voiceWhisper8([]));
@@ -354,7 +420,7 @@ async function vStats8(p){
       if(x.type==='outbound-rtp'&&x.kind==='audio')o.pout=x.packetsSent||0;
       if(x.type==='media-source'&&x.kind==='audio'&&x.audioLevel!=null)o.lout=x.audioLevel;
       if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')sel=x});
-    if(sel){const l=by[sel.localCandidateId],r=by[sel.remoteCandidateId];o.route=[l&&l.candidateType,r&&r.candidateType].map(x=>x==='relay'?'servidor TURN':x==='srflx'?'direto (STUN)':x==='host'?'rede local':x||'?').join(' ↔ ')}}catch(e){}
+    if(sel){const l=by[sel.localCandidateId],r=by[sel.remoteCandidateId];o.rp=l&&l.candidateType==='relay'?l.relayProtocol||'':'';o.route=[l&&l.candidateType,r&&r.candidateType].map(x=>x==='relay'?'servidor TURN':x==='srflx'?'direto (STUN)':x==='host'?'rede local':x||'?').join(' ↔ ')}}catch(e){}
   return o;
 }
 /* vigia a cada 3 s */
@@ -373,7 +439,7 @@ setInterval(async()=>{
     if(talk&&(silent||noPk)){p.dumb=(p.dumb||0)+1;
       if(p.dumb===2)vReplay8(p);
       else if(p.dumb===4)vSend8({t:'fix',to:u});
-      else if(p.dumb===7){p.dumb=0;vRebuild8(u);console.warn('[T8] sem som de '+u+': refazendo a conexão')}
+      else if(p.dumb===7){p.dumb=0;if(noPk)V8.tries[u]=2;/* conectado sem pacotes: a próxima vai pelo TURN */vRebuild8(u);console.warn('[T8] sem som de '+u+': refazendo a conexão')}
     }else if(!silent)p.dumb=0;
   }
 },3000);
@@ -391,22 +457,51 @@ async function vDiagModal8(){
     const cnt=o=>['host','srflx','relay'].map(k=>k+' '+(o[k]||0)).join(', '),ver=V8.vers[u]||'?',igual=ver===BUILD8;
     const inE=a.ein!=null&&b.ein!=null?(b.ein-a.ein)/.4:null,st=V8.states[u]||{};
     const chega=b.pin>a.pin?(inE!=null?(inE>1e-6?'🔊 chegando com som':'🔇 chegando em silêncio'):'chegando'):'⚠ parado';
-    rows.push(`<li><b>${esc(nome)}</b>: ${p.pc.connectionState==='connected'?'✅ conectado':'⚠ '+esc(p.pc.connectionState)}${st.muted?' · 🔇 está mudo':st.speaking?' · 🗣 falando agora':''}<br><span class="sub">Versão do site dele: ${esc(ver)}${igual?'':' ⚠ diferente da sua ('+BUILD8+'): peça para recarregar com Ctrl+F5'} · caminhos meus: ${cnt(p.lc)} · caminhos dele: ${cnt(p.rc)}${p.rc.relay?'':' (sem servidor TURN do lado dele)'}<br>Rota: ${esc(a.route)} · recebendo ${b.pin} pacotes (${chega}) · enviando ${b.pout} pacotes${b.pout>a.pout?'':' ⚠ parado'} · ${p.audio.paused?'🔇 som parado neste aparelho (toque na tela)':'🔊 som tocando'}${p.track&&!p.track.enabled?' · seu microfone está cortado para essa pessoa':''}</span><span class="vc-fix"><button type="button" class="btn small" data-vre="${esc(u)}">🔊 Reiniciar o som dela aqui</button><button type="button" class="btn small" data-vrb="${esc(u)}">↻ Refazer conexão</button></span></li>`);
+    rows.push(`<li><b>${esc(nome)}</b>: ${p.pc.connectionState==='connected'?'✅ conectado':'⚠ '+esc(p.pc.connectionState)}${st.muted?' · 🔇 está mudo':st.speaking?' · 🗣 falando agora':''}<br><span class="sub">Versão do site dele: ${esc(ver)}${igual?'':' ⚠ diferente da sua ('+BUILD8+'): peça para recarregar com Ctrl+F5'} · caminhos meus: ${cnt(p.lc)} · caminhos dele: ${cnt(p.rc)}${p.rc.relay?'':' (sem servidor TURN do lado dele)'}<br>Rota: ${esc(a.route)}${a.rp?' por '+esc(String(a.rp).toUpperCase()):''} · recebendo ${b.pin} pacotes (${chega}) · enviando ${b.pout} pacotes${b.pout>a.pout?'':' ⚠ parado'} · ${p.audio.paused?'🔇 som parado neste aparelho (toque na tela)':'🔊 som tocando'}${p.track&&!p.track.enabled?' · seu microfone está cortado para essa pessoa':''}</span><span class="vc-fix"><button type="button" class="btn small" data-vre="${esc(u)}">🔊 Reiniciar o som dela aqui</button><button type="button" class="btn small" data-vrb="${esc(u)}">↻ Refazer conexão</button></span></li>`);
   }
   const t=V8.stream&&V8.stream.getAudioTracks()[0];
   const mt=!t?'':t.readyState==='ended'?' · ⚠ o microfone foi desligado pelo aparelho':t.muted?' · ⚠ o sistema está cortando o microfone':'';
   const mic=V8.listenOnly?'sem acesso ao microfone':V8.muted?'mudo':V8.stream?'ligado':'desligado';
   const ago=V8.me.heard?Math.round((Date.now()-V8.me.heard)/1000):null;
   const cap=!t||V8.listenOnly?'':` · captando agora: <b>${lv(V8.me.level)}</b>${ago!=null&&ago>20?` (último som há ${ago} s)`:''}`;
-  openModal('CALL','Diagnóstico da voz',`<p class="sub">Meu microfone: <b>${mic}</b>${mt}${cap}${t&&t.label?` · aparelho: ${esc(t.label.slice(0,60))}`:''} · servidor TURN na campanha: <b>${turnClean8(M6.state.call?.ice).length?'sim':'não'}</b></p>${!V8.listenOnly&&V8.stream?'<p><button type="button" class="btn small primary" id="vcMicSwap">🎙 Reconectar meu microfone</button></p>':''}${rows.length?`<ul class="vc-diag">${rows.join('')}</ul>`:'<p class="sub">Ninguém conectado ainda.</p>'}<p class="sub">Se “captando agora” fica em silêncio enquanto você fala, o seu microfone parou: use <b>Reconectar meu microfone</b> ou confira o microfone escolhido no sistema. Se aparecer “chegando em silêncio” enquanto a outra pessoa fala, o microfone dela é que parou: peça para ela abrir este 🔎 e reconectar. “Refazer conexão” liga de novo só com aquela pessoa, sem derrubar a call.</p>`,'Fechar',()=>closeModal());
+  openModal('CALL','Diagnóstico da voz',`<p class="sub">Meu microfone: <b>${mic}</b>${mt}${cap}${t&&t.label?` · aparelho: ${esc(t.label.slice(0,60))}`:''} · servidor TURN: <b>${esc(turnSrc8())}</b></p>${vTestHtml8()}${!V8.listenOnly&&V8.stream?'<p><button type="button" class="btn small primary" id="vcMicSwap">🎙 Reconectar meu microfone</button></p>':''}${rows.length?`<ul class="vc-diag">${rows.join('')}</ul>`:'<p class="sub">Ninguém conectado ainda.</p>'}<p class="sub">Se “captando agora” fica em silêncio enquanto você fala, o seu microfone parou: use <b>Reconectar meu microfone</b> ou confira o microfone escolhido no sistema. Se aparecer “chegando em silêncio” enquanto a outra pessoa fala, o microfone dela é que parou: peça para ela abrir este 🔎 e reconectar. “Refazer conexão” liga de novo só com aquela pessoa, sem derrubar a call.</p>`,'Fechar',()=>closeModal());
+  vTestBind8();
   const ms=$('vcMicSwap');if(ms)ms.onclick=async()=>{ms.disabled=true;ms.textContent='Reconectando…';await vMicSwap8('manual');closeModal();vDiagModal8()};
   $$('[data-vre]').forEach(x=>x.onclick=()=>{const p=V8.peers.get(x.dataset.vre);if(p)vReplay8(p);toast('Som reiniciado.')});
   $$('[data-vrb]').forEach(x=>x.onclick=()=>{vRebuild8(x.dataset.vrb);closeModal();toast('Refazendo a conexão. Leva uns segundos.')});
 }
+/* teste do TURN neste aparelho: cada endereço precisa devolver um caminho de verdade */
+function vProbe8(s,url){
+  return new Promise(ok=>{
+    let pc,t0=performance.now(),end=v=>{if(!pc)return;clearTimeout(tm);const x=pc;pc=null;x.onicecandidate=null;try{x.close()}catch(e){}ok(v)};
+    const tm=setTimeout(()=>end(null),8000);
+    try{pc=new RTCPeerConnection({iceServers:[{urls:[url],username:s.username,credential:s.credential}],iceTransportPolicy:'relay'});
+      pc.onicecandidate=e=>{if(!e.candidate)end(null);else if(/ typ relay/.test(e.candidate.candidate))end(Math.round(performance.now()-t0))};
+      pc.createDataChannel('t');pc.createOffer().then(o=>pc&&pc.setLocalDescription(o)).catch(()=>end(null))
+    }catch(e){clearTimeout(tm);try{pc&&pc.close()}catch(x){}ok(null)}
+  });
+}
+async function vTurnTest8(){
+  await iceEnsure8(true);
+  const l=turnList8().flatMap(s=>s.urls.filter(u=>/^turns?:/i.test(u)).map(u=>[s,u])).slice(0,8);
+  return Promise.all(l.map(async([s,u])=>({url:u,via:/^turns:/i.test(u)?'TLS':/transport=tcp/i.test(u)?'TCP':'UDP',ms:await vProbe8(s,u)})));
+}
+T3.turnTest=vTurnTest8;
+const vTestHtml8=()=>'<p><button type="button" class="btn small" id="vcTest">🌐 Testar o servidor TURN neste aparelho</button></p><div id="vcTestOut" role="status"></div>';
+function vTestBind8(){
+  const b=$('vcTest'),o=$('vcTestOut');if(!b||!o)return;
+  b.onclick=async()=>{
+    b.disabled=true;o.innerHTML='<p class="sub">Testando… leva até 8 segundos.</p>';
+    const r=await vTurnTest8(),n=r.filter(x=>x.ms!=null).length;b.disabled=false;
+    o.innerHTML=!r.length?'<p class="sub">⚠ Nenhum servidor TURN disponível. A voz depende de conexão direta entre as redes.</p>':
+      `<p class="sub"><b>${n?'✅ O servidor TURN funciona nesta rede.':'⚠ Nenhum caminho respondeu. A chave pode estar errada ou a rede bloqueia tudo.'}</b> Origem: ${esc(turnSrc8())}.</p><ul class="vc-diag">${r.map(x=>`<li>${x.ms!=null?'✅':'✕'} ${x.via} · ${esc(x.url.replace(/^turns?:/i,'').replace(/\?.*/,''))} · ${x.ms!=null?x.ms+' ms':'sem resposta'}</li>`).join('')}</ul>${n&&n<r.length?'<p class="sub">Basta um caminho responder.</p>':''}`;
+  };
+}
 function vTurnModal8(){
   if(!isGM6())return;
   openModal('CALL','Servidor TURN',`<p class="sub">Sem TURN, a voz só liga quando as redes dos jogadores permitem conexão direta. Em 4G, Wi-Fi de empresa ou alguns roteadores, isso falha e ninguém se ouve. O TURN faz a ponte e resolve.</p>
-  <ol class="sub" style="margin:8px 0 10px 18px;line-height:1.5"><li>Crie uma conta gratuita em <b>metered.ca</b> (Open Relay, 20 GB por mês).</li><li>No painel, abra <b>TURN Server</b> e copie o endereço de credenciais (termina com <code>/api/v1/turn/credentials?apiKey=…</code>).</li><li>Cole abaixo e salve. Pode ser esse endereço ou a lista <code>iceServers</code> (JSON) do painel do Metered.</li></ol>
+  <p class="sub">Em uso agora: <b>${esc(turnSrc8())}</b>. No modo automático cada aparelho recebe a própria credencial temporária ao entrar, sem ninguém colar nada.</p>${vTestHtml8()}
+  <p class="sub"><b>Reserva manual (opcional):</b> só é usada se o automático não responder. Cole o endereço de credenciais do Metered (termina com <code>/api/v1/turn/credentials?apiKey=…</code>) ou uma lista <code>iceServers</code> (JSON).</p>
   <p class="sub">${turnClean8(M6.state.turn).length?'✓ Já há um servidor TURN salvo nesta campanha. Cole outro para trocar, ou deixe vazio e salve para remover.':prefs.turnUrl?'✓ Há um endereço salvo neste navegador. Cole outro para trocar, ou deixe vazio e salve para remover.':'Nenhum servidor TURN salvo ainda.'}</p><label class="sub" for="turnUrl">Endereço de credenciais ou lista iceServers</label><input id="turnUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://seuapp.metered.live/api/v1/turn/credentials?apiKey=…" value="" style="width:100%">`,
   'Salvar',()=>{
     const v=($('turnUrl').value||'').trim(),had=!!(prefs.turnUrl||turnClean8(M6.state.turn).length);
@@ -417,6 +512,7 @@ function vTurnModal8(){
     else if(v){if(!/^https:\/\//i.test(v)){toast('O endereço precisa começar com https://');return}prefs.turnUrl=v;savePrefs();setState6({turn:null})}
     else{prefs.turnUrl='';savePrefs();setState6({turn:null})}
     closeModal();toast(v?'Servidor TURN salvo. Ele entra na próxima call que você iniciar.':'Servidor TURN removido.');voiceBar8()});
+  vTestBind8();
 }
 function vWhisperModal8(){
   const players=seats6().players,cur=new Set(M6.state.call?.whisper||[]);

@@ -696,6 +696,7 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 | NPC rápido e criaturas como token | `js/60w`, `js/60zg` |
 | Mapa tático (base, motor, HUD/seleção, combate no mapa) | `js/21`, `js/23`, `js/32`, `js/27`, `js/35`, `css/36` |
 | Chamada de voz e chat | `js/22-call-voz-chat.js` |
+| Credenciais TURN da call | `supabase/functions/turn-credentials/index.ts` (chaves nos Secrets) e `iceEnsure8`/`iceConf8` no `js/22`; teste `tests/onda23_turn.py` |
 | Manual Vivo e tabelas editáveis | `js/42`, `js/43`, `js/44` (+ símbolos `js/46`, ciclo `js/48`, sub-elementos `js/49`) |
 | Alterações do Sistema (central do Mestre) | `js/40-alteracoes-sistema.js` |
 | Óbolos | `js/41-obolos.js` |

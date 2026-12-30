@@ -235,7 +235,7 @@ function scLeave28(){scStop28(true);scViewClose28();try{SC28.ch&&sb()?.removeCha
 /* ---------- quem transmite ---------- */
 function scPeer28(to){
   let p=SC28.peers.get(to);if(p)return p;/* to = sessão de quem assiste */
-  const pc=new RTCPeerConnection({iceServers:iceServers8()});p={pc,to};SC28.peers.set(to,p);
+  const pc=new RTCPeerConnection(iceConf8());p={pc,to};SC28.peers.set(to,p);
   SC28.stream.getTracks().forEach(t=>pc.addTrack(t,SC28.stream));
   pc.onicecandidate=e=>{if(e.candidate)scSend28({k:'ice',ts:to,c:e.candidate.toJSON?e.candidate.toJSON():e.candidate,dir:'v'})};
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){try{pc.close()}catch(e){}SC28.peers.delete(to)}};
@@ -259,7 +259,7 @@ async function scStart28(audioOnly){
     out=new MediaStream(at);
   }
   if(SC28.sharer&&SC28.sharer!==uid3())scViewClose28();
-  scStop28(true);SC28.stream=out;SC28.src=audioOnly?st:null;SC28.audio=!!audioOnly;SC28.sharer=uid3();SC28.sharerName=scName28(uid3());SC28.since=Date.now();
+  scStop28(true);iceEnsure8();SC28.stream=out;SC28.src=audioOnly?st:null;SC28.audio=!!audioOnly;SC28.sharer=uid3();SC28.sharerName=scName28(uid3());SC28.since=Date.now();
   const keep=audioOnly?st.getTracks():out.getVideoTracks();
   keep.forEach(t=>{t.onended=()=>{if(SC28.stream===out)scStop28()}});
   scSend28({k:'start',name:SC28.sharerName,audio:audioOnly?1:0,since:SC28.since});SC28.lastStart=Date.now();
@@ -294,7 +294,7 @@ function scView28(from,name,fs){
   let v=SC28.view;
   if(v&&(v.from!==from||v.fs!==fs)){scViewClose28();v=null}
   if(!v){
-    const pc=new RTCPeerConnection({iceServers:iceServers8()});v={from,fs,pc,name,audio:!!SC28.sharerAudio};SC28.view=v;
+    const pc=new RTCPeerConnection(iceConf8());v={from,fs,pc,name,audio:!!SC28.sharerAudio};SC28.view=v;
     pc.onicecandidate=e=>{if(e.candidate)scSend28({k:'ice',ts:fs,c:e.candidate.toJSON?e.candidate.toJSON():e.candidate,dir:'s'})};
     pc.ontrack=e=>{const pn=scPanel28(from,name,v.audio),vid=pn.querySelector('video');vid.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);
       if(v.audio){
@@ -361,10 +361,12 @@ function scMsg28(m){
       if(from===me){if(SC28.stream&&SC28.sharer===me&&(m.since||0)>(SC28.since||0)){scStop28(true);SC28.sharer=null;toast('A transmissão passou para outra aba sua.')}break}
       if(SC28.stream&&SC28.sharer===me){scStop28(true);toast('Outra pessoa começou a transmitir. A sua tela parou.')}
       SC28.sharer=from;SC28.sharerName=m.name||scName28(from);SC28.sharerAudio=!!m.audio;
-      if(!SC28.view||SC28.view.fs!==m.fs){scViewClose28();SC28.sharer=from;SC28.sharerSid=m.fs;scSend28({k:'want',ts:m.fs})}
+      if(!SC28.view||SC28.view.fs!==m.fs){scViewClose28();SC28.sharer=from;SC28.sharerSid=m.fs;iceEnsure8().then(()=>{if(SC28.sharerSid===m.fs&&SC28.sharer===from&&!SC28.view)scSend28({k:'want',ts:m.fs})})}
       scBar28();break;
-    case'want':if(SC28.stream&&SC28.sharer===me&&m.fs){const old=SC28.peers.get(m.fs);if(old){try{old.pc.close()}catch(e){}SC28.peers.delete(m.fs)}scPeer28(m.fs)}break;
-    case'offer':{const v=scView28(from,SC28.sharerName||scName28(from),m.fs);v.pc.setRemoteDescription(m.sdp).then(()=>v.pc.createAnswer()).then(a=>v.pc.setLocalDescription(a)).then(()=>scSend28({k:'answer',ts:m.fs,sdp:{type:v.pc.localDescription.type,sdp:v.pc.localDescription.sdp}})).then(()=>{(v.q||[]).forEach(c=>v.pc.addIceCandidate(c).catch(()=>{}));v.q=null}).catch(e=>console.warn('[T28] resposta',e));break}
+    case'want':if(SC28.stream&&SC28.sharer===me&&m.fs){const old=SC28.peers.get(m.fs);if(old){try{old.pc.close()}catch(e){}SC28.peers.delete(m.fs)}iceEnsure8().then(()=>{if(SC28.stream&&!SC28.peers.has(m.fs))scPeer28(m.fs)})}break;
+    case'offer':{/* oferta nova de quem já estava conectado: a transmissão recomeçou, a conexão antiga não serve */
+      if(SC28.view?.fs===m.fs&&SC28.view.pc.remoteDescription){const n=SC28.sharerName;scViewClose28();SC28.sharer=from;SC28.sharerName=n}
+      const v=scView28(from,SC28.sharerName||scName28(from),m.fs);v.pc.setRemoteDescription(m.sdp).then(()=>v.pc.createAnswer()).then(a=>v.pc.setLocalDescription(a)).then(()=>scSend28({k:'answer',ts:m.fs,sdp:{type:v.pc.localDescription.type,sdp:v.pc.localDescription.sdp}})).then(()=>{(v.q||[]).forEach(c=>v.pc.addIceCandidate(c).catch(()=>{}));v.q=null}).catch(e=>console.warn('[T28] resposta',e));break}
     case'answer':{const p=SC28.peers.get(m.fs);if(p)p.pc.setRemoteDescription(m.sdp).catch(()=>{});break}
     case'ice':{
       if(m.dir==='s'){const p=SC28.peers.get(m.fs);if(p)p.pc.addIceCandidate(m.c).catch(()=>{})}

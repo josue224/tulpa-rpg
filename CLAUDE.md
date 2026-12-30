@@ -20,6 +20,7 @@ css/35, js/60ze-60zg       Mesa: quem fala, Rolagens/Recursos e Bestiário no ma
 js/games/*.js              8 jogos do Arcade dos Elementos (sob demanda, 1 arquivo por jogo)
 js/09b-catalogo-vertentes.js  18 perícias, vertentes, atributos e números das regras (dados; editáveis pela chave rules)
 supabase/functions/perseus-ai/index.ts   Edge Function da IA do Perseus (Gemini)
+supabase/functions/turn-credentials/index.ts   Edge Function das credenciais TURN da call
 supabase/migrations/tulpa-mesa.sql        campaign_store, campaign_blobs, RLS, move_campaign_token
 supabase/migrations/tulpa-mapa-tatico.sql move_campaign_token_v2, use_campaign_door, set_campaign_light
 supabase/migrations/tulpa-sync-realtime.sql publicação do tempo real (opcional)
@@ -59,17 +60,17 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026121006`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026122901`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
-- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026121006'`) é só um fallback.
+- Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026122901'`) é só um fallback.
 
 ### Como verificar antes de commitar
 
 - Sintaxe de cada arquivo: `for f in js/*.js; do node --check "$f" || echo "ERRO $f"; done`.
-- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos), `tests/onda8.py` (Blackjack e Stop!), `tests/onda9.py` (Código do Véu e Esboço Oculto), `tests/onda10.py` (Chama & Abismo e Sorvete Quebrado) e `tests/onda11.py` (Taverna do Perseus e Labirinto do Véu) e `tests/onda13.py` (os 8 jogos de `js/games/`). Mudou o carregador, a Vila do Perseus ou nome/modos/conquistas de um jogo: `tests/onda12.py` e `tests/gerar_arcade_meta.py --conferir`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py`, `tests/contraste.py` e `tests/onda22_redesign.py` (sobreposição, duplicação, contraste e recorte em todas as estéticas; demora, rode em segundo plano; `--so tela`, `--tam 390`, `--temas a,b`).
+- **Testes no repo (`tests/`, detalhes em `tests/README.md`):** `python tests/validar.py` antes de todo commit. Usa Python puro, o Edge sem janela e um Supabase falso (nunca toca a produção) e também checa a sintaxe de todos os `js/`, então vale onde não há Node. Mudou áudio, música ou mão levantada: `tests/onda2.py`. Mudou a call ou a transmissão: `tests/onda23_turn.py`. Mudou Defesa, aprimoramentos de armas ou o Grimório: `tests/onda3.py`. Mudou a Visão de Mesa (palco, atalhos, NPC rápido, Bestiário no mapa): `tests/onda4.py`. Mudou o Arcade: `tests/onda6.py` (todos os jogos), `tests/onda8.py` (Blackjack e Stop!), `tests/onda9.py` (Código do Véu e Esboço Oculto), `tests/onda10.py` (Chama & Abismo e Sorvete Quebrado) e `tests/onda11.py` (Taverna do Perseus e Labirinto do Véu) e `tests/onda13.py` (os 8 jogos de `js/games/`). Mudou o carregador, a Vila do Perseus ou nome/modos/conquistas de um jogo: `tests/onda12.py` e `tests/gerar_arcade_meta.py --conferir`. Mudou layout ou estética: `tests/profundo.py`, `tests/teclado.py`, `tests/contraste.py` e `tests/onda22_redesign.py` (sobreposição, duplicação, contraste e recorte em todas as estéticas; demora, rode em segundo plano; `--so tela`, `--tam 390`, `--temas a,b`).
 - Rodar local: `python3 -m http.server 8000` e abrir `http://localhost:8000/`.
   - O console (F12) não pode mostrar `ReferenceError`, `is not defined` nem `already declared`.
 - Testar em **1440×900 e 390×844**, com algumas estéticas: sem rolagem horizontal, foco de teclado visível e contraste ≥ 4,5:1.
@@ -210,7 +211,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### WebRTC (`js/22` call, `js/39` transmissão)
 - **Malha P2P.** A sinalização usa o **Supabase Realtime Broadcast** no canal `tulpa-voice-<campanha>`.
-- **ICE:** STUN público do Google e da Cloudflare. TURN é opcional: o Mestre cola as credenciais uma vez e elas vão no estado da mesa (`M6.state.call.ice`).
+- **ICE:** STUN público do Google e da Cloudflare, mais TURN com credencial temporária por aparelho: a Edge Function `turn-credentials` confere login e campanha e devolve Cloudflare (principal) e Metered (reserva). Segredos: `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`, `METERED_DOMAIN`, `METERED_API_KEY`. **Credencial automática nunca vai para o estado da mesa.** O servidor colado pelo Mestre (`call.ice`) só vale se o automático não responder.
+- Conexão nova usa `iceConf8()` depois de `iceEnsure8()` (`js/22`), nunca `iceServers` fixo. Queda: `vRestart8` troca o caminho sem cortar; `vRetry8` refaz (os dois lados descartam a antiga, `pid` separa tentativas). Teste: `tests/onda23_turn.py`.
 - **Só o Mestre inicia e encerra a call.** Os jogadores podem sair e voltar.
 - Só a aba dona do áudio entra na call; ao trocar de aba, mudo e “saí da call” são preservados (`localStorage tulpa_call_<uid>`).
 - Sussurro: o Mestre isola o áudio com alguns jogadores (`call.whisper`).

@@ -58,3 +58,5 @@ Supabase real e suas políticas (RLS), vários aparelhos, call e eco de verdade,
 - Tela ou fluxo novo: acrescente a verificação no script correspondente.
 - Se o site passar a usar uma operação do Supabase que o falso não imita, acrescente-a em `fake_supabase.js`.
 - Os dados do falso são inventados. Nunca copie para cá dados, chaves ou e-mails reais.
+
+`onda23_turn.py`: call e transmissão com WebRTC de verdade entre duas páginas e um mini servidor TURN local (perto de 1 minuto).
