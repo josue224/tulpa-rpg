@@ -1,0 +1,44 @@
+/* ==========================================================================
+   TULPA RPG · Repaginação de sobreposições (29/12/2026)
+   Só camadas, posição e tamanho dos avisos e menus que se cobriam.
+   Cores e fontes continuam vindo das estéticas.
+   ========================================================================== */
+
+/* 1. Camadas da Mesa: a barra fica acima do palco, então o menu ⋯ da call
+      (e qualquer popover que nasça no cabeçalho) não passa por baixo do mapa. */
+html body.mesa-view #mesaBar{position:relative;z-index:var(--z-popover)}
+body.mesa-view #mbCall .vc-menu{z-index:var(--z-popover)}
+
+/* 2. Avisos (toast): uma faixa curta, sempre no rodapé. Nunca mais no topo
+      (onde cobria a barra de ferramentas do mapa) nem esticada em altura. */
+.toast{top:auto;height:auto;width:max-content;max-width:min(92vw,440px);text-align:center;line-height:var(--lh-body);
+  bottom:calc(var(--sp-4) + env(safe-area-inset-bottom,0px))}
+html body.has-shell.mesa-view:not(.doc-open) .toast{top:auto;height:auto;bottom:calc(var(--sp-4) + env(safe-area-inset-bottom,0px))}
+@media (max-width:860px){
+  html body.has-shell.mesa-view:not(.doc-open) .toast{bottom:calc(var(--bar-h,60px) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
+}
+
+/* 3. Cabeçalho da Mesa no celular: a Vila vira só o ícone, para a barra caber em 360–390 px */
+@media (max-width:860px){
+  body.mesa-view #mbArc26 .mb-lbl{display:none}
+  body.mesa-view #mbArc26 .btn{min-width:var(--touch);min-height:var(--touch);padding:0 var(--sp-2)}
+}
+@media (max-width:860px){
+  body.mesa-view #mbMoreBtn60 .mb-lbl{display:none}
+  body.mesa-view #mbMoreBtn60{min-width:var(--touch);padding:0 var(--sp-2)}
+}
+/* em telas de 360 a 420 px a barra da Mesa aperta os botões da call (sem cortar nem rolar) */
+@media (max-width:420px){
+  html body.mesa-view #mesaBar #mbCall .btn{padding:0 var(--sp-2)}
+  html body.mesa-view #mesaBar #mbCall .vc-live{font-size:var(--fs-2xs)}
+}
+@media (max-width:380px){
+  html body.mesa-view #mesaBar .aj-titulo h2 .aj-longo{display:none}
+  html body.mesa-view #mesaBar .aj-titulo h2{font-size:var(--fs-xs)}
+}
+@media (max-width:380px){
+  html body.mesa-view #mesaBar{gap:var(--sp-1)}
+}
+
+/* 4. Ajuda do mapa (?): sai do cabeçalho de colunas e fica acima da régua, no canto inferior direito */
+html body #mapStage>button.aj-mapa{top:auto;bottom:calc(var(--sp-3) + 56px);right:var(--sp-3)}

@@ -22,7 +22,7 @@ function top26(){
 function bar26(){
   const bar=$('mesaBar');if(!bar||$('mbArc26'))return;
   const g=document.createElement('div');g.id='mbArc26';g.className='mb-group mb-arc26';
-  g.innerHTML='<button type="button" class="btn small" id="arcBtn26">🏘️ Vila do Perseus</button>';
+  g.innerHTML='<button type="button" class="btn small" id="arcBtn26" aria-label="Vila do Perseus">🏘️<span class="mb-lbl"> Vila do Perseus</span></button>';
   const after=$('mbHand')||$('mbCall');if(after)after.after(g);else bar.append(g);
   $('arcBtn26').onclick=vilaGo26;
 }

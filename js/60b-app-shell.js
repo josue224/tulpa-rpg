@@ -307,7 +307,7 @@
       var btn=document.createElement('button');
       btn.type='button';btn.className='btn small';btn.id='mbMoreBtn60';
       btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','mbMore60');
-      btn.title='Música, imagens, Vila e transmissão';btn.textContent='⋯ Mais';
+      btn.title='Música, imagens, Vila e transmissão';btn.innerHTML='⋯<span class="mb-lbl"> Mais</span>';btn.setAttribute('aria-label','Mais ferramentas da mesa');
       btn.onclick=function(e){e.stopPropagation();moreSet(!moreOpen())};
       bar.appendChild(btn);bar.appendChild(pop);
       document.addEventListener('click',function(e){

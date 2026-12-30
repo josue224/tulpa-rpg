@@ -91,12 +91,12 @@
    for(let r=0;r<g.rows;r+=step){const sy=y0+(g.oy+(r+.5)*g.cell)*v.s;if(sy<topY+h*1.5||sy>ch-6||sy<y0||sy>y0+mh)continue;items.push([leftX+10,sy,String(r+1)])}
    items.forEach(([px,py,t])=>chip(px,py,t,t.length>1?0:h));
    x.fillStyle=css(ink);items.forEach(([px,py,t])=>x.fillText(t,px,py));
-   /* barra de escala (canto superior direito do mapa, preso à tela) */
+   /* barra de escala (canto inferior direito, preso à tela: não cobre o cabeçalho de colunas) */
    const mpc=g.mpc,n=cs*2>=32?2:cs*5>=32?5:10,len=n*cs,label=`1 quadrado = ${mpc.toLocaleString('pt-BR')} m`,end=`${(n*mpc).toLocaleString('pt-BR')} m`;
    x.font=`600 ${fs}px ${font}`;
    const tw=Math.max(x.measureText(label).width,len+x.measureText(end).width+8)+16,bh=h*2+6;
-   const rx=Math.min(x0+mw,cw)-8,ry=Math.max(0,y0)+h+10;
-   if(rx-tw>6&&ry+bh<ch-4){
+   const rx=Math.min(x0+mw,cw)-8,ry=Math.min(ch,y0+mh)-bh-8;
+   if(rx-tw>6&&ry>y0+h&&ry+bh<ch-4){
     x.fillStyle=css(chipBg,.88);rrect(x,rx-tw,ry,tw,bh,6);x.fill();
     x.fillStyle=css(ink);x.textAlign='left';x.fillText(label,rx-tw+8,ry+h/2+1);
     const by=ry+h+h/2+1,bx=rx-tw+8;
