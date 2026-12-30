@@ -42,3 +42,6 @@ html body.has-shell.mesa-view:not(.doc-open) .toast{top:auto;height:auto;bottom:
 
 /* 4. Ajuda do mapa (?): sai do cabeçalho de colunas e fica acima da régua, no canto inferior direito */
 html body #mapStage>button.aj-mapa{top:auto;bottom:calc(var(--sp-3) + 56px);right:var(--sp-3)}
+
+/* 5. Vila do Perseus: os avisos sobem para o topo, longe da barra de chat e dos emotes do rodapé */
+body.vila-on .toast{top:calc(var(--sp-3) + 64px);bottom:auto}
