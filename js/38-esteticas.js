@@ -51,7 +51,11 @@ const AE_EXTRA={chave:{'--panel2':'#d1dbd6','--line':'#a3b1ab','--accent2':'#292
    O antigo padrão ('light') era gravado junto com qualquer outra preferência, então sem a
    marca `pele` ele não prova escolha. Depois da marca, escolher o Pergaminho vale para sempre. */
 const AE_PADRAO='ae:chave';
-if(!prefs.pele){if(!prefs.theme||prefs.theme==='light')prefs.theme=AE_PADRAO;prefs.pele=1}
+if(!prefs.pele){
+  /* quem já usava o site recebe um aviso com a volta ao Pergaminho em um toque (js/60zzz-central) */
+  if(!prefs.theme||prefs.theme==='light'){prefs.theme=AE_PADRAO;if(window.__tulpaJaUsava)prefs.peleAviso=1}
+  prefs.pele=1;savePrefs();
+}
 const AES=AE_RAW.map(r=>({id:r[0],name:r[1],cat:r[2],dark:!!r[3],pal:{bg:r[4][0],panel:r[4][1],text:r[4][2],accent:r[4][3],second:r[4][4]},ui:r[5],disp:r[6],rad:r[7],glass:!!r[8],btn:r[9],tex:r[10],orn:r[11],sh:r[12],bg:r[13],desc:r[14]}));
 const AE_BY=Object.fromEntries(AES.map(a=>[a.id,a]));
 T3.aesthetics=AES;

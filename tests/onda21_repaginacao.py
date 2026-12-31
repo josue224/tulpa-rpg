@@ -484,10 +484,10 @@ def acesso(br, url):
         mesa_aberta(pg)
         tag = '[acesso %d]' % w
         barra = pg.eval("[...document.querySelectorAll('#appRail60 .rl-item')].filter(e=>e.getClientRects().length).map(e=>[e.dataset.id||'mais',Math.round(e.getBoundingClientRect().height),Math.round(e.getBoundingClientRect().width)])")
-        ok([b[0] for b in barra] == ['mesa', 'fichas', 'bancada', 'vila', 'mais'], tag + ' barra inferior com os 5 destinos', barra)
+        ok([b[0] for b in barra] == ['campanha', 'mesa', 'fichas', 'manual', 'vila', 'mais'], tag + ' barra inferior com os 5 destinos e Mais', barra)
         ok(all(b[1] >= 44 and b[2] >= 44 for b in barra), tag + ' alvos de 44 px', barra)
         pg.eval("document.querySelector('#appRail60 .rl-more').click()")
-        ok(pg.eval("!!document.querySelector('#appMore60 [data-mid=manual]').getClientRects().length"), tag + ' Manual está em "Mais"')
+        ok(pg.eval("!!document.querySelector('#appMore60 [data-mid=bancada]').getClientRects().length"), tag + ' Bancada está em "Mais"')
         pg.eval("document.querySelector('#appRail60 .rl-more').click()")
         antes = pg.eval("parseFloat(getComputedStyle(document.body).fontSize)")
         pg.eval("T3.acesso.set('fonte','grande');T3.acesso.set('contraste','alto')")

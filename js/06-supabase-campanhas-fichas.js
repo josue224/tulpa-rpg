@@ -409,8 +409,8 @@
  openDashboard=function(r,playerId=null){
    portalRole=r;window.currentPlayerId=uid();
    $id('portalHome').classList.add('hide');$id('portalLogin').classList.add('hide');$id('campaignHub').classList.add('hide');$id('portalDashboard').classList.remove('hide');
-   $id('portalRoleLabel').textContent=r==='master'?'PAINEL DO MESTRE':'ÁREA DO PLAYER';
-   $id('portalGreeting').textContent=r==='master'?'Suas campanhas':'Meus personagens';
+   {const quem=user()?.user_metadata?.display_name||user()?.email?.split('@')[0]||'';$id('portalRoleLabel').textContent=(quem?quem+', você entra como ':'Você entra como ')+(r==='master'?'Mestre.':'jogador.')}
+   $id('portalGreeting').textContent='Suas campanhas';$id('joinCampaignPanel').classList.toggle('hide',r==='master');
    $id('masterCreate').classList.toggle('hide',r!=='master');
    loadDashboard().catch(e=>fail('carregar campanhas',e));
  };
@@ -450,9 +450,11 @@
  renderCampaigns=function(){
    const list=$id('campaignList');if(!list)return;
    const arr=portalStore.campaigns||[];
-   $id('campaignCount').textContent=arr.length+' campanhas';
-    list.innerHTML=arr.length?arr.map(c=>`<div class="campaign-item"><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.desc||'Campanha sem descrição')} · ${Number.isFinite(c.characterCount)?c.characterCount:(c.characters||[]).length} personagem(ns)${role()==='master'?' · Código: '+escapeHtml(c.code||'—'):''}</p><button class="btn primary small" data-campaign="${c.id}">Abrir campanha</button> ${role()==='master'?`<button class="btn danger small" data-delete-campaign="${c.id}">Excluir</button>`:''}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">Nenhuma campanha disponível ainda.</div>';
-   list.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>cloudOpenCampaign(b.dataset.campaign));
+  const gm=role()==='master',plural=(n,a,b)=>n+' '+(n===1?a:b);
+  $id('campaignCount').textContent=plural(arr.length,'campanha','campanhas');
+  list.innerHTML=arr.length?arr.map(c=>`<div class="campaign-item"><span class="cp-tx"><h3><button type="button" data-campaign="${c.id}">${escapeHtml(c.name)}</button></h3><p>${escapeHtml(c.desc||'Sem descrição')}</p></span><span class="cp-num">${plural(Number.isFinite(c.characterCount)?c.characterCount:(c.characters||[]).length,'ficha','fichas')}</span>${gm?`<span class="cp-cod">Código <b>${escapeHtml(c.code||'nenhum')}</b></span><button type="button" class="u-btn nu cp-exc" data-delete-campaign="${c.id}" aria-label="Excluir a campanha ${escapeHtml(c.name)}">Excluir</button>`:''}<span class="u-btn cp-ir" aria-hidden="true">Abrir</span></div>`).join('')
+    :`<div class="u-vazio"><b>${gm?'Você ainda não criou nenhuma campanha.':'Você ainda não está em nenhuma campanha.'}</b><span>${gm?'Dê um nome a ela logo abaixo. O código para convidar os jogadores aparece aqui depois.':'Peça o código ao Mestre e escreva logo abaixo.'}</span></div>`;
+  list.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>cloudOpenCampaign(b.dataset.campaign));
    list.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=()=>deleteCloudCampaign(b.dataset.deleteCampaign));
  };
  // retrato do cartão: a foto da ficha; criatura antiga sem foto usa o ícone do Bestiário
@@ -466,7 +468,7 @@
    const c=currentCampaign(),list=$id('characterList');if(!c||!list)return;
    const chars=c.characters||[];
    const visible=chars.filter(ch=>role()==='master'||ch.ownerId===uid());
-   list.innerHTML=visible.length?visible.map(ch=>`<div class="campaign-item">${charFace(ch)}<h3>${escapeHtml(ch.data.name||'Personagem sem nome')}</h3><p>Estágio ${ch.data.stage||1} · ${escapeHtml(ch.ownerLabel||'Jogador')}</p><button class="btn primary small" data-open-char="${ch.id}">Abrir ficha</button> ${canDeleteCharacter(ch)?`<button class="btn danger small" data-delete-char="${ch.id}">Excluir</button>`:''}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">Nenhum personagem seu nesta campanha.</div>';
+   list.innerHTML=visible.length?visible.map(ch=>`<div class="campaign-item">${charFace(ch)}<h3>${escapeHtml(ch.data.name||'Personagem sem nome')}</h3><p>Estágio ${ch.data.stage||1} · ${escapeHtml(ch.ownerLabel||'Jogador')}</p><span class="cp-linha"><button class="u-btn" data-open-char="${ch.id}">Abrir ficha</button> ${canDeleteCharacter(ch)?`<button class="u-btn nu" data-delete-char="${ch.id}">Excluir</button>`:''}</span></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Nenhum personagem seu nesta campanha.</div>';
    list.querySelectorAll('[data-open-char]').forEach(b=>b.onclick=()=>loadCharacter(b.dataset.openChar));
    list.querySelectorAll('[data-delete-char]').forEach(b=>b.onclick=()=>deleteCloudCharacter(b.dataset.deleteChar));
  };

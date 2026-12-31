@@ -80,72 +80,93 @@
    window.tulpaCloudUser=user;
    window.tulpaCloudRole=role;
    // User UUID replaces local PIN identity. It is stable across browsers/devices.
+   abrindo(false);
    openDashboard(role,user.id);
    setCloudStatus('Nuvem conectada · '+(user.email||''),true);
    if(typeof toast==='function')toast('Sessão conectada: '+(profile.display_name||user.email));
  };
  window.tulpaFinishLogin=finishLogin;
 
- // Replace legacy PIN/master-password flow with Supabase email/password auth.
+ /* Entrar e criar conta moram na capa (#portalHome). O papel (Mestre ou jogador) vem sempre de
+    profiles.role em finishLogin; por isso ninguém escolhe papel aqui. */
+ const CRU=/^sb-.*-auth-token/;
+ const abrindo=on=>document.body.classList.toggle('p-abrindo',!!on);
+ const dizer=(t,ok)=>{const m=el('pMsg');if(!m)return;m.textContent=t||'';m.hidden=!t;m.classList.toggle('ok',!!ok)};
+ const traduz=err=>{
+   const m=String(err?.message||'');
+   if(/invalid login credentials/i.test(m))return'E-mail ou senha não conferem. Confira os dois ou use "Esqueci a senha".';
+   if(/email not confirmed/i.test(m))return'Falta confirmar o e-mail. Abra o link que enviamos ou peça outro em "Criar conta".';
+   if(/already registered/i.test(m))return'Já existe uma conta com esse e-mail. Use "Entrar".';
+   if(/rate limit|too many/i.test(m))return'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+   if(/failed to fetch|network/i.test(m))return'Sem conexão com o servidor. Confira a internet e tente de novo.';
+   return m||'Não foi possível concluir. Tente de novo.';
+ };
+ const modo=nome=>{
+   const criar=nome==='criar';
+   document.querySelectorAll('#loginFields .p-criar').forEach(e=>{e.hidden=!criar});
+   document.querySelectorAll('#loginFields .p-entrar').forEach(e=>{e.hidden=criar});
+   [['pAbaEntrar',!criar],['pAbaCriar',criar]].forEach(([id,on])=>{const b=el(id);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+   el('loginFields').setAttribute('aria-labelledby',criar?'pAbaCriar':'pAbaEntrar');
+   const s=el('tulpaAuthPassword');s.autocomplete=criar?'new-password':'current-password';s.placeholder=criar?'Pelo menos 8 caracteres':'';
+   dizer('');
+ };
  loginScreen=function(role){
-   portalRole=role;
-   el('portalHome').classList.add('hide');
-   el('portalLogin').classList.remove('hide');
-   el('loginEyebrow').textContent=role==='master'?'ACESSO DO MESTRE':'ACESSO DO PLAYER';
-   el('loginTitle').textContent='Entre ou crie sua conta';
-   el('loginFields').innerHTML=`
-    <div class="field" style="margin-top:12px"><label class="field-label">E-mail</label><input class="portal-input" id="tulpaAuthEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" required></div>
-    <div class="field" style="margin-top:10px"><label class="field-label">Senha</label><input class="portal-input" id="tulpaAuthPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres" required></div>
-    <div class="field" style="margin-top:10px"><label class="field-label">Nome (para cadastro)</label><input class="portal-input" id="tulpaAuthName" maxlength="60" placeholder="Seu nome"></div>
-    <p class="sub" style="margin-top:10px">A mesma conta funciona em qualquer aparelho. Para entrar como Mestre, sua conta precisa ter sido autorizada pelo administrador da campanha.</p>
-    <div class="inline" style="margin-top:12px;gap:8px"><button class="btn primary" id="tulpaSignIn" type="button">Entrar</button><button class="btn" id="tulpaSignUp" type="button">Criar conta</button><button class="btn" id="tulpaResendConfirm" type="button">Reenviar confirmação</button><button class="btn" id="tulpaForgot" type="button">Esqueci a senha</button></div>`;
-   el('loginContinue').classList.add('hide');
-   const email=()=>el('tulpaAuthEmail').value.trim().toLowerCase();
-   const password=()=>el('tulpaAuthPassword').value;
-   el('tulpaSignIn').onclick=async()=>{
-     if(!supabaseClient){showAuthError(new Error('Não foi possível carregar o cliente Supabase. Verifique sua conexão.'));return}
-     if(!email()||!password()){toast('Informe e-mail e senha.');return}
-     el('tulpaSignIn').disabled=true;
-     try{
+   portalRole=role||'player';abrindo(false);
+   if(typeof showPortalPart==='function')showPortalPart('portalHome');else portalHome();
+   modo('entrar');el('tulpaAuthEmail').focus();
+ };
+ {
+   const email=()=>el('tulpaAuthEmail').value.trim().toLowerCase(),password=()=>el('tulpaAuthPassword').value;
+   const emailOk=()=>/^[^\s@]+@[^\s@]+$/.test(email());
+   /* um pedido por vez; o erro fica escrito no formulário, não só num aviso que some */
+   const pedido=async(id,fn)=>{
+     dizer('');
+     if(!supabaseClient){dizer('O serviço de contas não carregou. Confira a internet e recarregue a página.');return}
+     const b=el(id);b.disabled=true;b.setAttribute('aria-busy','true');
+     try{await fn()}catch(err){console.error('[Tulpa/Supabase]',err);dizer(traduz(err))}
+     finally{b.disabled=false;b.removeAttribute('aria-busy')}
+   };
+   const faltaEmail=t=>{if(emailOk())return false;dizer(t||'Escreva o e-mail da conta.');el('tulpaAuthEmail').focus();return true};
+   const entrar=()=>{
+     if(faltaEmail())return;
+     if(!password()){dizer('Escreva a senha.');el('tulpaAuthPassword').focus();return}
+     return pedido('tulpaSignIn',async()=>{
        const {data,error}=await supabaseClient.auth.signInWithPassword({email:email(),password:password()});
        if(error)throw error;
-       await finishLogin(data.user);
-     }catch(err){showAuthError(err)}finally{el('tulpaSignIn').disabled=false}
+       await finishLogin(data.user);el('tulpaAuthPassword').value='';
+     });
    };
-   el('tulpaSignUp').onclick=async()=>{
-     if(!supabaseClient){showAuthError(new Error('Cliente Supabase indisponível.'));return}
-     if(!email()||password().length<8){toast('Informe um e-mail válido e uma senha com pelo menos 8 caracteres.');return}
-     el('tulpaSignUp').disabled=true;
-     try{
+   const criar=()=>{
+     if(faltaEmail('Escreva um e-mail válido.'))return;
+     if(password().length<8){dizer('A senha precisa ter pelo menos 8 caracteres.');el('tulpaAuthPassword').focus();return}
+     return pedido('tulpaSignUp',async()=>{
        const display_name=el('tulpaAuthName').value.trim()||email().split('@')[0];
-        const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:APP_URL,data:{display_name}}});
+       const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:APP_URL,data:{display_name}}});
        if(error)throw error;
        if(data.session){await finishLogin(data.user)}
-       else toast('Cadastro iniciado! Confirme seu e-mail e depois entre com sua senha.');
-     }catch(err){showAuthError(err)}finally{el('tulpaSignUp').disabled=false}
+       else dizer('Conta criada. Abra o link de confirmação que enviamos para '+email()+' e depois entre com a sua senha.',true);
+     });
    };
-    el('tulpaResendConfirm').onclick=async()=>{
-      if(!supabaseClient){showAuthError(new Error('Cliente Supabase indisponível.'));return}
-      if(!email()){toast('Informe o e-mail do cadastro para reenviar a confirmação.');return}
-      const button=el('tulpaResendConfirm');button.disabled=true;
-      try{
-        const {error}=await supabaseClient.auth.resend({type:'signup',email:email(),options:{emailRedirectTo:APP_URL}});
-        if(error)throw error;
-        toast('Se houver um cadastro aguardando confirmação, um novo link foi enviado. Confira também o spam.');
-      }catch(err){showAuthError(err)}finally{button.disabled=false}
-    };
-    el('tulpaForgot').onclick=async()=>{
-      if(!supabaseClient){showAuthError(new Error('Cliente Supabase indisponível.'));return}
-      if(!email()){toast('Digite seu e-mail no campo acima e clique de novo em "Esqueci a senha".');el('tulpaAuthEmail').focus();return}
-      const button=el('tulpaForgot');button.disabled=true;
-      try{
-        const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:APP_URL});
-        if(error)throw error;
-        toast('Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Confira também o spam.');
-      }catch(err){showAuthError(err)}finally{button.disabled=false}
-    };
-   el('tulpaAuthPassword').addEventListener('keydown',e=>{if(e.key==='Enter')el('tulpaSignIn').click()});
- };
+   el('loginFields').addEventListener('submit',e=>{e.preventDefault();el('tulpaSignIn').hidden?criar():entrar()});
+   el('tulpaSignUp').onclick=criar;
+   /* com o botão de entrar escondido, o Enter não envia sozinho */
+   el('loginFields').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&el('tulpaSignIn').hidden){e.preventDefault();criar()}});
+   el('tulpaResendConfirm').onclick=()=>{if(faltaEmail('Escreva o e-mail do cadastro.'))return;pedido('tulpaResendConfirm',async()=>{
+     const {error}=await supabaseClient.auth.resend({type:'signup',email:email(),options:{emailRedirectTo:APP_URL}});
+     if(error)throw error;
+     dizer('Se houver um cadastro esperando confirmação, enviamos outro link. Olhe também o spam.',true);
+   })};
+   el('tulpaForgot').onclick=()=>{if(faltaEmail('Escreva o seu e-mail acima e toque de novo em "Esqueci a senha".'))return;pedido('tulpaForgot',async()=>{
+     const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:APP_URL});
+     if(error)throw error;
+     dizer('Se esse e-mail tiver conta, enviamos um link para criar outra senha. Olhe também o spam.',true);
+   })};
+   el('pVerSenha').onclick=()=>{const s=el('tulpaAuthPassword'),v=s.type==='password';s.type=v?'text':'password';el('pVerSenha').setAttribute('aria-pressed',v);el('pVerSenha').textContent=v?'Esconder':'Mostrar'};
+   el('pAbaEntrar').onclick=()=>modo('entrar');el('pAbaCriar').onclick=()=>modo('criar');
+   el('pAbaEntrar').parentNode.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const b=e.target.id==='pAbaEntrar'?'pAbaCriar':'pAbaEntrar';el(b).click();el(b).focus()});
+   /* sessão guardada: a capa diz que está abrindo, em vez de pedir a senha por um instante */
+   try{if(supabaseClient&&Object.keys(localStorage).some(k=>CRU.test(k))){abrindo(true);setTimeout(()=>abrindo(false),9000)}}catch(e){}
+ }
  // Logout really terminates the Supabase session.
  const logout=el('portalLogout');
  if(logout)logout.onclick=async()=>{
@@ -155,12 +176,12 @@
  };
  // Restore a persisted session when this app is opened on another browser/device.
  (async()=>{
-   if(!supabaseClient){setCloudStatus('Cliente Supabase indisponível');return}
+   if(!supabaseClient){setCloudStatus('Cliente Supabase indisponível');dizer('O serviço de contas não carregou. Confira a internet e recarregue a página.');return}
    setCloudStatus('Conectando à nuvem…');
    try{
      const {data:{session}}=await supabaseClient.auth.getSession();
      if(session?.user){if(RECOVERY_LINK)showPasswordReset();await finishLogin(session.user)}
-     else setCloudStatus('Não conectado');
-   }catch(err){console.error(err);setCloudStatus('Falha na autenticação')}
+     else{abrindo(false);setCloudStatus('Não conectado')}
+   }catch(err){console.error(err);abrindo(false);dizer(traduz(err));setCloudStatus('Falha na autenticação')}
  })();
 })();

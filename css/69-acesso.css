@@ -36,17 +36,8 @@ html[data-contraste="alto"] body g[data-t="fluxo"] path:nth-child(2){stroke-dash
 #tourCaixa div span{flex:1}
 #tourCaixa .btn{min-height:var(--touch,44px)}
 
-/* barra inferior do celular: Mesa, Fichas, Bancada, Vila e Mais */
-#appMore60 .rl-mob{display:none}
-@media (max-width:768px){
-  #appRail60 [data-id="manual"]{display:none!important}
-  #appRail60 .rl-list>li:has(>[data-id="manual"]){display:none}
-  #appMore60 .rl-mob{display:flex}
-}
 @media (prefers-reduced-motion:reduce){#tourLuz{transition-duration:0s}}
 
-/* o tour fica em "Mais" no celular e no "?" da Mesa: na barra lateral não sobra altura */
-@media (min-width:861px){#appRail60 .rl-list>li:has(>[data-id="tour"]){display:none}}
 /* notebook estreito: a barra da Mesa cabe mesmo com mãos levantadas */
 @media (min-width:861px) and (max-width:1000px){
   html body.mesa-view #mesaBar .mb-live60{display:none}

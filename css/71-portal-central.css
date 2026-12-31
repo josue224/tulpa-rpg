@@ -1,0 +1,166 @@
+/* ==========================================================================
+   TULPA RPG · Portal e Central da campanha
+   Só estrutura: cor, letra e raio vêm da estética (e das u-* do css/70-nucleo).
+   ========================================================================== */
+html body #portal{background:none;padding:var(--sp-5) 40px var(--sp-7)}
+html body:not(.mesa-view) #portal .portal-wrap{max-width:1360px}
+html body.has-shell:not(.mesa-view) #portal{padding-bottom:var(--sp-7)}
+#portal .portal-brand{margin:0 0 var(--sp-6);gap:var(--sp-3)}
+#portal .portal-brand .sigil{width:32px;height:32px;font-size:15px;color:var(--ink-bg,var(--text))!important}
+html body #portal .portal-brand b{font:400 var(--fs-xl)/1.1 var(--f-display);letter-spacing:0;text-transform:none}
+html body #portal .portal-brand small{font-size:var(--fs-sm);letter-spacing:0;text-transform:none}
+/* dentro da campanha a barra lateral já diz onde se está */
+body.has-shell #portal .portal-brand{display:none}
+#portal .t3-back-portal{display:none!important}
+
+#peleAviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2) var(--sp-4);margin-bottom:var(--sp-5);padding:var(--sp-3) var(--sp-4)}
+#peleAviso .u-ferr{gap:var(--sp-2)}
+body.mesa-view #peleAviso{display:none}
+#portal:has(#portalHome:not(.hide)) #peleAviso{margin:var(--sp-3)}
+
+/* ---------- capa ---------- */
+html body #portal:has(#portalHome:not(.hide)){padding:0}
+#portal:has(#portalHome:not(.hide)) .portal-wrap{max-width:none}
+#portal:has(#portalHome:not(.hide)) .portal-brand{position:absolute;right:var(--sp-4);top:var(--sp-3);margin:0;z-index:1}
+#portal:has(#portalHome:not(.hide)) .portal-brand>div:not(.t3-themewrap){display:none}
+.p-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,468px);min-height:100vh;min-height:100dvh}
+.p-esq{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--sp-4);padding:40px var(--sp-7);min-width:0}
+html body #portal .p-esq h1{margin:0;font:400 var(--fs-3xl)/.95 var(--f-display);color:var(--ink-bg,var(--text))!important}
+html body #portal .p-esq header p{margin:var(--sp-2) 0 0;font-size:var(--fs-lg);color:var(--ink-bg,var(--text))!important}
+.p-fig{display:grid;grid-template-columns:minmax(0,min(560px,58vh)) minmax(130px,1fr);align-items:end;align-self:center;gap:var(--sp-5);margin:0}
+#pForma svg{display:block;width:100%;height:auto;overflow:visible}
+.p-fig figcaption{display:grid;gap:var(--sp-2);padding-bottom:var(--sp-6);color:var(--ink-bg,var(--text))}
+#pFormaNome{font:400 var(--fs-xl)/1.15 var(--f-display);overflow-wrap:anywhere}
+#pFormaTintas{display:grid;gap:var(--sp-1);justify-items:start}
+.p-chave{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--sp-1);align-items:end;margin:0;padding:0;list-style:none}
+.p-chave li{font-size:var(--fs-sm);color:var(--ink-bg,var(--text))}
+.p-chave i{display:block;height:44px;margin-bottom:6px;background:var(--t);transition:height .2s var(--ease-ui)}
+.p-chave .on i{height:72px}
+.p-chave .on{font-weight:700}
+.p-dir{display:grid;grid-template-rows:auto 1fr;padding-top:max(72px,15vh);background:var(--panel2)}
+.p-dir .u-abas{padding-left:40px}
+html body .p-dir .u-aba{flex:none;min-height:52px;padding:0 var(--sp-5);font-size:var(--fs-lg)}
+.p-form{display:grid;align-content:start;gap:var(--sp-5);padding:40px;background:var(--panel);color:var(--text)}
+.p-form [hidden]{display:none!important}
+.p-senha{position:relative}
+html body .p-senha:not(#_) input{padding-right:96px}
+html body .p-senha #pVerSenha,html body .p-senha #pVerSenha[aria-pressed="true"]{position:absolute;right:4px;bottom:3px;min-height:44px;background:none;color:var(--text)}
+.p-form p{margin:0}
+.p-msg{padding:var(--sp-3) var(--sp-4);border-left:6px solid var(--c-vital);background:var(--panel2);color:var(--text);line-height:1.45}
+.p-msg.ok{border-left-color:var(--h-nat)}
+.p-links{margin:calc(var(--sp-3)*-1) 0 0 calc(var(--sp-2)*-1)}
+.p-abrindo{display:none}
+body.p-abrindo .p-dir>:is(.u-abas,.p-form){display:none}
+body.p-abrindo .p-dir .p-abrindo{display:block;margin:0;padding:0 40px;font-size:var(--fs-lg);color:var(--text)!important}
+
+/* o gato arrastável e o balão dele cobriam o formulário */
+body:not(.has-shell):has(#portalHome:not(.hide)) :is(#t3Cat,#t3CatBubble){display:none}
+
+/* ---------- topo comum (campanhas e central) ---------- */
+html body #portal .cp-topo{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;flex-direction:row;gap:var(--sp-3);margin:0 0 var(--sp-5)}
+html body[class][class] #portal .cp-topo h1{margin:0;font:400 var(--fs-2xl)/1.12 var(--f-display);letter-spacing:0;overflow-wrap:anywhere}
+html body #portal .cp-topo p{margin:var(--sp-1) 0 0;font-size:var(--fs-md);color:var(--ink-bg,var(--text))!important;max-width:70ch}
+
+html body.t3-pal.t3-pal[data-aesthetic] #portal :is(.cp-topo h1,.cp-novas h2){color:var(--ink-bg,var(--text))!important}
+
+/* ---------- lista de campanhas ---------- */
+#campaignList.cp-camps{display:block}
+html body.t3-pal.t3-pal[data-aesthetic] #campaignList .campaign-item,html body #campaignList .campaign-item{
+  position:relative;display:flex;align-items:center;gap:var(--sp-3) var(--sp-5);min-height:72px;margin:0;padding:var(--sp-3) 0;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+html body #campaignList .campaign-item+.campaign-item{border-top:1px solid var(--fio)!important}
+.cp-tx{flex:1;min-width:0}
+html body #campaignList h3{margin:0;font:400 var(--fs-xl)/1.2 var(--f-display)}
+#campaignList h3 button{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#campaignList h3 button::after{content:"";position:absolute;inset:0}
+#campaignList .campaign-item:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+html body #campaignList p{margin:2px 0 0}
+.cp-num,.cp-cod{white-space:nowrap;font-size:var(--fs-sm);color:var(--text)}
+.cp-cod b{font-weight:600;font-size:var(--fs-md);-webkit-user-select:all;user-select:all;position:relative}
+#campaignList .cp-exc{position:relative}
+.cp-novas{margin-top:var(--sp-6)}
+.cp-novas>section{max-width:900px;color:var(--ink-bg,var(--text))}
+.cp-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--sp-3)}
+.cp-form .u-campo{flex:1 1 240px;color:var(--ink-bg,var(--text))!important}
+html body #joinCode{text-transform:uppercase}
+html body .cp-form .u-btn{min-height:48px}
+
+/* ---------- lista de fichas ---------- */
+body.has-shell:not(.cp-fichas) #charactersPanel{display:none!important}
+body.has-shell.cp-fichas :is(#centralPanel,#campaignHub>.hero){display:none!important}
+#characterList.campaign-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 var(--sp-6)}
+html body.t3-pal.t3-pal[data-aesthetic] #characterList .campaign-item,html body #characterList .campaign-item{
+  display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:var(--sp-4);align-content:start;margin:0;padding:var(--sp-4) 0;
+  background:none!important;border:0!important;border-top:1px solid var(--fio)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+#characterList .campaign-item::after{display:none}
+html body #characterList .ci-av{grid-row:1/4;float:none;margin:0}
+html body #characterList h3{margin:0;font:400 var(--fs-lg)/1.25 var(--f-display);overflow-wrap:anywhere}
+html body #portal #characterList p{margin:2px 0 var(--sp-2);color:var(--text-secondary,var(--text))!important}
+#characterList .cp-linha{display:flex;gap:var(--sp-2)}
+
+/* ---------- central ---------- */
+body:is(:not(.has-shell),.mesa-view) #centralPanel{display:none!important}
+.cp-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-5)}
+.cp-gente{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,228px),1fr));gap:var(--sp-6);padding:var(--sp-4) var(--sp-6) var(--sp-5)}
+.cp-pess{position:relative;display:grid;gap:var(--sp-2);align-content:start;min-width:0;max-width:440px}
+.cp-fig{width:min(100%,212px);margin:0 0 0 calc(var(--sp-3)*-1);aspect-ratio:1}
+.cp-fig svg{display:block;width:100%;height:100%;overflow:visible}
+.cp-fig .forma-selo{border-radius:var(--ae-rad,8px);overflow:hidden}
+.cp-fig.foto{width:132px;margin:var(--sp-2) 0}
+.cp-fig img{display:block;width:100%;height:100%;object-fit:cover;border-radius:var(--ae-rad,8px)}
+html body #portal .cp-pess h3{margin:0;font:400 var(--fs-xl)/1.15 var(--f-display);overflow-wrap:anywhere}
+.cp-pess h3 button{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cp-pess h3 button::after{content:"";position:absolute;inset:0}
+.cp-pess:has(h3 button):hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.cp-dados{display:flex;flex-wrap:wrap;gap:2px var(--sp-3);margin:0;font-size:var(--fs-sm)}
+.cp-est{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);margin-top:var(--sp-1)}
+.cp-npcs{margin:var(--sp-2) 0 0}
+html body .cp-npcs .u-btn{color:var(--ink-bg,var(--text))}
+.cp-baixo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--sp-6);margin-top:var(--sp-5);align-items:start;color:var(--ink-bg,var(--text))}
+.cp-baixo>.u-via{color:var(--text)}
+html body #portal .cp-baixo>section:not(.u-via) :is(h2,.u-mut){color:var(--ink-bg,var(--text))!important}
+.cp-quando{display:block}
+.cp-doc{display:block;width:100%;min-height:var(--touch);padding:var(--sp-1) 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cp-doc b{display:block;font-weight:600}
+.cp-doc:hover b{text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:1180px) and (min-width:861px){
+  html body #portal{padding-inline:var(--sp-5)}
+  .p-home{grid-template-columns:minmax(0,1fr) 400px}
+  .p-esq{padding-inline:var(--sp-6)}
+  .p-chave{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .p-chave i,.p-chave .on i{height:28px}
+  .p-dir .u-abas{padding-left:var(--sp-5)}.p-form{padding:var(--sp-6) var(--sp-5)}
+}
+@media (max-width:860px){
+  html body #portal{padding:var(--sp-4) var(--sp-4) var(--sp-6)}
+  /* na lista de campanhas ele cobria botões; dentro da campanha está em "Mais" */
+  body:not(.has-shell) #t3Cat,body:not(.has-shell) #t3CatBubble{display:none}
+  .p-home{display:flex;flex-direction:column;min-height:0}
+  .p-esq{display:contents}
+  .p-esq>header{padding:var(--sp-4) var(--sp-4) 0;padding-right:120px}
+  html body #portal .p-esq header p{font-size:var(--fs-md);margin-top:2px}
+  .p-fig{grid-template-columns:150px minmax(0,1fr);gap:var(--sp-3);align-items:center;align-self:stretch;padding:var(--sp-2) var(--sp-4)}
+  .p-fig figcaption{padding:0}
+  .p-dir{order:2;display:block;padding:0;background:none}
+  .p-dir .u-abas{padding-left:var(--sp-4)}
+  .p-form{padding:var(--sp-5) var(--sp-4);gap:var(--sp-4)}
+  .p-chave{order:3;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3) var(--sp-1);padding:var(--sp-5) var(--sp-4)}
+  .p-chave i,.p-chave .on i{height:24px}
+  body.p-abrindo .p-dir .p-abrindo{padding:var(--sp-4)}
+  html body #campaignList .campaign-item{flex-wrap:wrap}
+  .cp-tx{flex:1 0 100%}
+  #campaignList .cp-ir{margin-left:auto}
+  .cp-acoes .pri{flex:1 0 100%}
+  .cp-acoes .u-btn:not(.pri){flex:1 1 auto}
+  #campaignHub #backDashboard{display:none}
+  #portalDashboard>.u-tom1{padding:var(--sp-2) var(--sp-4)}
+  .cp-gente{gap:var(--sp-5);padding:var(--sp-4)}
+  .cp-pess{grid-template-columns:96px minmax(0,1fr);column-gap:var(--sp-3);max-width:none}
+  .cp-fig{grid-row:1/6;width:96px;margin:0}
+  .cp-fig.foto{width:96px;margin:0}
+  .cp-pess>:not(.cp-fig){grid-column:2}
+  .cp-pess .u-mlin{grid-template-columns:58px minmax(0,1fr) auto}
+  #characterList .campaign-item:last-child{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.p-chave i{transition-duration:0s}}

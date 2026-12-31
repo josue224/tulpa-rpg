@@ -79,6 +79,8 @@ html body.t3-pal[data-aesthetic] #portal .portal-brand .sigil{
 html body[data-aesthetic="webcore"]{--ink-bg:#fff}
 html body.t3-pal.t3-pal[data-aesthetic].sheet-view .topbar{background:var(--surf-1,var(--panel))!important}
 html body.t3-pal.t3-pal[data-aesthetic][data-ae-glass="1"].sheet-view .topbar{background:color-mix(in srgb,var(--panel) 86%,transparent)!important}
+/* a barra recolhida usa o fundo da página, e o azul-petróleo dele não segura texto preto */
+html body[data-aesthetic="webcore"] #appRail60{background:var(--panel2)}
 html body[data-aesthetic="webcore"] .rl-item{color:var(--text)}
 /* Seapunk: o vidro claro sobre o mar apagava o texto secundário */
 html body.t3-pal.t3-pal[data-aesthetic="seapunk"] :is(.sub,.tc-id .owner,#mesaDock [role="tab"]){color:var(--text)!important}
