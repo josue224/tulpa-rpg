@@ -26,22 +26,22 @@ export function mount(box,api){
   const res=h('div',{class:'ca-result',role:'status'});
   if(!document.getElementById('casaKenoCss')){const s=document.createElement('style');s.id='casaKenoCss';s.textContent=`
 .ck-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.ca-root .ck-grid button{min-height:44px;min-width:0;padding:0;font-variant-numeric:tabular-nums}
-.ca-root .ck-grid button[aria-pressed=true]{background:#5b3fb0;border-color:#cdb8ff}
-.ca-root .ck-grid button[data-d=hit]{background:linear-gradient(160deg,#f4c95d,#c98f1e);color:#2a1700;border-color:#fff1bf}
+.ca-root .ck-grid button{min-height:48px;min-width:0;padding:0;background:rgba(255,255,255,.12);color:#f7f3e8;font-size:16px;font-variant-numeric:tabular-nums}
+.ca-root .ck-grid button[aria-pressed=true]{background:#a9c7f7;color:#0d1f3c}
+.ca-root .ck-grid button[data-d=hit]{background:#ffd873;color:#241a02;transform:scale(1.06)}
 .ca-root .ck-grid button[data-d=hit]::after{content:' ★'}
-.ca-root .ck-grid button[data-d=miss]{background:#3a2552;border-color:#8b6bc0}
+.ca-root .ck-grid button[data-d=miss]{background:rgba(255,255,255,.34);color:#fff}
 .ca-root .ck-grid button[data-d=miss]::after{content:' •'}
 .ck-pay{display:flex;flex-wrap:wrap;gap:6px}
-.ck-pay div{padding:4px 10px;border-radius:8px;border:1px solid #4a3069;background:#150b20;font-size:12px;text-align:center}
-.ck-pay div[data-on=true]{background:#f4c95d;color:#2a1700;border-color:#fff1bf;font-weight:800}
-.ck-pay small{display:block;color:inherit;opacity:.85}
-@media(max-width:420px){.ck-grid{grid-template-columns:repeat(5,1fr)}}`;document.head.appendChild(s);st.css=s}
+.ck-pay div{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.12);font-size:14px;font-weight:600;text-align:center}
+.ck-pay div[data-on=true]{background:#ffd873;color:#241a02}
+.ck-pay small{display:block;color:inherit;font-weight:400;font-size:12px}
+@media(max-width:420px){.ck-grid{gap:4px}.ca-root .ck-grid button{min-height:44px;font-size:15px}.ca-root .ck-grid button[data-d]::after{content:none}.ca-root .ck-grid button[data-d=hit]{text-decoration:underline;text-underline-offset:3px}.ck-pay div{padding:4px 7px}}`;document.head.appendChild(s);st.css=s}
   st={...st,bar,cells,riskB,go,pay,info,res,quick,clear};
   box.append(h('div',{class:'ca-two'},
-    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{},h('span',{class:'ca-lbl'},'Risco'),h('div',{class:'ca-seg',role:'group','aria-label':'Risco'},riskB)),
-      h('div',{class:'ca-row'},quick,clear),go,info,K.histStrip(A,'keno',sc)),
-    h('div',{class:'ca-panel'},grid,h('p',{class:'ca-lbl',style:{marginTop:'10px'}},'Multiplicador por acertos'),pay,res)));
+    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{class:'ca-acao ca-bet'},go),h('div',{},h('span',{class:'ca-lbl'},'Risco'),h('div',{class:'ca-seg',role:'group','aria-label':'Risco'},riskB)),
+      h('div',{class:'ca-row'},quick,clear),info,K.histStrip(A,'keno',sc)),
+    h('div',{class:'ca-mesa'},grid,h('p',{class:'ca-lbl',style:{margin:'0'}},'Quanto paga cada número de acertos'),pay,res)));
   paint();
 }
 function toggle(n){
@@ -92,7 +92,7 @@ async function finish(){
   if(!st)return;
   st.hits=p.hits;markHits();
   const win=paid>p.tk.amount;
-  st.res.textContent=(paid>0?(win?'✅ ':'● '):'❌ ')+p.hits+' acerto'+(p.hits===1?'':'s')+' · '+K.fmtX(p.mult)+' · 🪙 '+K.fmt(paid)+' ('+K.signed(paid-p.tk.amount)+')';
+  st.res.textContent=p.hits+' acerto'+(p.hits===1?'':'s')+' · '+K.fmtX(p.mult)+' · 🪙 '+K.fmt(paid)+' ('+K.signed(paid-p.tk.amount)+')';
   st.res.className='ca-result '+(win?'win':paid<p.tk.amount?'lose':'');A.sfx(win?(p.mult>=10?'big':'win'):'lose');
 }
 export function unmount(){

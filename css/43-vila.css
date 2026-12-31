@@ -3,27 +3,31 @@
    Layout só com as variáveis das estéticas; a arte do mapa é do canvas.
    =================================================================== */
 
-/* ---------- tela de carregamento ---------- */
-
 /* ---------- Vila ---------- */
 body.vila-on{overflow:hidden}
 #vilaRoot{position:fixed;inset:0;z-index:140;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--f-ui);overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
 #vilaRoot.off{visibility:hidden}
-#vlCv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+#vlCv{display:block;width:100%;height:100%;touch-action:none;cursor:default}
 #vlCv:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .vl-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .vl-top{position:absolute;top:max(var(--sp-2),env(safe-area-inset-top));left:max(var(--sp-2),env(safe-area-inset-left));right:max(var(--sp-2),env(safe-area-inset-right));display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--sp-2);pointer-events:none}
 .vl-top>*{pointer-events:auto}
 .vl-top nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp-2);margin-left:auto}
-.vl-chip{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--touch,44px);padding:var(--sp-1) var(--sp-4);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.vl-chip{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--touch,44px);padding:var(--sp-1) var(--sp-4);background:var(--panel);color:var(--text);border:0;border-radius:var(--ae-brad,10px)}
 .vl-where h1{margin:0;font-size:var(--fs-md,15px);font-family:var(--f-display);line-height:var(--lh-tight);color:inherit}
 .vl-where span{white-space:nowrap;font-size:var(--fs-sm,13px)}
-#vilaRoot .vl-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-width:var(--touch,44px);min-height:var(--touch,44px);margin:0;padding:var(--sp-1) var(--sp-3);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);font:600 var(--fs-sm,13px) var(--f-ui);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform var(--mo-fast,120ms)}
-#vilaRoot .vl-btn:hover{transform:translateY(-1px)}
+#vilaRoot .vl-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-width:var(--touch,44px);min-height:var(--touch,44px);margin:0;padding:var(--sp-1) var(--sp-3);background:var(--panel);color:var(--text);border:0;border-radius:var(--ae-brad,10px);font:600 var(--fs-md,15px) var(--f-ui);cursor:pointer;transition:transform var(--mo-fast,120ms)}
+@media (hover:hover){#vilaRoot .vl-btn:hover{background:color-mix(in srgb,var(--text) 14%,var(--panel))}}
 #vilaRoot .vl-btn:active{transform:translateY(1px)}
 #vilaRoot .vl-btn[hidden]{display:none}
-#vilaRoot .vl-mapbtn{border:2px solid var(--accent)}
-#vilaRoot .vl-use{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);border:2px solid var(--accent)}
+#vilaRoot .vl-mapbtn{background:var(--accent);color:var(--text-on-accent)}
+@media (hover:hover){#vilaRoot .vl-mapbtn:hover{background:color-mix(in srgb,var(--accent) 86%,var(--text))}}
+.vl-mais{display:contents}
+#vilaRoot .vl-cel{display:none}
+#vilaRoot .v3-btn i{font-style:normal}
+#vilaRoot .vl-use{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);min-height:48px;padding:var(--sp-1) var(--sp-5);background:var(--accent);color:var(--text-on-accent);gap:var(--sp-3)}
+@media (hover:hover){#vilaRoot .vl-use:hover{background:color-mix(in srgb,var(--accent) 86%,var(--text))}}
+.vl-use kbd{font:600 13px/1 var(--f-ui);padding:5px 8px;border-radius:5px;background:color-mix(in srgb,var(--text-on-accent) 22%,transparent);color:inherit;border:0;box-shadow:none}
 .vl-bottom{position:absolute;left:50%;bottom:max(var(--sp-2),env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:var(--sp-3);width:max-content;max-width:calc(100% - 16px)}
 .vl-emotes{display:flex;gap:var(--sp-1)}
 #vilaRoot .vl-emotes .vl-btn{padding:0;font-size:20px}
@@ -33,16 +37,18 @@ body.vila-on{overflow:hidden}
 #vlStick i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none}
 
 /* ---------- necessidades do Perseus ---------- */
-.vl-needs{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);pointer-events:none!important}
+.vl-needs{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0;pointer-events:none!important}
 .vl-needs>*{pointer-events:auto}
-#vilaRoot .vl-need{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);width:var(--touch,44px);height:var(--touch,44px);margin:0;padding:var(--sp-1);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-brad,10px);cursor:pointer}
+#vilaRoot .vl-need{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);width:var(--touch,44px);height:var(--touch,44px);margin:0;padding:var(--sp-1);background:var(--panel);color:var(--text);border:0;border-radius:0;cursor:pointer}
+#vilaRoot .vl-need:first-child{border-radius:var(--ae-brad,10px) 0 0 var(--ae-brad,10px)}#vilaRoot .vl-need:nth-child(4){border-radius:0 var(--ae-brad,10px) var(--ae-brad,10px) 0}
+@media (hover:hover){#vilaRoot .vl-need:hover{background:color-mix(in srgb,var(--text) 14%,var(--panel))}}
 .vl-need>span{font-size:16px;line-height:1}
 .vl-need i{width:100%;height:6px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--text) 18%,transparent)}
 .vl-need em{display:block;height:100%;background:var(--accent)}
 /* baixo: borda grossa tracejada e "!", não só cor */
-#vilaRoot .vl-need.low{position:relative;border:2px dashed var(--text)}
+#vilaRoot .vl-need.low{position:relative;box-shadow:inset 0 0 0 2px var(--text)}
 .vl-need.low::after,.vl-pin.need::after{content:"!";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#ffd36b;color:#1b1226;font:800 12px/18px var(--f-ui);text-align:center}
-#vilaRoot .vl-needmsg{border:2px dashed var(--text)}
+#vilaRoot .vl-needmsg{border:2px dashed var(--text);margin-left:var(--sp-2)}
 #vilaRoot .vl-tiles button.need{border:2px dashed var(--text)}
 
 /* ---------- guarda-roupa ---------- */
@@ -60,8 +66,9 @@ body.vila-on{overflow:hidden}
 /* ---------- janelas da Vila ---------- */
 .vl-panel{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(8,6,14,.55);user-select:text;-webkit-user-select:text}
 .vl-panel[hidden]{display:none}
-.vl-sheet{--head-text:var(--text);display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;animation:vlIn var(--mo-med,220ms) var(--mo-ease,ease)}
+.vl-sheet{--head-text:var(--text);display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--ae-rad,14px);overflow:hidden;animation:vlIn var(--mo-med,220ms) var(--mo-ease,ease)}
 .vl-panel.wide .vl-sheet{width:min(920px,100%)}
+.vl-panel.vl-casa .vl-sheet{width:min(1080px,100%)}
 @keyframes vlIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){background:var(--ae-fill);backdrop-filter:blur(14px)}
 .vl-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)}
@@ -104,12 +111,39 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
 .vl-belt>div{display:flex;flex-direction:column}
 .vl-strip{display:inline-block;width:56px;height:14px;border-radius:4px;background:var(--cc);border:2px solid var(--text);vertical-align:middle}
 .vl-strip.sm{width:32px;height:10px;margin-right:var(--sp-2)}
+/* avisos: um lugar só, abaixo da barra, e nunca sobre uma janela aberta */
+html body.vila-on .toast{height:max-content;top:calc(var(--sp-3) + 56px);bottom:auto!important}
+html body.vila-on:has(.v3-banner) .toast{top:calc(var(--sp-4) + 104px)}
+html body.vila-on:has(#vlPanel:not([hidden])) .toast{top:var(--sp-2)}
+#vilaRoot .v3-banner{top:calc(var(--sp-3) + 56px);z-index:2;min-height:var(--touch,44px);max-width:calc(100% - 300px);border:0;border-radius:var(--ae-brad,10px);font-size:var(--fs-md,15px)}
+body.vila-on #vilaRoot .pv-say{top:auto;bottom:140px;height:max-content}
+#vilaRoot:has(.vl-panel:not([hidden])) :is(.v3-banner,.pv-say,.vl-use,.vl-bottom,#vlStick,#vlFala){visibility:hidden}
+@media (max-width:1180px){.vl-mais .vl-btn>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-width:860px){
-  .vl-top nav span{display:none}
-  .vl-top .vl-mapbtn span{display:inline}
-  .vl-bottom{flex-direction:column-reverse;gap:var(--sp-1)}
+  .vl-top nav{flex-wrap:nowrap;gap:var(--sp-1)}
+  #vilaRoot .vl-cel{display:inline-flex}
+  .vl-where{padding:var(--sp-1) var(--sp-2);gap:var(--sp-2);flex:0 1 auto;min-width:0}
+  .vl-where h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  .vl-top{flex-wrap:wrap}.vl-top>.vl-where{max-width:calc(100% - 188px)}
+  /* atalhos menos usados: menu que desce do botão ⋯ */
+  .vl-mais{display:none;position:absolute;right:0;top:calc(var(--touch,44px) + var(--sp-2));z-index:4;flex-direction:column;gap:2px;width:220px;padding:var(--sp-2);background:var(--panel);border-radius:var(--ae-rad,12px)}
+  .vl-aberto .vl-mais{display:flex}
+  #vilaRoot .vl-mais .vl-btn{justify-content:flex-start;background:var(--panel2);gap:var(--sp-3);width:100%}
+  .vl-mais .vl-btn>span{position:static;width:auto;height:auto;clip:auto}
+  #vilaRoot #vlOst::after{content:"Música"}#vilaRoot #vlHelp::after{content:"Ajuda"}
+  .vl-bottom{display:none;flex-direction:column-reverse;gap:var(--sp-1);bottom:calc(var(--sp-2) + 52px + env(safe-area-inset-bottom))}
+  .vl-fala .vl-bottom{display:flex}
+  .vl-fala :is(#vlStick,.vl-use){visibility:hidden}
+  #vilaRoot #vlFala{position:absolute;right:max(var(--sp-2),env(safe-area-inset-right));bottom:max(var(--sp-2),env(safe-area-inset-bottom))}
+  #vlStick{bottom:max(var(--sp-3),env(safe-area-inset-bottom))}
+  .vl-use kbd{display:none}
+  #vilaRoot .v3-banner{top:calc(var(--sp-3) + 104px);max-width:calc(100% - 16px);width:max-content}
+  html body.vila-on .toast{top:calc(var(--sp-3) + 104px);max-width:calc(100% - 32px)}
+  html body.vila-on:has(.v3-banner) .toast{top:calc(var(--sp-3) + 156px)}
+  body.vila-on #vilaRoot .pv-say{bottom:196px}
+  .vl-panel.vl-casa .vl-sheet{height:100%}
   #vilaRoot .vl-say input{width:min(240px,60vw);font-size:16px}
-  #vilaRoot .vl-use{bottom:calc(120px + env(safe-area-inset-bottom));left:auto;right:var(--sp-2);transform:none;max-width:calc(100% - 152px);white-space:normal}
+  #vilaRoot .vl-use{bottom:calc(var(--sp-2) + 56px + env(safe-area-inset-bottom));left:auto;right:var(--sp-2);transform:none;max-width:calc(100% - 152px);min-height:52px;white-space:normal}
   .vl-panel{padding:var(--sp-2);align-items:flex-end}
   .vl-body{padding:var(--sp-3)}
   .vl-bars,.vl-tiles{grid-template-columns:1fr}
@@ -118,6 +152,11 @@ body.t3-pal[data-ae-glass="1"] :is(.vl-sheet,.vl-chip,#vilaRoot .vl-btn){backgro
   .vl-map{aspect-ratio:22/15}
   #vilaRoot .vl-pin b{display:none}
   #vilaRoot .vl-pin{font-size:18px}
+}
+@media (max-width:950px) and (max-height:500px){
+  body.vila-on #vilaRoot .pv-say{bottom:var(--sp-3)}
+  .vl-sheet>header{padding:var(--sp-1) var(--sp-3)}
+  .vl-body{padding:var(--sp-2) var(--sp-3)}
 }
 @media (prefers-reduced-motion:reduce){
   .vl-sheet{animation:none}

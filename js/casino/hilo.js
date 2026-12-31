@@ -19,22 +19,24 @@ export function mount(box,api){
   const start=h('button',{type:'button',class:'ca-primary',onclick:()=>begin()},'Apostar e jogar');
   const hiB=h('button',{type:'button',onclick:()=>guess(true)}),loB=h('button',{type:'button',onclick:()=>guess(false)});
   const skipB=h('button',{type:'button',onclick:()=>skip()},'Pular carta');
-  const cash=h('button',{type:'button',class:'ca-primary',disabled:true,onclick:()=>cashout()},'Retirar');
+  const cash=h('button',{type:'button',class:'ca-primary',disabled:true,hidden:true,onclick:()=>cashout()},'Retirar');
   const curEl=h('div',{class:'ch-cur'});
   const trail=h('div',{class:'ch-trail',role:'list','aria-label':'Sequência de cartas'});
   const info=h('p',{class:'ca-note',role:'status','aria-live':'polite'});
   const res=h('div',{class:'ca-result',role:'status','aria-live':'polite'});
   if(!document.getElementById('casaHiloCss')){const s=document.createElement('style');s.id='casaHiloCss';s.textContent=`
-.ch-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:118px;border-radius:12px;background:#fbf4e4;color:#1a1a24;border:2px solid #c98f1e;font-size:30px;line-height:1.05;flex:none}
-.ch-card.red{color:#b3142f}.ch-card b{font-size:34px}.ch-card.sm{width:52px;height:74px;font-size:18px}.ch-card.sm b{font-size:21px}.ch-card.ghost{opacity:.5}
-.ch-cur{display:flex;justify-content:center;padding:8px}.ch-trail{display:flex;gap:6px;overflow-x:auto;padding:6px 0;min-height:86px}
-.ch-order{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:12px;color:#cdbce3;margin:6px 0}.ch-order span{padding:1px 6px;border-radius:6px;background:#150b20;border:1px solid #4a3069}.ch-order span[data-on=true]{background:#f4c95d;color:#2a1700;font-weight:800}
-.ch-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ca-root .ch-opts button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ch-opts small{font-weight:400}`;document.head.appendChild(s);st.css=s}
+.ch-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:124px;height:174px;border-radius:12px;background:#fbf4e4;color:#1a1a24;font-size:46px;line-height:1.05;flex:none}
+.ch-card.red{color:#b3142f}.ch-card b{font-size:56px;font-weight:600}.ch-card.sm{width:52px;height:74px;font-size:20px;border-radius:7px}.ch-card.sm b{font-size:22px}.ch-card.ghost{opacity:.5}
+.ch-cur .ch-card{animation:ch-vira .28s ease-out;box-shadow:7px 6px 0 -1px rgba(255,255,255,.28),13px 11px 0 -2px rgba(255,255,255,.14)}@keyframes ch-vira{from{transform:rotateY(88deg)}to{transform:none}}
+.ch-cur{display:flex;justify-content:center;padding:8px}.ch-trail{display:flex;gap:6px;overflow-x:auto;padding:6px 0;min-height:86px}.ch-trail:empty{display:none}
+.ch-order{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font-size:14px;color:#f7f3e8}.ch-order span{padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.12)}.ch-order span[data-on=true]{background:#ffd873;color:#241a02;font-weight:700}
+.ch-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ca-root .ch-opts button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.16);color:#f7f3e8;font-size:16px}.ca-root .ch-opts button:not(:disabled){background:#f7f3e8;color:#2a1329}@media (hover:hover){.ca-root .ch-opts button:hover:not(:disabled){background:#ffd873}}.ch-opts small{font-weight:400;font-size:14px}
+@media (max-height:500px){.ch-cur{padding:2px}.ch-cur .ch-card{width:80px;height:104px;font-size:28px}.ch-cur .ch-card b{font-size:36px}}`;document.head.appendChild(s);st.css=s}
   const order=h('div',{class:'ch-order','aria-label':'Ordem das cartas: A é a menor e K a maior'},...RANK.map((r,i)=>h('span',{'data-i':i,'aria-hidden':'true',text:r})));
   Object.assign(st,{bar,start,hiB,loB,skipB,cash,curEl,trailEl:trail,info,res,order});
   box.append(h('div',{class:'ca-two'},
-    h('div',{class:'ca-panel ca-bet'},bar.el,start,cash,skipB,K.histStrip(A,'hilo',sc)),
-    h('div',{class:'ca-panel'},order,curEl,h('div',{class:'ch-opts'},hiB,loB),info,h('span',{class:'ca-lbl'},'Sequência'),trail,res)));
+    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{class:'ca-acao ca-bet'},start,cash),skipB,K.histStrip(A,'hilo',sc)),
+    h('div',{class:'ca-mesa'},order,curEl,h('div',{class:'ch-opts'},hiB,loB),info,res,trail)));
   deal();
 }
 function deal(){st.deck=newDeck();st.card=st.deck.pop();st.trail=[];st.total=1;st.wins=0;st.skips=0;paint()}
@@ -50,10 +52,11 @@ function paint(){
   optLabel(st.hiB,'Maior ou igual ▲',o.hi,play);optLabel(st.loB,'Menor ou igual ▼',o.lo,play);
   st.trailEl.replaceChildren(...st.trail.map(x=>h2(x)));st.trailEl.scrollLeft=st.trailEl.scrollWidth;
   st.cash.disabled=!(play&&st.wins>0&&!st.pend);
+  st.start.hidden=play;st.cash.hidden=!play;st.cash.textContent=play&&st.wins>0?'Retirar 🪙 '+K.fmt(Math.floor(st.ticket.amount*st.total)):play?'Acerte uma carta para poder retirar':'Retirar';
   const left=MAXSKIP-st.skips;
   st.skipB.disabled=st.pend||(play&&left<=0);
-  st.skipB.textContent=play?'Pular carta ('+left+' restante'+(left===1?'':'s')+', sem multiplicar)':'Pular carta (grátis)';
-  st.info.textContent=play?'Multiplicador acumulado: '+K.fmtX(st.total)+' · retirar agora: 🪙 '+K.fmt(Math.floor(st.ticket.amount*st.total))+' · '+o.N+' cartas no baralho.':'Escolha o valor e aposte. Você pode pular a carta de graça antes.';
+  st.skipB.textContent=play?'Pular carta (restam '+left+')':'Pular carta';
+  st.info.textContent=play?'Acumulado: '+K.fmtX(st.total)+' · restam '+o.N+' cartas no baralho.':'Aposte para jogar com esta carta, ou pule até gostar de uma.';
 }
 const h2=x=>K.h('div',{role:'listitem'},cardEl(x.c,'sm'+(x.skip?' ghost':'')));
 
@@ -94,7 +97,7 @@ async function guess(hi){
   }else{
     st.phase='done';const tk=st.ticket;st.ticket=null;st.card=nx;
     tk.pay(0,'Errou na '+(st.wins+1)+'ª carta');
-    st.pend=false;finish(false,'❌ A carta foi '+RANK[nx.r-1]+SUIT[nx.s]+'. Sequência perdida.');A.sfx('lose');
+    st.pend=false;finish(false,'Saiu '+RANK[nx.r-1]+SUIT[nx.s]+'. A aposta se perdeu.');A.sfx('lose');
   }
 }
 function cashoutOrEnd(){if(st.wins>0)cashout(true);else{const tk=st.ticket;st.ticket=null;st.phase='done';tk.pay(tk.amount,'Baralho acabou');finish(false,'O baralho acabou. Aposta devolvida.')}}
@@ -103,7 +106,7 @@ async function cashout(){
   st.phase='done';const tk=st.ticket,mu=st.total;st.ticket=null;st.pend=true;
   const paid=await tk.pay(tk.amount*mu,'Retirou em '+K.fmtX(mu));
   if(!st||sc.dead)return;st.pend=false;
-  finish(true,'✅ Retirou em '+K.fmtX(mu)+' · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-tk.amount)+')');A.sfx(mu>=5?'big':'win');
+  finish(true,'Retirou em '+K.fmtX(mu)+' · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-tk.amount)+')');A.sfx(mu>=5?'big':'win');
 }
 function finish(win,msg){
   st.trail.push({c:st.card});st.phase='idle';

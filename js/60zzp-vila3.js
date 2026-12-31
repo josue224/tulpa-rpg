@@ -22,12 +22,21 @@ const v3=p=>{p=p||PET;const o=p.v3&&typeof p.v3==='object'?p.v3:(p.v3={});o.pets
 /* ===================== hora do dia ===================== */
 const HORAS=[['auto','🕒 Automático'],['manha','🌤 Manhã'],['tarde','🌇 Tarde'],['noite','🌙 Noite']];
 const modo=()=>{const m=lsg('tulpa_vila_hora','auto');return HORAS.some(x=>x[0]===m)?m:'auto'};
-const hora=(d=new Date())=>{const m=modo();if(m!=='auto')return m;const n=d.getHours();return n>=6&&n<16?'manha':n>=16&&n<19?'tarde':'noite'};
-const setModo=m=>{lss('tulpa_vila_hora',m);hud()};
+/* lida a cada quadro: guarda por 1 s (o localStorage não pode ser consultado 60 vezes por segundo) */
+let horaV='',horaT=-1e9;
+const hora=d=>{if(d)return horaDe(d);const n=performance.now();if(n-horaT>1000){horaT=n;horaV=horaDe(new Date())}return horaV};
+const horaDe=d=>{const m=modo();if(m!=='auto')return m;const n=d.getHours();return n>=6&&n<16?'manha':n>=16&&n<19?'tarde':'noite'};
+const setModo=m=>{lss('tulpa_vila_hora',m);horaT=-1e9;hud()};
 
 /* luzes: postes (só desenho, sem colisão), janelas e portas */
-const POSTES=[[760,640],[1440,640],[760,1080],[1440,1080],[300,640],[1950,640],[1100,1180]];
-function glow(x,a,b,r,rgb,al){const g=x.createRadialGradient(a,b,2,a,b,r);g.addColorStop(0,'rgba('+rgb+','+al+')');g.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=g;x.beginPath();x.arc(a,b,r,0,TAU);x.fill()}
+const POSTES=[[600,640],[1330,640],[760,1080],[1440,1080],[300,640],[1950,640],[1100,1180]];
+/* um clarão pronto por cor, só carimbado depois: criar gradiente por luz e por quadro pesava no celular */
+const GLOW=new Map();
+function glow(x,a,b,r,rgb,al){
+  let c=GLOW.get(rgb);
+  if(!c){c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d'),g=q.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'rgba('+rgb+',1)');g.addColorStop(1,'rgba('+rgb+',0)');q.fillStyle=g;q.fillRect(0,0,128,128);GLOW.set(rgb,c)}
+  const o=x.globalAlpha;x.globalAlpha=o*clamp(al,0,1);x.drawImage(c,a-r,b-r,r*2,r*2);x.globalAlpha=o;
+}
 function posts(x,list){
   POSTES.forEach(([a,b])=>list.push({y:b,f(){x.fillStyle='rgba(20,12,30,.25)';x.beginPath();x.ellipse(a,b+2,16,6,0,0,TAU);x.fill();x.fillStyle='#2b2136';x.fillRect(a-4,b-92,8,94);x.fillStyle=hora()==='manha'?'#cfc2a0':'#ffd978';x.beginPath();x.roundRect?x.roundRect(a-11,b-112,22,24,6):x.rect(a-11,b-112,22,24);x.fill();x.strokeStyle='#1b1226';x.lineWidth=3;x.stroke()}}));
 }
@@ -35,12 +44,12 @@ function sky(x,sc,t,cx,cy,vw,vh){
   const hr=hora();if(hr==='manha')return;
   const out=sc.id==='vila',noite=hr==='noite';
   x.save();
-  if(out){x.globalCompositeOperation='multiply';x.fillStyle=noite?'#5a6199':'#ffc596';x.fillRect(cx,cy,vw,vh)}
+  if(out){x.globalCompositeOperation='multiply';x.fillStyle=noite?'#7d86bd':'#ffd2ac';x.fillRect(cx,cy,vw,vh)}
   x.globalCompositeOperation='lighter';
-  const warm='255,196,102';
+  const warm='255,196,102',vis=(a,b,r)=>a>cx-r&&a<cx+vw+r&&b>cy-r&&b<cy+vh+r;
   if(out){
-    POSTES.forEach(([a,b],i)=>{const f=quieto()?0:Math.sin(t*2.3+i)*.025;glow(x,a,b-100,noite?130:80,warm,(noite?.4:.18)+f);glow(x,a,b,noite?90:50,warm,noite?.2:.08)});
-    sc.objs.forEach(o=>{const s=o.solid;if(!s||!s.w||!o.door)return;const m=s.x+s.w/2,wy=s.y+s.h-68;[-1,1].forEach(k=>glow(x,m+k*s.w*.3,wy,noite?64:40,warm,noite?.5:.22));glow(x,o.door[0],s.y+s.h-20,noite?70:36,warm,noite?.28:.1)});
+    POSTES.forEach(([a,b],i)=>{if(!vis(a,b-50,180))return;const f=quieto()?0:Math.sin(t*2.3+i)*.025;glow(x,a,b-100,noite?130:80,warm,(noite?.4:.18)+f);glow(x,a,b,noite?90:50,warm,noite?.2:.08)});
+    sc.objs.forEach(o=>{const s=o.solid;if(!s||!s.w||!o.door||!vis(s.x+s.w/2,s.y+s.h/2,s.w))return;const m=s.x+s.w/2,wy=s.y+s.h-68;[-1,1].forEach(k=>glow(x,m+k*s.w*.3,wy,noite?64:40,warm,noite?.5:.22));glow(x,o.door[0],s.y+s.h-20,noite?70:36,warm,noite?.28:.1)});
     /* vaga-lumes */
     const n=Math.round((noite?34:12)*(window.tulpaQF??1));
     for(let i=0;i<n;i++){const w=quieto()?0:t,a=((i*397)%sc.w)+Math.sin(w*.35+i*1.7)*46,b=((i*613)%sc.h)+Math.cos(w*.27+i*2.3)*34;if(a<cx-20||a>cx+vw+20||b<cy-20||b>cy+vh+20)continue;
@@ -133,7 +142,7 @@ const STAMPS=[
   {id:'chuva',ico:'🌟',n:'Mão Rápida',d:'Pegue uma moeda de uma Chuva de Óbolos.',ok:()=>!!v3(pet()).chuva},
   {id:'bau',ico:'🎁',n:'Caça-Tesouro',d:'Abra um Baú Misterioso.',ok:()=>!!v3(pet()).bau},
   {id:'mesa',ico:'🎰',n:'Dono da Mesa',d:'Leve o pote de uma Mesa PvP da Casa de Apostas.',ok:()=>Number(x30().n_pvpwin)>0},
-  {id:'sessao',ico:'🕯',n:'Presença na Sessão',d:'Passe pela Vila durante um Intervalo da sessão.',ok:()=>!!M6.state?.pause}
+  {id:'sessao',ico:'🕯',n:'Presença na Sessão',d:'Passe pela Vila durante um Intervalo da sessão.',ok:()=>paused()}
 ];
 const stampsGot=()=>{const p=pet();return p?Object.keys(v3(p).st):[]};
 /* guarda selos novos e libera os títulos (grátis, sem trocar o que está em uso) */
@@ -150,9 +159,9 @@ const myTitle=()=>{try{const k=x30().cos.eq.tt;return TT30[k]?k:''}catch(e){retu
 /* ===================== eventos relâmpago (Intervalo) ===================== */
 const SLOT=5*60e3,LIVE=75e3;
 const seed=s=>{let n=2166136261;for(let i=0;i<s.length;i++){n^=s.charCodeAt(i);n=Math.imul(n,16777619)}return n>>>0};
-const EVS={chuva:'🌟 Chuva de Óbolos dourados na Praça!',bau:'🎁 Um Baú Misterioso apareceu na Praça!',desconto:'⚡ Promoção relâmpago do Perseus: mascotes com 30% de desconto!'};
+const EVS={chuva:'Chuva de Óbolos na Praça',bau:'Um baú misterioso apareceu na Praça',desconto:'Mascotes com 30% de desconto por pouco tempo'};
 let forced=null;
-const paused=()=>{try{return!!M6.state.pause}catch(e){return false}};
+const paused=()=>{try{const p=M6.state.pause;return p===true||!!p?.on}catch(e){return false}};
 function eventNow(now=Date.now()){
   if(forced&&now<forced.end)return forced;
   if(!paused())return null;
@@ -206,9 +215,9 @@ function banner(e){
 let VR=null,dlg=null,back=null;
 function hud(){
   if(!VR)return;
-  let b=VR.querySelector('.v3-btn');const host=VR.querySelector('.vl-top')||VR;
-  if(!b){b=document.createElement('button');b.type='button';b.className='vl-btn v3-btn';b.setAttribute('aria-label','Mascotes, selos e hora do dia');b.onclick=()=>open();host.appendChild(b)}
-  const ico={manha:'🌤',tarde:'🌇',noite:'🌙'}[hora()],txt=ico+' 🐾';if(b.textContent!==txt)b.textContent=txt
+  let b=VR.querySelector('.v3-btn');const host=VR.querySelector('.vl-mais')||VR.querySelector('.vl-top')||VR;
+  if(!b){b=document.createElement('button');b.type='button';b.className='vl-btn v3-btn';b.setAttribute('aria-label','Mascotes, selos e hora do dia');b.innerHTML='<i aria-hidden="true"></i> <span>Mascotes e selos</span>';b.onclick=()=>{VR.classList.remove('vl-aberto');open()};host.insertBefore(b,host.querySelector('#vlOst'))}
+  const ico={manha:'🌤',tarde:'🌇',noite:'🌙'}[hora()],i=b.firstChild;if(i.textContent!==ico)i.textContent=ico
 }
 function close(){if(!dlg)return;dlg.remove();dlg=null;back&&back.isConnected&&back.focus()}
 function render(tab){

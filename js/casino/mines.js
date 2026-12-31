@@ -9,29 +9,36 @@ export function mount(box,api){
   const bar=K.betBar(A,sc,{start:10});
   const mIn=h('input',{type:'number',id:'cm-n',min:1,max:24,step:1,value:3,inputmode:'numeric'});
   const bet=h('button',{type:'button',class:'ca-primary',onclick:()=>start()},'Apostar');
-  const cash=h('button',{type:'button',class:'ca-primary',disabled:true,onclick:()=>cashout()},'Retirar');
-  const info=h('div',{class:'ca-panel',role:'status','aria-live':'polite'});
+  const cash=h('button',{type:'button',class:'ca-primary',disabled:true,hidden:true,onclick:()=>cashout()},'Retirar');
+  const info=h('div',{role:'status','aria-live':'polite'});
   const res=h('div',{class:'ca-result',role:'status'});
   const grid=h('div',{class:'cm-grid',role:'group','aria-label':'Campo de Interferência 5 por 5'});
   const cells=[];
   for(let i=0;i<N;i++){const b=h('button',{type:'button',class:'cm-c',disabled:true,'aria-label':'Casa '+'ABCDE'[i%5]+(Math.floor(i/5)+1)+', fechada',onclick:()=>reveal(i)},'');cells.push(b);grid.append(b)}
   if(!document.getElementById('casaMinesCss')){const s=document.createElement('style');s.id='casaMinesCss';s.textContent=`
-.cm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;margin:0 auto}
-.ca-root .cm-c{aspect-ratio:1;min-height:52px;font-size:clamp(20px,5vw,30px);padding:0;background:linear-gradient(160deg,#37215a,#22123a);border-radius:12px}
-.ca-root .cm-c[data-s=safe]{background:linear-gradient(160deg,#2e7d55,#1d5538);border-color:#7be3a0;opacity:1}
-.ca-root .cm-c[data-s=mine]{background:linear-gradient(160deg,#a02847,#5e1428);border-color:#ff8c9a;opacity:1}
-.ca-root .cm-c[data-s=ghost]{opacity:.6}`;document.head.appendChild(s);st.css=s}
+.cm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:min(460px,56vh);margin:0 auto}
+.ca-root .cm-c{aspect-ratio:1;min-height:48px;font-size:clamp(20px,5vw,30px);padding:0;background:#2c6a70;color:#f7f3e8;border-radius:10px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.ca-root .cm-c:disabled{opacity:.6}
+@media (hover:hover){.ca-root .cm-c:hover:not(:disabled){background:#3a848b;transform:translateY(-2px)}}
+@keyframes cm-abre{from{transform:rotateY(80deg)}to{transform:none}}
+.ca-root .cm-c[data-s=safe]{background:#d8f7e2;color:#0f5a34;box-shadow:none;opacity:1;animation:cm-abre .18s ease-out}
+.ca-root .cm-c[data-s=mine]{background:#ff8f98;color:#3b0610;box-shadow:none;opacity:1;animation:cm-abre .18s ease-out}
+.ca-root .cm-c[data-s=ghost]{background:rgba(255,255,255,.12);box-shadow:none;opacity:1}`;document.head.appendChild(s);st.css=s}
   st={...st,bar,mIn,bet,cash,info,res,cells};
   box.append(h('div',{class:'ca-two'},
-    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{},h('label',{class:'ca-lbl',for:'cm-n'},'Minas (1 a 24)'),mIn),bet,cash,K.histStrip(A,'mines',sc)),
-    h('div',{class:'ca-panel'},info,grid,res)));
+    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{class:'ca-acao ca-bet'},bet,cash),h('div',{},h('label',{class:'ca-lbl',for:'cm-n'},'Minas no campo (1 a 24)'),mIn),h('p',{class:'ca-note'},'Mais minas, prêmio maior por casa aberta.'),K.histStrip(A,'mines',sc)),
+    h('div',{class:'ca-mesa'},info,grid,res)));
+  sc.on(mIn,'input',()=>{if(st.phase==='idle')paintInfo()});
   paintInfo();
 }
 function paintInfo(){
   const k=st.open.size,m=st.phase==='idle'?clampM():st.m,safe=N-m,cur=k?mult(k,m):1;
   const next=k<safe?mult(k+1,m):null;
   const bet=st.ticket?st.ticket.amount:0;
-  st.info.textContent='Multiplicador atual: '+K.fmtX(cur)+(next?' · próxima casa segura: '+K.fmtX(next):' · todas as casas seguras reveladas')+(bet&&k?' · retirar agora: 🪙 '+K.fmt(Math.floor(bet*cur)):'')+' · Casas seguras: '+(safe-k)+' de '+safe;
+  const cel=(t,v,c)=>K.h('div',{class:c||''},K.h('span',{text:t+' '}),K.h('b',{text:v+' '}));
+  st.info.replaceChildren(K.h('div',{class:'ca-num'},cel('Agora',K.fmtX(cur),'ag'),cel('Próxima casa',next?K.fmtX(next):'—'),cel('Casas seguras',(safe-k)+' de '+safe)));
+  const jogo=st.phase==='play';st.bet.hidden=jogo;st.cash.hidden=!jogo;
+  st.cash.textContent=jogo&&k?'Retirar 🪙 '+K.fmt(Math.floor(bet*cur)):jogo?'Abra uma casa para poder retirar':'Retirar';
 }
 function clampM(){const v=Number(st.mIn.value);return Number.isInteger(v)&&v>=1&&v<=24?v:3}
 async function start(){
@@ -53,7 +60,7 @@ function reveal(i){
   if(st.mines.has(i)){
     st.phase='done';const tk=st.ticket;st.ticket=null;tk.pay(0,'Pisou numa mina ('+st.open.size+' seguras)');
     b.dataset.s='mine';b.textContent='💥';b.setAttribute('aria-label',name+': mina');
-    finish(false,'💥 Mina! Aposta perdida.');A.sfx('boom');return;
+    finish(false,'Era uma mina. A aposta se perdeu.');A.sfx('boom');return;
   }
   st.open.add(i);b.dataset.s='safe';b.textContent='💎';b.disabled=true;b.setAttribute('aria-label',name+': segura');
   const k=st.open.size;A.sfx('up',1+k*.6);st.cash.disabled=false;paintInfo();
@@ -64,13 +71,14 @@ async function cashout(){
   st.pend=true;st.phase='done';const tk=st.ticket,k=st.open.size;st.ticket=null;
   const mu=mult(k,st.m),paid=await tk.pay(tk.amount*mu,'Retirou em '+K.fmtX(mu));
   st.pend=false;if(!st||sc.dead)return;
-  finish(true,'✅ Retirou em '+K.fmtX(mu)+' · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-tk.amount)+')');A.sfx(mu>=5?'big':'win');
+  finish(true,'Retirou em '+K.fmtX(mu)+' · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-tk.amount)+')');A.sfx(mu>=5?'big':'win');
 }
 function finish(win,msg){
+  st.bet.hidden=false;st.cash.hidden=true;
   st.cells.forEach((b,i)=>{b.disabled=true;if(!b.dataset.s){if(st.mines.has(i)){b.dataset.s='ghost';b.textContent='💣'}else{b.dataset.s='ghost';b.textContent='·'}}});
   st.res.textContent=msg;st.res.className='ca-result '+(win?'win':'lose');
   st.bar.lock(false);st.mIn.disabled=false;st.bet.disabled=false;st.cash.disabled=true;st.phase='idle';
-  const t=st.info.textContent;paintInfo();st.info.textContent=t;
+  st.info.querySelectorAll('.ca-num div')[1]?.remove();
 }
 export function unmount(){
   if(!st)return;

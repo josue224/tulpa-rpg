@@ -8,27 +8,27 @@ export function mount(box,api){
   A=api;K=api.kit;sc=K.scope();const{h}=K;
   st={mode:'under',t:50,busy:false,pend:null};
   const bar=K.betBar(A,sc,{start:10});
-  const modeB=['under','over'].map(m=>h('button',{type:'button','aria-pressed':String(m===st.mode),onclick:()=>{st.mode=m;st.t=m==='under'?50:50;clamp();paint()}},m==='under'?'Abaixo de (<)':'Acima de (>)'));
+  const modeB=['under','over'].map(m=>h('button',{type:'button','aria-pressed':String(m===st.mode),onclick:()=>{st.mode=m;st.t=m==='under'?50:50;clamp();paint()}},m==='under'?'Abaixo':'Acima'));
   const slider=h('input',{type:'range',min:0,max:100,step:.01,value:50,'aria-label':'Valor alvo'});
   const num=h('input',{type:'text',inputmode:'decimal',value:'50.00','aria-label':'Valor alvo exato'});
   const roll=h('button',{type:'button',class:'ca-primary',onclick:()=>go()},'Rolar o dado');
-  const stats=h('div',{class:'ca-row'},...['Chance de vitória','Multiplicador','Prêmio'].map(t=>h('div',{class:'ca-panel'},h('span',{class:'ca-lbl'},t),h('b',{class:'ca-big',style:{fontSize:'22px'},text:'—'}))));
+  const stats=h('div',{class:'ca-num'},...['Chance','Paga','Prêmio'].map((t,i)=>h('div',{class:i?'ag':''},h('span',{},t),h('b',{text:'—'}))));
   const track=h('div',{class:'cd-track','aria-hidden':'true'},h('i',{class:'cd-win'}),h('b',{class:'cd-mark'}));
   const scale=h('div',{class:'cd-scale','aria-hidden':'true'},...[0,25,50,75,100].map(n=>h('span',{text:n})));
-  const big=h('div',{class:'ca-big',role:'status','aria-live':'polite',text:'—'});
+  const big=h('div',{class:'ca-big',role:'status','aria-live':'polite',text:'00.00'});
   const res=h('div',{class:'ca-result',role:'status'});
   if(!document.getElementById('casaDiceCss')){const s=document.createElement('style');s.id='casaDiceCss';s.textContent=`
-.cd-track{position:relative;height:30px;border-radius:99px;background:#6a1f3a;border:1px solid #4a3069;margin:18px 6px 4px}
-.cd-win{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#2e7d55,#52c487);border-radius:99px}
-.cd-mark{position:absolute;left:0;top:-10px;width:6px;height:50px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 12px #fff;transition:left .9s cubic-bezier(.15,.8,.25,1)}
-.cd-scale{display:flex;justify-content:space-between;font-size:12px;color:#cdbce3;padding:0 4px}`;document.head.appendChild(s);st.css=s}
+.cd-track{position:relative;height:44px;border-radius:12px;background:#ff8f98;margin:20px 6px 6px}
+.cd-win{position:absolute;top:0;bottom:0;background:#8ff0b2;border-radius:12px}
+.cd-mark{position:absolute;left:0;top:-10px;opacity:0;width:10px;height:64px;margin-left:-5px;background:#f7f3e8;border:3px solid #241016;border-radius:6px;transition:left .9s cubic-bezier(.15,.8,.25,1)}
+.cd-scale{display:flex;justify-content:space-between;font-size:13px;color:#d9d5e2;padding:0 4px}`;document.head.appendChild(s);st.css=s}
   st={...st,bar,modeB,slider,num,roll,stats,track,big,res};
   sc.on(slider,'input',()=>{st.t=Number(slider.value);clamp();paint(true)});
   sc.on(num,'change',()=>{const v=Number(String(num.value).replace(',','.'));st.t=Number.isFinite(v)?v:st.t;clamp();paint()});
   box.append(h('div',{class:'ca-two'},
-    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{},h('span',{class:'ca-lbl'},'Sentido'),h('div',{class:'ca-seg',role:'group','aria-label':'Sentido da aposta'},modeB)),
-      h('div',{},h('label',{class:'ca-lbl'},'Valor alvo (0.00–100.00)'),slider,num),roll,K.histStrip(A,'dice',sc)),
-    h('div',{class:'ca-panel'},stats,track,scale,big,res)));
+    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{class:'ca-acao ca-bet'},roll),h('div',{},h('span',{class:'ca-lbl'},'O dado tem de sair'),h('div',{class:'ca-seg',role:'group','aria-label':'Sentido da aposta'},modeB)),
+      h('div',{},h('label',{class:'ca-lbl'},'Número da linha (0.00 a 100.00)'),slider,num),K.histStrip(A,'dice',sc)),
+    h('div',{class:'ca-mesa'},stats,track,scale,big,res)));
   sc.on(bar.input,'input',()=>paint(true));
   paint();
 }
@@ -54,9 +54,9 @@ async function go(){
     const win=st.mode==='under'?idx<Math.round(st.t*100):idx>Math.round(st.t*100);
     const mult=multOf(wins(st.mode,st.t)),payout=win?n*mult:0;
     st.pend={tk,roll,win,payout,mult};
-    st.res.textContent='';st.res.className='ca-result';A.sfx('spin');
+    st.res.textContent='';st.res.className='ca-result';st.big.style.color='';A.sfx('spin');
     const mark=st.track.querySelector('.cd-mark');
-    const dur=K.still()?0:900;mark.style.transitionDuration=dur+'ms';mark.style.left=roll+'%';
+    const dur=K.still()?0:900;mark.style.transitionDuration=dur+'ms';mark.style.opacity='1';mark.style.left=roll+'%';
     const t0=performance.now();
     await new Promise(r=>{
       const stop=sc.raf(now=>{const u=dur?Math.min(1,(now-t0)/dur):1;st.big.textContent=u<1?(K.rand()*100).toFixed(2):roll.toFixed(2);if(u>=1){r();return false}});
@@ -70,8 +70,8 @@ async function settle(){
   const p=st.pend;if(!p)return;st.pend=null;
   const paid=await p.tk.pay(p.payout,(p.win?'Venceu ':'Perdeu ')+p.roll.toFixed(2));
   if(!st)return;
-  st.big.textContent=p.roll.toFixed(2);
-  st.res.textContent=p.win?'✅ Acertou! '+p.roll.toFixed(2)+' · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-p.tk.amount)+')':'❌ Saiu '+p.roll.toFixed(2)+'. Aposta perdida.';
+  st.big.textContent=p.roll.toFixed(2);st.big.style.color=p.win?'#8ff0b2':'#ffb0b6';
+  st.res.textContent=p.win?'Acertou · prêmio 🪙 '+K.fmt(paid)+' ('+K.signed(paid-p.tk.amount)+')':'Saiu '+p.roll.toFixed(2)+'. A aposta se perdeu.';
   st.res.className='ca-result '+(p.win?'win':'lose');A.sfx(p.win?(p.mult>=5?'big':'win'):'lose');paint();
 }
 export function unmount(){

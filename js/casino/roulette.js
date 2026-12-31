@@ -17,29 +17,32 @@ export function mount(box,api){
   const undo=h('button',{type:'button',onclick:()=>undoChip()},'Desfazer ficha'),clear=h('button',{type:'button',onclick:()=>clearTable()},'Limpar mesa'),rep=h('button',{type:'button',onclick:()=>repeat()},'Repetir aposta');
   const spin=h('button',{type:'button',class:'ca-primary',onclick:()=>go()},'Girar a roleta');
   const cv=h('canvas',{class:'ca-canvas','aria-label':'Roda da roleta europeia'});
-  const res=h('div',{class:'ca-result',role:'status','aria-live':'polite'});
+  const res=h('div',{class:'ca-result',role:'status','aria-live':'polite',text:'Ponha suas fichas e gire.'});
   const nums=h('ul',{class:'ca-hist','aria-label':'Últimos números'});
   if(!document.getElementById('casaRoulCss')){const s=document.createElement('style');s.id='casaRoulCss';s.textContent=`
 .cr-table{display:grid;gap:4px;grid-template-columns:1.1fr repeat(12,1fr);grid-auto-rows:minmax(44px,auto)}
-.ca-root .cr-table button{position:relative;min-width:0;padding:2px;font-size:14px;grid-row:var(--hr);grid-column:var(--hc);border-radius:8px}
-.ca-root .cr-table button[data-c=red]{background:#8c1f35}.ca-root .cr-table button[data-c=black]{background:#161022}.ca-root .cr-table button[data-c=green]{background:#1d6b45}
-.ca-root .cr-table button[data-w=true]{outline:3px solid #f4c95d;box-shadow:0 0 14px #f4c95d;z-index:1}
-.cr-chip{position:absolute;right:-2px;top:-8px;min-width:22px;padding:0 5px;border-radius:99px;background:#f4c95d;color:#2a1700;font-size:11px;font-weight:900;border:1px solid #fff1bf;z-index:2}
-.cr-ball{display:inline-block;min-width:34px;text-align:center;padding:2px 8px;border-radius:99px;color:#fff;font-weight:800}
-.cr-ball[data-c=red]{background:#8c1f35}.cr-ball[data-c=black]{background:#161022;border:1px solid #6b4a99}.cr-ball[data-c=green]{background:#1d6b45}
-@media(max-width:1000px){.cr-table{grid-template-columns:repeat(3,1fr)}.ca-root .cr-table button{grid-row:var(--vr);grid-column:var(--vc)}}`;document.head.appendChild(s);st.css=s}
+.ca-root .cr-table button{position:relative;min-width:0;padding:2px;font-size:15px;grid-row:var(--hr);grid-column:var(--hc);border-radius:6px;background:rgba(255,255,255,.14);color:#fff}
+.ca-root .cr-table button[data-c=red]{background:#b32c40}.ca-root .cr-table button[data-c=black]{background:#14141f}.ca-root .cr-table button[data-c=green]{background:#1f7a4c}
+@media (hover:hover){.ca-root .cr-table button:hover:not(:disabled){box-shadow:inset 0 0 0 3px #ffd873}}
+.ca-root .cr-table button:disabled{opacity:1}
+.ca-root .cr-table button[data-w=true]{outline:4px solid #ffd873;z-index:1}
+.cr-chip{position:absolute;right:-3px;top:-7px;min-width:24px;padding:1px 6px;border-radius:99px;background:#ffd873;color:#241a02;font-size:12px;font-weight:700;font-style:normal;border:2px solid #241a02;z-index:2}
+.cr-topo{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:var(--sp-4);align-items:center}.cr-lado{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}.cr-topo .ca-result{text-align:left;font-size:18px}.cr-topo .ca-hist{flex-wrap:wrap}.cr-topo .ca-hist li{padding:0;background:none}
+.cr-ball{display:inline-block;min-width:34px;text-align:center;padding:2px 8px;border-radius:99px;color:#fff;font-weight:600}
+.cr-ball[data-c=red]{background:#b32c40}.cr-ball[data-c=black]{background:#14141f}.cr-ball[data-c=green]{background:#1f7a4c;box-shadow:inset 0 0 0 1px #fff}
+@media(max-width:860px){.cr-table{grid-template-columns:repeat(3,1fr)}.ca-root .cr-table button{grid-row:var(--vr);grid-column:var(--vc)}.cr-topo{grid-template-columns:150px minmax(0,1fr);gap:var(--sp-3)}.cr-topo .ca-result{font-size:15px}}`;document.head.appendChild(s);st.css=s}
   const table=h('div',{class:'cr-table',role:'group','aria-label':'Mesa da roleta'});
   const add=(key,label,hr,hc,vr,vc,color,aria)=>{
     const b=h('button',{type:'button','data-k':key,'data-c':color||'','aria-label':aria||label,style:{'--hr':hr,'--hc':hc,'--vr':vr,'--vc':vc},onclick:()=>chip(key)},label);
     table.append(b);st.cells[key]=b;return b};
   add('n:0','0','1 / 4','1','1','1 / span 3','green','Número 0, verde');
   for(let n=1;n<=36;n++){const c=Math.floor((n-1)/3),r=3-((n-1)%3);add('n:'+n,String(n),String(r),String(c+2),String(2+c),String(((n-1)%3)+1),colorOf(n)==='vermelho'?'red':'black','Número '+n+', '+colorOf(n))}
-  DOZ.forEach((k,i)=>add(k,BETS[k].t+' (3×)',4,(2+4*i)+' / span 4',14,String(i+1)));
-  OUT.forEach((k,j)=>add(k,BETS[k].t+' (2×)',5,(2+2*j)+' / span 2',15+Math.floor(j/3),String((j%3)+1),k==='red'?'red':k==='black'?'black':''));
+  DOZ.forEach((k,i)=>add(k,BETS[k].t,4,(2+4*i)+' / span 4',14,String(i+1)));
+  OUT.forEach((k,j)=>add(k,BETS[k].t,5,(2+2*j)+' / span 2',15+Math.floor(j/3),String((j%3)+1),k==='red'?'red':k==='black'?'black':''));
   Object.assign(st,{bar,total,undo,clear,rep,spin,cv,res,numsEl:nums,table});
   box.append(h('div',{class:'ca-two'},
-    h('div',{class:'ca-panel ca-bet'},bar.el,total,h('div',{class:'ca-row'},undo,clear),rep,spin,cv,res,nums,K.histStrip(A,'roulette',sc)),
-    h('div',{class:'ca-panel'},table,h('p',{class:'ca-note'},'Toque numa casa para colocar uma ficha do valor escolhido. Retornos totais: número 36×, dúzias 3×, demais 2×. O 0 perde as apostas externas.'))));
+    h('div',{class:'ca-panel ca-bet'},bar.el,h('div',{class:'ca-acao ca-bet'},total,spin),h('div',{class:'ca-row'},undo,clear),rep,K.histStrip(A,'roulette',sc)),
+    h('div',{class:'ca-mesa'},h('div',{class:'cr-topo'},h('div',{},cv),h('div',{class:'cr-lado'},res,h('div',{},h('span',{class:'ca-lbl'},'Últimos números'),nums))),table,h('p',{class:'ca-note'},'Toque numa casa para pôr uma ficha. Número paga 36×, dúzia 3×, o resto 2×. No 0, só quem apostou no 0 ganha.'))));
   sc.on(window,'resize',()=>paintWheel(performance.now()));
   if(window.ResizeObserver){const ro=new ResizeObserver(()=>paintWheel(performance.now()));ro.observe(box);const d=sc.dispose;sc.dispose=function(){ro.disconnect();d()}}
   refresh();sc.after(()=>paintWheel(performance.now()),30);
@@ -81,15 +84,17 @@ function paintWheel(now){
   for(let i=0;i<37;i++){
     const n=WHEEL[i],a0=ang+i*a37-Math.PI/2-a37/2,a1=a0+a37;
     x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();
-    x.fillStyle=n===0?'#1d6b45':RED.has(n)?'#8c1f35':'#161022';x.fill();x.strokeStyle='#c98f1e';x.lineWidth=1;x.stroke();
+    x.fillStyle=n===0?'#1f7a4c':RED.has(n)?'#b32c40':'#14141f';x.fill();x.strokeStyle='#ffd873';x.lineWidth=1;x.stroke();
     const am=a0+a37/2;x.save();x.translate(cx+Math.cos(am)*R*.84,cy+Math.sin(am)*R*.84);x.rotate(am+Math.PI/2);x.fillStyle='#fff';x.font='700 '+Math.max(8,R*.075)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,0,0);x.restore();
   }
   if(!st.spinning&&st.win!=null&&st.winAt&&now-st.winAt<1800){
     const i=WHEEL.indexOf(st.win),a0=ang+i*a37-Math.PI/2-a37/2,q=.35+.55*Math.abs(Math.sin((now-st.winAt)/140));
     x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a0+a37);x.closePath();x.fillStyle='rgba(244,201,93,'+q+')';x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
   }
-  x.beginPath();x.arc(cx,cy,R*.66,0,6.283);x.fillStyle='#2b1a42';x.fill();x.strokeStyle='#f4c95d';x.lineWidth=3;x.stroke();
-  x.beginPath();x.arc(cx,cy,R*.1,0,6.283);x.fillStyle='#f4c95d';x.fill();
+  x.beginPath();x.arc(cx,cy,R*.66,0,6.283);x.fillStyle='#0b2d22';x.fill();x.strokeStyle='#ffd873';x.lineWidth=3;x.stroke();
+  x.beginPath();x.arc(cx,cy,R*.1,0,6.283);x.fillStyle='#ffd873';x.fill();
+  /* no miolo, o número que saiu */
+  if(!st.spinning&&st.win!=null){x.beginPath();x.arc(cx,cy,R*.36,0,6.283);x.fillStyle=st.win===0?'#1f7a4c':RED.has(st.win)?'#b32c40':'#14141f';x.fill();x.fillStyle='#fff';x.font='600 '+R*.4+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(st.win,cx,cy+R*.02)}
   /* ponteiro */
   x.fillStyle='#fff';x.beginPath();x.moveTo(cx-8,2);x.lineTo(cx+8,2);x.lineTo(cx,18);x.closePath();x.fill();
   if(st.spinning){const b=st.spinning.ball(now);x.beginPath();x.arc(cx+Math.cos(b.a-Math.PI/2)*R*b.r,cy+Math.sin(b.a-Math.PI/2)*R*b.r,Math.max(4,R*.045),0,6.283);x.fillStyle='#fff';x.shadowColor='#fff';x.shadowBlur=8;x.fill();x.shadowBlur=0}
@@ -145,7 +150,7 @@ async function settle(){
   st.nums.unshift(p.num);st.nums.length=Math.min(12,st.nums.length);
   st.numsEl.replaceChildren(...st.nums.map(n=>K.h('li',{},K.h('span',{class:'cr-ball','data-c':colorOf(n)==='vermelho'?'red':colorOf(n)==='preto'?'black':'green'},String(n)),K.h('span',{class:'ca-sr',text:' '+colorOf(n)}))));
   const net=paid-p.total;
-  st.res.replaceChildren(ball,' '+colorOf(p.num)+' · '+(paid>0?'ganhou 🪙 '+K.fmt(paid)+' ('+K.signed(net)+')':'sem prêmio. Perdeu 🪙 '+K.fmt(p.total)));
+  st.res.replaceChildren(ball,' '+colorOf(p.num)+' · '+(net>0?'ganhou 🪙 '+K.fmt(paid)+' ('+K.signed(net)+')':paid>0?'voltaram 🪙 '+K.fmt(paid)+' ('+K.signed(net)+')':'sem prêmio. Perdeu 🪙 '+K.fmt(p.total)));
   st.res.className='ca-result '+(net>0?'win':net<0?'lose':'');
   A.sfx(net>0?(paid>=p.total*5?'big':'win'):'lose');
   st.bets=new Map();st.order=[];refresh();paintWheel(performance.now());

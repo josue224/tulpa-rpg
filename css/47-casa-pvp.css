@@ -1,42 +1,41 @@
 /* ===================================================================
-   Casa de Apostas · Mesas PvP, tutoriais e Guarda-Memória
-   Cores próprias do salão (roxo escuro + dourado/âmbar), com contraste >= 4,5:1.
+   Casa de Apostas · Mesas entre jogadores, tutoriais e Guarda-Memória
+   Segue a estética do site; ganho e perda usam os textos semânticos dela.
    =================================================================== */
 /* sala de espera da mesa de aposta */
-.cp-wait{display:flex;flex-direction:column;gap:var(--sp-3,12px);margin:var(--sp-3,12px) 0;padding:var(--sp-4,16px);border-radius:14px;border:1px solid #c98f1e;background:linear-gradient(180deg,#1f1130,#150b20);color:#f6edff}
-.cp-wait h3{margin:0;font-size:1.05rem;color:#f4c95d}
-.cp-wait .cp-sub{margin:0;color:#cdbce3;font-size:.85rem}
+.cp-wait{display:flex;flex-direction:column;gap:var(--sp-3,12px);margin:var(--sp-3,12px) 0;padding:var(--sp-4,16px);border-radius:var(--ae-rad,12px);background:var(--panel);color:var(--text)}
+.cp-wait h3{margin:0;font:400 20px/1.2 var(--f-display);color:inherit}
+.cp-wait .cp-sub{margin:0;color:var(--text-secondary,inherit);font-size:.85rem}
 .cp-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--sp-2,8px)}
-.cp-nums>div{padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:10px;background:#2b1a42;border:1px solid #4a3069}
-.cp-nums small{display:block;color:#cdbce3;font-size:.75rem}.cp-nums b{font-size:1.1rem;color:#f4c95d;font-variant-numeric:tabular-nums}
-.cp-warn{margin:0;padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:10px;background:#5a1830;border:1px solid #ff8c9a;color:#ffe6ea}
+.cp-nums>div{padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:var(--ae-brad,8px);background:var(--panel2)}
+.cp-nums small{display:block;color:var(--text-secondary,inherit);font-size:.8rem}.cp-nums b{font-size:1.2rem;font-weight:600;color:inherit;font-variant-numeric:tabular-nums}
+.cp-warn{margin:0;padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:var(--ae-brad,8px);background:var(--panel2);border-left:6px solid var(--c-vital,#c5372a);color:inherit}
 .cp-edit{display:flex;flex-direction:column;gap:var(--sp-2,8px)}
-.cp-edit label{font-weight:700;color:#cdbce3;font-size:.85rem}
-.cp-chips,.cp-in{display:flex;gap:var(--sp-2,8px);flex-wrap:wrap}.cp-in input{flex:1 1 120px;min-height:var(--touch,44px);padding:6px 10px;border-radius:10px;border:1px solid #4a3069;background:#0e0716;color:#f6edff;font:inherit}
-.cp-msg{min-height:1.2em;font-size:.85rem;color:#ff8c9a}
+.cp-edit label{font-weight:600;color:inherit;font-size:.85rem}
+.cp-chips,.cp-in{display:flex;gap:var(--sp-2,8px);flex-wrap:wrap}.cp-in input{flex:1 1 120px;min-height:var(--touch,44px);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--campo,var(--panel));color:var(--text);font:inherit}
+.cp-msg{min-height:1.2em;font-size:.85rem;color:var(--danger-text,inherit)}
 .cp-ready{min-height:var(--touch,44px);font-weight:800}
-.cp-ready.on{background:#2e7d55!important;border-color:#7be3a0!important;color:#fff!important;animation:cpPulse 1.8s ease-in-out infinite}
-.cp-tick{margin-left:auto;font-size:.8rem;color:#cdbce3}.cp-tick.ok{color:#7be3a0;font-weight:700}
+.cp-ready.on{background:#1f6b46!important;color:#fff!important;}
+.cp-tick{margin-left:auto;font-size:.8rem;color:var(--text-secondary,inherit)}.cp-tick.ok{color:var(--success-text,inherit);font-weight:600}
 .cp-nobots{margin:0}
 /* pote durante a partida: faixa fina fora do palco, sem cobrir o jogo */
-.cp-pot{flex:0 0 auto;text-align:center;padding:4px var(--sp-3,12px);font-weight:800;font-size:.85rem;letter-spacing:.02em;color:#2a1700;background:linear-gradient(90deg,#f4c95d,#ffe08a,#f4c95d);border-radius:99px;margin:0 auto var(--sp-1,4px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-pot{flex:0 0 auto;text-align:center;padding:4px var(--sp-3,12px);font-weight:600;font-size:.85rem;color:#241a02;background:#ffd873;border-radius:99px;margin:0 auto var(--sp-1,4px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* resultado */
-.cp-res{display:flex;flex-direction:column;align-items:center;gap:2px;margin:var(--sp-2,8px) 0;padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:12px;background:#2b1a42;border:1px solid #c98f1e;color:#f6edff;animation:cpPop .5s cubic-bezier(.2,1.2,.3,1) both}
-.cp-res b{font-size:1.1rem}.cp-res.win b{color:#7be3a0}.cp-res.lose b{color:#ff8c9a}.cp-res.draw b{color:#f4c95d}
-@keyframes cpPulse{0%,100%{box-shadow:0 0 0 0 rgba(123,227,160,.55)}50%{box-shadow:0 0 0 8px rgba(123,227,160,0)}}
+.cp-res{display:flex;flex-direction:column;align-items:center;gap:2px;margin:var(--sp-2,8px) 0;padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:var(--ae-brad,8px);background:var(--panel2);color:var(--text);animation:cpPop .5s cubic-bezier(.2,1.2,.3,1) both}
+.cp-res b{font-size:1.1rem}.cp-res.win b{color:var(--success-text,inherit)}.cp-res.lose b{color:var(--danger-text,inherit)}
 @keyframes cpPop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
 /* tutorial */
 .tt-back{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;padding:var(--sp-4,16px);background:rgba(8,6,14,.72)}
-.tt-box{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:16px;border:1px solid #c98f1e;background:#1a0f2a;color:#f6edff;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;animation:cpPop .25s ease-out both}
-.tt-box header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2,8px);padding:var(--sp-3,12px) var(--sp-4,16px);border-bottom:1px solid #4a3069}
-.tt-box h2{margin:0;font-size:1.05rem;color:#f4c95d}
-.tt-x{min-width:var(--touch,44px);min-height:var(--touch,44px);border-radius:10px;border:1px solid #4a3069;background:#2b1a42;color:#f6edff;font-size:1rem;cursor:pointer}
-.tt-body{padding:var(--sp-3,12px) var(--sp-4,16px);overflow:auto;display:flex;flex-direction:column;gap:var(--sp-3,12px)}
-.tt-body section{padding:var(--sp-2,8px) var(--sp-3,12px);border-radius:10px;background:#2b1a42;border:1px solid #4a3069}
-.tt-body h3{margin:0 0 4px;font-size:.9rem;color:#f4c95d}.tt-body p{margin:0;line-height:1.45;font-size:.92rem;color:#f6edff}
-.tt-body .tt-note{color:#cdbce3;font-size:.8rem}
-.tt-box footer{padding:var(--sp-3,12px) var(--sp-4,16px);border-top:1px solid #4a3069;display:flex;justify-content:flex-end}
-.tt-ok{min-height:var(--touch,44px);padding:6px var(--sp-4,16px);border-radius:10px;border:1px solid #ffe9a8;background:linear-gradient(180deg,#f4c95d,#c98f1e);color:#2a1700;font-weight:800;cursor:pointer}
-.tt-ok:focus-visible,.tt-x:focus-visible{outline:3px solid #f4c95d;outline-offset:2px}
+.tt-box{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:var(--ae-rad,12px);background:var(--panel);color:var(--text);overflow:hidden;animation:cpPop .25s ease-out both}
+.tt-box header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2,8px);padding:var(--sp-3,12px) var(--sp-4,16px);}
+.tt-box h2{margin:0;font:400 22px/1.2 var(--f-display);color:inherit}
+.tt-x{min-width:var(--touch,44px);min-height:var(--touch,44px);border-radius:var(--ae-brad,8px);border:0;background:var(--panel2);color:var(--text);font-size:1rem;cursor:pointer}
+.tt-body{padding:0 var(--sp-4,16px) var(--sp-3,12px);overflow:auto;display:flex;flex-direction:column;gap:var(--sp-3,12px)}
+.tt-body section{padding:0}
+.tt-body h3{margin:0 0 4px;font:600 .95rem/1.3 var(--f-ui);color:inherit}.tt-body p{margin:0;line-height:1.5;font-size:1rem;color:inherit}
+.tt-body .tt-note{color:var(--text-secondary,inherit);font-size:.85rem}
+.tt-box footer{padding:var(--sp-3,12px) var(--sp-4,16px);display:flex;justify-content:flex-end}
+.tt-ok{min-height:var(--touch,44px);padding:6px var(--sp-4,16px);border-radius:var(--ae-brad,8px);border:0;background:var(--accent);color:var(--text-on-accent);font-weight:600;cursor:pointer}
+.tt-ok:focus-visible,.tt-x:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #mgHow{font-weight:900}
 @media (prefers-reduced-motion:reduce){.cp-ready.on,.cp-res,.tt-box{animation:none}}

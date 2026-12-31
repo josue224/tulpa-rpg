@@ -43,6 +43,18 @@
       box(x,dx-w*.42,b+54,w*.84,46,12,'#fff4da',OUT,4);let fs=24;x.font='800 '+fs+'px '+FONT;while(fs>14&&x.measureText(o.sign).width>w*.84-20){fs--;x.font='800 '+fs+'px '+FONT}text(x,o.sign,dx,b+78,fs,'#2a1830',800);
     };
   }
+  /* de noite o nome dos lugares é repintado por cima da sombra, para continuar legível */
+  function signBoard(x,o){
+    const{x:a,y:b,w}=o.solid,dx=a+w/2;box(x,dx-w*.42,b+54,w*.84,46,12,'#fff4da',OUT,4);
+    let fs=24;x.font='800 '+fs+'px '+FONT;while(fs>14&&x.measureText(o.sign).width>w*.84-20){fs--;x.font='800 '+fs+'px '+FONT}text(x,o.sign,dx,b+78,fs,'#2a1830',800);
+  }
+  const RUAS=[['⬆ Salão Arcade',1100,560,16],['⬅ Dojo · Casa',700,590,16],['Cassino ➡',1450,590,16],['Distrito das Lojas ➡',1560,1330,16],['PRAÇA CENTRAL',1100,718,17],['MURAL',870,610,17],['MINHA CASA',360,742,20]];
+  function nightSigns(x,seen){
+    V.scene.objs.forEach(o=>{if(o.sign&&seen(o.solid.x,o.solid.y,o.solid.w,120))signBoard(x,o)});
+    RUAS.forEach(([t,a,b,s])=>{if(seen(a-140,b-20,280,40))plate(x,t,a,b,s)});
+  }
+  /* placa que encolhe a letra até caber em max */
+  function plateFit(x,t,cx,cy,size,max){x.font='800 '+size+'px '+FONT;while(size>11&&x.measureText(t).width+22>max){size--;x.font='800 '+size+'px '+FONT}plate(x,t,cx,cy,size)}
   function place(o){
     const s=o.solid;
     return Object.assign({hit:[s.x-24,s.y-76,s.w+48,s.h+86],door:[s.x+s.w/2,s.y+s.h+34],sort:s.y+s.h,draw:house(o)},o);
@@ -71,15 +83,15 @@
       x.beginPath();x.ellipse(360,975,142,215,0,Math.PI,TAU);x.closePath();x.fillStyle='#e9f6ff';x.fill();x.strokeStyle=OUT;x.lineWidth=4;x.stroke();
       x.strokeStyle='rgba(70,120,170,.45)';x.lineWidth=3;[[132,925],[112,872],[78,822]].forEach(([rw,yy])=>{x.beginPath();x.moveTo(360-rw,yy);x.lineTo(360+rw,yy);x.stroke()});
       x.beginPath();x.ellipse(360,976,56,92,0,Math.PI,TAU);x.closePath();x.fillStyle='#3a2550';x.fill();x.strokeStyle=OUT;x.lineWidth=4;x.stroke();
-      plate(x,'🏠 MINHA CASA',360,742,20)}});
+      plate(x,'MINHA CASA',360,742,20)}});
     objs.push({id:'mural',label:'Mural do Dia',solid:{x:800,y:700,w:140,h:44},hit:[786,610,168,140],door:DOORS.mural,sort:744,act:()=>muralPanel(),draw(x){
       oval(x,870,746,86,13,'rgba(20,12,30,.25)');box(x,812,680,14,66,4,'#6b4427',OUT,3);box(x,914,680,14,66,4,'#6b4427',OUT,3);box(x,794,622,152,94,10,'#c99a5b',OUT,4);
-      [['#fff4da',808,634],['#ffd7e2',856,642],['#d7ecff',900,632],['#e2ffd9',826,672],['#fff1a8',884,674]].forEach(([c,a,b])=>box(x,a,b,34,30,3,c,OUT,2));plate(x,'📌 MURAL',870,610,17)}});
-    objs.push({id:'fonte',label:'Fonte do Véu · fazer um pedido',solid:{x:1100,y:830,r:78},hit:[1000,720,200,170],door:DOORS.praca,sort:840,pass:true,act:()=>wish(),draw(x){
-      oval(x,1100,846,112,52,'rgba(20,12,30,.22)');oval(x,1100,836,106,48,'#b9b2c9',OUT,4);oval(x,1100,830,88,37,'#69c6e6',OUT,3);box(x,1086,760,28,70,8,'#cfc9dc',OUT,3);oval(x,1100,760,40,15,'#b9b2c9',OUT,3);plate(x,'✦ PRAÇA CENTRAL',1100,718,17)},
+      [['#fff4da',808,634],['#ffd7e2',856,642],['#d7ecff',900,632],['#e2ffd9',826,672],['#fff1a8',884,674]].forEach(([c,a,b])=>box(x,a,b,34,30,3,c,OUT,2));plate(x,'MURAL',870,610,17)}});
+    objs.push({id:'fonte',label:'Fazer um pedido na fonte',verb:'',solid:{x:1100,y:830,r:78},hit:[1000,720,200,170],door:DOORS.praca,sort:840,pass:true,act:()=>wish(),draw(x){
+      oval(x,1100,846,112,52,'rgba(20,12,30,.22)');oval(x,1100,836,106,48,'#b9b2c9',OUT,4);oval(x,1100,830,88,37,'#69c6e6',OUT,3);box(x,1086,760,28,70,8,'#cfc9dc',OUT,3);oval(x,1100,760,40,15,'#b9b2c9',OUT,3);plate(x,'PRAÇA CENTRAL',1100,718,17)},
       live(x,t){if(still())return;for(let i=0;i<14;i++){const p=(t*.8+i/14)%1,s=i%2?1:-1,rr=14+(i%5)*11;oval(x,1100+s*rr*p*1.4,752-Math.sin(p*Math.PI)*46+p*70,3.4,4.4,'rgba(220,248,255,'+(1-p*.6)+')')}}});
     [[90,230,0],[720,150,1],[760,330,0],[1440,150,0],[1450,380,1],[2090,210,1],[2110,520,0],[110,520,1],[680,1130,0],[120,1160,1],[1180,1210,1],[1010,1380,0],[2100,860,0],[2110,1380,1],[1380,800,1],[560,720,1],[660,900,0],[90,1400,0]].forEach(([a,b,k])=>objs.push(tree(a,b,k)));
-    const sc={id:'vila',name:'Vila do Perseus',w:2200,h:1500,spawn:DOORS.praca,objs,
+    const sc={id:'vila',name:'Vila do Perseus',w:2200,h:1500,spawn:[1100,1064],objs,
       paint(x){
         const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#5f9a6d');g.addColorStop(1,'#4c8a68');x.fillStyle=g;x.fillRect(0,0,2200,1500);
         const r=rnd(4021);for(let i=0;i<1500;i++){const a=r()*2200,b=r()*1500;x.fillStyle=r()<.5?'rgba(255,255,255,.07)':'rgba(10,40,25,.12)';x.fillRect(a,b,3,6)}
@@ -93,7 +105,7 @@
         /* lago */
         oval(x,380,1300,200,100,'#3d6f66');oval(x,380,1296,186,90,'#5cb2cf');[[300,1280],[420,1330],[470,1270]].forEach(([a,b])=>oval(x,a,b,24,10,'#3f9a63'));
         /* placas de rua */
-        [['⬆ Salão Arcade',1100,560],['⬅ Dojo · Casa',700,590],['Cassino ➡',1450,590],['Distrito das Lojas ➡',1560,1330]].forEach(([t,a,b])=>plate(x,t,a,b,16));
+        RUAS.slice(0,4).forEach(([t,a,b,s])=>plate(x,t,a,b,s));
       }};
     sc.solids=objs.map(o=>o.solid).filter(Boolean).concat([{x:380,y:1300,r:150}]);
     return sc;
@@ -135,8 +147,8 @@
 
   /* ===================== interiores ===================== */
   function room(id,name,w,h,floor,wall,deco,objs,back){
-    const exit={id:'sair',label:'Voltar à Vila',solid:null,hit:[w/2-90,h-110,180,110],door:[w/2,h-70],sort:0,act:()=>go('vila',back),draw(x){box(x,w/2-80,h-70,160,70,[18,18,0,0],'#2a1830','#ffd36b',3);plate(x,'⬇ Voltar à Vila',w/2,h-78,17)}};
-    const sc={id,name,w,h,spawn:[w/2,h-120],objs:objs.concat(exit),
+    const exit={id:'sair',label:'Voltar à Vila',verb:'',solid:null,hit:[w/2-90,h-110,180,110],door:[w/2,h-70],sort:0,act:()=>go('vila',back),draw(x){box(x,w/2-80,h-70,160,70,[18,18,0,0],'#2a1830','#ffd36b',3);plate(x,'Voltar à Vila',w/2,h-78,17)}};
+    const sc={id,name,w,h,spawn:[w/2,h-156],objs:objs.concat(exit),
       paint(x){x.fillStyle=floor[0];x.fillRect(0,0,w,h);for(let i=0;i<w/80;i++)for(let j=0;j<h/80;j++)if((i+j)%2){x.fillStyle=floor[1];x.fillRect(i*80,j*80,80,80)}
         x.fillStyle=wall;x.fillRect(0,0,w,130);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,130,w,12);plate(x,deco,w/2,92,28)}};
     sc.solids=objs.map(o=>o.solid).filter(Boolean).concat([{x:0,y:0,w,h:120}]);
@@ -144,19 +156,19 @@
   }
   function cabinet(g,i,cx,cy){
     const d=GAMES12[g],hue=(i*47)%360;
-    return{id:'g:'+g,game:g,label:d.name,solid:{x:cx-48,y:cy-34,w:96,h:48},hit:[cx-70,cy-140,140,178],door:[cx,cy+48],sort:cy+14,act:()=>gamePanel(g),draw(x){
+    return{id:'g:'+g,game:g,label:d.name,verb:'Jogar ',solid:{x:cx-48,y:cy-34,w:96,h:48},hit:[cx-70,cy-140,140,178],door:[cx,cy+48],sort:cy+14,act:()=>gamePanel(g),draw(x){
       oval(x,cx,cy+18,62,13,'rgba(0,0,0,.3)');box(x,cx-48,cy-112,96,128,[20,20,6,6],'hsl('+hue+',46%,36%)',OUT,4);box(x,cx-36,cy-96,72,58,8,'#10162a',OUT,3);
       x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎮',cx,cy-66);
       box(x,cx-40,cy-30,80,22,5,'hsl('+hue+',40%,22%)',OUT,3);oval(x,cx-18,cy-19,6,6,'#ff5d73',OUT,2);oval(x,cx+4,cy-19,5,5,'#ffd36b',OUT,2);oval(x,cx+20,cy-19,5,5,'#69e6b0',OUT,2);
-      const n=String(d.short||d.name);plate(x,n.length>17?n.slice(0,16)+'…':n,cx,cy+30,13)}};
+      plateFit(x,String(d.short||d.name),cx,cy+32,18,156)}};
   }
   const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman','buckshot','dama','battletabs','vinteum','torneio'],DOJOG=['card_jitsu'];
   function table(g,i,cx,cy){
     const d=GAMES12[g];
-    return{id:'g:'+g,game:g,label:'Mesa PvP · '+d.name,solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>openCasa({tab:'pvp',game:g}),draw(x){
+    return{id:'g:'+g,game:g,label:'Mesa de aposta: '+d.name,verb:'',solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>openCasa({tab:'pvp',game:g}),draw(x){
       oval(x,cx,cy+36,96,24,'rgba(0,0,0,.34)');box(x,cx-14,cy-6,28,46,6,'#4a2c18',OUT,3);oval(x,cx,cy-14,90,46,'#6b3a1e',OUT,4);oval(x,cx,cy-18,76,36,i%2?'#1f7a55':'#7a2140',OUT,3);
       x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎲',cx,cy-22);
-      oval(x,cx-44,cy-16,9,6,'#ffd36b',OUT,2);oval(x,cx+46,cy-24,9,6,'#ffd36b',OUT,2);const n=String(d.short||d.name);plate(x,n.length>18?n.slice(0,17)+'…':n,cx,cy+48,14)}};
+      oval(x,cx-44,cy-16,9,6,'#ffd36b',OUT,2);oval(x,cx+46,cy-24,9,6,'#ffd36b',OUT,2);plateFit(x,String(d.short||d.name),cx,cy+50,18,190)}};
   }
   const readyGames=()=>Object.keys(GAMES12).filter(g=>GAMES12[g].status!=='soon');
   /* ---------- setores das salas: cada um com tapete e placa ---------- */
@@ -188,33 +200,33 @@
         top+=hh+30;
       }
       const h=top+210;
-      const desk={id:'balcao',label:'Balcão: salas abertas, ranking e conquistas',solid:{x:430,y:h-150,w:220,h:50},hit:[420,h-220,240,140],door:[540,h-70],sort:h-100,act:()=>openHall(),draw(x){
-        oval(x,540,h-96,128,18,'rgba(0,0,0,.3)');box(x,430,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,442,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'📋 Balcão · salas e ranking',540,h-182,15)}};
-      const sc=room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','🕹 SALÃO ARCADE',objs.concat(desk),DOORS.salao);
+      const desk={id:'balcao',label:'Balcão: salas abertas e ranking',verb:'',solid:{x:430,y:h-150,w:220,h:50},hit:[420,h-220,240,140],door:[540,h-70],sort:h-100,act:()=>openHall(),draw(x){
+        oval(x,540,h-96,128,18,'rgba(0,0,0,.3)');box(x,430,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,442,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'Balcão: salas e ranking',540,h-184,18)}};
+      const sc=room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','SALÃO ARCADE',objs.concat(desk),DOORS.salao);
       const base=sc.paint;sc.paint=x=>{base(x);decor.forEach(d=>{rug(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top+6,20)})};
       return sc},
     cassino(){
-      const casa={id:'casa-apostas',label:'Casa de Apostas: mesas PvP e jogos da Casa',solid:{x:415,y:200,w:270,h:70},hit:[395,130,310,220],door:[550,340],sort:270,act:()=>openCasa(),draw(x){
+      const casa={id:'casa-apostas',label:'Casa de Apostas',solid:{x:415,y:200,w:270,h:70},hit:[395,130,310,220],door:[550,340],sort:270,act:()=>openCasa(),draw(x){
         oval(x,550,284,150,26,'rgba(0,0,0,.34)');box(x,415,190,270,92,14,'#2a1240',OUT,4);box(x,429,202,242,26,8,'#ffd36b',OUT,3);
-        text(x,'🎰 CASA DE APOSTAS',550,216,15,'#2a1240',900);[['📈',460],['💣',510],['🔮',560],['🎲',610],['🃏',660]].forEach(([e,cx])=>text(x,e,cx,252,24,'#fff'));
-        plate(x,'Casa de Apostas · 7 jogos',550,170,15)}};
+        text(x,'CASA DE APOSTAS',550,216,17,'#2a1240',900);[['📈',460],['💣',510],['🔮',560],['🎲',610],['🃏',660]].forEach(([e,cx])=>text(x,e,cx,252,24,'#fff'));
+        plate(x,'7 jogos e mesas entre jogadores',550,168,15)}};
       /* duas colunas por setor (2 · 2 · 1), corredor livre do balcão à saída */
       const tables=[];let i=0;
       CASSINO.forEach(s=>s.g.filter(g=>GAMES12[g]).forEach((g,k,l)=>{
         const row=Math.floor(k/2),alone=k===l.length-1&&k%2===0;
         tables.push(table(g,i++,s.x+(alone?0:(k%2?100:-100)),430+row*180));
       }));
-      const sc=room('cassino','Cassino do Véu',1100,900,['#4b1730','#551c37'],'#250a19','🎰 CASSINO DO VÉU · só Óbolos',tables.concat(casa),DOORS.cassino);
+      const sc=room('cassino','Cassino do Véu',1100,900,['#4b1730','#551c37'],'#250a19','CASSINO DO VÉU',tables.concat(casa),DOORS.cassino);
       const base=sc.paint;sc.paint=x=>{base(x);box(x,505,290,90,610,14,'#7a1f3d','#ffd36b',3);
         CASSINO.forEach(s=>{rug(x,s.x-210,336,420,536,s.c);plate(x,s.t,s.x,338,20)})};
       return sc},
     dojo(){
-      const sensei={id:'sensei',label:'Treinar Card-Jitsu',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
-        oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'🥋 Sensei Perseus · Card-Jitsu',550,376,16)}};
-      const belts={id:'faixas',label:'Quadro de Faixas',solid:{x:150,y:190,w:200,h:34},hit:[140,130,220,110],door:[250,262],sort:224,act:()=>dojoPanel('faixas'),draw(x){
-        box(x,150,144,200,80,8,'#caa66d',OUT,4);BELTS.forEach((b,i)=>box(x,162+i*20,160,14,50,3,b[2],OUT,2));plate(x,'Faixas',250,140,15)}};
+      const sensei={id:'sensei',label:'Treinar Card-Jitsu',verb:'',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
+        oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'Sensei Perseus: Card-Jitsu',550,378,18)}};
+      const belts={id:'faixas',label:'Ver o quadro de faixas',verb:'',solid:{x:150,y:190,w:200,h:34},hit:[140,130,220,110],door:[250,262],sort:224,act:()=>dojoPanel('faixas'),draw(x){
+        box(x,150,144,200,80,8,'#caa66d',OUT,4);BELTS.forEach((b,i)=>box(x,160+i*18.4,160,13,50,3,b[2],OUT,2));plate(x,'Faixas',250,138,18)}};
       const mesa=GAMES12.card_jitsu&&GAMES12.card_jitsu.status!=='soon'?[table('card_jitsu',0,830,520)]:[];
-      return room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','⛩ DOJO DO VÉU · treino e duelo',[sensei,belts].concat(mesa),DOORS.dojo)}
+      return room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','DOJO DO VÉU',[sensei,belts].concat(mesa),DOORS.dojo)}
   };
 
   /* ===================== estado ===================== */
@@ -236,7 +248,7 @@
   }
   function freeBake(){if(!V)return;if(V.bg){V.bg.width=V.bg.height=1;V.bg=null}(V.sprites||[]).forEach(s=>{s.c.width=s.c.height=1});V.sprites=[];V.baked=null}
   function enter(id,pos){
-    const sc=sceneOf(id);V.scene=sc;bake(sc);
+    const sc=sceneOf(id);V.scene=sc;V.hover=null;bake(sc);
     sc.objs.forEach(o=>{if(o.act&&!o.__gm){o.__gm=1;const a=o.act;o.act=function(){if(V)V.lastAct=o.id;return a.apply(this,arguments)}}});
     const p=pos||sc.spawn;V.me.x=p[0];V.me.y=p[1];V.me.path=[];V.me.goal=null;V.dust.length=0;V.sparks.length=0;V.cam=null;
     V.root.querySelector('#vlName').textContent=sc.name;V.root.dataset.scene=id;musicSync();
@@ -254,7 +266,7 @@
       await new Promise(r=>setTimeout(r,still()?0:140));
       if(!V)return;enter(id,pos);if(then)then();
     }catch(e){console.warn('[vila] cena',e);toast('Não deu para abrir esse lugar.')}
-    finally{C.hide(420);if(V)V.busy=false}
+    finally{C.hide(260);if(V)V.busy=false}
   }
 
   /* ===================== andar ===================== */
@@ -299,13 +311,13 @@
     const m=V.me;let best=null,bd=74;
     for(const o of V.scene.objs){if(!o.act)continue;const d=Math.hypot(m.x-o.door[0],m.y-o.door[1]);if(d<bd){bd=d;best=o}}
     if(best===V.near)return;V.near=best;const b=V.root.querySelector('#vlUse');
-    b.hidden=!best;if(best)b.querySelector('span').textContent=best.label;
+    b.hidden=!best;if(best)b.querySelector('span').textContent=(best.verb===undefined?'Entrar: ':best.verb)+best.label;
   }
   const use=()=>{if(V&&V.near&&!V.panel){stopWalk();V.near.act()}};
 
   /* ===================== desenho ===================== */
   function fit(){
-    const cv=V.cv,w=V.root.clientWidth||innerWidth,h=V.root.clientHeight||innerHeight,dpr=Math.min(V.lite?1.25:1.75,devicePixelRatio||1);
+    const cv=V.cv,w=V.root.clientWidth||innerWidth,h=V.root.clientHeight||innerHeight,dpr=Math.min(window.tulpaQ==='leve'||(navigator.deviceMemory||8)<=4?1.25:V.lite?1.5:1.75,devicePixelRatio||1);
     cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);V.vw=w;V.vh=h;V.dpr=dpr;
     V.zoom=w<=600?.7:w<=1000?.82:clamp(w/1500,.9,1.25);V.cam=null;
   }
@@ -313,6 +325,13 @@
     const sc=V.scene,vw=V.vw/V.zoom,vh=V.vh/V.zoom;
     const cx=sc.w<=vw?(sc.w-vw)/2:clamp(V.me.x-vw/2,0,sc.w-vw),cy=sc.h<=vh?(sc.h-vh)/2:clamp(V.me.y-40-vh/2,-70,sc.h-vh+90);
     if(!V.cam||still())V.cam=[cx,cy];else{const k=1-Math.exp(-dt*8);V.cam[0]+=(cx-V.cam[0])*k;V.cam[1]+=(cy-V.cam[1])*k}
+  }
+  /* o que está debaixo do ponteiro: o mesmo teste vale para o toque e para o realce do mouse */
+  function pick(e){
+    const r=V.cv.getBoundingClientRect(),wx=(e.clientX-r.left)/V.zoom+V.cam[0],wy=(e.clientY-r.top)/V.zoom+V.cam[1];
+    for(const q of V.net.peers.values())if(q.s===V.scene.id&&Math.abs(wx-q.x)<44&&wy<q.y+16&&wy>q.y-100)return{q,wx,wy};
+    const o=V.scene.objs.filter(k=>k.act&&!(k.pass)&&wx>=k.hit[0]&&wx<=k.hit[0]+k.hit[2]&&wy>=k.hit[1]&&wy<=k.hit[1]+k.hit[3]).sort((a,b)=>b.sort-a.sort)[0];
+    return{o,wx,wy};
   }
   function nameTag(x,n,px,py,me){x.font='700 15px '+FONT;const w=x.measureText(n).width+16;box(x,px-w/2,py+10,w,23,11,me?'rgba(255,211,107,.96)':'rgba(22,14,32,.86)');text(x,n,px,py+22,15,me?'#2a1830':'#fff6df',700)}
   function bubble(x,t,px,py){
@@ -339,6 +358,9 @@
     const v3=T3.vila3;v3&&v3.sprites(x,list,cats,sc,t);
     list.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
     v3&&v3.after(x,cats,sc,t,cx,cy,vw,vh);
+    if(v3&&sc.id==='vila'&&v3.hora()!=='manha')nightSigns(x,seen);
+    /* lugar em destaque: contorno claro no que o ponteiro ou o Perseus alcança */
+    const alvo=!V.panel&&(V.hover||V.near);if(alvo&&alvo.hit&&alvo.id!=='sair'){const q=alvo.hit;x.globalAlpha=.9;box(x,q[0]+6,q[1]+6,q[2]-12,q[3]-12,18,null,'#ffd36b',4);x.globalAlpha=1}
     cats.forEach(c=>{if(seen(c.x-60,c.y-140,120,180))nameTag(x,c.n,c.x,c.y,!c.u)});
     cats.forEach(c=>{if(c.say)bubble(x,c.say,c.x,c.y)});
     ambient(x,t,cx,cy,vw,vh,sc.id);
@@ -373,7 +395,7 @@
   }
   function closePanel(quiet){
     if(!V||!V.panel)return;
-    if(!quiet&&V.hold&&V.hold()){toast('🎰 Termine a rodada antes de sair: sair agora perde a aposta.');return}
+    if(!quiet&&V.hold&&V.hold()){toast('Termine a rodada antes de sair: sair agora perde a aposta.');return}
     V.panel=false;V.lastAct=null;if(V.onClose){const f=V.onClose;V.onClose=null;V.hold=null;V.casaGet=null;try{f()}catch(e){console.warn('[casa] saída',e)}}const p=$v('#vlPanel');p.hidden=true;p.innerHTML='';
     clearTimeout(V.dojoT);
     if(!quiet){const b=V.back;(b&&b.isConnected&&V.root.contains(b)?b:V.cv).focus({preventScroll:true})}
@@ -704,10 +726,10 @@
     const root=document.createElement('div');root.id='vilaRoot';root.setAttribute('aria-label','Vila do Perseus');
     root.innerHTML='<canvas id="vlCv" tabindex="0" role="application" aria-label="Mapa da Vila. Clique para andar, ou use WASD e setas. E abre o lugar à frente."></canvas>'+
       '<header class="vl-top"><div class="vl-chip vl-where"><h1 id="vlName">Vila do Perseus</h1><span aria-label="Óbolos">🪙 <b id="vlCoins">0</b></span></div><nav aria-label="Atalhos da Vila">'+
-      '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺 <span>Mapa</span></button><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
-      '<button type="button" class="vl-btn" id="vlOst" aria-haspopup="dialog" aria-expanded="false" aria-label="Música da Vila"></button><button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav>'+needsHtml()+'</header>'+
-      '<button type="button" class="vl-btn vl-use" id="vlUse" hidden>⏎ Entrar: <span></span></button>'+
-      '<div class="vl-bottom"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n],i)=>'<button type="button" class="vl-btn" data-em="'+e+'" title="'+n+' (tecla '+(i+1)+')" aria-keyshortcuts="'+(i+1)+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+
+      '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺 <span>Mapa</span></button><span class="vl-mais" id="vlMais"><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
+      '<button type="button" class="vl-btn" id="vlOst" aria-haspopup="dialog" aria-expanded="false" aria-label="Música da Vila"></button><button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button></span><button type="button" class="vl-btn vl-cel" id="vlMaisBtn" aria-expanded="false" aria-controls="vlMais" aria-label="Mais opções da Vila">Mais</button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav>'+needsHtml()+'</header>'+
+      '<button type="button" class="vl-btn vl-use" id="vlUse" hidden><kbd aria-hidden="true">E</kbd><span></span></button><button type="button" class="vl-btn vl-cel" id="vlFala" aria-expanded="false" aria-controls="vlBaixo">Conversar</button>'+
+      '<div class="vl-bottom" id="vlBaixo"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n],i)=>'<button type="button" class="vl-btn" data-em="'+e+'" title="'+n+' (tecla '+(i+1)+')" aria-keyshortcuts="'+(i+1)+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+
       '<form class="vl-say" id="vlSay"><label class="vl-sr" for="vlText">Dizer na Vila</label><input id="vlText" maxlength="60" autocomplete="off" placeholder="Diga algo…"><button type="submit" class="vl-btn">Falar</button></form></div>'+
       (touchy()?'<div id="vlStick" aria-hidden="true"><i></i></div>':'')+'<div id="vlPanel" class="vl-panel" hidden></div><p id="vlLive" class="vl-sr" aria-live="polite"></p>';
     document.body.append(root);document.body.classList.add('vila-on');
@@ -730,6 +752,11 @@
     const wake=()=>{try{if(window.A5&&A5.ctx&&A5.ctx.state==='suspended')A5.ctx.resume()}catch(e){}};
     root.addEventListener('pointerdown',wake,sig);window.addEventListener('keydown',wake,sig);
     root.querySelector('#vlExit').onclick=()=>close();
+    /* celular: atalhos e conversa ficam recolhidos para a Vila aparecer */
+    const abre=(b,c)=>{const n=!root.classList.contains(c);root.classList.remove('vl-aberto','vl-fala');root.classList.toggle(c,n);['#vlMaisBtn','#vlFala'].forEach(q=>{const e=root.querySelector(q);e.setAttribute('aria-expanded',String(e===b&&n))})};
+    root.querySelector('#vlMaisBtn').onclick=e=>abre(e.currentTarget,'vl-aberto');
+    root.querySelector('#vlFala').onclick=e=>{abre(e.currentTarget,'vl-fala');e.currentTarget.textContent=root.classList.contains('vl-fala')?'Fechar conversa':'Conversar'};
+    root.querySelector('#vlMais').addEventListener('click',()=>root.classList.remove('vl-aberto'));
     root.querySelector('#vlUse').onclick=use;
     on(root,'[data-need]',b=>teleport(NEEDS.find(n=>n[0]===b.dataset.need)[3]));
     root.querySelector('#vlNeedMsg').onclick=e=>teleport(e.currentTarget.dataset.to);
@@ -737,11 +764,15 @@
     root.querySelector('#vlSay').onsubmit=e=>{e.preventDefault();const i=root.querySelector('#vlText');say(i.value);i.value='';V.cv.focus({preventScroll:true})};
     V.cv.addEventListener('pointerdown',e=>{
       if(V.panel||V.busy)return;e.preventDefault();V.cv.focus({preventScroll:true});
-      const r=V.cv.getBoundingClientRect(),wx=(e.clientX-r.left)/V.zoom+V.cam[0],wy=(e.clientY-r.top)/V.zoom+V.cam[1];
-      for(const q of V.net.peers.values())if(q.s===V.scene.id&&Math.abs(wx-q.x)<44&&wy<q.y+16&&wy>q.y-100)return playerPanel(q);
-      const o=V.scene.objs.filter(q=>q.act&&!(q.pass)&&wx>=q.hit[0]&&wx<=q.hit[0]+q.hit[2]&&wy>=q.hit[1]&&wy<=q.hit[1]+q.hit[3]).sort((a,b)=>b.sort-a.sort)[0];
+      root.classList.remove('vl-aberto');
+      const{q,o,wx,wy}=pick(e);if(q)return playerPanel(q);
       if(o)walkTo(o.door,o);else walkTo([wx,wy]);
     },sig);
+    V.cv.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch'||V.panel||V.busy||!V.cam)return;const{q,o}=pick(e);
+      V.hover=o||null;const c=q||o?'pointer':'default';if(V.cv.style.cursor!==c)V.cv.style.cursor=c;
+    },sig);
+    V.cv.addEventListener('pointerleave',()=>{V&&(V.hover=null)},sig);
     const stick=root.querySelector('#vlStick');
     if(stick){
       let pid=null;const move=e=>{const r=stick.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2.6),dy=(e.clientY-r.top-r.height/2)/(r.height/2.6);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}V.stick=[dx,dy];stick.firstChild.style.transform='translate('+dx*34+'px,'+dy*34+'px)'};
@@ -819,7 +850,7 @@
   function casaJuice(n,total){
     if(total<=n){if(total<n)CASA.streak=0;return}
     CASA.streak=(CASA.streak||0)+1;
-    if(CASA.streak>=2){casaSfx('up',Math.min(20,CASA.streak*3));toast(CASA.streak>=5?'🔥 IMPARÁVEL! '+CASA.streak+' seguidas':'🔥 '+CASA.streak+'x seguidas!')}
+    if(CASA.streak>=2){casaSfx('up',Math.min(20,CASA.streak*3));toast(CASA.streak+'x seguidas')}
     if(total<2*n)return;
     T3.fxTela?.obolos(total-n);navigator.vibrate?.(30);
     const p=document.getElementById('vlPanel');
@@ -898,7 +929,7 @@
   let casaBusy=false;
   async function openCasa(opt){
     if(!V||casaBusy||V.panel)return;casaBusy=true;opt=opt&&typeof opt==='object'&&!opt.target?opt:{};
-    const C=T3.carga;C.show({t:'Casa de Apostas',s:'Abrindo o salão privado',p:.4});
+    const C=T3.carga;C.show({t:'Casa de Apostas',s:'Preparando as mesas',p:.4});
     /* a tela de carregamento fecha uma vez só; na retomada, antes de a contagem 3-2-1 começar */
     let tapada=true;const destapa=min=>{if(tapada){tapada=false;C.hide(min)}};
     try{
@@ -906,7 +937,7 @@
       const mod=await import(new URL('js/casino/lobby.js?v='+encodeURIComponent(ver),document.baseURI).href);
       if(!V)return;
       const api=casaApi();
-      panel('🎰 Casa de Apostas','<div class="ca-host"></div>',b=>{
+      panel('Casa de Apostas','<div class="ca-host"></div>',b=>{
         V.hold=()=>api.hold();V.onClose=()=>{try{mod.unmount()}finally{api.forfeit()}};
         V.casaGet=()=>mod.getState?mod.getState():null;
         V.lastAct='casa-apostas';
