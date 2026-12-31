@@ -141,7 +141,7 @@
   function tabMedalhas(){
     const o=load(),total=medals(o);
     const rows=games().map(g=>{const s=SCORE[g],t=s?s.t:WINS,i=tierOf(g,o),v=s?num(o.best[g]):num(o.wins[g]),next=t[Math.min(3,i+1)];
-      return'<li data-g="'+g+'"><span class="med-ico" aria-hidden="true">'+(i<0?'▫️':TIERS[i].g)+'</span><div class="med-grow"><b>'+h(gname(g))+'</b><small>'+(i<0?'Sem medalha':TIERS[i].n)+' · '+
+      return'<li data-g="'+g+'"><span class="med-ico" aria-hidden="true">'+(i<0?'▫':TIERS[i].g)+'</span><div class="med-grow"><b>'+h(gname(g))+'</b><small>'+(i<0?'Sem medalha':TIERS[i].n)+' · '+
         (i>=3?'tudo conquistado':v+' de '+next+' '+(s?s.u+' numa partida':next===1?'vitória':'vitórias'))+'</small>'+bar(v,next,gname(g))+'</div></li>'}).join('');
     return'<p class="med-note">Você tem <b>'+total+'</b> '+(total===1?'medalha':'medalhas')+'. Elas também liberam peles na Serpente Astral e na Essência.io.</p><ul class="med-list">'+rows+'</ul>';
   }

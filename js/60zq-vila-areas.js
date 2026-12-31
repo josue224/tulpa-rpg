@@ -480,7 +480,7 @@
         list=(cat==='sk'?[]:[['',{n:'Nenhum',ico:'🚫'}]]).concat(mineOf);
         return'<h3>'+title+' <small>('+mineOf.length+' de '+all.length+')</small></h3><div class="vl-chips" role="group" aria-label="'+title+'">'+list.map(([k,it])=>'<button type="button" class="btn small vl-wear" data-w="'+cat+'|'+k+'" aria-pressed="'+((p.eq[cat]||'')===k)+'">'+it.ico+' '+esc(it.n)+'</button>').join('')+'</div>'};
       panel('👗 Guarda-Roupa','<div class="vl-looks">'+SIDES.map(([d,n])=>'<figure><canvas width="240" height="280" data-look="'+d+'" role="img" aria-label="Seu Perseus visto de: '+n+'"></canvas><figcaption>'+n+'</figcaption></figure>').join('')+'</div>'+
-        WEAR.map(section).join('')+outfitHtml()+'<p class="vl-acts"><button type="button" class="btn primary" data-shop>🛍️ Comprar mais na loja</button></p>',b=>{
+        WEAR.map(section).join('')+outfitHtml()+'<p class="vl-acts"><button type="button" class="btn primary" data-shop>🛍 Comprar mais na loja</button></p>',b=>{
         b.querySelectorAll('[data-look]').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);K.drawCat(x,60,128,{dir:c.dataset.look,moving:false,phase:0,eq:p.eq},true)});
         on(b,'[data-w]',el=>dress(...el.dataset.w.split('|')));
         on(b,'[data-shop]',()=>pet('shop'));
@@ -519,7 +519,7 @@
   }
   function muralPanel(){
     let n=0;try{n=Number(T3.diario?.pending?.())||0}catch(e){}
-    panel('📌 Mural da Praça','<p class="sub">Login de 7 dias e 4 missões por dia.'+(n?' <b>Há '+n+' prêmio(s) esperando por você.</b>':'')+'</p>'+tiles([['miss','📅','Login e missões','Resgatar o prêmio de hoje'],['ach','🏆','Conquistas','Sala de troféus'],['rank','📊','Ranking','Placar da mesa'],['visit','🏘️','Visitar casas','Quartos dos amigos']]),b=>
+    panel('📌 Mural da Praça','<p class="sub">Login de 7 dias e 4 missões por dia.'+(n?' <b>Há '+n+' prêmio(s) esperando por você.</b>':'')+'</p>'+tiles([['miss','📅','Login e missões','Resgatar o prêmio de hoje'],['ach','🏆','Conquistas','Sala de troféus'],['rank','📊','Ranking','Placar da mesa'],['visit','🏘','Visitar casas','Quartos dos amigos']]),b=>
       on(b,'[data-t]',el=>pet(el.dataset.t,el.dataset.t==='visit'?{visit:null}:null)));
   }
 
@@ -528,7 +528,7 @@
   const houseList=()=>{const f=friends();return f.length?'<ul class="vl-list">'+f.map(q=>'<li><span>🏠 <b>'+esc(q.n)+'</b></span><button type="button" class="btn small" data-house="'+esc(q.u)+'">Visitar</button></li>').join('')+'</ul>':'<p class="sub">Nenhuma casa de amigo disponível ainda. Ela aparece depois que a pessoa abre o próprio Perseus uma vez.</p>'};
   const bindHouses=b=>on(b,'[data-house]',el=>pet('visit',{visit:el.dataset.house}));
   function homePanel(){
-    panel('🏠 Portal da Casa',bars()+'<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🛏️ Entrar na minha casa</button><button type="button" class="btn" data-wear>👗 Guarda-Roupa</button></p><h3>👥 Casas dos amigos</h3>'+houseList(),b=>{on(b,'[data-home]',()=>pet('room'));on(b,'[data-wear]',wardrobe);bindHouses(b)});
+    panel('🏠 Portal da Casa',bars()+'<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🛏 Entrar na minha casa</button><button type="button" class="btn" data-wear>👗 Guarda-Roupa</button></p><h3>👥 Casas dos amigos</h3>'+houseList(),b=>{on(b,'[data-home]',()=>pet('room'));on(b,'[data-wear]',wardrobe);bindHouses(b)});
   }
   function housesPanel(){panel('👥 Visitar casas',houseList(),bindHouses)}
   function playerPanel(q){
@@ -599,7 +599,7 @@
   }
 
   /* ---------- Dojo: Card-Jitsu de treino ---------- */
-  const EL=[['Fé','🕯️'],['Natureza','🌿'],['Inexistência','🕳️'],['Ilusão','🌫️'],['Verdade','👁️']];
+  const EL=[['Fé','🕯'],['Natureza','🌿'],['Inexistência','🕳'],['Ilusão','🌫'],['Verdade','👁']];
   /* faixa por XP (o Card-Jitsu em sala e o treino rendem XP; sem xp salvo, vale vitórias × 10) */
   const BELTS=[[0,'Branca','#f4f1e8'],[10,'Amarela','#f4d03f'],[30,'Laranja','#f08a2c'],[60,'Verde','#3aa76d'],[100,'Azul','#3b78d8'],[150,'Vermelha','#d24141'],[210,'Roxa','#8456c9'],[280,'Marrom','#80512f'],[360,'Preta','#17141c'],[500,'Mestre do Véu','#ffd36b']];
   const DK=()=>'tulpa_dojo_'+(uid3()||'anon');
@@ -679,7 +679,7 @@
     if(await T3.arcLoader.ensureCore()===false||!V)return;
     const games=list=>'<div class="vl-chips">'+list.map(g=>'<button type="button" class="btn small" data-mg="'+g+'">'+GAMES12[g].ico+' '+esc(GAMES12[g].short||GAMES12[g].name)+'</button>').join('')+'</div>';
     const here=V.scene.id,all=readyGames(),low=lowNeeds(mine());
-    panel('🗺️ Mapa da Vila','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🏠 Minha Casa</button><button type="button" class="btn" data-houses>👥 Visitar Casas</button></p>'+
+    panel('🗺 Mapa da Vila','<p class="vl-acts"><button type="button" class="btn primary" data-home data-first>🏠 Minha Casa</button><button type="button" class="btn" data-houses>👥 Visitar Casas</button></p>'+
       '<div class="vl-map"><canvas width="880" height="600" aria-hidden="true"></canvas>'+PINS.map(([id,a,b])=>{const s=SPOTS.find(q=>q[0]===id);return'<button type="button" class="vl-pin'+(low[id]?' need':'')+'" data-to="'+id+'" style="left:'+(a/22).toFixed(2)+'%;top:'+(b/15).toFixed(2)+'%" aria-label="Teleportar: '+s[2]+(low[id]?' (o Perseus '+low[id].join(' e ')+')':'')+'"><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b></button>'}).join('')+'</div>'+
       '<h3>📍 Lugares e serviços</h3><div class="vl-tiles">'+SPOTS.map(s=>'<button type="button" data-to="'+s[0]+'"'+(low[s[0]]?' class="need"':'')+'><span aria-hidden="true">'+s[1]+'</span><b>'+s[2]+'</b><small>'+(low[s[0]]?'⚠ O Perseus '+low[s[0]].join(' e ')+'. ':'')+SERVES[s[0]]+'</small></button>').join('')+'</div>'+
       '<h3>🎰 Mesas PvP no Cassino do Véu (apostas em Óbolos)</h3><div data-pvp>'+games(TABLEG.filter(g=>GAMES12[g]))+'</div><h3>🕹 Salão Arcade (Área Casual, sem Óbolos)</h3>'+games(all.filter(g=>!DOJOG.includes(g)))+
@@ -704,7 +704,7 @@
     const root=document.createElement('div');root.id='vilaRoot';root.setAttribute('aria-label','Vila do Perseus');
     root.innerHTML='<canvas id="vlCv" tabindex="0" role="application" aria-label="Mapa da Vila. Clique para andar, ou use WASD e setas. E abre o lugar à frente."></canvas>'+
       '<header class="vl-top"><div class="vl-chip vl-where"><h1 id="vlName">Vila do Perseus</h1><span aria-label="Óbolos">🪙 <b id="vlCoins">0</b></span></div><nav aria-label="Atalhos da Vila">'+
-      '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺️ <span>Mapa</span></button><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
+      '<button type="button" class="vl-btn vl-mapbtn" id="vlMap">🗺 <span>Mapa</span></button><button type="button" class="vl-btn" id="vlHome" aria-label="Minha Casa">🏠 <span>Minha Casa</span></button><button type="button" class="vl-btn" id="vlHouses" aria-label="Visitar Casas">👥 <span>Casas</span></button>'+
       '<button type="button" class="vl-btn" id="vlOst" aria-haspopup="dialog" aria-expanded="false" aria-label="Música da Vila"></button><button type="button" class="vl-btn" id="vlHelp" aria-label="Ajuda da Vila"><b>?</b></button><button type="button" class="vl-btn" id="vlExit" aria-label="Sair da Vila">✕</button></nav>'+needsHtml()+'</header>'+
       '<button type="button" class="vl-btn vl-use" id="vlUse" hidden>⏎ Entrar: <span></span></button>'+
       '<div class="vl-bottom"><div class="vl-emotes" role="group" aria-label="Emotes">'+EMOTES.map(([e,n],i)=>'<button type="button" class="vl-btn" data-em="'+e+'" title="'+n+' (tecla '+(i+1)+')" aria-keyshortcuts="'+(i+1)+'" aria-label="'+n+'">'+e+'</button>').join('')+'</div>'+

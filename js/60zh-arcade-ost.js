@@ -14,6 +14,10 @@
      não é tocada.
    - O Ritual Rhythm e a Fuga tocam a própria música com estes mesmos
      instrumentos (T3.ost.stage()), no relógio das notas.
+   - Três fontes (O.track.fonte): 'vivo' (este agendador), 'laco' (trecho
+     gravado de assets/som, por clima do jogo ou cena da Vila) e 'pre' (o
+     tema do próprio jogo renderizado uma vez, com estéreo e sala). Começa
+     sempre ao vivo e troca quando a outra fica pronta.
    Publica T3.ost. Carregado pela fila do Arcade (js/60d).
    =================================================================== */
 (function(){
@@ -57,30 +61,6 @@
     diner:{n:'Salão dos Patins',bpm:128,raiz:58,modo:'ion',prog:[0,3,1,4],swing:.34,cut:6400,
       bat:{k:'x.......x.x.....',c:'....x.......x...',z:'x.x.x.x.x.x.x.x.'},baixo:['upright','0...4...2...4...'],acomp:['piano','..0...2...1...2.'],sino:'marimba',
       a:['4.5.7.5.','9-7-5---','3.4.6.4.','7-6-4---'],b:['7.9.a.9.','b-a-9---','8.7.6.8.','7---4-2-']},
-    termo:{n:'Letras no Véu',bpm:86,raiz:60,modo:'ion',prog:[0,5,3,4],swing:.2,cut:5200,
-      bat:{k:'x.......x.......',c:'....x.......x...',h:'..x...x...x...x.'},baixo:['upright','0.......4...3...'],acomp:['piano','..0...1...2...1.'],sino:'marimba',
-      a:['0.2.4...','5.4.2---','3.5.7...','6-4-2---'],b:['7...6.4.','5.6.7---','4...2.4.','3-1-0---']},
-    slither:{n:'Escamas Astrais',bpm:112,raiz:55,modo:'dor',prog:[0,3,4,3],swing:.18,cut:5600,
-      bat:{k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},baixo:['sawbass','0..0..4.0..0..3.'],acomp:['pluck','0.1.2.3.2.1.0.1.'],sino:'marimba',
-      a:['0.1.2.4.','3.2.1---','4.5.6.8.','7-5-4---'],b:['8.7.5.4.','5.4.2---','6.5.4.2.','1-2-0---']},
-    agar:{n:'Caldo de Essência',bpm:100,raiz:57,modo:'ion',prog:[0,4,5,3],cut:4800,
-      bat:{k:'x.......x.x.....',c:'....x.......x...',h:'..x...x...x...x.'},baixo:['sawbass','0...0...4...4...'],acomp:['fm','0...2...4...2...'],sino:'marimba',
-      a:['4-..2.4.','6-..5---','3-..5.7.','4-..2---'],b:['7.8.9.7.','8-6-4---','5.6.7.5.','4-2-0---']},
-    buckshot:{n:'Mesa do Dealer',bpm:76,raiz:45,modo:'aeo',prog:[0,0,5,4],swing:.3,cut:3600,
-      bat:{k:'x.........x.....',s:'............x...',h:'....x.......x...'},baixo:['upright','0...0.1.0...6...'],acomp:['organ','x.......x.......'],sino:'square',
-      a:['0---1---','0---....','3---2---','1-0-....'],b:['4---3---','2---1---','5---4-3-','1---0---']},
-    dama:{n:'Tabuleiro de Marfim',bpm:92,raiz:53,modo:'dor',prog:[0,6,3,4],swing:.24,cut:5000,
-      bat:{k:'x.......x.......',c:'....x.......x...'},baixo:['upright','0...2...4...2...'],acomp:['piano','0...2.4.0...2.4.'],sino:'marimba',
-      a:['0.2.3.4.','5-4-3---','2.3.4.6.','5-3-2---'],b:['7-5.6.7.','6-4.5.6.','5-3.4.5.','4-2-0---']},
-    tank_boom:{n:'Lagartas de Lata',bpm:144,raiz:50,modo:'aeo',prog:[0,5,6,4],cut:7200,
-      bat:{k:'x...x...x.x.x...',s:'....x.......x..x',h:'x.x.x.x.x.x.x.x.'},baixo:['sawbass','0.0.0.3.0.0.5.4.'],acomp:['pluck','..0...0...2...2.'],sino:'lead',
-      a:['0.0.4.0.','5.4.3.2.','0.0.4.0.','6-5-4---'],b:['7.7.7.9.','8-6-5---','7.7.5.4.','3-2-0---']},
-    battletabs:{n:'Maré de Combate',bpm:90,raiz:48,modo:'aeo',prog:[0,3,6,4],cut:4400,
-      bat:{k:'x.......x..x....',s:'....x.......x...',h:'..x...x...x...x.'},baixo:['sawbass','0.......3...4...'],acomp:['organ','x...........x...'],sino:'square',
-      a:['0-2-4---','3-5-7---','6-4-2---','4-3-1---'],b:['7---9-7-','6---4-6-','5---3-5-','4-1-0---']},
-    card_jitsu:{n:'Tatame do Sensei',bpm:96,raiz:57,modo:'dor',prog:[0,4,3,0],cut:5600,
-      bat:{k:'x.....x.x.......',c:'....x.......x...',z:'..x...x...x.x.x.'},baixo:['upright','0.....0.4.....4.'],acomp:['pluck','0..2..3.0..2..4.'],sino:'marimba',
-      a:['4.3.0.3.','4-7-4---','3.4.7.8.','7-4-3---'],b:['8.7.4.7.','8-b-8---','7.8.7.4.','3-4-0---']},
     pacman:{n:'Voltas do Véu',bpm:136,raiz:54,modo:'dor',prog:[0,3,4,0],cut:5800,
       bat:{k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.'},baixo:['sawbass','0.0.3.0.4.0.3.0.'],acomp:['fm','0.1.2.1.0.1.2.3.'],sino:'square',
       a:['0.4.2.4.','5.3.1.3.','4.6.7.6.','4-2-0---'],b:['7.b.9.7.','a.8.6.8.','9.7.b.9.','7---0---']},
@@ -281,6 +261,17 @@
     }
   };
 
+  /* versões mais cheias, usadas só no pré-render (onde o custo não pesa na partida) */
+  const DRUMH={...DRUM,
+    k:(c,o,t,v)=>{DRUM.k(c,o,t,v);osc(c,o,{f:52,to:40,toT:.2,t,dur:.24,g:.12*v,a:.004,sus:.3,rel:.12});noise(c,o,t,.006,.09*v,'highpass',3000)},
+    s:(c,o,t,v)=>{DRUM.s(c,o,t,v);noise(c,o,t+.01,.24,.05*v,'highpass',4200);osc(c,o,{f:330,to:240,t,dur:.05,g:.05*v,a:.001,sus:.2,rel:.03})},
+    h:(c,o,t,v)=>{noise(c,o,t,.03,.07*v,'highpass',8800);noise(c,o,t,.05,.025*v,'bandpass',6100,6)}};
+  const LARGO=(tipo,g,cut,as)=>(c,o,t,m,d,v)=>[-17,-7,6,15].forEach(det=>osc(c,o,{type:tipo,f:hz(m),t,dur:d,g:g*v,a:Math.min(as,d*.35),rel:.3,sus:.87,cut,det,vib:.003}));
+  const INSH={...INS,pad:LARGO('sawtooth',.012,1700,.4),strings:LARGO('sawtooth',.0145,2900,.16),
+    lead:(c,o,t,m,d,v)=>{INS.lead(c,o,t,m,d,v*.85);osc(c,o,{f:hz(m)*2,t,dur:d*.7,g:.012*v,a:.01,sus:.4,rel:.1})},
+    piano:(c,o,t,m,d,v)=>{INS.piano(c,o,t,m,d,v);osc(c,o,{f:hz(m)*3.01,t,dur:.14,g:.012*v,a:.002,sus:.1});noise(c,o,t,.012,.014*v,'bandpass',2600,1.5)},
+    marimba:(c,o,t,m,d,v)=>{INS.marimba(c,o,t,m,d,v);osc(c,o,{f:hz(m)*9.2,t,dur:.02,g:.012*v,a:.001,sus:.1})}};
+
   /* ---------- notas a partir dos graus ---------- */
   const degMidi=(th,d,oct=0)=>{const sc=MODES[th.modo],n=sc.length;return th.raiz+12*oct+sc[((d%n)+n)%n]+12*Math.floor(d/n)};
   const charDeg=ch=>{const i='0123456789abcdefg'.indexOf(ch);return i};
@@ -292,40 +283,40 @@
   /* um passo (semicolcheia) do tema: tudo calculado a partir do índice */
   function playStep(c,bus,th,idx,t){
     const d=stepDur(th),s=idx%16,bar=Math.floor(idx/16),sec=SECS[Math.floor(bar/4)%SECS.length],loop=Math.floor(bar/(4*SECS.length)),b4=bar%4,last=b4===3;
-    const out=bus.in,deg=th.prog[b4%th.prog.length];
+    const out=bus.in,oa=bus.ac||out,om=bus.me||out,D=bus.hq?DRUMH:DRUM,I=bus.hq?INSH:INS,deg=th.prog[b4%th.prog.length];
     if(th.swing&&s%2)t+=d*th.swing;
     if(s===0&&b4===0){
       const cut=sec==='B'?Math.min(18000,th.cut*2.2):th.cut;
       bus.lp.frequency.setTargetAtTime(cut,t,d*3);
-      if(sec==='B'&&Object.keys(th.bat).length)DRUM.x(c,out,t,.5);
+      if(sec==='B'&&Object.keys(th.bat).length)D.x(c,out,t,.5);
     }
     /* bateria (a parte B usa bat2, se houver); virada no fim de cada 4 compassos */
     const bt=sec==='B'&&th.bat2?th.bat2:th.bat;
-    for(const k in bt)if(bt[k][s]==='x')DRUM[k](c,out,t,KIT);
-    if(sec==='B'&&!th.bat2&&bt.h&&s%2&&bt.h[s]!=='x')DRUM.h(c,out,t,.45);
-    if(last&&s>=13&&(bt.s||bt.t)&&(bar%8===7))DRUM[bt.s?'s':'t'](c,out,t,(.35+.15*(s-13))*KIT);
+    for(const k in bt)if(bt[k][s]==='x')D[k](c,out,t,KIT);
+    if(sec==='B'&&!th.bat2&&bt.h&&s%2&&bt.h[s]!=='x')D.h(c,out,t,.45);
+    if(last&&s>=13&&(bt.s||bt.t)&&(bar%8===7))D[bt.s?'s':'t'](c,out,t,(.35+.15*(s-13))*KIT);
     /* subida antes da parte B */
     if(s===0&&last&&SECS[(Math.floor(bar/4)+1)%SECS.length]==='B'&&Object.keys(th.bat).length)noise(c,out,t,d*15.5,.035,'bandpass',500,1.4,7000);
     /* baixo */
     const [bi,bp]=th.baixo,bc=bp[s];
     if(bc&&bc!=='.'&&bc!=='-'){
       const n=+bc,nd=n===1?deg+2:n===2?deg+4:n===3?deg+7:n===4?deg+6:deg;
-      INS[bi](c,out,t,degMidi(th,nd,-2),d*holdLen(bp,s)*.95,1);
+      I[bi](c,out,t,degMidi(th,nd,-2),d*holdLen(bp,s)*.95,1);
     }
     /* acompanhamento: acorde cheio ou arpejo */
     const [ci,cp]=th.acomp,cc=cp[s];
     if(cc&&cc!=='.'&&cc!=='-'){
       const len=d*holdLen(cp,s)*.96;
-      if(cc==='x')CHORD.forEach(iv=>INS[ci](c,out,t,degMidi(th,deg+iv,0),len,.85));
-      else{const n=+cc;INS[ci](c,out,t,degMidi(th,n===3?deg+7:deg+CHORD[n%3],0),len,.9)}
+      if(cc==='x')CHORD.forEach(iv=>I[ci](c,oa,t,degMidi(th,deg+iv,0),len,.85));
+      else{const n=+cc;I[ci](c,oa,t,degMidi(th,n===3?deg+7:deg+CHORD[n%3],0),len,.9)}
     }
     /* melodia em colcheias; a 4ª volta ganha uma oitava de brilho */
     if(s%2===0){
       const line=(sec==='B'?th.b:th.a)[b4],i=s/2,ch=line[i],dg=charDeg(ch);
       if(dg>=0){
         const len=d*2*holdLen(line,i)*.94;
-        INS[th.sino](c,out,t,degMidi(th,dg,0)+(th.raiz<55?12:0),len,1);
-        if(loop%2===1&&sec==='A'&&Math.floor(bar/4)%SECS.length===3)INS.bell(c,out,t,degMidi(th,dg+2,1),len,.35);
+        I[th.sino](c,om,t,degMidi(th,dg,0)+(th.raiz<55?12:0),len,1);
+        if(loop%2===1&&sec==='A'&&Math.floor(bar/4)%SECS.length===3)I.bell(c,om,t,degMidi(th,dg+2,1),len,.35);
       }
     }
   }
@@ -379,6 +370,7 @@
   }
   function pump(){
     const T=O.track,c=A5.ctx;if(!T||!c)return;
+    if(T.fonte!=='vivo'){T.idx=Math.max(0,Math.floor((c.currentTime-T.start)/stepDur(T.th)));return}
     const d=stepDur(T.th),now=c.currentTime,ahead=now+(document.hidden?1.5:.22);
     /* ficou para trás (aba suspensa): pula para o passo atual, sem rajada */
     if(T.start+T.idx*d<now-.06)T.idx=Math.max(T.idx,Math.ceil((now-T.start)/d));
@@ -399,8 +391,69 @@
     stopTrack(salas?1.1:undefined);
     const base=th.vol||1,bus=makeBus(c,master(c).input,th,0);
     bus.g.gain.setTargetAtTime(base*gain,c.currentTime+delay,salas?.35:.12);
-    O.track={id,th,bus,idx:0,start:c.currentTime+delay,base,gain};
-    pump();return true;
+    O.track={id,th,bus,idx:0,start:c.currentTime+delay,base,gain,fonte:'vivo',clima:''};
+    promover(O.track);pump();return true;
+  }
+  /* ---------- trecho gravado e pré-render ---------- */
+  /* os laços foram nivelados entre −18 e −21 LUFS; este ganho os deixa na altura dos temas ao vivo */
+  const LG=.5,PRE=new Map();
+  const praca=()=>{let m='auto';try{m=localStorage.getItem('tulpa_vila_hora')||'auto'}catch(e){}const n=new Date().getHours();return m==='noite'||m==='auto'&&(n<6||n>=19)?'praca_noite':'praca_dia'};
+  /* nome do laço, 'tema' (pré-render), '' (fica ao vivo) ou undefined (mapa ainda não veio) */
+  const climaDe=id=>{const c=id==='vila'?praca():id==='hub'?'salao':{salao:1,cassino:1,dojo:1}[id]?id:T3.som.clima(id);return c===null?undefined:c==='propria'?'':c};
+  function promover(T){
+    if(O.log||!T3.som||T.pede||Date.now()-(T.falha||0)<60000||!audible())return;
+    const cl=climaDe(T.id);if(cl===''||cl!==undefined&&cl===T.clima)return;
+    const pronto=cl&&(cl==='tema'?PRE.get(T.id)&&PRE.get(T.id).pronta:T3.som.trilhaPronta(cl));
+    if(pronto)return entra(T,pronto,cl);
+    T.pede=true;
+    (cl===undefined?T3.som.mapa().then(m=>m?0:null):cl==='tema'?preRender(T.id):T3.som.trilha(cl)).then(l=>{
+      T.pede=false;if(O.track!==T)return;
+      if(l)entra(T,l,cl);else if(l===0)T3.som.clima(T.id)!==null||T.id==='vila'?promover(T):T.falha=1/0;else T.falha=Date.now();
+    }).catch(e=>{T.pede=false;T.falha=Date.now();console.warn('[OST] laço',e)});
+  }
+  function entra(T,l,cl){
+    if(O.log)return;
+    const c=A5.ctx,q=c.createBufferSource(),g=c.createGain(),pre=cl==='tema',ag=c.currentTime+.03,cedo=T.start>ag,t0=cedo?T.start:ag,velho=T.bus;
+    q.buffer=l.buf;q.loop=true;q.loopStart=l.ini;q.loopEnd=l.fim;q.connect(g);g.connect(master(c).input);
+    /* o pré-render é a mesma música: entra no mesmo ponto; o trecho gravado começa do início, cruzando devagar */
+    if(!pre&&!cedo)T.start=t0;
+    q.start(t0,l.ini+(pre?(t0-T.start)%l.dur:0));
+    T.base=pre?T.th.vol||1:LG;g.gain.value=0;g.gain.setTargetAtTime(T.base*T.gain,t0,pre?.05:cedo?.08:.4);
+    T.bus={g,kill(f){const t=c.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,f/4);q.stop(t+f+.2)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},f*1000+300)}};
+    T.fonte=pre?'pre':'laco';T.clima=cl;velho.kill(pre?.25:1.6);
+  }
+  /* o tema inteiro (16 compassos) num buffer estéreo: acompanhamento de um lado, melodia do outro, um pouco de sala.
+     A cauda do fim é somada ao começo, então a volta não tem emenda */
+  function preRender(id){
+    if((navigator.deviceMemory||8)<=2)return Promise.resolve(null);
+    let p=PRE.get(id);if(p)return p;
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,th=THEMES[id];if(!OC||!th)return Promise.resolve(null);
+    p=(async()=>{
+      const SR=32000,N=256,d=stepDur(th),n=Math.round(N*d*SR),cd=Math.round(2.4*SR),c=new OC(2,n+cd,SR),b=makeBus(c,c.destination,th,1);
+      const lado=v=>{const g=c.createGain();if(c.createStereoPanner){const s=c.createStereoPanner();s.pan.value=v;g.connect(s);s.connect(b.in)}else g.connect(b.in);return g};
+      b.ac=lado(-.3);b.me=lado(.24);b.hq=true;
+      const ir=c.createBuffer(2,SR*.9,SR),cv=c.createConvolver(),ida=c.createGain();
+      for(let k=0;k<2;k++){const x=ir.getChannelData(k);let y=0;for(let i=0;i<x.length;i++){y+=.45*((Math.random()*2-1)-y);x[i]=y*Math.exp(-6.5*i/x.length)}}
+      cv.buffer=ir;ida.gain.value=.3;b.ac.connect(ida);b.me.connect(ida);ida.connect(cv);cv.connect(b.g);
+      for(let i=0;i<N;i++){if(i&&i%32===0)await new Promise(r=>setTimeout(r,0));playStep(c,b,th,i,i*d)}
+      const r=await c.startRendering(),buf=A5.ctx.createBuffer(2,n,SR);
+      for(let k=0;k<2;k++){const s=r.getChannelData(k),o=buf.getChannelData(k);o.set(s.subarray(0,n));for(let i=0;i<cd&&n+i<s.length;i++)o[i]+=s[n+i]}
+      return p.pronta={buf,ini:0,fim:n/SR,dur:n/SR};
+    })();
+    PRE.set(id,p);p.catch(()=>PRE.delete(id));while(PRE.size>2)PRE.delete(PRE.keys().next().value);
+    return p;
+  }
+  /* contagem 3-2-1 e motor da Corrida */
+  let conta=-1,motor=null,derr=false;
+  function extras(){
+    const S=T3.som,jogo=arcOpen()&&MG.view==='game'&&!MG.over,C=jogo&&MG.C;if(!S)return;
+    if(C&&C.t0){const f=Math.ceil((C.t0-Date.now())/1000);if(f!==conta){if(f<=3&&f>=0&&conta>f)S.play('jg_contagem',{n:f?0:1});conta=f>=0?f:-1}}else conta=-1;
+    let me=null;if(jogo&&MG.room&&MG.room.g==='corrida'&&C&&Date.now()>=C.t0)try{me=MG.g.st().me}catch(e){}
+    if(!me||me.done){if(motor){motor.stop(.4);motor=null}derr=false;return}
+    const v=Math.min(1,Math.hypot(me.vx||0,me.vy||0)/420);
+    if(!motor)motor=S.laco('motor_kart',{vol:.4,alt:.7});
+    if(motor){motor.vol(.4+.6*v);motor.alt(.7+.9*v)}
+    if(!!me.dr!==derr){derr=!!me.dr;if(derr)S.play('jg_derrapa')}
   }
   function setGain(g){
     const T=O.track;if(!T||T.gain===g)return;T.gain=g;
@@ -518,19 +571,20 @@
   function sync(){
     const open=active();
     if(typeof musicHold6==='function')musicHold6(open);
-    if(!open){stopTrack(.25);if(O.timer){clearInterval(O.timer);O.timer=0}O.lastSync=0;closePop();return}
+    if(!open){if(motor){motor.stop();motor=null}stopTrack(.25);if(O.timer){clearInterval(O.timer);O.timer=0}O.lastSync=0;closePop();return}
     if(!O.timer)O.timer=setInterval(tick,40);
     /* política de autoplay: só um gesto destrava; tentar de novo é inofensivo */
     if(A5.ctx&&A5.ctx.state==='suspended')try{A5.ctx.resume().catch(()=>{})}catch(e){}
     applyLevel();
+    if(T3.som)T3.som.pre(arcOpen()?'arcade':'vila');
     const w=wanted();
-    if(!w||!P.on)stopTrack(w?.2:.15);else playTrack(w.id,w);
+    if(!w||!P.on)stopTrack(w?.2:.15);else{playTrack(w.id,w);if(O.track)promover(O.track)}
     paintBtn();
   }
   function tick(){
     const n=performance.now();
     if(!O.lastSync||n-O.lastSync>350){O.lastSync=n;sync()}
-    applyLevel();pump();
+    applyLevel();pump();extras();
   }
 
   /* ---------- botão de som no topo do Arcade ---------- */
@@ -612,9 +666,10 @@
   window.addEventListener('tulpa:musicvol',()=>{applyLevel();paintBtn()});
 
   /* a Vila avisa quando abre, troca de cena ou fecha; o botão ♪ dela abre o mesmo painel */
-  T3.ost={togglePop(){document.getElementById('ostPop')?closePop(true):openPop()},closePop,vilaOn,themes:THEMES,play:playTrack,stop:stopTrack,stage,schedule,scheduleStage,chain,sync,set,level,wanted,
+  T3.ost={togglePop(){document.getElementById('ostPop')?closePop(true):openPop()},closePop,vilaOn,themes:THEMES,play:playTrack,stop:stopTrack,stage,schedule,scheduleStage,preRender,LG,chain,sync,set,level,wanted,
     prefs:()=>({...P}),
-    state:()=>({open:arcOpen(),id:O.track&&O.track.id,idx:O.track?O.track.idx:0,start:O.track?O.track.start:0,gain:O.master?O.master.gain.value:null,level:level(),timer:!!O.timer}),
+    state:()=>({open:arcOpen(),id:O.track&&O.track.id,fonte:O.track&&O.track.fonte,clima:O.track&&O.track.clima,idx:O.track?O.track.idx:0,start:O.track?O.track.start:0,gain:O.master?O.master.gain.value:null,level:level(),timer:!!O.timer}),
     /* registro dos instantes agendados, para medir a sincronia nos testes */
-    trace(on){O.log=on?[]:null},traced:()=>O.log||[]};
+    /* o registro só existe no modo ao vivo */
+    trace(on){O.log=on?[]:null;if(on&&O.track&&O.track.fonte!=='vivo')stopTrack(0)},traced:()=>O.log||[]};
 })();

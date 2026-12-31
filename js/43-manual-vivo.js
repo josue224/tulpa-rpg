@@ -5,7 +5,7 @@
    - Camada viva: vocações, trilhas, rituais, itens, estados, traumas,
      bestiário e regras da mesa são lidos de list29/cur29, os MESMOS
      dados que alimentam fichas e combate (chave "rules"). Editar aqui
-     usa o mesmo editor validado da central ⚙️ Alterações do Sistema,
+     usa o mesmo editor validado da central ⚙ Alterações do Sistema,
      então fichas, combate e avisos do Perseus seguem o caminho de sempre.
    =================================================================== */
 const M31={open:false,q:'',pv:false,camp:'',data:null,fetching:false,edit:null,seen:'',toc:false,scrollAt:0};
@@ -153,7 +153,7 @@ const LIVE31={
     const mech=s=>{const a=[];const dot=s.dot?.fixed||s.dot?.dice;if(dot)a.push(`${dot} de dano por turno`);if(s.defense)a.push(`${s.defense>0?'+':''}${s.defense} na Defesa`);if(s.physDice)a.push(`${s.physDice} dado em testes físicos`);const f=new Set(s.flags||[]);if(f.has('semMover'))a.push('movimento 0');if(f.has('semAgir'))a.push('não age');if(f.has('semAtacar'))a.push('não ataca');if(f.has('semDefender'))a.push('sem defesa');if(f.has('semReacao'))a.push('sem reações');if((s.disadv||[]).length)a.push('desvantagem em ataques');return a.join(' · ')};
     return gmA31('status','Estado')+tb31(['Estado','Efeito mecânico oficial','Automação no site'],L.map(({row,v})=>tr31([`<b>${esc(v.name)}</b>${tag31(row.st)}${v.group==='sistema'?' <span class="m31-st sys">sistema</span>':''}`,esc(v.text||''),esc(mech(v))||'—'],{gm:gmB31('status',row.key,v.name),key:row.key})),'m31-status')},
   table(){let t={};try{t=rules29().table||{}}catch(e){}const st=Number(t.dtStealth)||0;
-    return`<div class="m31-rules"><h4>Regras desta mesa${gm31()?' <button type="button" class="gm29-b" data-m31tab="1" title="Editar Regras da Mesa">✏️</button>':''}</h4><ul><li>Deslocamento base: <b>${String(Number(t.move)||9).replace('.',',')} m</b> por turno</li><li>DT do Arremesso até 6 m: <b>${Number(t.dtThrow)||12}</b></li><li>DT de Furtividade dos inimigos: <b>${st?st+' (fixa)':E.regra('furtDTBase')+' + Percepção do inimigo'}</b></li></ul></div>`},
+    return`<div class="m31-rules"><h4>Regras desta mesa${gm31()?' <button type="button" class="gm29-b" data-m31tab="1" title="Editar Regras da Mesa">✏</button>':''}</h4><ul><li>Deslocamento base: <b>${String(Number(t.move)||9).replace('.',',')} m</b> por turno</li><li>DT do Arremesso até 6 m: <b>${Number(t.dtThrow)||12}</b></li><li>DT de Furtividade dos inimigos: <b>${st?st+' (fixa)':E.regra('furtDTBase')+' + Percepção do inimigo'}</b></li></ul></div>`},
   beast(){let L=[];try{L=rules29().beast||[]}catch(e){}
     if(!L.length&&!gm31())return'<p class="m31-note">O Bestiário desta campanha ainda está vazio.</p>';
     return`<h4 class="m31-sub">Bestiário da campanha</h4>${gmA31('beast','Criatura')}<div class="m31-cards">${L.map(b=>`<article class="m31-card m31-row" data-key="${esc(b.id)}"><header><h4>${esc(b.name)}</h4><span class="m31-chip">${esc(b.tier||'Inimigo')}</span>${gmB31('beast',b.id,b.name)}</header><p class="m31-meta"><span><i>Vitalidade:</i> ${esc(String(b.vital??'—'))}</span><span><i>Defesa:</i> ${esc(String(b.def??'—'))}</span><span><i>Ataque:</i> ${esc(String(b.atk??'—'))}</span><span><i>Dano:</i> ${esc(String(b.dano??'—'))}</span></p>${b.skills?`<p>${link31(esc(b.skills))}</p>`:''}${b.notes?`<p class="m31-desc">${esc(b.notes)}</p>`:''}</article>`).join('')}</div>`}
@@ -164,7 +164,7 @@ const bid31=b=>Array.isArray(b)?b[0]:(b&&(b.id||b.glitch))||'';
 const btxt31=b=>Array.isArray(b)?b[1]:b.t;
 function gmTxt31(id,{edited=false,added=false}={}){
   if(!gm31())return'';
-  return`<span class="m31-gm" role="group" aria-label="Mestre: bloco de texto"><button type="button" class="gm29-b" data-m31e="${esc(id)}" title="Editar texto" aria-label="Editar texto">✏️</button><button type="button" class="gm29-b" data-m31a="${esc(id)}" title="Adicionar parágrafo abaixo" aria-label="Adicionar parágrafo abaixo">＋</button><button type="button" class="gm29-b" data-m31d="${esc(id)}" title="Excluir" aria-label="Excluir bloco">🗑️</button>${edited&&!added?`<button type="button" class="gm29-b" data-m31r="${esc(id)}" title="Restaurar o texto original do manual" aria-label="Restaurar original">↺</button>`:''}</span>`;
+  return`<span class="m31-gm" role="group" aria-label="Mestre: bloco de texto"><button type="button" class="gm29-b" data-m31e="${esc(id)}" title="Editar texto" aria-label="Editar texto">✏</button><button type="button" class="gm29-b" data-m31a="${esc(id)}" title="Adicionar parágrafo abaixo" aria-label="Adicionar parágrafo abaixo">＋</button><button type="button" class="gm29-b" data-m31d="${esc(id)}" title="Excluir" aria-label="Excluir bloco">🗑</button>${edited&&!added?`<button type="button" class="gm29-b" data-m31r="${esc(id)}" title="Restaurar o texto original do manual" aria-label="Restaurar original">↺</button>`:''}</span>`;
 }
 function editor31(id,text){return`<div class="m31-edit" data-ed="${esc(id)}"><label class="sub" for="m31ta">Texto (use **negrito**, *itálico* e linhas começando com "- " para listas; trechos como {{r:db}} mostram o valor em vigor)</label><textarea id="m31ta" rows="${Math.min(14,Math.max(4,String(text).split('\n').length+2))}">${esc(text)}</textarea><div class="m31-edbar"><button type="button" class="btn small primary" data-m31save="${esc(id)}">Salvar no Manual</button><button type="button" class="btn small" data-m31cancel="1">Cancelar</button></div></div>`}
 function blockHtml31(b){
@@ -192,7 +192,7 @@ function secHtml31(s,chap){
   const D=man31(),h=D.ttl[s.id]!=null?D.ttl[s.id]:s.h;
   const blocks=(s.b||[]).map(b=>{const id=bid31(b);return blockHtml31(b)+(id?addsAfter31(id):'')}).join('')+addsAfter31('end:'+s.id);
   if(!blocks.trim()&&s.auto)return'';
-  const head=h||M31.edit==='ttl:'+s.id?(M31.edit==='ttl:'+s.id?`<div class="m31-edit" data-ed="ttl:${esc(s.id)}"><label class="sub" for="m31ti">Título da seção</label><input id="m31ti" value="${esc(h)}"><div class="m31-edbar"><button type="button" class="btn small primary" data-m31save="ttl:${esc(s.id)}">Salvar título</button><button type="button" class="btn small" data-m31cancel="1">Cancelar</button></div></div>`:`<h3 class="m31-h3">${esc(h)}${gm31()?`<button type="button" class="gm29-b m31-gm" data-m31t="${esc(s.id)}" title="Renomear seção" aria-label="Renomear seção">✏️</button>`:''}</h3>`):'';
+  const head=h||M31.edit==='ttl:'+s.id?(M31.edit==='ttl:'+s.id?`<div class="m31-edit" data-ed="ttl:${esc(s.id)}"><label class="sub" for="m31ti">Título da seção</label><input id="m31ti" value="${esc(h)}"><div class="m31-edbar"><button type="button" class="btn small primary" data-m31save="ttl:${esc(s.id)}">Salvar título</button><button type="button" class="btn small" data-m31cancel="1">Cancelar</button></div></div>`:`<h3 class="m31-h3">${esc(h)}${gm31()?`<button type="button" class="gm29-b m31-gm" data-m31t="${esc(s.id)}" title="Renomear seção" aria-label="Renomear seção">✏</button>`:''}</h3>`):'';
   const tail=gm31()?`<div class="m31-addrow m31-gm"><button type="button" class="gm29-b gm29-add" data-m31a="end:${esc(s.id)}">＋ Parágrafo no fim da seção</button></div>`:'';
   return`<section class="m31-sec" id="m31-${esc(s.id)}" data-sec="${esc(s.id)}">${head}${blocks}${tail}</section>`;
 }
@@ -204,7 +204,7 @@ function content31(){
   const D=man31();
   return chapters31().map(c=>{const h=D.ttl[c.id]!=null?D.ttl[c.id]:c.h;
     const secs=c.secs.map(s=>secHtml31(s,c)).join('');
-    return`<section class="m31-chap" id="m31-${esc(c.id)}" data-chap="${esc(c.id)}">${c.id==='intro'?'':`<h2 class="m31-h2">${esc(h)}${gm31()?`<button type="button" class="gm29-b m31-gm" data-m31t="${esc(c.id)}" title="Renomear capítulo" aria-label="Renomear capítulo">✏️</button>`:''}</h2>`}${secs}${gm31()&&c.id!=='intro'?`<div class="m31-addrow m31-gm"><button type="button" class="gm29-b gm29-add" data-m31ns="${esc(c.id)}">＋ Nova seção neste capítulo</button></div>`:''}</section>`}).join('');
+    return`<section class="m31-chap" id="m31-${esc(c.id)}" data-chap="${esc(c.id)}">${c.id==='intro'?'':`<h2 class="m31-h2">${esc(h)}${gm31()?`<button type="button" class="gm29-b m31-gm" data-m31t="${esc(c.id)}" title="Renomear capítulo" aria-label="Renomear capítulo">✏</button>`:''}</h2>`}${secs}${gm31()&&c.id!=='intro'?`<div class="m31-addrow m31-gm"><button type="button" class="gm29-b gm29-add" data-m31ns="${esc(c.id)}">＋ Nova seção neste capítulo</button></div>`:''}</section>`}).join('');
 }
 function toc31(){
   const D=man31();
@@ -223,7 +223,7 @@ function shell31(){
       <div class="m31-tools">
         <label class="m31-search"><span class="sr-only">Buscar no Manual</span><input type="search" id="m31q" placeholder="Buscar ritual, estado, vocação, item ou regra…" autocomplete="off"></label>
         <span class="m31-hits sub" id="m31hits" aria-live="polite"></span>
-        <label class="t3-switch m31-pvsw hide" id="m31pvw"><input type="checkbox" id="m31pv"><span>👁️ Pré-visualizar como Player</span></label>
+        <label class="t3-switch m31-pvsw hide" id="m31pvw"><input type="checkbox" id="m31pv"><span>👁 Pré-visualizar como Player</span></label>
         <button type="button" class="btn small" id="m31print" title="Monta um PDF do Manual com o que você lê agora (use Salvar como PDF na janela de impressão)" aria-label="Exportar Manual em PDF">📥 <span class="m31-pl">Exportar Manual </span>(PDF)</button>
         <button type="button" class="btn small" id="m31x">Fechar</button>
       </div>
@@ -362,7 +362,7 @@ async function click31(e){
   const sv=t.closest('[data-m31save]');if(sv){const id=sv.dataset.m31save;
     if(id.startsWith('ttl:')){const v=($('m31ti')?.value||'').trim().slice(0,140);if(!v){toast('O título não pode ficar vazio.');return}D.ttl[id.slice(4)]=v;M31.edit=null;await saveMan31('Título: '+v);return}
     const v=($('m31ta')?.value||'').replace(/\r/g,'').trim();
-    if(!v){toast('Escreva o texto ou use 🗑️ para excluir.');return}
+    if(!v){toast('Escreva o texto ou use 🗑 para excluir.');return}
     if(v.length>6000){toast('Texto muito longo (máximo 6000 caracteres por bloco).');return}
     const a=(D.add||[]).find(x=>x.id===id);if(a){a.t=v;delete D.ed[id]}else D.ed[id]={t:v,br:BASE_REV31};
     M31.edit=null;M31.newId=null;

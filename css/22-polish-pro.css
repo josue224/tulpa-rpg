@@ -107,15 +107,9 @@ html body.t3-pal :is(.sub,.muted){color:color-mix(in oklab,var(--text) 90%,var(-
 html body .grid{gap:var(--sp-3)}
 html body .modal{padding:var(--sp-5)}
 html body .modal-head{margin-bottom:var(--sp-4);gap:var(--sp-3)}
-/* rail: item ativo marcado por barra (transform), foco e alvo de 44 px */
-#appRail60 .rl-item{border-radius:var(--shell-r)}
-#appRail60 .rl-item[aria-current="page"],#appRail60 .rl-item.on,#appRail60 .rl-item.active{
-  background:var(--surf-active);
-}
 @media (max-width:860px){
   html body .modal{padding:var(--sp-4)}
   html body .shell{padding-left:var(--sp-4);padding-right:var(--sp-4)}
-  #appRail60 .rl-item{min-height:var(--touch)}
   html body :is(.btn,.pbtn){min-height:var(--touch)}
   html body.has-shell :is(.btn,.pbtn,.cb-start,.mt-chip){min-height:var(--touch)}
   html body.has-shell .btn.small,html body.has-shell button.cb-start,html body.has-shell #cbStart{min-height:var(--touch)}

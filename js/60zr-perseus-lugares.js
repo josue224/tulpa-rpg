@@ -30,7 +30,7 @@
       let shown=0;
       head.querySelectorAll('[data-ptab]').forEach(b=>{const on=P.tabs.includes(b.dataset.ptab);b.hidden=!on;if(on)shown++});
       const list=head.querySelector('.pt-tabs');if(list){list.hidden=shown<2;list.setAttribute('aria-label','Seções: '+P.t.replace(/^\S+ /,''))}
-      if(!head.querySelector('#ptVila')){const b=document.createElement('button');b.type='button';b.id='ptVila';b.className='btn small pt-vila';b.textContent='🏘️ Voltar à Vila';b.onclick=toVila;head.insertBefore(b,list||null)}
+      if(!head.querySelector('#ptVila')){const b=document.createElement('button');b.type='button';b.id='ptVila';b.className='btn small pt-vila';b.textContent='🏘 Voltar à Vila';b.onclick=toVila;head.insertBefore(b,list||null)}
     }catch(e){console.warn('[perseus] lugares',e)}
     return out;
   }}

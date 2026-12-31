@@ -4,6 +4,8 @@
 (function(){
   'use strict';
   var LIST=[['rain','Chuva & Trovões'],['noir','Investigação Noir (drone grave)'],['terror','Tensão & Terror'],['combat','Combate Pulsante'],['sanct','Santuário Místico']];
+  /* trechos gravados (assets/som): entram por cima da síntese quando chegam; a chuva é só síntese */
+  var LACO={noir:.95,terror:.95,combat:.85,sanct:.95};
   var LEVEL={rain:.9,noir:.8,terror:.8,combat:.7,sanct:.8};
   var A={id:null,src:null,bus:null,nodes:[],gen:0,timers:[]};
 
@@ -94,13 +96,28 @@
     }
   };
 
-  function level(){return vol()*(LEVEL[A.id]||.8)}
-  function applyVol(){if(A.bus&&A.id){try{A.bus.gain.setTargetAtTime(level(),A.bus.context.currentTime,.12)}catch(e){}}}
-  function teardown(fast){
-    var bus=A.bus,nodes=A.nodes,timers=A.timers;A.gen++;A.bus=null;A.nodes=[];A.timers=[];A.id=null;A.src=null;
+  function level(){return vol()*((A.laco?LACO[A.id]:LEVEL[A.id])||.8)}
+  function applyVol(){if(A.bus&&A.id){try{A.bus.gain.setTargetAtTime(level(),A.bus.context.currentTime,.12)}catch(e){}promove(A.gen)}}
+  /* troca a síntese pelo laço gravado, sem silêncio no meio. Com volume zero nada é baixado. A posição sai do
+     relógio, então quem ouve junto ouve quase o mesmo ponto */
+  function promove(gen){
+    var id=A.id;if(A.laco||A.pede===gen||!LACO[id]||!T3.som||vol()<=0||(window.tulpaAbaMuda&&window.tulpaAbaMuda()))return;
+    A.pede=gen;
+    T3.som.trilha(id).then(function(l){
+      if(A.gen!==gen||A.id!==id)return;
+      if(!l){setTimeout(function(){if(A.pede===gen)A.pede=0},60000);return}
+      var c=A.bus.context,src=A.src;solta(1.6);
+      A.id=id;A.src=src;A.laco=true;A.bus=c.createGain();A.bus.gain.value=0;A.bus.connect(A5.out);
+      var s=c.createBufferSource();s.buffer=l.buf;s.loop=true;s.loopStart=l.ini;s.loopEnd=l.fim;s.connect(A.bus);s.start(0,l.ini+(Date.now()/1000)%l.dur);A.nodes=[s];
+      A.bus.gain.setTargetAtTime(level(),c.currentTime,.55);
+    });
+  }
+  function teardown(fast){solta(fast?.05:.7)}
+  function solta(d){
+    var bus=A.bus,nodes=A.nodes,timers=A.timers;A.gen++;A.bus=null;A.nodes=[];A.timers=[];A.id=null;A.src=null;A.laco=false;
     timers.forEach(function(t){clearTimeout(t);clearInterval(t)});
     if(!bus)return;
-    var c=bus.context,t=c.currentTime,d=fast?.05:.7;
+    var c=bus.context,t=c.currentTime;
     try{bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,d/3)}catch(e){}
     setTimeout(function(){nodes.forEach(function(n){try{n.stop&&n.stop()}catch(e){}try{n.disconnect()}catch(e){}});try{bus.disconnect()}catch(e){}},d*1000+80);
   }
@@ -114,6 +131,7 @@
     try{SCENES[id](c,gen)}catch(e){console.warn('[ambiente]',e);teardown(true);return false}
     try{A.bus.gain.setTargetAtTime(level(),c.currentTime,.6)}catch(e){}
     try{if(typeof MU6!=='undefined'&&c.state!=='running'){MU6.blocked=true}}catch(e){}
+    promove(gen);
     return true;
   }
   function stop(src){if(!A.id)return;if(src&&A.src!==src)return;teardown(false)}
@@ -123,5 +141,5 @@
     try{var c=A5.ctx;if(A.id&&c&&c.state==='suspended')c.resume().catch(function(){});if(typeof MU6!=='undefined'&&A.id&&c&&c.state==='running'&&MU6.blocked){MU6.blocked=false;if(typeof renderVol6==='function')renderVol6()}}catch(e){}
   },{passive:true,capture:true})});
 
-  T3.ambient={list:LIST,start:start,stop:stop,vol:applyVol,state:function(){return{id:A.id,src:A.src}}};
+  T3.ambient={list:LIST,start:start,stop:stop,vol:applyVol,state:function(){return{id:A.id,src:A.src,laco:!!A.laco}}};
 })();

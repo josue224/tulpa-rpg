@@ -10,7 +10,9 @@ function actx(){
   if(A5.ctx){if(A5.ctx.state==='suspended')A5.ctx.resume().catch(()=>{});return A5.ctx}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   const c=A5.ctx=new AC();A5.out=c.createGain();A5.out.gain.value=.9;
-  const comp=c.createDynamicsCompressor();A5.out.connect(comp);comp.connect(c.destination);
+  /* limitador: até −6 dB passa tudo igual (antes a compressão começava em −24 dB e amassava os ataques). O ganho de 1,13 repõe o volume que o compressor padrão dava de brinde */
+  const mk=c.createGain(),comp=c.createDynamicsCompressor();mk.gain.value=1.13;comp.threshold.value=-6;comp.knee.value=4;comp.ratio.value=12;comp.attack.value=.003;comp.release.value=.12;
+  A5.out.connect(mk);mk.connect(comp);comp.connect(c.destination);
   const len=Math.floor(c.sampleRate*1.4),buf=c.createBuffer(2,len,c.sampleRate);
   for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
   const cv=c.createConvolver();cv.buffer=buf;A5.wet=c.createGain();A5.wet.gain.value=.22;A5.wet.connect(cv);cv.connect(A5.out);
@@ -33,6 +35,12 @@ function n5(t,dur,{freq=2000,q=1,type='bandpass',gain=.1,to,wet=.2}={}){
 }
 const S5={
   click:t=>o5('sine',900,t,.05,{to:620,gain:.05,wet:.1}),
+  ui:t=>S5.click(t),
+  perigo:t=>{o5('triangle',230,t,.12,{to:170,gain:.07,wet:.1});o5('sine',980,t,.05,{to:760,gain:.03,wet:.1})},
+  success:t=>S5.confirm(t),
+  mgGo:t=>{o5('triangle',740,t,.12,{gain:.06});o5('triangle',1480,t+.02,.3,{gain:.05})},
+  granada:t=>{S5.violent(t);n5(t,.7,{freq:1400,to:120,type:'lowpass',gain:.3,wet:.5})},
+  burn:t=>{n5(t,.05,{freq:5200,type:'highpass',gain:.16});n5(t+.06,.8,{freq:500,to:1700,q:.6,gain:.2,wet:.4})},
   confirm:t=>{o5('triangle',659,t,.12,{gain:.06});o5('triangle',988,t+.09,.2,{gain:.06})},
   error:t=>{o5('sawtooth',196,t,.18,{to:130,gain:.05,wet:.2});n5(t,.12,{freq:300,type:'lowpass',gain:.08})},
   dice:t=>{const k=5+Math.floor(Math.random()*3);for(let i=0;i<k;i++){const tt=t+Math.pow(i/k,1.4)*.42+Math.random()*.02;n5(tt,.03,{freq:1800+Math.random()*2600,q:3,gain:.16-.012*i});o5('triangle',240+Math.random()*160,tt,.035,{gain:.035,wet:.15})}},
@@ -79,7 +87,7 @@ const CAST5={Natureza:[150,220,330,440],Inexistência:[90,140,210,300],Ilusão:[
 function fx5(kind='click',element=''){
   try{
     if(!vol5())return;const c=actx();if(!c)return;
-    const now=performance.now();if(now-(A5.last[kind]||0)<90)return;A5.last[kind]=now;
+    const now=performance.now(),lk=kind==='ui'?'click':kind;if(now-(A5.last[lk]||0)<90)return;A5.last[lk]=now;
     const t=c.currentTime+.01;
     if(kind==='cast'){(CAST5[element]||CAST5['Fé']).forEach((f,i)=>o5(i%2?'triangle':'sine',f,t+i*.12,.34,{gain:.06,wet:.7}));return}
     (S5[kind]||S5.click)(t);
@@ -91,17 +99,17 @@ window.tulpaFx5=fx5;window.tulpaFx=fx5;T3.fx=fx5;T3._a5=A5;T3._s5=S5;
 const AV_C=['#8e3e34','#7a5a2b','#3f6f6a','#4a4f86','#6d3f6b','#44566b'];
 const avOk=a=>typeof a==='string'&&a.length<90000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a);
 function av5(d,cls=''){
-  const n=String(d?.name||'?').trim()||'?',ini=(n.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>[...w][0]).join('')||'?').toUpperCase();
+  const n=String(d?.name||'?').trim()||'?';
   let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;
   const state=avState(d);
-  return `<span class="av ${cls} ${state}" style="--avc:${AV_C[h%AV_C.length]}">${avOk(d?.avatar)?`<img src="${d.avatar}" alt="" decoding="sync">`:`<b>${esc(ini)}</b>`}</span>`;
+  return `<span class="av ${cls} ${state}" style="--avc:${AV_C[h%AV_C.length]}">${avOk(d?.avatar)?`<img src="${d.avatar}" alt="" decoding="sync">`:Forma.selo(d)}</span>`;
 }
 function avState(d){const st=stIds(d||{}),mx=dmax(d||{}),low=(Number(d?.vital)||0)<=mx.vt/3;return st.includes('morto')||st.includes('agonia')?'down':low?'low':''}
 /* Correção do pisca-pisca: cada foto vira UM nó do DOM, guardado por personagem + foto.
    Quando a mesa ou a ordem de combate são redesenhadas, o mesmo nó é recolocado no lugar
    (a imagem já está decodificada), em vez de criar um <img> novo a cada atualização. */
 const AVN=new Map();
-const avSig=(d,f)=>{const a=avOk(d?.[f])?d[f]:'';return String(d?.name||'')+'|'+a.length+'|'+a.slice(-32)};
+const avSig=(d,f)=>{const a=avOk(d?.[f])?d[f]:'';return String(d?.name||'')+'|'+(a?'':Forma.sinal(d))+'|'+a.length+'|'+a.slice(-32)};
 function avNode(key,d,cls='',field='avatar'){
   const sig=avSig(d,field)+'|'+cls;let e=AVN.get(key);
   if(!e||e.sig!==sig){const t=document.createElement('template');t.innerHTML=av5(field==='avatar'?d:{...d,avatar:avOk(d?.[field])?d[field]:d?.avatar},cls).trim();const keep=e?[...e.node.classList].filter(c=>c==='speaking'||c==='muted'):[];e={sig,node:t.content.firstElementChild};keep.forEach(c=>e.node.classList.add(c));AVN.set(key,e)}

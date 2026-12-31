@@ -276,7 +276,7 @@ function mgLayout(){
   const game=MG.open&&MG.view==='game',land=game&&touch12()&&window.innerWidth>window.innerHeight;
   if(!game&&(MG.full||MG.fsNative)){MG.full=false;fsExit12()}
   if(game&&!land&&MG.fsAuto&&!MG.full)fsExit12();
-  const b=document.body;b.classList.toggle('mg-land',land);b.classList.toggle('mg-full',game&&!!MG.full);b.classList.toggle('mg-ov',game&&(land||!!MG.full));
+  const b=document.body;b.classList.toggle('mg-land',land);b.classList.toggle('mg-full',game&&!!MG.full);b.classList.toggle('mg-ov',game&&(land||!!MG.full));b.classList.toggle('mg-jogo',game);
   const fb=$('mgFull');if(fb){fb.hidden=!game;fb.setAttribute('aria-pressed',MG.full?'true':'false');fb.title=MG.full?'Sair da tela cheia':'Tela cheia';fb.setAttribute('aria-label',fb.title)}
   if(game)requestAnimationFrame(mgFit);
 }
@@ -445,19 +445,23 @@ function mgOverlay(x){
     x.fillStyle='#2a1c14';x.textAlign='left';x.textBaseline='top';lines.forEach((l,i)=>x.fillText(l,bx+12,by+8+i*19));x.restore();
   }
 }
-/* resultado: o anfitrião (ou o jogo solo) fecha a partida e atualiza o placar */
+/* resultado: o anfitrião (ou o jogo solo) fecha a partida e atualiza o placar.
+   res.por={uid:{title,html}} (opcional) troca o título e o resumo para cada pessoa; quem não o conhece usa res.title/res.html */
+const mgPara=res=>{const p=res&&res.por&&res.por[uid3()];return p?{...res,...p}:res};
 function mgFinish(room,res){
   if(MG.over)return;
   if(room.mode==='multi'){mgSend('over',{id:room.id,res});room.st='lobby';mgPublish()}
   boardPush(res.rows.filter(r=>!(String(r.u||'').startsWith('~')&&!r.w)).map(r=>({g:room.g,n:r.n,s:String(r.u||'').startsWith('~')?0:r.s,w:!!r.w})));
-  mgShowOver(res);
+  mgShowOver(mgPara(res));
 }
 function mgShowOver(res){
   MG.over=res;const e=$('mgOver');if(!e)return;const r=MG.room,host=r&&r.host===uid3();
   const mine=res.rows.find(q=>q.u===uid3());fx5(mine&&mine.w?'mgWin':res.rows.some(q=>q.w)?'mgLose':'confirm');
-  e.innerHTML=`<div class="mg-ocard"><h3>${esc(res.title||'Fim de jogo')}</h3><ol class="mg-rank">${res.rows.map(q=>`<li class="${q.w?'win':''}"><span class="mg-dot" style="background:${mgCol(q.c)}"></span><b>${esc(q.n)}</b>${q.st!=null?`<span>${esc(String(q.st))}</span>`:q.s!=null?`<span>${q.s} ${res.unit||GAMES12[r?.g||'voo']?.unit||'pts'}</span>`:''}${q.w?'<span class="mg-crown">🏆</span>':''}</li>`).join('')}</ol>
-    <div class="mg-lbtn">${!r||r.mode!=='multi'||host?'<button type="button" class="btn primary" id="mgAgain">↻ Jogar de novo</button>':'<span class="sub">Aguardando o anfitrião…</span>'}<button type="button" class="btn small" id="mgToHub">🏘️ Voltar à Vila</button></div></div>`;
+  e.innerHTML=`<div class="mg-ocard"><h3>${esc(res.title||'Fim de jogo')}</h3><ol class="mg-rank">${res.rows.map(q=>`<li class="${q.w?'win':''}${q.u===uid3()?' eu':''}"><span class="mg-dot" style="background:${mgCol(q.c)}"></span><b>${esc(q.n)}</b>${q.st!=null?`<span>${esc(String(q.st))}</span>`:q.s!=null?`<span>${q.s} ${res.unit||GAMES12[r?.g||'voo']?.unit||'pts'}</span>`:''}${q.w?'<span class="mg-crown">🏆</span>':''}</li>`).join('')}</ol>
+    <div class="mg-lbtn">${!r||r.mode!=='multi'||host?'<button type="button" class="btn primary" id="mgAgain">↻ Jogar de novo</button>':'<span class="sub">Aguardando o anfitrião…</span>'}<button type="button" class="btn small" id="mgToHub">🏘 Voltar à Vila</button></div></div>`;
   e.hidden=false;
+  /* fim(res,minhaLinha): conquistas e recordes de cada pessoa, no aparelho dela, uma vez por partida */
+  try{const g=MG.g;if(g&&g.fim&&!g._fim){g._fim=1;g.fim(res,mine)}}catch(x){console.warn('[T12] fim',x)}
   const a=$('mgAgain');if(a)a.onclick=()=>{if(!MG.room)return;if(MG.room.mode==='multi')mgStartHost();else{MG.room.st='lobby';mgStartHost()}};
   $('mgToHub').onclick=()=>{mgLeaveRoom();mgHub()};
 }
@@ -489,7 +493,7 @@ function mgOnMsg(p){
   }else{
     if(p.from!==r.host&&['start','over','snap','say','eseq','eres','tstate'].includes(p.t))return;
     if(p.t==='start'){MG.room=p.r||r;MG.lastHost=now;mgStartLocal(MG.room,p.seed,p.t0);return}
-    if(p.t==='over'){if(MG.g)mgShowOver(p.res);return}
+    if(p.t==='over'){if(MG.g)mgShowOver(mgPara(p.res));return}
     if(p.t==='say'){MG.say={txt:String(p.txt||'').slice(0,160),until:now+3000};return}
     if(p.t==='full'&&p.to===me){MG.pend=null;toast('A sala está cheia ou a partida já começou.');if(MG.open)mgHub();return}
   }
@@ -509,7 +513,10 @@ setInterval(()=>{
 const MG_BLOCK=['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
 window.addEventListener('keydown',e=>{
   if(!MG.open)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
-  if(e.code==='Escape'){e.preventDefault();e.stopPropagation();mgBack();return}
+  /* Esc: primeiro o jogo cancela o que estiver aberto (g.esc() devolve true); sem nada a cancelar, sai */
+  if(e.code==='Escape'){e.preventDefault();e.stopPropagation();
+    if(MG.view==='game'&&!MG.over&&MG.g?.esc){let ok=false;try{ok=MG.g.esc()===true}catch(x){console.warn('[T12] Esc',x)}if(ok)return}
+    mgBack();return}
   /* painel de som, barra de inclinação, barra de quem assiste e painéis dos jogos (.mg-ui): Espaço e Enter acionam o botão em foco */
   if(tg?.closest?.('#ostPop,#giro60,#spec60,.mg-ui')&&(e.code==='Space'||e.code==='Enter'))return;
   if(MG.view!=='game')return;

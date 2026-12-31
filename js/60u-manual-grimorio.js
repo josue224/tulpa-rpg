@@ -193,7 +193,7 @@
     bar.innerHTML='<div class="gr-modes" role="group" aria-label="Modo de leitura do Manual">'+
       '<button type="button" class="gr-mode" data-gr-mode="grimorio" aria-pressed="false" aria-label="Modo Grimório (Páginas)"><span aria-hidden="true">📖</span> <span class="gr-ml">Modo Grimório</span><span class="gr-lg"> (Páginas)</span></button>'+
       '<button type="button" class="gr-mode" data-gr-mode="rolagem" aria-pressed="false" aria-label="Modo Rolagem (Consulta Rápida)"><span aria-hidden="true">📜</span> <span class="gr-ml">Modo Rolagem</span><span class="gr-lg"> (Consulta Rápida)</span></button></div>'+
-      '<p class="gr-gmnote sub" id="grGm" hidden>O Grimório é só de leitura. Para editar (✏️), reconciliar textos ou usar a pré-visualização de Player, volte ao <button type="button" class="gr-link" data-gr-mode="rolagem">Modo Rolagem</button>.</p>';
+      '<p class="gr-gmnote sub" id="grGm" hidden>O Grimório é só de leitura. Para editar (✏), reconciliar textos ou usar a pré-visualização de Player, volte ao <button type="button" class="gr-link" data-gr-mode="rolagem">Modo Rolagem</button>.</p>';
     box.insertBefore(bar,body);
     var wrap=document.createElement('div');wrap.id='grWrap';wrap.className='gr-wrap gr-db';
     wrap.innerHTML=DEFS+
@@ -632,7 +632,7 @@
     Array.prototype.forEach.call(src.children,function(ce){
       if(!ce.classList||!ce.classList.contains('m31-chap'))return;
       var cid=ce.dataset.chap||('c'+chaps.length),intro=cid==='intro',c=clean(ce.cloneNode(true));
-      var h2=c.querySelector(':scope > .m31-h2'),ttl=h2?h2.textContent.replace(/✏️/g,'').trim():'Apresentação';
+      var h2=c.querySelector(':scope > .m31-h2'),ttl=h2?h2.textContent.replace(/✏/g,'').trim():'Apresentação';
       if(h2)h2.remove();
       if(!c.textContent.trim())return;
       var n=intro?0:++nc;chaps.push({id:cid,t:ttl,n:n,i:chaps.length});

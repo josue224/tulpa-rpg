@@ -1,6 +1,6 @@
 /* ===================================================================
    TULPA · ETAPA 30 — Motivos para juntar Óbolos (100% fora das regras)
-   🪑 Quarto decorado + 🏘️ visitar o Perseus dos amigos com carinho
+   🪑 Quarto decorado + 🏘 visitar o Perseus dos amigos com carinho
    🃏 Cápsulas e Álbum de Figurinhas (Comum, Raro, Épico, Mítico)
    ✨ Cosméticos: molduras animadas, títulos e efeitos de dado
    🎯 Missões do dia e 🎰 apostas amigáveis nos jogos competitivos
@@ -12,12 +12,12 @@
 const PS30={deco:null,visit:null,raf:0,gtab:'cap',opening:false,likes:{},likesAt:0,bets:{},paid:{},betDone:{}};
 T3.x30=PS30;
 const MV30={
-  poster:{n:'Pôster do Véu',ico:'🖼️',p:40,x:58,y:96,s:56,d:'Um mapa antigo do Véu, preso com fita.'},
+  poster:{n:'Pôster do Véu',ico:'🖼',p:40,x:58,y:96,s:56,d:'Um mapa antigo do Véu, preso com fita.'},
   neon:{n:'Letreiro Neon',ico:'💡',p:70,x:232,y:44,s:42,d:'Pisca “TULPA” de madrugada.'},
   globo:{n:'Globo Astral',ico:'🔮',p:65,x:334,y:96,s:44,d:'Mostra o céu de outro plano.'},
   estante:{n:'Estante de Grimórios',ico:'📚',p:55,x:46,y:214,s:58,d:'Livros que sussurram quando ninguém olha.'},
   aquario:{n:'Aquário Etéreo',ico:'🐠',p:90,x:432,y:150,s:44,d:'Peixes que nadam no ar.'},
-  fliperama:{n:'Fliperama',ico:'🕹️',p:150,x:46,y:330,s:64,d:'Joga Voo Além do Véu sozinho, de noite.'},
+  fliperama:{n:'Fliperama',ico:'🕹',p:150,x:46,y:330,s:64,d:'Joga Voo Além do Véu sozinho, de noite.'},
   planta:{n:'Plantinha da Natureza',ico:'🪴',p:30,x:446,y:360,s:52,d:'Cresce um pouco a cada carinho.'},
   vitrola:{n:'Vitrola',ico:'📻',p:80,x:378,y:376,s:46,d:'Toca discos antigos de Essência.'},
   discos:{n:'Coleção de Discos',ico:'💿',p:45,x:336,y:398,s:30,d:'Do Ritual Rhythm aos clássicos.'},
@@ -26,12 +26,12 @@ const MV30={
   trofeu:{n:'Troféu do Arcade',ico:'🏆',p:120,x:130,y:96,s:38,d:'Ninguém sabe de qual jogo.'},
 };
 const CARDS30=[
-  ['nat','Natureza','🌿','c','Folha que fala com raízes.'],['ine','Inexistência','🕳️','c','Um buraco que olha de volta.'],['ilu','Ilusão','🎭','c','Nada aqui é o que parece.'],['ver','Verdade','👁️','c','O olho que não pisca.'],['fe','Fé','🕯️','c','A vela que nunca apaga.'],
+  ['nat','Natureza','🌿','c','Folha que fala com raízes.'],['ine','Inexistência','🕳','c','Um buraco que olha de volta.'],['ilu','Ilusão','🎭','c','Nada aqui é o que parece.'],['ver','Verdade','👁','c','O olho que não pisca.'],['fe','Fé','🕯','c','A vela que nunca apaga.'],
   ['ampola','Ampola de Essência','🧪','c','Brilha quando alguém mente.'],['fita','Fita K7 Maldita','📼','c','Lado B: só estática.'],['lanterna','Lanterna Fraca','🔦','c','Pisca nas horas erradas.'],['emf','Medidor EMF','📟','c','Apita perto do Mestre.'],['racao','Ração Astral','🥣','c','O Perseus aprova.'],
   ['loaf','Perseus Pão','🍞','c','Formato de pão. Cortisol zero.'],['chill','Perseus de Boa','😎','c','Nada abala.'],['guaxinim','Guaxinim do Lixo','🦝','c','Parente distante.'],
-  ['cao','Cão de Fumaça','🐕','r','Late sem som.'],['guarda','Homem do Guarda-chuva','☂️','r','Nunca chove onde ele está.'],['sombra','Sombra Faminta','👤','r','Come a luz da lanterna.'],['boneca','Boneca do Sótão','🪆','r','Muda de lugar à noite.'],
-  ['67','Perseus 67','6️⃣','r','Ninguém sabe por quê.'],['omg','Perseus OMG','😱','r','Viu o 20 natural.'],['guitarra','Perseus Guitarrista','🎸','r','Solo de Essência.'],['espelho','Espelho Partido','🪞','r','Sete anos de Lucidez.'],
-  ['colapso','Colapso de Lucidez','🌀','e','A mente rachou.'],['extase','Êxtase','✨','e','Tudo brilha demais.'],['abismo','Labirinto do Abismo','🗝️','e','A chave abre outra porta.'],['trono','Trono do Mestre','👑','e','Só um senta.'],['vazio','O Vazio','⬛','e','Não tem verso.'],
+  ['cao','Cão de Fumaça','🐕','r','Late sem som.'],['guarda','Homem do Guarda-chuva','☂','r','Nunca chove onde ele está.'],['sombra','Sombra Faminta','👤','r','Come a luz da lanterna.'],['boneca','Boneca do Sótão','🪆','r','Muda de lugar à noite.'],
+  ['67','Perseus 67','6⃣','r','Ninguém sabe por quê.'],['omg','Perseus OMG','😱','r','Viu o 20 natural.'],['guitarra','Perseus Guitarrista','🎸','r','Solo de Essência.'],['espelho','Espelho Partido','🪞','r','Sete anos de Lucidez.'],
+  ['colapso','Colapso de Lucidez','🌀','e','A mente rachou.'],['extase','Êxtase','✨','e','Tudo brilha demais.'],['abismo','Labirinto do Abismo','🗝','e','A chave abre outra porta.'],['trono','Trono do Mestre','👑','e','Só um senta.'],['vazio','O Vazio','⬛','e','Não tem verso.'],
   ['veu','Além do Véu','🌌','m','O outro lado também te vê.'],['perseus','Perseus Cósmico','🐈‍⬛','m','O gato original. Holográfico.'],['mestre','O Mestre','🎲','m','Rola atrás do escudo.'],['tulpa','A Tulpa','🫥','m','Nasceu da sua mente.'],
 ].map(([id,n,ico,r,d])=>({id,n,ico,r,d}));
 const RAR30={c:{n:'Comum',w:60,dup:4},r:{n:'Raro',w:27,dup:8},e:{n:'Épico',w:10,dup:15},m:{n:'Mítico',w:3,dup:30}};
@@ -87,7 +87,7 @@ function progress30(){}
 T3.mission30=(...a)=>progress30(...a);
 function openCap30(){return null}
 /* ---------- telas novas dentro do Perseus ---------- */
-const NEWTABS30=[['deco','🪑 Decorar'],['visit','🏘️ Visitar'],['gacha','🃏 Cápsulas'],['cos','✨ Visual da Mesa'],['miss','📅 Diário']];
+const NEWTABS30=[['deco','🪑 Decorar'],['visit','🏘 Visitar'],['gacha','🃏 Cápsulas'],['cos','✨ Visual da Mesa'],['miss','📅 Diário']];
 NEWTABS30.forEach(t=>{if(!TABS20.some(x=>x[0]===t[0]))TABS20.splice(TABS20.length-2,0,t)});
 {const _pr30=petRender20;petRender20=function(){
   const mine=NEWTABS30.some(t=>t[0]===PS20.tab);cancelAnimationFrame(PS30.raf);PS30.raf=0;PS30.visit=PS30.visit&&PS20.tab==='visit'?PS30.visit:null;
@@ -124,7 +124,7 @@ function decoTab30(body){
     else if(x.mv.on[k])delete x.mv.on[k];else x.mv.on[k]=1;
     save30();petRender20()});
 }
-/* --- 🏘️ visitar (js/60zm) --- */
+/* --- 🏘 visitar (js/60zm) --- */
 function friends30(){return[]}
 function visitTab30(){}
 {const _om30=mgOnMsg;mgOnMsg=function(p){

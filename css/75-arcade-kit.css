@@ -1,0 +1,52 @@
+/* ===================================================================
+   TULPA · Kit do Arcade: avisos durante a partida e cartão final
+   ------------------------------------------------------------------
+   Carregado com o núcleo do Arcade (js/60f). O salão do Arcade é sempre
+   escuro, qualquer que seja a estética: por isso o cartão final tem as
+   próprias cores de texto, e não as do tema.
+   =================================================================== */
+
+/* 1. Avisos com uma partida aberta: na faixa do título, longe de botões e cartas */
+html body.mg-jogo .toast,html body.vila-on.mg-jogo .toast{
+  top:calc(6px + env(safe-area-inset-top,0px));bottom:auto!important;max-width:min(calc(100vw - 132px),460px);
+  padding:var(--sp-2) var(--sp-3);font-size:14px;line-height:1.3;font-weight:600;
+  max-height:46px;overflow:hidden;background:#f4ead6!important;color:#1b1424!important;border:0;box-shadow:none
+}
+
+/* 2. Cartão final: legível, com um botão principal e nada escondido no celular */
+#mgRoot .mg-ocard{
+  --text:#f4ead6;--text-primary:#f4ead6;--text-secondary:#ddd0c0;--text-muted:#cbbfd6;--ink-dim:#cbbfd6;
+  --gold-text:#ffd36b;--accent-text:#ffd36b;--head-text:#f4ead6;--danger-text:#ff9aa5;--success-text:#7dffa8;
+  color:#f4ead6;background:#1b1424;border-color:#ffffff24;
+  width:min(100%,440px);padding:var(--sp-5) var(--sp-4) 0;text-align:left;outline:none
+}
+#mgRoot .mg-ocard h3{margin:0 0 var(--sp-2);font-size:22px;line-height:1.25;font-weight:600;color:#f4ead6;text-align:left}
+#mgRoot .mg-ocard :is(p,li,td,th,b,span,caption):not([style*="color"]){color:inherit}
+#mgRoot #mgOver .mg-ocard :is(.sub,.muted,small){color:#cbbfd6}
+#mgRoot #mgOver .mg-ocard p.pt-earn{margin:0 0 var(--sp-3);color:#ffd36b;font-weight:600;font-size:15px;line-height:1.45}
+#mgRoot #mgOver .mg-ocard .pt-earn+.pt-earn{margin-top:calc(-1 * var(--sp-2))}
+#mgRoot #mgOver .mg-ocard p.x30-betres{color:#ffd36b}
+#mgRoot .mg-ocard .r38{margin:var(--sp-3) 0;font-size:15px;line-height:1.5}
+#mgRoot .mg-ocard .r38 p{margin:0 0 var(--sp-2)}
+#mgRoot .mg-rank li{background:#ffffff0f}
+#mgRoot .mg-rank li.win{background:#f2b31026}
+#mgRoot .mg-rank li.eu b::after{content:' (você)';font-weight:400;color:#cbbfd6}
+#mgRoot .mg-ocard .kit-av{list-style:none;margin:var(--sp-3) 0;padding:var(--sp-3) 0 0;border-top:1px solid #ffffff1f;display:grid;gap:var(--sp-2);font-size:14px;line-height:1.4}
+#mgRoot #mgOver .mg-ocard .kit-av li.forte{color:#ffd36b}
+/* os botões ficam sempre à vista; por um instante não aceitam toque, para o último toque do jogo não cair neles */
+#mgRoot .mg-ocard .mg-lbtn{
+  position:sticky;bottom:0;justify-content:flex-start;margin:var(--sp-4) calc(-1 * var(--sp-4)) 0;
+  padding:var(--sp-3) var(--sp-4);background:#1b1424;animation:kit-arma 420ms steps(1,end)
+}
+@keyframes kit-arma{from{pointer-events:none}to{pointer-events:auto}}
+#mgRoot .mg-ocard .mg-lbtn .btn{min-height:44px}
+#mgRoot .mg-ocard .mg-lbtn .sub{align-self:center}
+/* com o resultado na tela, HUD, dicas e botões do jogo não têm mais o que dizer */
+#mgRoot .mg-game.kit-fim>:is(.mg-hud,.mg-keys,.mg-pad,.mg-rot,.giro60){display:none}
+#mgRoot .mg-game.kit-fim .mg-stage{flex:1 1 0;min-height:min(420px,70vh)}
+@media (max-width:480px){
+  #mgRoot .mg-over{padding:var(--sp-2)}
+  #mgRoot .mg-ocard .mg-lbtn{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+  #mgRoot .mg-ocard .mg-lbtn .btn{width:100%;padding-inline:var(--sp-2)}
+  #mgRoot .mg-ocard .mg-lbtn :is(.btn.primary,.sub){grid-column:1/-1}
+}

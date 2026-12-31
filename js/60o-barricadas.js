@@ -6,7 +6,7 @@
    - O jogador pede por linhas em campaign_rolls, como nos itens caídos:
      cmb 'barreq' (op 'set' barrica, op 'break' derruba) e o Mestre responde
      'barres'. DT = base (REGRA barricadaDT) + o efeito "dt" da vertente
-     Fortificação & Barricadas (valor editável pela central ⚙️).
+     Fortificação & Barricadas (valor editável pela central ⚙).
    - Porta barricada não abre sem forçar (Força + Atletismo contra a DT);
      inimigos em patrulha não abrem portas barricadas.
    - Em combate, barricar ou forçar gasta a Ação Padrão, só no turno de quem age.

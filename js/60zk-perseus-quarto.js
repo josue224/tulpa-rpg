@@ -41,7 +41,7 @@
   /* def.wear = detalhes de frente; def.top = chapéu que a própria pelagem traz (some se houver outro) */
   const skin=(id,item,def)=>{SHOP20.sk.items[id]=item;const front=def.wear,top=def.top;SKX20[id]={...def,base:front,wear:(x,K)=>{front?.(x,K);if(!K.hat&&top)top(x,K);paws(x,K,def.halo)}}};
 
-  skin('noir',{n:'Perseus Detetive Noir',ico:'🕵️',p:210,d:'Sobretudo, chapéu de aba e um caso sem solução.'},{halo:true,gear:true,
+  skin('noir',{n:'Perseus Detetive Noir',ico:'🕵',p:210,d:'Sobretudo, chapéu de aba e um caso sem solução.'},{halo:true,gear:true,
     fur(K){K.tint('#8d8f99');K.tint('#c9c9d2','multiply');cloth(K,b=>body(b,K,[[0,.52],[1,.52],[1,1.05],[0,1.05]],'#4a3d33'))},
     wear(x,K){
       body(x,K,[[.30,.52],[.44,.66],[.38,.50]],'#6a584a','#1c140e',1.4);body(x,K,[[.58,.52],[.44,.66],[.50,.50]],'#6a584a','#1c140e',1.4);
@@ -98,7 +98,7 @@
         x.strokeStyle='#ffd36b';x.lineWidth=K.sz*.034;x.beginPath();x.moveTo(...K.P(.25,-.12));x.quadraticCurveTo(...K.P(.33,.07),...K.P(.44,.07));x.quadraticCurveTo(...K.P(.55,.07),...K.P(.63,-.12));x.stroke();dot(x,K,.44,.065,.032,'#fff0b0')
     }});
 
-  skin('pirata',{n:'Perseus Pirata',ico:'🏴‍☠️',p:220,d:'Bandana, tapa-olho e camisa listrada. O tesouro é ração.'},{gear:true,hideEye:1,
+  skin('pirata',{n:'Perseus Pirata',ico:'🏴‍☠',p:220,d:'Bandana, tapa-olho e camisa listrada. O tesouro é ração.'},{gear:true,hideEye:1,
     fur(K){K.tint('#c8b4a0');cloth(K,b=>{body(b,K,[[0,.54],[1,.54],[1,1.05],[0,1.05]],'#f2ead8');for(let i=0;i<5;i++)body(b,K,[[0,.58+i*.095],[1,.58+i*.095],[1,.625+i*.095],[0,.625+i*.095]],'#b3262e')})},
     wear(x,K){
       line(x,K,[[.10,.21],[.73,.36]],'#14101a',2);const [ex,ey]=K.P(.603,.318);el(x,ex,ey,K.sz*.062,K.sz*.052,'#14101a','#000',1.2);
@@ -174,7 +174,7 @@
     navio:{n:'Convés do Corsário',ico:'⛵',p:140,d:'Mar aberto, vela esticada e bandeira.'},
     observatorio:{n:'Observatório',ico:'🔭',p:160,d:'Uma cúpula aberta para o céu astral.'},
     cafeteria:{n:'Café da Meia-Noite',ico:'☕',p:110,d:'Tijolos, lousa de preços e luz quente.'},
-    telhado:{n:'Telhado Noir',ico:'🌧️',p:130,d:'Chuva, cidade acesa e lua cheia.'},
+    telhado:{n:'Telhado Noir',ico:'🌧',p:130,d:'Chuva, cidade acesa e lua cheia.'},
   });
 
   /* =================== móveis, plantas, tapetes, paredes, janelas, troféus =================== */
@@ -312,7 +312,7 @@
   function frameCards(){
     const v=x30().ph||{};
     return[1,2,3,4].map(n=>{const o=v[n]?localPhoto(n):null,src=o&&o.v===v[n]?o.d:v[n]?T3.soc?.photoCached?.(uid3(),n,v[n]):'',st=v[n]?(T3.soc?.photoStatus?.(n,v[n])||'Só neste aparelho.'):'Quadro vazio.';
-      return`<article class="o7-frame"><div class="o7-fphoto">${src?`<img src="${esc(src)}" alt="Foto do quadro ${n}">`:`<span aria-hidden="true">🖼️</span>`}</div><div class="pt-itx"><b>Quadro ${n}</b><span class="sub" data-phst="${n}">${esc(v[n]&&!src?'Esta foto está em outro aparelho.':st)}</span></div>
+      return`<article class="o7-frame"><div class="o7-fphoto">${src?`<img src="${esc(src)}" alt="Foto do quadro ${n}">`:`<span aria-hidden="true">🖼</span>`}</div><div class="pt-itx"><b>Quadro ${n}</b><span class="sub" data-phst="${n}">${esc(v[n]&&!src?'Esta foto está em outro aparelho.':st)}</span></div>
         <div class="o7-btns"><label class="btn small primary o7-file"><input type="file" accept="image/*" data-ph="${n}"><span>${v[n]?'Trocar foto':'Escolher foto'}</span></label>${v[n]?`<button type="button" class="btn small" data-phx="${n}" aria-label="Tirar a foto do quadro ${n}">Tirar</button>`:''}</div></article>`}).join('');
   }
   decoTab30=function(body){

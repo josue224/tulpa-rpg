@@ -5,7 +5,7 @@
    Forense (autópsia), Cirurgia e Psiquiatria. Painel "Ações das
    especializações" dentro da aba Especializações.
    Nenhum número mora aqui: tudo vem do motor (E.*, js/10) e dos efeitos
-   das vertentes (js/09b, editáveis pela central ⚙️). Carrega ANTES do 61.
+   das vertentes (js/09b, editáveis pela central ⚙). Carrega ANTES do 61.
    IIFE: só publica T3.vta60n.
    ========================================================================== */
 (function(){

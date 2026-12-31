@@ -18,6 +18,7 @@
 
   /* ---- Ícones em traço limpo (herdam currentColor de qualquer estética) ---- */
   var IC={
+    campanha:'<path d="M5 21V4M5 5c3-2 5 1 8 0s4-1 6-1v9c-2 0-3 0-6 1s-5-2-8 0"/>',
     mesa:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
     buscar:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
     fichas:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -75,22 +76,28 @@
   }
   function needCamp(){if(inCamp())return true;say('Entre numa campanha primeiro.');return false}
 
+  /* Campanha (a central) e Fichas (a lista) moram na mesma tela do hub: body.cp-fichas diz qual aparece */
+  function setLista(on){if(document.body.classList.contains('cp-fichas')!==on)document.body.classList.toggle('cp-fichas',on)}
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#openCharacters'))setLista(true)},true);
+
   var ITEMS=[
+    {id:'campanha', label:'Campanha',             group:'a', key:'6', go:function(){if(needCamp()&&ensureHub()){press('openCharacters');setLista(false);if(T3.central)T3.central.render()}}},
     {id:'mesa',     label:'Mesa',                 group:'a', key:'1', go:function(){if(needCamp()&&ensureHub())press('openTable')}},
     {id:'fichas',   label:'Fichas',               group:'a', key:'2', go:function(){if(needCamp()&&ensureHub())press('openCharacters')}},
-    {id:'manual',   label:'Manual Vivo', short:'Manual', group:'a', key:'3', go:function(){if(needCamp()&&T3.manualOpen)T3.manualOpen()}},
-    {id:'bancada',  label:'Bancada & Investigação', short:'Bancada', group:'a', key:'5', go:function(){if(needCamp()&&T3.bancada)T3.bancada.open()}},
-    {id:'buscar',   label:'Busca rápida', short:'Buscar',  group:'d', more:1, over:1, tip:'Busca rápida (Ctrl+K)', go:function(){if(T3.paleta)T3.paleta.open()}},
-    {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'b', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
+    {id:'manual',   label:'Documentos',           group:'a', key:'3', tip:'Documentos: abre o Manual Vivo (Alt+3)', go:function(){if(needCamp()&&T3.manualOpen)T3.manualOpen()}},
+    {id:'vila',     label:'Vila do Perseus', short:'Vila', group:'a', key:'4', go:function(){if(!needCamp())return;if(T3.vilaOpen)T3.vilaOpen()}, vis:arcOK},
+    {id:'bancada',  label:'Bancada & Investigação', short:'Bancada', group:'c', more:1, key:'5', go:function(){if(needCamp()&&T3.bancada)T3.bancada.open()}},
     {id:'sistema',  label:'Alterações do Sistema',group:'c', more:1,  go:function(){if(T3.sysOpen)T3.sysOpen()}, vis:isGM},
-    {id:'assistente', label:'Assistente (Perseus)', short:'Assistente', group:'d', more:1, go:function(){var c=document.getElementById('t3Cat');if(c)c.click()}, over:1},
-    {id:'esteticas',label:'Galeria de Estéticas', group:'d', more:1,  go:function(){if(T3.openSettings)T3.openSettings()}},
+    {id:'buscar',   label:'Busca rápida', short:'Buscar',  group:'d', pe:1, over:1, tip:'Busca rápida (Ctrl+K)', go:function(){if(T3.paleta)T3.paleta.open()}},
+    {id:'assistente', label:'Assistente (Perseus)', short:'Perseus', group:'d', pe:1, go:function(){var c=document.getElementById('t3Cat');if(c)c.click()}, over:1},
+    {id:'esteticas',label:'Aparência', group:'d', pe:1, tip:'Aparência e galeria de estéticas', go:function(){if(T3.openSettings)T3.openSettings()}},
     {id:'novidades',label:'Novidades', group:'d', more:1,  go:function(){if(T3.openGuide)T3.openGuide('new')}},
     {id:'tour',     label:'Tour guiado',        group:'d', more:1,  go:function(){if(T3.tour)T3.tour.start()}},
-    {id:'voltar',   label:'Campanhas',            group:'d', more:1,  go:function(){if(T3.back)T3.back()}}
+    {id:'voltar',   label:'Trocar de campanha ou sair', short:'Campanhas', group:'d', more:1,  go:function(){if(ensureHub())press('backDashboard');else if(T3.back)T3.back()}}
   ];
 
-  var GROUPS={a:'Campanha',b:'Diversão',c:'Mestre',d:'Ajustes'};
+  /* more: só em "Mais" (e na barra aberta) · pe: no pé da barra; no celular vai para "Mais" */
+  var GROUPS={a:'Campanha',c:'Consulta',d:'Ajustes'};
   var rail=null,more=null,moreBg=null,moreBtn=null,railBg=null,els={},caps={};
   var railPinned=lsGet('rail')==='1';
   var focusMode=false;
@@ -109,7 +116,6 @@
       /* a busca abre por cima: não fecha o Manual nem a Bancada */
       if(it.over){it.go();return}
       var d=docOpen();
-      if(it.id==='voltar'&&d){closeDocs();return}
       if(d&&d===it.id)return;
       if(d)closeDocs();
       it.go();
@@ -126,7 +132,7 @@
     var ul=document.createElement('ul');ul.className='rl-list';ul.setAttribute('aria-label',GROUPS[group]);
     ITEMS.forEach(function(it){
       if(it.group!==group)return;
-      var b=mkItem(it,false);els[it.id]=b;ul.appendChild(li(b));
+      var b=mkItem(it,false),l=li(b);if(it.more)l.className='rl-so-aberta';els[it.id]=b;ul.appendChild(l);
     });
     return ul;
   }
@@ -145,8 +151,6 @@
 
     rail.appendChild(cap('a'));rail.appendChild(list('a'));
     var s1=document.createElement('hr');s1.className='rl-sep';rail.appendChild(s1);
-    rail.appendChild(cap('b'));rail.appendChild(list('b'));
-    var s2=document.createElement('hr');s2.className='rl-sep';rail.appendChild(s2);
     rail.appendChild(cap('c'));rail.appendChild(list('c'));
     var g=document.createElement('div');g.className='rl-grow';rail.appendChild(g);
     rail.appendChild(cap('d'));rail.appendChild(list('d'));
@@ -158,25 +162,26 @@
     col.onclick=function(){toggleRail()};
     rail.appendChild(col);
 
-    /* Celular: botão "Mais" + bottom sheet com backdrop */
+    /* "Mais": menu ao lado da barra; no celular, folha que sobe com fundo */
     var mi=document.createElement('button');mi.type='button';mi.className='rl-item rl-more';
-    mi.title='Mais opções';mi.setAttribute('aria-label','Mais opções');mi.setAttribute('aria-expanded','false');
+    mi.setAttribute('aria-label','Mais opções');mi.setAttribute('aria-expanded','false');
     mi.innerHTML='<span class="rl-ico">'+svg('mais')+'</span><span class="rl-lbl">Mais</span>';
     mi.onclick=function(e){e.stopPropagation();toggleMore()};
     moreBtn=mi;
-    rail.querySelectorAll('.rl-list')[1].appendChild(li(mi));
+    var mli=li(mi);mli.className='rl-li-mais';rail.querySelectorAll('.rl-list')[2].appendChild(mli);
 
     moreBg=document.createElement('div');moreBg.id='appMoreBg60';moreBg.hidden=true;
     moreBg.onclick=closeMore;
 
     more=document.createElement('div');more.id='appMore60';more.hidden=true;more.setAttribute('role','menu');
-    /* no celular estreito o Manual sai da barra e vem para cá (css/69) */
-    var man=ITEMS.filter(function(x){return x.id==='manual'})[0];
-    if(man){var mm=mkItem(man,true);mm.dataset.mid='manual';mm.classList.add('rl-mob');mm.setAttribute('role','menuitem');more.appendChild(mm)}
     ITEMS.forEach(function(it){
-      if(!it.more)return;
-      var b=mkItem(it,true);b.dataset.mid=it.id;b.setAttribute('role','menuitem');more.appendChild(b);
+      if(!it.more&&!it.pe)return;
+      var b=mkItem(it,true);b.dataset.mid=it.id;if(it.pe)b.classList.add('rl-mob');b.setAttribute('role','menuitem');more.appendChild(b);
     });
+    var larga=document.createElement('button');larga.type='button';larga.className='rl-item rl-larga';larga.setAttribute('role','menuitem');
+    larga.innerHTML='<span class="rl-ico">'+svg('recolher')+'</span><span class="rl-lbl">Abrir a barra com os nomes</span>';
+    larga.onclick=function(e){e.stopPropagation();closeMore();toggleRail()};
+    more.appendChild(larga);
 
     railBg=document.createElement('div');railBg.id='appRailBg60';railBg.hidden=true;
     railBg.onclick=collapse;
@@ -187,12 +192,12 @@
     document.body.appendChild(more);
 
     document.addEventListener('click',function(e){
-      if(more&&!more.hidden&&!more.contains(e.target)&&e.target!==moreBtn)closeMore();
+      if(more&&!more.hidden&&!more.contains(e.target)&&!moreBtn.contains(e.target))closeMore();
       if(rail.classList.contains('open')&&!rail.contains(e.target))collapse();
     });
 
     document.addEventListener('keydown',function(e){
-      if(e.key==='Escape'){closeMore();collapse();return}
+      if(e.key==='Escape'){if(more&&!more.hidden){closeMore();moreBtn.focus()}collapse();return}
       if(isTyping(e.target))return;
       if(window.T3&&T3.mg&&T3.mg.open)return;
       if(!document.body.classList.contains('has-shell'))return;
@@ -247,6 +252,7 @@
     more.hidden=!on;
     if(moreBg)moreBg.hidden=!on;
     moreBtn.setAttribute('aria-expanded',on?'true':'false');
+    if(on){var p=[].filter.call(more.children,function(x){return x.getClientRects().length})[0];if(p)p.focus({preventScroll:true})}
   }
   function closeMore(){
     if(more&&!more.hidden){
@@ -376,10 +382,13 @@
     if(!shell){closeMore();collapse();return}
 
     b.classList.toggle('doc-open',!!dk);
+    var lista=b.classList.contains('cp-fichas');
     var cur={
+      campanha:!dk&&k==='hub:chars'&&!lista,
       mesa:!dk&&k==='hub:table',
-      fichas:!dk&&(k==='hub:chars'||k.indexOf('sheet')===0),
-      manual:dk==='manual',
+      fichas:!dk&&((k==='hub:chars'&&lista)||k.indexOf('sheet')===0),
+      /* recolhida, "Documentos" responde por tudo que abre como documento */
+      manual:dk==='manual'||(!!dk&&!rail.classList.contains('open')),
       sistema:dk==='sistema',
       bancada:dk==='bancada'
     };

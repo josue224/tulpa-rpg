@@ -115,11 +115,6 @@
 #mgRoot .o7-diario .btn:disabled{opacity:.6}
 
 /* ---------- aviso discreto de recompensa ---------- */
-.o7-dot{position:relative}
-.o7-dot::after{
-  content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;pointer-events:none;
-  background:var(--accent,#ffd36b);box-shadow:0 0 0 2px var(--panel,#14101c);
-}
 
 @media (max-width:860px){
   #mgRoot .o7-cal{grid-template-columns:repeat(4,minmax(0,1fr))}

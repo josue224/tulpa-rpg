@@ -144,6 +144,10 @@ class _WS:
                 return b''.join(parts).decode('utf-8', 'replace')
 
 
+# máquina ocupada: TULPA_FOLGA=3 triplica os prazos de espera (não muda nenhuma verificação)
+FOLGA = float(os.environ.get('TULPA_FOLGA') or 1)
+
+
 class Falha(Exception):
     pass
 
@@ -262,6 +266,7 @@ class Page:
         return r.get('result', {}).get('value')
 
     def wait(self, expr, timeout=8, what=None):
+        timeout *= FOLGA
         t = time.time()
         while True:
             try:
@@ -291,6 +296,7 @@ class Page:
         self.script_ids = [self.call('Page.addScriptToEvaluateOnNewDocument', {'source': source})['identifier']]
 
     def goto(self, url, timeout=20):
+        timeout *= FOLGA
         self.loaded = False
         self.call('Page.navigate', {'url': url})
         t = time.time()

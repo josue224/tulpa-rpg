@@ -1,5 +1,5 @@
 /* ===================================================================
-   TULPA · Onda 7 — 🏘️ VISITAS, RECADOS, FOTOS E TROCAS DO PERSEUS
+   TULPA · Onda 7 — 🏘 VISITAS, RECADOS, FOTOS E TROCAS DO PERSEUS
    Onde cada coisa é guardada:
    - Perfil do quarto (visual, móveis, figurinhas): resumo "pt" dentro de
      characters.public_data, que o dono já pode gravar e a campanha lê.
@@ -416,7 +416,7 @@
   }
   async function visit(u){
     await load();
-    if(await gift('visit',u,{ob:VISITOB})){fx5('coin20');toast(`🏘️ Visita do dia: +${VISITOB} 🪙 e mais afinidade com ${nameOf(u)}.`);progress30('visit');try{T3.o7Check?.()}catch(e){}return true}
+    if(await gift('visit',u,{ob:VISITOB})){fx5('coin20');toast(`🏘 Visita do dia: +${VISITOB} 🪙 e mais afinidade com ${nameOf(u)}.`);progress30('visit');try{T3.o7Check?.()}catch(e){}return true}
     return false;
   }
   const react=m=>{if(S.view){S.view.rx={m,until:Date.now()+2200};S.view.bounce=1}petReact20(m,1600)};

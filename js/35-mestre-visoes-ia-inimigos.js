@@ -2,9 +2,9 @@
    TULPA · ETAPA 22 — VISÕES DO MESTRE, IA DE INIMIGOS E FURTIVIDADE
    ------------------------------------------------------------------
    1. Três visões do mapa (só o Mestre, guardadas no aparelho dele):
-        🛠️ Edição  — paredes, portas/cadeados, cômodos, lâmpadas,
+        🛠 Edição  — paredes, portas/cadeados, cômodos, lâmpadas,
                       interruptores, cones e rotas dos inimigos.
-        👁️ Mestre  — só a arte do mapa, todos os tokens e os cones
+        👁 Mestre  — só a arte do mapa, todos os tokens e os cones
                       de visão dos jogadores em tempo real.
         🎭 Players — a tela de um jogador escolhido (névoa por cômodo,
                       escuro, lanterna e recorte nas portas).
@@ -56,7 +56,7 @@ function viewRow22(force){
   if(!row.isConnected)box.append(row);
   row.dataset.sig=sig;
   const c=(k,ico,l,tip)=>`<button type="button" role="radio" aria-checked="${AI22.mode===k}" class="mt-chip ${AI22.mode===k?'on':''}" data-gv="${k}" title="${tip}">${ico} ${l}</button>`;
-  row.innerHTML=`${c('edit','🛠️','Edição','Paredes, portas, cadeados, cômodos, lâmpadas, interruptores e rotas dos inimigos')}${c('clean','👁️','Mestre','Só a arte do mapa, todos os tokens e para onde cada jogador está olhando')}${c('player','🎭','Players','Veja exatamente o que um jogador enxerga')}${AI22.mode==='player'?`<label class="mt-chip">Como <select id="mtViewAs" aria-label="Ver como qual jogador">${pl.length?pl.map(p=>`<option value="${esc(p.u)}" ${p.u===AI22.as?'selected':''}>${esc(p.n)}</option>`).join(''):'<option value="">nenhum token de jogador</option>'}</select></label>`:''}`;
+  row.innerHTML=`${c('edit','🛠','Edição','Paredes, portas, cadeados, cômodos, lâmpadas, interruptores e rotas dos inimigos')}${c('clean','👁','Mestre','Só a arte do mapa, todos os tokens e para onde cada jogador está olhando')}${c('player','🎭','Players','Veja exatamente o que um jogador enxerga')}${AI22.mode==='player'?`<label class="mt-chip">Como <select id="mtViewAs" aria-label="Ver como qual jogador">${pl.length?pl.map(p=>`<option value="${esc(p.u)}" ${p.u===AI22.as?'selected':''}>${esc(p.n)}</option>`).join(''):'<option value="">nenhum token de jogador</option>'}</select></label>`:''}`;
   $$('[data-gv]',row).forEach(b=>b.onclick=()=>viewSet22(b.dataset.gv));
   const s=$('mtViewAs');if(s)s.onchange=()=>viewSet22('player',s.value);
 }

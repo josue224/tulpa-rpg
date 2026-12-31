@@ -338,7 +338,7 @@ async function throw14(ch,w,pt){
   /* explosivos de arremesso são gastos ao lançar */
   if(w._itemId&&w.skill==='Arremesso'&&w.cat==='Especial')mutateChar(ch,x=>{const it=E.ensureInv(x).items.find(i=>i.id===w._itemId);if(!it)return;it.qty=(Number(it.qty)||1)-1;if(it.qty<=0)x.inventory.items=x.inventory.items.filter(i=>i!==it)});
   const f={kind:'boom',x:ip[0],y:ip[1],r:R,col:molotov?'255,120,40':'255,200,80',dur:900,ax,ay,px:pt[0],py:pt[1]};addFx14(f);cast6({t:'cbfx',f});
-  try{fx5(molotov?'burn':'hit')}catch(e){}
+  try{fx5(molotov?'burn':'granada')}catch(e){}
   const label=`${nm(ch)} arremessou ${w.name} (${fmtM14(dist)} m, DT ${DT}, ${r.total}: ${ok||tp.exact?'acertou o ponto':'desviou '+fmtM14(sc)+' m'})`;
   if(hits.length)await sendFx(hits.map(t=>t.charId),[{t:'aoe',n,save:molotov?'':'Resistência',dt:12,st,w:w.name,by:nm(ch),crit}],label,ch);
   else insertRow(ch,'Arremesso · '+w.name,{dice:r.dice,bonus:r.bonus,total:r.total,detail:{cmb:'log',text:label+': ninguém atingido.'}}).catch(()=>{});

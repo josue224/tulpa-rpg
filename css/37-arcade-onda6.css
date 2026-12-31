@@ -18,6 +18,8 @@
 :is(#mgRoot,#vilaRoot) .ost60 input[type="range"]{width:100%;min-height:var(--touch,44px);margin:0;accent-color:#ffd36b}
 :is(#mgRoot,#vilaRoot) .ost60 .ost-note{margin:0;font-size:var(--fs-sm,13px);font-weight:700}
 :is(#mgRoot,#vilaRoot) .ost60 .ost-sub{margin:0;font-size:var(--fs-xs,12px);line-height:1.4;color:#d3c8b6}
+/* painel sempre escuro: não herda a tinta de parágrafo da estética (css/07) */
+html body.t3-pal :is(#mgRoot,#vilaRoot) .ost60 p{color:#f4ead6!important}
 :is(#mgRoot,#vilaRoot) .ost60 .btn{min-height:var(--touch,44px)}
 :is(#mgRoot,#vilaRoot) .ost60 .btn[hidden]{display:none}
 :is(#mgRoot,#vilaRoot) .ost-sw{

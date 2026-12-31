@@ -171,7 +171,7 @@ const table=(head,rows)=>`<table class="es-t"><thead><tr>${head.map(h=>`<th scop
 const BODY={
   dts(){
     const rows=REGRA_DEFS.filter(r=>/\bDT\b/.test(r.l)).map(r=>[esc(r.l),`<b>${E.regra(r.id)}</b>`]);
-    return`<p class="sub">Valores em vigor (editáveis na central ⚙️). Defesa Base: <b>${E.DB}</b>. Cobertura parcial <b>+${E.COVER.parcial}</b>, pesada <b>+${E.COVER.pesada}</b>.</p>`+table(['Situação','DT'],rows);
+    return`<p class="sub">Valores em vigor (editáveis na central ⚙). Defesa Base: <b>${E.DB}</b>. Cobertura parcial <b>+${E.COVER.parcial}</b>, pesada <b>+${E.COVER.pesada}</b>.</p>`+table(['Situação','DT'],rows);
   },
   ciclo(){
     const els=CY33.els.map(e=>e.n);

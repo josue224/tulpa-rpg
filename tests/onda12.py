@@ -325,7 +325,7 @@ def visual(pg, tag, w, mob):
 def telas(br, url):
     for ae in ('cyberpunk', 'frutigeraero', 'darkacademia', 'webcore'):
         pg = pagina(br, url, 390, 844, True, 'player')
-        pg.eval("(()=>{try{prefs.aesthetic=%r;T3.applyAesthetic&&T3.applyAesthetic()}catch(e){}document.body.dataset.aesthetic=%r})()" % (ae, ae))
+        pg.eval("prefs.theme='ae:%s';T3.applyPrefs()" % ae)
         pg.eval("T3.vilaOpen()")
         pg.wait("T3.vila&&T3.vila.state()&&T3.vila.state().run", 20)
         contraste(pg, '#vilaRoot .vl-top *', ae + ' topo')

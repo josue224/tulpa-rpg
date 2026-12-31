@@ -51,7 +51,7 @@ body.banc-on :is(#t3Cat,.t3-cat,#t3CatBubble){visibility:hidden}
 .bn-filters{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);border-bottom:1px solid var(--border-subtle,var(--line,#2a3442))}
 .bn-lab{display:block;font-size:var(--fs-xs,12px);font-weight:700;margin:0 0 var(--sp-1);color:var(--text,#edf2f7)}
 .bn-lab .sub{font-weight:400}
-.bn-filters input,.bn-filters select,.bn-form :is(input,select,textarea),.bn-margin textarea{
+.bn-filters input,.bn-filters select,:where(.bn60r) .bn-form :is(input,select,textarea),.bn-margin textarea{
   width:100%;box-sizing:border-box;min-height:var(--touch,44px);padding:var(--sp-2) var(--sp-3);
   background:var(--surf-1,var(--panel2,#161b24));color:var(--text,#edf2f7);
   border:1px solid var(--border-strong,var(--line,#2a3442));border-radius:var(--shell-r,10px);font:inherit;font-size:var(--fs-sm,13px);
@@ -77,7 +77,7 @@ body.banc-on :is(#t3Cat,.t3-cat,#t3CatBubble){visibility:hidden}
 .bn-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- lista ---- */
-.bn-list{flex:1;min-height:0;overflow:auto;padding:var(--sp-2) var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
+:where(.bn60r) .bn-list{flex:1;min-height:0;overflow:auto;padding:var(--sp-2) var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
 .bn-card{
   position:relative;display:flex;align-items:stretch;border:1px solid var(--border-subtle,var(--line,#2a3442));
   border-radius:var(--shell-r,10px);background:var(--surf-1,var(--panel2,#161b24));
@@ -135,7 +135,7 @@ body.banc-on :is(#t3Cat,.t3-cat,#t3CatBubble){visibility:hidden}
 .bn-dtt{flex:1;min-width:0}
 .bn-dtt h2{margin:var(--sp-1) 0;font-family:var(--f-display,inherit);font-size:var(--fs-xl,22px);line-height:var(--lh-tight,1.25);overflow-wrap:anywhere}
 .bn-dtt .sub{margin:0;font-size:var(--fs-xs,12px);color:var(--ink-dim,var(--muted,inherit))}
-.bn-doc,.bn-form{max-width:78ch}
+.bn-doc,:where(.bn60r) .bn-form{max-width:78ch}
 .bn-fig{margin:var(--sp-3) 0}
 .bn-fig[hidden]{display:none}
 .bn-fig img,.bn-prev img{display:block;max-width:100%;max-height:420px;height:auto;border-radius:var(--shell-r,10px);border:1px solid var(--border-subtle,var(--line,#2a3442))}
@@ -150,13 +150,13 @@ body.banc-on :is(#t3Cat,.t3-cat,#t3CatBubble){visibility:hidden}
 .bn-margin .sub{margin:var(--sp-1) 0 0;font-size:var(--fs-xs,12px);min-height:1.2em}
 
 /* ---- formulário ---- */
-.bn-form{display:flex;flex-direction:column;gap:var(--sp-3)}
-.bn-form h2{margin:0;font-family:var(--f-display,inherit);font-size:var(--fs-lg,18px)}
-.bn-form h2:focus{outline:none}
+:where(.bn60r) .bn-form{display:flex;flex-direction:column;gap:var(--sp-3)}
+:where(.bn60r) .bn-form h2{margin:0;font-family:var(--f-display,inherit);font-size:var(--fs-lg,18px)}
+:where(.bn60r) .bn-form h2:focus{outline:none}
 .bn-fld{min-width:0}
 .bn-err{margin:var(--sp-1) 0 0;font-size:var(--fs-xs,12px);font-weight:700;color:var(--text,#edf2f7);padding-left:var(--sp-2);border-left:3px solid var(--text,#edf2f7)}
 .bn-err[hidden]{display:none}
-.bn-form [aria-invalid="true"]{border-color:var(--text,#edf2f7);border-width:2px}
+:where(.bn60r) .bn-form [aria-invalid="true"]{border-color:var(--text,#edf2f7);border-width:2px}
 .bn-bar{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-bottom:var(--sp-1)}
 .bn-bar button{
   all:unset;box-sizing:border-box;cursor:pointer;min-width:var(--touch,44px);min-height:36px;padding:0 var(--sp-3);display:inline-grid;place-items:center;
@@ -193,7 +193,7 @@ html body.t3-pal[data-ae-glass="1"] .bn-top{
   .bn-tools .btn{min-height:var(--touch,44px)}
   .bn-body{grid-template-columns:minmax(0,1fr)}
   .bn-left{border-right:0;overflow:auto}
-  .bn-list{overflow:visible;flex:none}
+  :where(.bn60r) .bn-list{overflow:visible;flex:none}
   .bn-ttl .sub{display:none}
   .bn-filters{padding:var(--sp-2) var(--sp-3)}
   .bn-tools{gap:var(--sp-1)}
@@ -202,7 +202,7 @@ html body.t3-pal[data-ae-glass="1"] .bn-top{
   .bn-show-detail .bn-detail{display:block}
   .bn-dtop{display:block}
   .bn-pick{display:none}
-  .bn-form .bn-row2{grid-template-columns:minmax(0,1fr)}
+  :where(.bn60r) .bn-form .bn-row2{grid-template-columns:minmax(0,1fr)}
   .bn-acts .btn,.bn-dtop .btn{min-height:var(--touch,44px)}
   .bn-chip{min-height:36px}
   .bn-bar button{min-height:var(--touch,44px)}

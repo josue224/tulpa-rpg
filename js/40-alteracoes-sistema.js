@@ -1,5 +1,5 @@
 /* ===================================================================
-   TULPA · ETAPA 29 — ⚙️ Alterações do Sistema (central do Mestre),
+   TULPA · ETAPA 29 — ⚙ Alterações do Sistema (central do Mestre),
    edição inline nas fichas, regras por campanha em tempo real e
    avisos só para quem a mudança afeta (com o Perseus falando)
    Guardado em campaign_store, chave "rules" (sem tabela nova).
@@ -449,11 +449,11 @@ const isNative29=(sec,key)=>{const B=base29();return sec==='voc'?B.voc.some(x=>x
 /* ---------- a central ---------- */
 function sysBtn29(){
   const gm=isGM6()&&!!camp3();
-  const mb=$('masterBtn');if(mb){if(!mb.dataset.t29){mb.dataset.t29='1';mb.innerHTML='⚙️ Alterações do Sistema';mb.onclick=()=>open29()}mb.classList.toggle('hide',!gm)}
+  const mb=$('masterBtn');if(mb){if(!mb.dataset.t29){mb.dataset.t29='1';mb.innerHTML='⚙ Alterações do Sistema';mb.onclick=()=>open29()}mb.classList.toggle('hide',!gm)}
   $('masterPanel')?.classList.remove('open');
   const grid=$q('#campaignHub .portal-grid');
   if(grid){let b=$('openSys29');
-    if(!b&&gm){b=document.createElement('button');b.className='portal-card sys29-card';b.id='openSys29';b.innerHTML='<div class="symbol">⚙️</div><h2>Alterações do Sistema</h2><p>Vocações, Trilhas, Atributos, Especializações, valores de combate, Rituais, Itens, Estados e Bestiário desta campanha.</p>';b.onclick=()=>open29();grid.append(b)}
+    if(!b&&gm){b=document.createElement('button');b.className='portal-card sys29-card';b.id='openSys29';b.innerHTML='<div class="symbol">⚙</div><h2>Alterações do Sistema</h2><p>Vocações, Trilhas, Atributos, Especializações, valores de combate, Rituais, Itens, Estados e Bestiário desta campanha.</p>';b.onclick=()=>open29();grid.append(b)}
     if(b)b.classList.toggle('hide',!gm)}
 }
 T3.sysOpen=(s,k)=>open29(s,k);
@@ -462,7 +462,7 @@ function open29(sec,key){
   if(!camp3()){toast('Entre numa campanha primeiro.');return}
   let w=$('sys29');
   if(!w){w=document.createElement('div');w.id='sys29';w.className='sys29 hide';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Alterações do Sistema');
-    w.innerHTML=`<div class="sys29-box"><header class="sys29-top"><div><h2>⚙️ Alterações do Sistema</h2><p class="sub">Vale para toda a campanha e chega às fichas e ao combate na hora. Só quem for afetado recebe aviso.</p></div><button type="button" class="btn small" id="sys29x">Fechar</button></header><div class="sys29-body"><nav class="sys29-nav" aria-label="Seções"></nav><section class="sys29-main" id="sys29main"></section></div></div>`;
+    w.innerHTML=`<div class="sys29-box"><header class="sys29-top"><div><h2>⚙ Alterações do Sistema</h2><p class="sub">Vale para toda a campanha e chega às fichas e ao combate na hora. Só quem for afetado recebe aviso.</p></div><button type="button" class="btn small" id="sys29x">Fechar</button></header><div class="sys29-body"><nav class="sys29-nav" aria-label="Seções"></nav><section class="sys29-main" id="sys29main"></section></div></div>`;
     document.body.append(w);
     w.querySelector('#sys29x').onclick=close29;
     w.addEventListener('click',e=>{if(e.target===w)close29()});
@@ -486,7 +486,7 @@ function paint29(){
   const counts=list29(sec).reduce((a,r)=>(a[r.st]=(a[r.st]||0)+1,a),{});
   m.innerHTML=`<div class="sys29-head"><h3>${esc(lbl)}</h3><span class="sub">${list29(sec).length} no total${counts.edit?` · ${counts.edit} editados`:''}${counts.new&&!['beast','subel'].includes(sec)?` · ${counts.new} novos`:''}${counts.del?` · ${counts.del} removidos`:''}</span>${FIXED29.includes(sec)?'':'<button type="button" class="btn primary small" id="sys29add">＋ Novo</button>'}</div>
     <input class="search" id="sys29q" placeholder="Buscar em ${esc(lbl.toLowerCase())}" value="${esc(R29.q)}" aria-label="Buscar">
-    <ul class="sys29-list">${rows.slice(0,400).map(r=>`<li class="sys29-row ${r.st}"><div class="grow"><b>${esc(r.name)}</b> ${stTag29[r.st]}<div class="sub">${esc(r.sub)}</div></div><div class="sys29-acts">${r.st==='del'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Restaurar">↺ Restaurar</button>`:`<button type="button" class="btn small" data-e29="${esc(r.key)}" aria-label="Editar ${esc(r.name)}">✏️</button>${FIXED29.includes(sec)?'':`<button type="button" class="btn small danger" data-d29="${esc(r.key)}" aria-label="Excluir ${esc(r.name)}">🗑️</button>`}${r.st==='edit'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Voltar ao original">↺</button>`:''}`}</div></li>`).join('')||'<li class="empty">Nada por aqui ainda. Use ＋ Novo.</li>'}</ul>`;
+    <ul class="sys29-list">${rows.slice(0,400).map(r=>`<li class="sys29-row ${r.st}"><div class="grow"><b>${esc(r.name)}</b> ${stTag29[r.st]}<div class="sub">${esc(r.sub)}</div></div><div class="sys29-acts">${r.st==='del'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Restaurar">↺ Restaurar</button>`:`<button type="button" class="btn small" data-e29="${esc(r.key)}" aria-label="Editar ${esc(r.name)}">✏</button>${FIXED29.includes(sec)?'':`<button type="button" class="btn small danger" data-d29="${esc(r.key)}" aria-label="Excluir ${esc(r.name)}">🗑</button>`}${r.st==='edit'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Voltar ao original">↺</button>`:''}`}</div></li>`).join('')||'<li class="empty">Nada por aqui ainda. Use ＋ Novo.</li>'}</ul>`;
   const qi=$('sys29q');qi.oninput=()=>{R29.q=qi.value;const p=qi.selectionStart;paint29();const n=$('sys29q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
   if($('sys29add'))$('sys29add').onclick=()=>{R29.newPericia='';edit29(sec,null)};
   $$('[data-e29]',m).forEach(b=>b.onclick=()=>edit29(sec,b.dataset.e29));
@@ -721,7 +721,7 @@ function logView29(m){
 }
 
 /* ---------- botões inline do Mestre nas listas normais da ficha ---------- */
-const gmBtns29=(sec,key,name)=>`<span class="gm29" role="group" aria-label="Mestre: ${esc(name)}"><button type="button" class="gm29-b" data-g29e="${sec}" data-k="${esc(key)}" title="Editar (Mestre)" aria-label="Editar ${esc(name)}">✏️</button><button type="button" class="gm29-b" data-g29d="${sec}" data-k="${esc(key)}" title="Excluir (Mestre)" aria-label="Excluir ${esc(name)}">🗑️</button></span>`;
+const gmBtns29=(sec,key,name)=>`<span class="gm29" role="group" aria-label="Mestre: ${esc(name)}"><button type="button" class="gm29-b" data-g29e="${sec}" data-k="${esc(key)}" title="Editar (Mestre)" aria-label="Editar ${esc(name)}">✏</button><button type="button" class="gm29-b" data-g29d="${sec}" data-k="${esc(key)}" title="Excluir (Mestre)" aria-label="Excluir ${esc(name)}">🗑</button></span>`;
 const gmAdd29=(sec,l)=>`<button type="button" class="gm29-b gm29-add" data-g29a="${sec}" title="Adicionar (Mestre)">＋ ${esc(l)}</button>`;
 function bindGm29(root){
   $$('[data-g29e]',root).forEach(b=>b.onclick=e=>{e.stopPropagation();open29(b.dataset.g29e,b.dataset.k)});

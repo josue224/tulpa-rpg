@@ -63,7 +63,7 @@ function deco32(){
     const r=ritOf32($('modalTitle')?.textContent);const sv=r&&ritSym32(r,'xl');
     if(sv){$('modalBody').insertAdjacentHTML('afterbegin',`<div class="rs-cast" aria-hidden="true">${sv}<span class="rs-el">${esc(r.element||'')}</span></div>`)}
   }
-  /* central ⚙️: lista de rituais */
+  /* central ⚙: lista de rituais */
   if(typeof R29!=='undefined'&&R29.sec==='ritual'){
     $$('#sys29main .sys29-row').forEach(li=>{
       if(li.querySelector('.rsym'))return;const k=li.querySelector('[data-e29],[data-rs29]');if(!k)return;

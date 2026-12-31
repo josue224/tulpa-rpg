@@ -22,7 +22,7 @@
   window.__arcLoad60d=true;
 
   /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026123005';
+  var VER='2026123101';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -152,6 +152,50 @@
     visible:function(){return!!cg&&cg.classList.contains('on')}
   };
 
+  /* ===================== folhas de estilo sob demanda =====================
+     As <link data-css="GRUPO" disabled> do index.html não são baixadas na abertura. Ligar a própria
+     tag mantém a ordem da cascata. T3.cssDe('docs'|'arcade') devolve uma promessa e pode ser repetido. */
+  var cssOk={},cssP={};
+  function cssLiga(l){
+    /* navegador antigo que ignora disabled na tag já baixou a folha */
+    if(l.sheet){l.disabled=false;l.removeAttribute('disabled');return Promise.resolve()}
+    return new Promise(function(ok,no){
+      var t=setTimeout(function(){l.sheet?ok():ruim()},15000);
+      function ruim(){
+        clearTimeout(t);
+        /* tag nova, desligada, no mesmo lugar: permite tentar de novo */
+        var n=l.cloneNode();n.setAttribute('disabled','');l.replaceWith(n);
+        no(new Error('Falha ao carregar '+l.getAttribute('href')));
+      }
+      l.onload=function(){clearTimeout(t);ok()};
+      l.onerror=ruim;
+      l.disabled=false;l.removeAttribute('disabled');
+    });
+  }
+  function cssDe(grupo){
+    if(cssOk[grupo])return Promise.resolve(true);
+    if(!cssP[grupo])cssP[grupo]=Promise.all([].map.call(document.querySelectorAll('link[data-css="'+grupo+'"][disabled]'),cssLiga))
+      .then(function(){cssOk[grupo]=true;return true},function(e){cssP[grupo]=null;throw e});
+    return cssP[grupo];
+  }
+  /* a tela só abre com o estilo pronto; depois da primeira vez a chamada volta a ser direta */
+  function comCss(grupo,fn,o){
+    return function(){
+      if(cssOk[grupo])return fn.apply(this,arguments);
+      var self=this,args=arguments,vis=false,t=setTimeout(function(){vis=true;carga.show(o)},250);
+      return cssDe(grupo).then(function(){clearTimeout(t);if(vis)carga.hide();return fn.apply(self,args)},
+        function(e){clearTimeout(t);if(vis)carga.hide(0);return fail(e,'esta tela')});
+    };
+  }
+  /* deixa os documentos no cache do navegador, sem aplicar, quando a página já está quieta */
+  function cssAdianta(){
+    try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
+    if(cssOk.docs||cssP.docs)return;
+    document.querySelectorAll('link[data-css="docs"][disabled]').forEach(function(l){
+      var p=document.createElement('link');p.rel='prefetch';p.as='style';p.href=l.href;document.head.appendChild(p);
+    });
+  }
+
   /* ===================== arquivos ===================== */
   var files={},done={};
   function loadOne(src){
@@ -174,7 +218,7 @@
       var need=list.filter(function(s){return!done[s]});
       if(!need.length)return true;
       carga.show(o);
-      var p=Promise.resolve();
+      var p=cssDe('arcade');
       need.forEach(function(src,i){p=p.then(function(){return loadOne(src).then(function(){carga.step((i+1)/need.length,(i+1)+' / '+need.length+' módulos')})})});
       return p.then(function(){carga.hide();return true},function(e){carga.hide(0);throw e});
     });
@@ -308,6 +352,19 @@
 
   installLazy();
   if(window.T3){
+    T3.cssDe=cssDe;
+    var DOCS={t:'Abrindo os documentos',s:'Preparando a página'};
+    /* Manual (js/43) e Alterações (js/40) são chamados pelo nome global */
+    if(typeof window.open31==='function')window.open31=T3.manualOpen=comCss('docs',window.open31,DOCS);
+    if(typeof window.open29==='function')window.open29=T3.open29=comCss('docs',window.open29,DOCS);
+    /* Bancadas (js/60r) e leitura (js/60zzj) vêm depois deste arquivo; o Perseus (js/33) ganha camadas depois */
+    document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){
+      var B=T3.bancada,L=T3.leitura;
+      if(B)['open','show','setView'].forEach(function(k){if(typeof B[k]==='function')B[k]=comCss('docs',B[k],DOCS)});
+      if(L&&L.open)L.open=comCss('docs',L.open,DOCS);
+      if(typeof window.petOpen20==='function')window.petOpen20=T3.petOpen=comCss('arcade',window.petOpen20,{t:'Chamando o Perseus',s:'Arrumando o quarto'});
+    },0)});
+    window.addEventListener('load',function(){setTimeout(function(){(window.requestIdleCallback||setTimeout)(cssAdianta)},4000)});
     T3.ensureArcadeLoaded=ensureArcadeLoaded;
     T3.carga=carga;
     T3.vilaOpen=openVila;

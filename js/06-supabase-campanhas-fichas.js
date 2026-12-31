@@ -460,7 +460,7 @@
    const d=ch.data||{},ok=v=>/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'');
    let src=[d.tokenAvatar,d.avatar].find(ok);
    if(!src&&d.beastId&&window.T3?.bestia){const b=(T3.beasts?.()||[]).find(x=>x.id===d.beastId);if(b)src=T3.bestia.cached(b.id)||T3.bestia.icon(b)}
-   return src?`<img class="ci-av" alt="" src="${src}">`:'';
+   return src?`<img class="ci-av" alt="" src="${src}">`:`<span class="ci-av">${Forma.selo(d)}</span>`;
  };
  renderCharacters=function(){
    const c=currentCampaign(),list=$id('characterList');if(!c||!list)return;

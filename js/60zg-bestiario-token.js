@@ -7,7 +7,7 @@
    - "＋ Adicionar como Token no Mapa" (cartões do Bestiário no Manual e janela
      Tokens): cria a ficha da criatura pelo fluxo que já existe (T3.npcData +
      tulpaInsertChar, com beastId) e põe o token no mapa, com retrato e tamanho.
-   - Foto própria opcional por criatura (central ⚙️): fica em campaign_blobs
+   - Foto própria opcional por criatura (central ⚙): fica em campaign_blobs
      `beastimg:<id>`, só para o Mestre; na regra vai apenas a versão (`im`).
      Sem foto, o retrato é um ícone desenhado no aparelho.
    - Iniciativa, trava de turno e benefícios de atributo não mudam.
@@ -158,7 +158,7 @@
     }catch(e){console.warn('[bestiário] janela',e)}
   };
 
-  /* ---------- central ⚙️: tamanho e foto do token ---------- */
+  /* ---------- central ⚙: tamanho e foto do token ---------- */
   function formHtml(c){
     var s=Math.round(Number(c&&c.size));
     return '<fieldset class="sys29-fs bt-form"><legend>Token no mapa</legend>'+

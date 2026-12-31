@@ -7,6 +7,7 @@ const AE_CATS=[['frutiger','🌊 Frutiger'],['retro','📟 Retrô-Futurismo'],['
 /* id, nome, categoria, escuro?, [fundo, painel, texto, destaque, secundária], fonte do texto, fonte dos títulos,
    raio, vidro?, botão, textura, ornamento, sombra, fundo de tela, descrição */
 const AE_RAW=[
+ ['chave','Chave das cores','classic',0,['#c5d0cb','#dfe7e2','#29294a','#29294a','#7c5600'],'Archivo','Averia Serif Libre',2,0,'flat','none','none','none','flat','Fundo frio e chapado: cor só onde ela quer dizer alguma coisa.'],
  ['frutiger-aero','Frutiger Aero','frutiger',0,['#cfeefc','#f4fbff','#0b2f4a','#0a7fd0','#3fae3f'],'Hind','Varela Round',16,1,'gloss','none','none','gloss','sky','Vidro brilhante, bolhas e reflexos aqua: céu azul e grama verde.'],
  ['frutiger-metro','Frutiger Metro','frutiger',0,['#f6f4ff','#ffffff','#1d1440','#d81b6f','#0e9cc0'],'Mukta','Lexend',10,0,'flat','none','none','soft','vector','Vectordelia: vetores fluidos, formas coloridas e silhuetas modernas.'],
  ['dark-aero','Dark Aero','frutiger',1,['#04070d','#101a26','#e6f4ff','#3fd2ff','#8af0ff'],'Hind','Exo 2',14,1,'gloss','none','none','glow','smoke','Vidro fumê sobre preto profundo com reflexos neon suaves.'],
@@ -44,6 +45,13 @@ const AE_RAW=[
  ['mcbling','McBling','nature',0,['#ffe3f3','#fff6fb','#4a0d33','#cc1878','#c0c0d8'],'Poppins','Pacifico',20,1,'metal','none','none','gloss','bling','Rosa choque, strass e brilho metálico dos anos 2000.'],
  ['indie-sleaze','Indie Sleaze','nature',1,['#0b0b0b','#171717','#f5f5f5','#ff2e93','#bfbfbf'],'Archivo Narrow','Anton',0,0,'flat','noise','none','hard','flash','Flash estourado, contraste urbano, preto, prata e magenta.'],
 ];
+/* o que a pele escolhe à mão, sem derivar das cinco cores */
+const AE_EXTRA={chave:{'--panel2':'#d1dbd6','--line':'#a3b1ab','--accent2':'#29294a','--on-accent2':'#eef3f0'}};
+/* Quem nunca escolheu uma aparência começa na pele do site; quem escolheu continua na dela.
+   O antigo padrão ('light') era gravado junto com qualquer outra preferência, então sem a
+   marca `pele` ele não prova escolha. Depois da marca, escolher o Pergaminho vale para sempre. */
+const AE_PADRAO='ae:chave';
+if(!prefs.pele){if(!prefs.theme||prefs.theme==='light')prefs.theme=AE_PADRAO;prefs.pele=1}
 const AES=AE_RAW.map(r=>({id:r[0],name:r[1],cat:r[2],dark:!!r[3],pal:{bg:r[4][0],panel:r[4][1],text:r[4][2],accent:r[4][3],second:r[4][4]},ui:r[5],disp:r[6],rad:r[7],glass:!!r[8],btn:r[9],tex:r[10],orn:r[11],sh:r[12],bg:r[13],desc:r[14]}));
 const AE_BY=Object.fromEntries(AES.map(a=>[a.id,a]));
 T3.aesthetics=AES;
@@ -92,12 +100,12 @@ function aeBg25(a){
   return L[a.bg]||L.flat;
 }
 /* fontes: carrega do Google Fonts só a estética escolhida (ou a categoria aberta na galeria) */
-const AE_SERIF=/Garamond|Lora|Playfair|Alegreya|Baskerville|Cinzel|Grenze|Rye|Special Elite/,AE_MONO=/Mono|VT323/;
+const AE_SERIF=/Garamond|Averia|Lora|Playfair|Alegreya|Baskerville|Cinzel|Grenze|Rye|Special Elite/,AE_MONO=/Mono|VT323/;
 const aeFam25=f=>String(f).replace(/^!/,'');
-const aeStack25=f=>{const n=aeFam25(f);return`"${n}",${AE_MONO.test(n)?'ui-monospace,Menlo,Consolas,monospace':AE_SERIF.test(n)?'Georgia,"Times New Roman",serif':'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'}`};
+const aeStack25=f=>{const n=aeFam25(f);return`"${n}","Noto Emoji",${AE_MONO.test(n)?'ui-monospace,Menlo,Consolas,monospace':AE_SERIF.test(n)?'Georgia,"Times New Roman",serif':'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'}`};
 function aeFontUrl25(list){
   /* "+Nome" pede os pesos 400 e 700; o resto vem só no peso normal */
-  const fams=[...new Set(list)].map(f=>{const w=String(f).startsWith('+'),n=aeFam25(String(f).replace(/^\+/,'')).replace(/ /g,'+');return w?`family=${n}:wght@400;700`:`family=${n}`});
+  const fams=[...new Set(list)].map(f=>{const w=String(f).startsWith('+'),n=aeFam25(String(f).replace(/^\+/,'')).replace(/ /g,'+');if(n==='Archivo')return'family=Archivo:wdth,wght@85..100,400..700';return w?`family=${n}:wght@400;700`:`family=${n}`});
   return`https://fonts.googleapis.com/css2?${fams.join('&')}&display=swap`;
 }
 function aeLoadFonts25(id,list){
@@ -115,25 +123,33 @@ const AE_OPTS={
 };
 function aeCust25(){const c={...AE_CUST_DEF,...(prefs.customAe||{})};c.rad=clamp12(Number(c.rad)||0,0,28);return c}
 const AE_ATTR=['aesthetic','aeBtn','aeTex','aeOrn','aeSh','aeGlass','aeCase'];
-const AE_VARS=['--ae-bgimg','--ae-rad','--ae-brad','--f-ui','--f-display'];
+const AE_VARS=['--ae-bgimg','--ae-rad','--ae-brad','--f-ui','--f-display','--red','--shadow','--lift'];
+/* vermelho de perigo e sombras na família de cor da estética (antes herdavam o marrom do Pergaminho) */
+function aeSombra25(p,dark){
+  const s=hexMix(p.text,p.bg,.2);
+  return{'--red':hexMix(dark?'#ef5350':'#b3261e',p.text,.08),
+    '--shadow':dark?'0 16px 38px #00000080':`0 16px 38px ${s}24`,
+    '--lift':dark?'0 1px 0 #ffffff0d inset,0 1px 2px #0006,0 16px 32px -16px #000c':`0 1px 0 #ffffffb0 inset,0 1px 2px ${s}0f,0 14px 30px -14px ${s}4d`};
+}
 function aeTexEl25(){let t=$('aeTex');if(!t){t=document.createElement('div');t.id='aeTex';t.setAttribute('aria-hidden','true');document.body.append(t)}return t}
 function ae25(){
   const b=document.body,th=String(prefs.theme||''),A=th.startsWith('ae:')?AE_BY[th.slice(3)]:null;
   b.dataset.aeStruct='1';
   AE_ATTR.forEach(k=>delete b.dataset[k]);AE_VARS.forEach(k=>b.style.removeProperty(k));
   if(A){
-    const v=customVars(A.pal);Object.entries(v).forEach(([k,val])=>b.style.setProperty(k,val));
+    const v={...customVars(A.pal),...aeSombra25(A.pal,A.dark),...(AE_EXTRA[A.id]||{})};Object.entries(v).forEach(([k,val])=>b.style.setProperty(k,val));
     b.classList.add('t3-pal');b.dataset.pal='ae';b.classList.toggle('t3-dark',A.dark);document.documentElement.dataset.theme=A.dark?'dark':'light';
     Object.assign(b.dataset,{aesthetic:A.id,aeBtn:A.btn,aeTex:A.tex,aeOrn:A.orn,aeSh:A.sh,aeGlass:A.glass?'1':'0'});
     if(['cyberpunk','y2k','cybercore','synthwave'].includes(A.id))b.dataset.aeCase='up';
-    b.style.setProperty('--ae-bgimg',aeBg25(A));b.style.setProperty('--ae-rad',A.rad+'px');b.style.setProperty('--ae-brad',(A.btn==='gloss'||A.btn==='gel'?999:Math.min(A.rad,14))+'px');
+    b.style.setProperty('--ae-bgimg',aeBg25(A));b.style.setProperty('--ae-rad',A.rad+'px');b.style.setProperty('--ae-brad',(A.id==='chave'?5:A.btn==='gloss'||A.btn==='gel'?999:Math.min(A.rad,14))+'px');
     b.style.setProperty('--f-ui',aeStack25(A.ui));b.style.setProperty('--f-display',aeStack25(A.disp));
     aeLoadFonts25('aeFont',[String(A.ui).startsWith('!')?A.ui:'+'+A.ui,A.disp].filter(f=>!/(IBM Plex Sans|Cormorant Garamond)$/.test(aeFam25(f))));
     const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=A.pal.bg;
     $$('.t3-themebtn').forEach(x=>{x.textContent=A.dark?'☀':'☾'});
     aeTexEl25();
   }else if(th==='custom'){
-    const c=aeCust25(),[ui,disp]=String(c.font||'').split('|');
+    const c=aeCust25(),[ui,disp]=String(c.font||'').split('|'),cp=customPal();
+    Object.entries(aeSombra25(cp,hexLum(cp.bg)<.36)).forEach(([k,val])=>b.style.setProperty(k,val));
     Object.assign(b.dataset,{aesthetic:'custom',aeBtn:c.btn,aeTex:c.tex,aeOrn:c.orn,aeSh:c.sh,aeGlass:c.glass?'1':'0'});
     b.style.setProperty('--ae-rad',c.rad+'px');b.style.setProperty('--ae-brad',Math.min(c.rad,14)+'px');
     if(ui&&disp){b.style.setProperty('--f-ui',aeStack25(ui));b.style.setProperty('--f-display',aeStack25(disp));aeLoadFonts25('aeFont',[/^(VT323|Share Tech Mono|Kosugi Maru)$/.test(ui)?ui:'+'+ui,disp].filter(f=>!/(IBM Plex Sans|Cormorant Garamond)$/.test(f)))}
@@ -178,6 +194,8 @@ function aeTokens25(){
   const ouroBase=aeRgba25(escuro?'#f0c96a':'#7a4b00','#7a4b00');
   /* cartão em destaque (equipado, conquistado): levemente tingido */
   const tinto=aeMix25(card,acento,.12),fundos=[panel,card,tinto];
+  /* texto solto sobre o fundo da página também precisa se ler (quando o fundo permite) */
+  if(aeCon25(texto,bg)>=5.5)fundos.push(bg);
   const perigo=aeMix25(panel,v('--red','#c0392b'),.15),sucesso=aeMix25(panel,[47,158,91,1],.15);
   const set=(n,c)=>b.style.setProperty(n,aeHex25(c));
   set('--text-primary',aeGarante25(texto,fundos,7));

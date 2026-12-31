@@ -810,7 +810,7 @@ T3.tacDown=tacDown10;
 function tacTools10(isM,b){
   const geo=geo10(),ct=ctlTok10(),hasT=!!(ct&&hasLight10(charById(ct.charId))),tOn=hasT&&torchOn10(ct);
   const torch=hasT?b('torch','🔦',tOn?'Lanterna ligada (tecla F desliga)':'Lanterna desligada (tecla F liga)',tOn):'';
-  return{main:isM?`${b('laser','🔴','Ponto de destaque para todos (ou segure L)',MAP7.tool==='laser')}${b('edit','✏️','Editar paredes, portas e cômodos',MAP7.tool==='edit')}${b('dark','🌑',geo.dark?'Ambiente escuro: ligado (clique para desligar)':'Ambiente escuro: desligado (clique para ligar)',geo.dark)}${b('power','⚡','Queda de energia: as luzes piscam e apagam',false)}`:'',
+  return{main:isM?`${b('laser','🔴','Ponto de destaque para todos (ou segure L)',MAP7.tool==='laser')}${b('edit','✏','Editar paredes, portas e cômodos',MAP7.tool==='edit')}${b('dark','🌑',geo.dark?'Ambiente escuro: ligado (clique para desligar)':'Ambiente escuro: desligado (clique para ligar)',geo.dark)}${b('power','⚡','Queda de energia: as luzes piscam e apagam',false)}`:'',
     view:`${torch}${b('follow','🎯',TAC10.follow?'Seguir meu token: ligado':'Seguir meu token: desligado',TAC10.follow)}`,
     row:isM&&MAP7.tool==='edit'?editRow10():'',sig:[geo.dark,TAC10.edit,TAC10.snap,TAC10.follow,!!TAC10.placing,hasT,tOn,geo.lamps.length].join()};
 }

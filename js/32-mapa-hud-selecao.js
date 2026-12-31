@@ -303,7 +303,7 @@ function copy19(cut){
   const n=c.items.length,pl=c.items.filter(isPlayerTok19).length;
   if(cut){const out=new Set(list.map(t=>t.id));setState6({tokens:toksNow19().filter(t=>!out.has(t.id))});out.forEach(id=>delete MAP7.live[id]);SEL19.set.clear();MAP7.sel=null}
   fx5('click');
-  toast(cut?`✂️ Recortado: ${plural19(n,'token','tokens')}. Ctrl+V e clique no destino (pode ser em outro mapa).`
+  toast(cut?`✂ Recortado: ${plural19(n,'token','tokens')}. Ctrl+V e clique no destino (pode ser em outro mapa).`
     :pl===n?'🔒 Token de jogador é único: não pode ser duplicado. Para levar a outro mapa, use Ctrl+X.'
     :`📋 Copiado: ${plural19(n,'token','tokens')}. Ctrl+V duplica ao lado${pl?' (jogadores ficam de fora)':''}.`);
   selRefresh19();
@@ -613,7 +613,7 @@ function specPaint19(){
     if(me){
       if(!ov){ov=document.createElement('div');ov.id='specOv';ov.className='spec-ov';ov.setAttribute('role','status');st.append(ov)}
       const sig=me.key+'|'+mapName19(curKey19());
-      if(ov.dataset.sig!==sig){ov.dataset.sig=sig;ov.innerHTML=`<div class="spec-box"><div class="spec-eye" aria-hidden="true"></div><b>Modo Espectador</b><p>O Mestre está mostrando <b>${esc(mapName19(curKey19()))}</b>. O seu personagem ficou em <b>${esc(me.name)}</b>.</p><p class="sub">Você volta a jogar quando o Mestre retornar para lá ou trouxer o seu token para cá.</p><div class="inline"><button type="button" class="btn primary small" id="specArc">🏘️ Ir para a Vila do Perseus</button><button type="button" class="btn small" id="specWait">Só assistir</button></div></div>`;
+      if(ov.dataset.sig!==sig){ov.dataset.sig=sig;ov.innerHTML=`<div class="spec-box"><div class="spec-eye" aria-hidden="true"></div><b>Modo Espectador</b><p>O Mestre está mostrando <b>${esc(mapName19(curKey19()))}</b>. O seu personagem ficou em <b>${esc(me.name)}</b>.</p><p class="sub">Você volta a jogar quando o Mestre retornar para lá ou trouxer o seu token para cá.</p><div class="inline"><button type="button" class="btn primary small" id="specArc">🏘 Ir para a Vila do Perseus</button><button type="button" class="btn small" id="specWait">Só assistir</button></div></div>`;
         $('specArc').onclick=()=>T3.vilaOpen?.();
         $('specWait').onclick=()=>ov.classList.add('mini')}
     }else ov?.remove();

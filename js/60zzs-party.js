@@ -11,7 +11,7 @@
 (()=>{
 'use strict';
 if(window.__party)return;window.__party=true;
-const ICONE={ansioso:'😰',envenenado:'☠️',tenso:'😬',agarrado:'✊',caido:'⤵️',suprimido:'🔻',atordoado:'💫',exausto:'🥵',confuso:'❓',amedrontado:'😨',sangrando:'🩸',cego:'🙈',surdo:'🔇',silenciado:'🤐',enlouquecido:'🌀',paralisado:'⚡',congelado:'❄️',queimando:'🔥',desmaiado:'💫',almavazia:'🕳'};
+const ICONE={ansioso:'😰',envenenado:'☠',tenso:'😬',agarrado:'✊',caido:'⤵',suprimido:'🔻',atordoado:'💫',exausto:'🥵',confuso:'❓',amedrontado:'😨',sangrando:'🩸',cego:'🙈',surdo:'🔇',silenciado:'🤐',enlouquecido:'🌀',paralisado:'⚡',congelado:'❄',queimando:'🔥',desmaiado:'💫',almavazia:'🕳'};
 const KEY='tulpa_party';
 const acoes=[];
 let el=null,menuDe='';
@@ -26,12 +26,11 @@ function linhas(){
     const ch=s.ch,d=dOf6(ch),oculto=!!d.hideStats&&!gm&&ch.ownerId!==me,mx=dmax(d);
     const foto=avOk(d.tokenAvatar)?d.tokenAvatar:avOk(d.avatar)?d.avatar:'';
     const fala=M6.state.speaker,falando=!!fala&&fala.mode==='char'&&(fala.id||fala.charId)===ch.id;
-    return{id:ch.id,uid:s.uid,n:nm(ch),foto,meu:s.uid===me,presente:s.present,oculto,falando,mao:handList13().includes(s.uid),
+    return{id:ch.id,uid:s.uid,n:nm(ch),foto,selo:foto?'':Forma.selo(oculto?{name:d.name,hideStats:true}:d),meu:s.uid===me,presente:s.present,oculto,falando,mao:handList13().includes(s.uid),
       r:oculto?[]:[['Vital','vt',Number(d.vital)||0,mx.vt],['Lucidez','luc',Number(d.lucidity)||0,mx.luc],['Essência','es',Number(d.essence)||0,mx.es]],
       st:oculto?[]:estados(d)};
   });
 }
-const iniciais=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 function cartao(r){
   const rec=r.r.map(([nome,cls,v,mx])=>{
     const p=mx?Math.max(0,Math.min(100,v/mx*100)):0;
@@ -42,7 +41,7 @@ function cartao(r){
   const ferido=vt&&vt[3]&&vt[2]/vt[3]<=.3;
   const nome=esc(r.n)+(r.presente?'':', ausente');
   return'<li class="pb-it'+(r.meu?' meu':'')+(r.presente?'':' ausente')+(ferido?' ferido':'')+(r.falando?' falando':'')+'" data-pb="'+esc(r.id)+'" data-uid="'+esc(r.uid)+'">'+
-    '<button type="button" class="pb-face" data-pbc="'+esc(r.id)+'" aria-label="'+nome+(r.falando?', falando':'')+': ver no mapa ou abrir a mini-ficha">'+(r.foto?'<img src="'+r.foto+'" alt="">':'<b>'+esc(iniciais(r.n))+'</b>')+'</button>'+
+    '<button type="button" class="pb-face" data-pbc="'+esc(r.id)+'" aria-label="'+nome+(r.falando?', falando':'')+': ver no mapa ou abrir a mini-ficha">'+(r.foto?'<img src="'+r.foto+'" alt="">':r.selo)+'</button>'+
     '<span class="pb-info"><span class="pb-n" title="'+esc(r.n)+'">'+(r.mao?'<span class="pb-mao" role="img" aria-label="Mão levantada">✋</span> ':'')+esc(r.n)+'</span>'+(r.oculto?'<span class="pb-hid">Status ocultos</span>':rec)+(est?'<span class="pb-sts">'+est+'</span>':'')+'</span>'+
     '<button type="button" class="pb-more" data-pbm="'+esc(r.id)+'" aria-haspopup="menu" aria-expanded="'+(menuDe===r.id)+'" aria-label="Ações de '+esc(r.n)+'">⋯</button></li>';
 }

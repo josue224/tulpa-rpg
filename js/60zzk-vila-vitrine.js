@@ -68,7 +68,7 @@ const when=t=>new Date(t).toLocaleDateString('pt-BR');
 function trophies(){
   const x=x30(),own=x.mv?.own||{},got=(typeof ARC!=='undefined'&&ARC.ach)||{};
   const cups=Object.entries(MV30).filter(([,m])=>m.cat==='trofeu'&&m.need).map(([k,m])=>({id:k,icon:own[k]?'🏆':'🔒',name:m.n,how:m.need,at:null,have:!!own[k]}));
-  const feats=Object.entries(got).filter(([k])=>ACH[k]).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,16).map(([k,t])=>{const a=ACH[k];return{id:k,icon:a.ico||'🎖️',name:a.n||k,how:a.d||'',at:Number(t)>1e11?Number(t):null,have:true}});
+  const feats=Object.entries(got).filter(([k])=>ACH[k]).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,16).map(([k,t])=>{const a=ACH[k];return{id:k,icon:a.ico||'🎖',name:a.n||k,how:a.d||'',at:Number(t)>1e11?Number(t):null,have:true}});
   return{cups,feats,total:Object.keys(got).filter(k=>ACH[k]).length};
 }
 function shelf(body){

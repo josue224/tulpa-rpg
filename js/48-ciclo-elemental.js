@@ -33,7 +33,7 @@ const CY33={
   }
 };
 let cyN33=0;
-/* conceito atual do sub-elemento (o Mestre pode editar na central ⚙️ → Sub-Elementos) */
+/* conceito atual do sub-elemento (o Mestre pode editar na central ⚙ → Sub-Elementos) */
 function subInfo33(i){
   const b=(typeof SUBEL_BASE!=='undefined'?SUBEL_BASE:[])[i]||{name:CY33.subs[i].n,desc:CY33.subs[i].d.join(' '),k:''};
   let desc=b.desc;try{const c=cur29('subel',b.id);if(c&&c.desc)desc=c.desc}catch(e){}

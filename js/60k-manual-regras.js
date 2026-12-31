@@ -16,10 +16,10 @@
   var S3=function(a){return a.slice(0,3).toUpperCase()};
   /* lápis do Mestre sem lixeira (benefícios, perícias, estados e valores não se excluem aqui) */
   function edit(sec,key,label){
-    return gm31()?'<button type="button" class="gm29-b m31-ed60" data-g29e="'+sec+'" data-k="'+esc(key)+'" title="Editar (Mestre)" aria-label="Editar '+esc(label)+'">✏️</button>':'';
+    return gm31()?'<button type="button" class="gm29-b m31-ed60" data-g29e="'+sec+'" data-k="'+esc(key)+'" title="Editar (Mestre)" aria-label="Editar '+esc(label)+'">✏</button>':'';
   }
   function values(group){
-    return gm31()?'<div class="m31-addrow"><button type="button" class="gm29-b gm29-add" data-g29e="num" data-k="'+esc(group)+'">✏️ Editar valores: '+esc(group)+'</button></div>':'';
+    return gm31()?'<div class="m31-addrow"><button type="button" class="gm29-b gm29-add" data-g29e="num" data-k="'+esc(group)+'">✏ Editar valores: '+esc(group)+'</button></div>':'';
   }
   function rows(head,list,cls){
     return tb31(head,list.map(function(c){return tr31(c.map(function(x,i){return i?esc(x):'<b>'+esc(x)+'</b>'}))}),cls||'');

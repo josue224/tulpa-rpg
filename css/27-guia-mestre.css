@@ -8,13 +8,13 @@
    Escala 4/8 px (--sp-*). Sem vidro (nada de blur): o Guia é leitura densa.
    ========================================================================== */
 .bn-view-guia .bn-views{flex-wrap:wrap}
-.gm{
+:where(#gmRoot).gm{
   flex:1;min-width:0;min-height:0;overflow:auto;overflow-x:hidden;box-sizing:border-box;padding:var(--sp-4);
   display:flex;flex-direction:column;gap:var(--sp-4);color:var(--text,#edf2f7);font-family:var(--f-ui,inherit);font-size:var(--fs-sm,13px);line-height:var(--lh-body,1.5);
   --gm-line:var(--border-strong,var(--line,#2a3442));--gm-card:var(--surf-1,var(--panel2,#161b24));--gm-dim:var(--ink-dim,var(--muted,inherit));
 }
-.gm [hidden]{display:none!important}
-.gm *{box-sizing:border-box}
+:where(#gmRoot).gm [hidden]{display:none!important}
+:where(#gmRoot).gm *{box-sizing:border-box}
 .gm-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gm-top{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);align-items:center;justify-content:space-between}
 .gm-priv{margin:0;display:flex;gap:var(--sp-2);align-items:center;padding:var(--sp-2) var(--sp-3);border:1px dashed var(--gm-line);border-radius:var(--ae-brad,var(--shell-r,8px));font-weight:600}
@@ -27,7 +27,7 @@
 .gm-sb{padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
 .gm-help{margin:0;font-size:var(--fs-xs,12px);color:var(--gm-dim);max-width:78ch}
 .gm-empty{margin:0;padding:var(--sp-4);border:1px dashed var(--gm-line);border-radius:var(--ae-brad,8px);color:var(--gm-dim)}
-.gm .dim{color:var(--gm-dim)}
+:where(#gmRoot).gm .dim{color:var(--gm-dim)}
 
 /* campos e botões */
 .gm-bar{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:flex-end}
@@ -43,10 +43,10 @@
   background:var(--bg,#090b10);border:1px solid var(--gm-line);border-radius:var(--ae-brad,var(--shell-r,8px));
 }
 textarea.gm-in{resize:vertical;min-height:72px}
-.gm-in:focus-visible,.gm-ib:focus-visible,.gm-tag:focus-visible,.gm-sw:focus-visible,.gm-cb:focus-visible,.gm .btn:focus-visible,.gm-radio input:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:2px}
+.gm-in:focus-visible,.gm-ib:focus-visible,.gm-tag:focus-visible,.gm-sw:focus-visible,.gm-cb:focus-visible,:where(#gmRoot).gm .btn:focus-visible,.gm-radio input:focus-visible{outline:2px solid var(--accent,#b7d7d5);outline-offset:2px}
 .gm-secret{border-style:dashed;background:color-mix(in srgb,var(--text,#edf2f7) 5%,var(--bg,#090b10))}
-.gm .btn{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:40px}
-.gm .btn:disabled{opacity:.55;cursor:not-allowed}
+:where(#gmRoot).gm .btn{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:40px}
+:where(#gmRoot).gm .btn:disabled{opacity:.55;cursor:not-allowed}
 .gm-ib{
   all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;display:inline-grid;place-items:center;color:var(--text,#edf2f7);
   border:1px solid var(--gm-line);border-radius:var(--ae-brad,var(--shell-r,8px));background:var(--gm-card);
@@ -141,12 +141,12 @@ textarea.gm-in{resize:vertical;min-height:72px}
 .gm-catsel{margin-left:var(--sp-5,24px)}
 
 @media (max-width:860px){
-  .gm{padding:var(--sp-3) var(--sp-4)}
+  :where(#gmRoot).gm{padding:var(--sp-3) var(--sp-4)}
   .gm-sb{padding:var(--sp-3)}
   .gm-in{min-height:var(--touch,44px)}
   .gm-ib{width:var(--touch,44px);height:var(--touch,44px)}
   .gm-tag{min-height:var(--touch,44px);padding:0 var(--sp-3)}
-  .gm .btn{min-height:var(--touch,44px)}
+  :where(#gmRoot).gm .btn{min-height:var(--touch,44px)}
   .gm-sw{width:var(--touch,44px);height:var(--touch,44px)}
   .gm-cb{width:28px;height:28px}
   .gm-catsel{margin-left:0}

@@ -27,8 +27,3 @@
 .sys29-attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--sp-1) var(--sp-2);grid-column:1/-1;min-width:0}
 .sys29-attrs .t3-check{min-height:var(--touch,44px);display:flex;align-items:center;gap:var(--sp-2)}
 
-.vt-sit{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--touch,44px);overflow-wrap:anywhere}
-.vt-ctl .vt-grant{min-height:var(--touch,44px)}
-.rp6-sit{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--touch,44px);margin-bottom:var(--sp-2)}
-.rp6-sit[hidden]{display:none}
-#rp6Verts small{overflow-wrap:anywhere}

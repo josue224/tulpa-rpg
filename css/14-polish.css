@@ -294,7 +294,8 @@ html body:not([data-ae-sh="bevel"]):not([data-ae-sh="hard"]) :is(#mesaBar,#sheet
 
 /* ---------- 6. Acessibilidade: Alto Contraste e Redução de Movimento ---------- */
 @media (prefers-contrast:more){
-  :root{
+  /* no body, como as demais variáveis semânticas: em :root o css/10 e a regra das claras acima venciam */
+  html body,html body.t3-pal:not(.t3-dark){
     --border-subtle:var(--text,#fff);
     --border-strong:var(--text,#fff);
   }

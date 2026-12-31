@@ -10,7 +10,7 @@
        comida da cozinha, banho com sabonete/esponja/chuveiro, carinho
        com ronronar, abajur para cochilar, falas da lore e expressões.
    - Óbolos (moedas): mini-games, cuidados e conquistas pagam.
-   - 🛍️ Loja de Visual: pelagens, chapéus/acessórios e cenários.
+   - 🛍 Loja de Visual: pelagens, chapéus/acessórios e cenários.
      A pelagem e o chapéu aparecem no gato do jogador nos mini-games.
    - Abas 🏆 Conquistas (cards com progresso e recompensa) e
      📊 Ranking da Mesa, dentro da tela do Perseus.
@@ -91,16 +91,16 @@ const SHOP20={
     ciber:{n:'Perseus Cibernético',ico:'🤖',p:190,d:'Circuitos no pelo e visor vermelho.'},
   }},
   ht:{t:'Chapéus',items:{
-    detetive:{n:'Chapéu de Detetive',ico:'🕵️',p:60,d:'Para investigar cenas e potes de ração.'},
+    detetive:{n:'Chapéu de Detetive',ico:'🕵',p:60,d:'Para investigar cenas e potes de ração.'},
     coroa:{n:'Coroa do Mestre',ico:'👑',p:220,d:'Quem usa decide quando acaba o Intervalo. Ou não.'},
     capuz:{n:'Capuz Ocultista',ico:'🧙',p:95,d:'Roxo, pontudo e cheio de segredos.'},
   }},
   ac:{t:'Acessórios',items:{
-    oculos:{n:'Óculos Escuros',ico:'🕶️',p:45,d:'Contra o brilho da Verdade.'},
+    oculos:{n:'Óculos Escuros',ico:'🕶',p:45,d:'Contra o brilho da Verdade.'},
     gravata:{n:'Gravata Borboleta',ico:'🎀',p:55,d:'Um toque de gala no pescoço.'},
   }},
   bg:{t:'Cenários',items:{
-    quarto:{n:'Quarto do Perseus',ico:'🛏️',p:0,d:'Almofada, janela com lua e o abajur.'},
+    quarto:{n:'Quarto do Perseus',ico:'🛏',p:0,d:'Almofada, janela com lua e o abajur.'},
     biblioteca:{n:'Biblioteca Antiga',ico:'📚',p:85,d:'Estantes até o teto e uma vela que nunca apaga.'},
     laboratorio:{n:'Laboratório',ico:'🧪',p:85,d:'Frascos borbulhando Essência.'},
     astral:{n:'Plano Astral',ico:'🌠',p:150,d:'Uma ilha flutuando entre as estrelas.'},
@@ -549,7 +549,7 @@ function petEat20(id){
 }
 
 /* ===================== interface ===================== */
-const TABS20=[['room','🏠 Quarto'],['shop','🛍️ Loja'],['ach','🏆 Conquistas'],['rank','📊 Ranking']];
+const TABS20=[['room','🏠 Quarto'],['shop','🛍 Loja'],['ach','🏆 Conquistas'],['rank','📊 Ranking']];
 function petOpen20(tab){
   arcFree12();
   if(!arcOk12()){toast('Com a call ativa, o Perseus recebe visitas só no ⏸ Intervalo.');return}
@@ -596,7 +596,7 @@ function petBars20(){
 }
 function petActs20(){
   const e=$('ptActs');if(!e)return;const sl=PS20.sleep,ba=PS20.mode==='bath',fd=PS20.mode==='food';
-  e.innerHTML=`<button type="button" class="btn pt-act${fd?' on':''}" data-pa="food" ${sl?'disabled':''}>🍖 Cozinha</button><button type="button" class="btn pt-act${ba?' on':''}" data-pa="bath" ${sl?'disabled':''}>🧼 Banho</button><button type="button" class="btn pt-act${sl?' on':''}" data-pa="lamp">${sl?'💡 Acender':'🌙 Apagar abajur'}</button><button type="button" class="btn pt-act" data-pa="arc">🏘️ Vila</button>`;
+  e.innerHTML=`<button type="button" class="btn pt-act${fd?' on':''}" data-pa="food" ${sl?'disabled':''}>🍖 Cozinha</button><button type="button" class="btn pt-act${ba?' on':''}" data-pa="bath" ${sl?'disabled':''}>🧼 Banho</button><button type="button" class="btn pt-act${sl?' on':''}" data-pa="lamp">${sl?'💡 Acender':'🌙 Apagar abajur'}</button><button type="button" class="btn pt-act" data-pa="arc">🏘 Vila</button>`;
   $$('[data-pa]',e).forEach(b=>b.onclick=()=>{const a=b.dataset.pa;
     if(a==='lamp')petLamp20();
     else if(a==='arc'){mgClose();T3.vilaOpen?.()}
@@ -624,7 +624,7 @@ function foodDrag20(btn,id){
   btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();petFeed20(id)}});
 }
 
-/* ===================== 🛍️ Loja de Visual ===================== */
+/* ===================== 🛍 Loja de Visual ===================== */
 function owned20(cat,k){return!!PET.own[cat]?.[k]}
 function shopHtml20(){
   const sec=cat=>{const S=SHOP20[cat];return`<section class="pt-shop-sec"><h3>${S.t}</h3><div class="pt-shop">${Object.entries(S.items).map(([k,it])=>{const own=owned20(cat,k),eq=PET.eq[cat]===k;
@@ -638,7 +638,7 @@ function shopBind20(){
     const eq={...PET.eq,[cat]:k};const draw=()=>{const im=petImg20(eq,-1);x.clearRect(0,0,160,160);if(im)x.drawImage(im,8,8,144,144)};if(SPR.ok)draw();else setTimeout(draw,400)});
   $$('[data-buy]').forEach(b=>b.onclick=()=>{const [cat,k]=b.dataset.buy.split('|'),it=SHOP20[cat].items[k];
     if(!owned20(cat,k)){if(it.excl)return;if(PET.coins<it.p){toast(`🪙 Faltam ${it.p-PET.coins} Óbolos para ${it.n}.`);fx5('error');return}
-      PET.coins-=it.p;PET.own[cat][k]=1;PET.st.buys++;PET.eq[cat]=k;fx5('buy20');toast(`🛍️ ${it.n} é seu! Já está equipado.`);
+      PET.coins-=it.p;PET.own[cat][k]=1;PET.st.buys++;PET.eq[cat]=k;fx5('buy20');toast(`🛍 ${it.n} é seu! Já está equipado.`);
       petReact20('party',2200);const bought=['sk','ht','ac','bg'].reduce((n,c)=>n+Object.keys(PET.own[c]).filter(q=>SHOP20[c].items[q]?.p>0).length,0);if(bought>=5)try{achieve('estilo')}catch(e){}}
     else if(PET.eq[cat]===k){if(cat==='ht'||cat==='ac')PET.eq[cat]=''}else{PET.eq[cat]=k;fx5('confirm')}
     petSave20(true);petRender20()});

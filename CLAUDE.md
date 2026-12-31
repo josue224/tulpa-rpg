@@ -60,7 +60,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026122901`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026123101`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
@@ -511,6 +511,16 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 - **Reconstrução do layout (`?v=2026121006`, branch `reconstrucao-layout`)**: relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Mesa em quatro zonas (rail, cabeçalho de uma linha, palco com um só Grupo, inspetor), cores de texto calculadas por estética, menus do Perseus em grade de cartões e mini-ficha na borda esquerda do mapa. Teste: `tests/onda22_redesign.py` (demora perto de 50 minutos).
   - **Pendente:** ficha em 2 colunas, cartões do portal e padronização das barras de Bancada, Grimório e Arcade não foram refeitos.
+
+- **Reconstrução geral, etapa 1 (`?v=2026123101`)**:
+  - **Pele "Chave das cores"** (`chave`, `js/38` + `css/70-nucleo.css`), padrão de quem nunca escolheu; quem estava no Pergaminho sem escolha provada passa uma vez (`prefs.pele`). Cor só com significado: `--h-fe/-nat/-inx/-ilu/-ver`, `--c-vital/-essencia/-lucidez`, `--via-mestre`. Componentes novos usam as classes `u-*`.
+  - **Ícones:** emoji da interface sai pela fonte monocromática "Noto Emoji". Não use U+FE0F em texto de interface (ele força o colorido).
+  - **Forma-pensamento** (`js/09c-forma.js`): `Forma.selo(d)` é o retrato de quem não tem foto.
+  - **Som** (`js/60zzz-som.js`, `assets/som/`, nome com hash, sem `?v=`): `T3.som.play/laco/pre/solta`, `T3.somTem(id)`; `fx5` continua valendo e cai na síntese antiga se o arquivo faltar.
+  - **CSS sob demanda** (`js/60d`, `T3.cssDe('docs'|'arcade')`; `<link data-css disabled>`): na 1ª vez, `T3.manualOpen()` e afins devolvem promessa; quem age logo depois de abrir precisa esperar por ela.
+  - **Kit do Arcade** (`js/60f`, `js/25`, `css/75-arcade-kit.css`): fila de cenas, cartas, recordes, tela de resultado.
+  - Testes em máquina ocupada: `TULPA_FOLGA=4` aumenta os prazos de espera.
+  - **Não verificado:** `onda24_som`, `teclado` e `contraste` não rodaram nesta versão (processador ocupado); o som não foi ouvido.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

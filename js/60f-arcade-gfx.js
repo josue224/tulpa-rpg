@@ -56,6 +56,8 @@
   G.rgba=(col,a=1)=>{const v=rgb(col);return`rgba(${v[0]},${v[1]},${v[2]},${a})`};
   G.mix=(a,b,k)=>{const p=rgb(a),q=rgb(b);return hex(p.map((n,i)=>n+(q[i]-n)*k))};
   /* k>0 clareia, k<0 escurece */
+  const luz=col=>{const v=rgb(col);return v[0]*.2126+v[1]*.7152+v[2]*.0722};
+  G.luz=luz;
   G.shade=(col,k)=>G.mix(col,k>0?'#ffffff':'#000000',Math.min(1,Math.abs(k)));
   G.pal={fe:'#ffd36b',natureza:'#7dffa8',inexistencia:'#b9a6ff',ilusao:'#ff9be0',verdade:'#7fe3ff',
     ink:'#f4ead6',bg:'#120d18',acc:'#ffd36b',perigo:'#ff5b6b'};
@@ -445,7 +447,7 @@
   G.shake=(force=1)=>{if(!G.reduced()&&typeof fx20!=='undefined')fx20.shake(4*force,.12+.08*force)};
   G.pop=(X,Y,txt,{col='#ffd36b',size=22,life=.95}={})=>{if(typeof fx20!=='undefined')fx20.float(X,Y,txt,{col,size,life,rise:G.reduced()?0:56})};
   G.confetti=(X,Y,amount=1)=>G.emit('confete',X,Y,{amount});
-  G.comboText=n=>n>=5?'IMPARÁVEL! '+n+'x':n+'x';
+  G.comboText=n=>n>=5?'Imparável, '+n+'x':n+'x';
   /* acertos seguidos dentro da janela viram combo: texto, som, tremor e confete */
   G.combo=(X,Y,{key='c',window:win=2500,col='#ffd36b',min=2,quiet=false}={})=>{
     const now=performance.now();let q=CMB.get(key);
@@ -514,7 +516,8 @@
   G.hud={
     text(x,str,X,Y,{size=16,col='#f4ead6',al='left',bl='middle',w=700,stroke=3,min=11,max}={}){
       const s=G.fs(size,min);x.save();x.font=font(w,s);x.textAlign=al;x.textBaseline=bl;
-      if(stroke){x.lineJoin='round';x.lineWidth=Math.max(stroke,s*.18);x.strokeStyle='rgba(8,4,14,.82)';x.strokeText(str,X,Y,max)}
+      /* tinta escura sobre papel não leva contorno: ele viraria borrão */
+      if(stroke&&luz(col)>88){x.lineJoin='round';x.lineWidth=Math.max(stroke,s*.18);x.strokeStyle='rgba(8,4,14,.82)';x.strokeText(str,X,Y,max)}
       x.fillStyle=col;x.fillText(str,X,Y,max);x.restore();return s},
     panel(x,X,Y,w,h,{r=10,acc='#ffd36b',a=.86}={}){
       const W=Math.max(8,Math.round(w)),H=Math.max(8,Math.round(h));
@@ -698,9 +701,137 @@
     stageObs.observe(st);
   }
 
+  /* ===================== kit de apresentação =====================
+     Peças que qualquer jogo pode usar. Só mostram: a regra, a rede e a
+     semente já decidiram tudo antes de a cena começar. */
+  /* os 5 Elementos na ordem do Ciclo: cada um vence o seguinte */
+  G.el=[['fe','Fé','brilho'],['natureza','Natureza','folha'],['inexistencia','Inexistência','lua'],['ilusao','Ilusão','espiral'],['verdade','Verdade','olho']]
+    .map(([id,n,ico],i)=>({id,n,ico,i,col:G.pal[id],ink:G.shade(G.pal[id],-.66),vence:(i+1)%5,perde:(i+4)%5}));
+  G.elemento=v=>G.el.find(e=>e.id===v||e.n===v)||G.el[v]||null;
+  /* som novo por id; enquanto ele não existir no motor de som, toca o antigo */
+  G.som=(id,antigo,el)=>{try{const tem=(typeof S5!=='undefined'&&S5[id])||window.T3?.somTem?.(id);if(tem||antigo)fx5(tem?id:antigo,el)}catch(e){}};
+  G.vibra=vibra;
+  /* curvas de tempo: k de 0 a 1 */
+  G.sai=k=>1-Math.pow(1-clamp(k,0,1),3);
+  G.vai=k=>{k=clamp(k,0,1);return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
+  G.mola=k=>{k=clamp(k,0,1);return 1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)};
+  /* parte do tempo: trecho(k,.2,.5) vai de 0 a 1 entre 20% e 50% */
+  G.trecho=(k,a,b)=>clamp((k-a)/(b-a),0,1);
+
+  /* fila de cenas curtas: push({id,ms,curto,som,antigo,entra,desenha(x,k,ms),sai,fixa}).
+     draw(x) uma vez por quadro; resta() em ms serve para somar ao tempo do adversário;
+     pula() encerra tudo de uma vez (entra e sai ainda rodam, sem som). Movimento reduzido: usa curto (160 ms). */
+  G.fila=()=>{
+    let q=[],at=0;const now=()=>performance.now();
+    const run=(c,f)=>{try{c[f]?.()}catch(e){console.warn('[GFX60] cena',e)}};
+    const abre=(c,t,mudo)=>{at=t;c._d=G.reduced()?Math.min(c.ms,c.curto??160):c.ms;if(!mudo&&c.som)G.som(c.som,c.antigo,c.el);run(c,'entra')};
+    const tick=()=>{while(q.length&&now()-at>=q[0]._d){const fim=at+q[0]._d,c=q.shift();run(c,'sai');if(q.length)abre(q[0],fim)}};
+    return{
+      push(...cs){tick();const v=!q.length;q.push(...cs.filter(Boolean));if(v&&q.length)abre(q[0],now())},
+      tick,draw(x){tick();const c=q[0];if(c?.desenha){const d=now()-at;x.save();try{c.desenha(x,clamp(d/c._d,0,1),d)}catch(e){console.warn('[GFX60] cena',e)}x.restore()}},
+      cena(){tick();return q[0]?.id??null},k(){return q.length?clamp((now()-at)/q[0]._d,0,1):1},
+      ativa(){tick();return!!q.length},
+      resta(){tick();return q.reduce((s,c,i)=>s+(i?(G.reduced()?Math.min(c.ms,c.curto??160):c.ms):c._d-(now()-at)),0)},
+      pula(){tick();if(!q.length||q[0].fixa)return false;const l=q;q=[];l.forEach((c,i)=>{if(i){c._d=0;run(c,'entra')}run(c,'sai')});return true},
+      limpa(){q=[]}
+    };
+  };
+
+  /* carta: frente e verso são {k:'chave',p:(g,w,h)=>pinta}; vira 0 = verso, 1 = frente */
+  G.carta=(x,{X,Y,w=70,h=98,frente,verso,vira=1,rot=0,alpha=1,sobe=0,esc=1,brilho,r=8}={})=>{
+    const f=vira>=.5?frente:verso;if(!f)return;const sx=Math.max(.03,Math.abs(Math.cos(Math.PI*clamp(vira,0,1))));
+    const img=bake('carta:'+f.k+':'+w+'x'+h,w,h,g=>{rr(g,0,0,w,h,r);g.clip();f.p(g,w,h)},{s:2});
+    const s=bake('cartaS:'+w+'x'+h,w+24,h+24,g=>{g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=14;g.fillStyle='rgba(0,0,0,.5)';rr(g,12,12,w,h,r);g.fill()});
+    x.save();x.globalAlpha*=alpha;x.translate(X,Y-sobe);x.rotate(rot);x.scale(sx*esc,esc);
+    x.drawImage(s,-w/2-12,-h/2-8+sobe*.5,w+24,h+24);
+    if(brilho){x.strokeStyle=brilho;x.lineWidth=4;rr(x,-w/2-2,-h/2-2,w+4,h+4,r+2);x.stroke()}
+    x.drawImage(img,-w/2,-h/2,w,h);x.restore()};
+
+  /* Perseus com expressão (as do quarto: happy, surprise, angry, tired, love, scared, party, wink, sad…).
+     ci = cor do jogador, -1 = original; pé = y do chão */
+  G.perseus=(x,ci,cx,pe,size,mood='normal',{t=performance.now()/1000,flip=false,cauda=true}={})=>{
+    let im=null;try{im=petImg20({},ci)}catch(e){}
+    if(!im){mgCat(x,ci,cx,pe-size/2,size,'',{flip});return}
+    x.save();x.translate(cx,pe);if(flip)x.scale(-1,1);
+    try{drawCat20(x,im,size,{mood,t,tail:cauda&&!G.reduced()?Math.sin(t*1.7)*.12:0})}catch(e){x.restore();mgCat(x,ci,cx,pe-size/2,size,'',{flip});return}
+    x.restore()};
+
+  /* botão no canvas: o mesmo desenho em todos os jogos. Devolve a área, para o toque com G.dentro(b,x,y) */
+  G.botao=(x,{X,Y,w,h=48,txt='',sub='',ico,col='#ffd36b',cheio=false,sel=false,off=false,size=16}={})=>{
+    const img=bake(`bt:${Math.round(w)}x${Math.round(h)}:${col}:${cheio?1:0}${sel?1:0}${off?1:0}`,w+4,h+4,g=>{g.translate(2,2);rr(g,0,0,w,h,10);g.fillStyle=off?'#1d1728':cheio?col:sel?G.mix('#251c33',col,.28):'#2a2138';g.fill();
+      g.lineWidth=sel?2.5:1.2;g.strokeStyle=off?'rgba(244,234,214,.14)':sel?col:cheio?G.shade(col,-.3):'rgba(244,234,214,.3)';g.stroke()},{s:2});
+    x.drawImage(img,X-2,Y-2,w+4,h+4);
+    const tc=off?'#8f879a':cheio?'#17101f':'#f4ead6',fs=G.fs(size,12),ic=ico?fs*1.3:0,cy=Y+h/2-(sub?fs*.42:0);
+    x.save();x.font=font(700,fs);const tw=Math.min(w-12-ic,x.measureText(txt).width);x.restore();
+    const tot=tw+(ic&&txt?ic+6:ic),L=X+(w-tot)/2;
+    if(ico)G.icon(x,ico,L+ic/2,cy,ic,off?'#8f879a':cheio?'#17101f':col);
+    if(txt)G.hud.text(x,txt,L+(ic?ic+6:0),cy+1,{size,min:12,col:tc,stroke:0,max:w-12-ic});
+    if(sub)G.hud.text(x,sub,X+w/2,cy+fs*1.05,{size:size*.78,min:11,col:cheio?'#17101f':'#cbbfd6',al:'center',stroke:0,w:500,max:w-10});
+    return{x:X,y:Y,w,h}};
+  G.dentro=(b,X,Y,f=0)=>!!b&&X>=b.x-f&&X<=b.x+b.w+f&&Y>=b.y-f&&Y<=b.y+b.h+f;
+  /* texto que quebra linha; devolve a altura usada. tinta clara ou escura, sem contorno em texto corrido */
+  G.linhas=(x,txt,X,Y,w,{size=14,min=11,col='#f4ead6',al='left',lh=1.35,peso=500,max=9,stroke=0}={})=>{
+    const s=G.fs(size,min),out=[];x.save();x.font=font(peso,s);
+    String(txt).split('\n').forEach(par=>{let cur='';par.split(' ').forEach(p=>{const t=cur?cur+' '+p:p;if(cur&&x.measureText(t).width>w){out.push(cur);cur=p}else cur=t});out.push(cur)});x.restore();
+    out.slice(0,max).forEach((l,i)=>G.hud.text(x,l,X,Y+s*lh*(i+.5),{size:s,min:0,col,al,w:peso,stroke}));
+    return Math.min(max,out.length)*s*lh};
+
+  /* palco que muda de forma com a tela: chame em make() com {retrato:[w,h],paisagem:[w,h]}.
+     Devolve L={W,H,id}, sempre atual; o jogo põe as peças lendo L (e L.muda=()=>… se guardar posições) */
+  let PALCO=null;
+  const escolhe=p=>{const st=document.getElementById('mgStage'),r=st?.getBoundingClientRect();if(!r||r.width<10||r.height<10)return;
+    let best=null,nota=-1;for(const id of ['retrato','paisagem']){const o=p.o[id];if(!o)continue;const s=Math.min(r.width/o[0],r.height/o[1]),n=s*s*o[0]*o[1];if(n>nota*(p.L.id===id?.98:1.02)){nota=n;best=id}}
+    if(best&&best!==p.L.id){p.L.id=best;[p.L.W,p.L.H]=p.o[best];MG.W=p.L.W;MG.H=p.L.H;p.L.muda?.()}};
+  G.palco=o=>{const a=o.paisagem||o.retrato,L={W:a[0],H:a[1],id:''};PALCO={o,L};escolhe(PALCO);if(!L.id)L.id=o.paisagem?'paisagem':'retrato';MG.W=L.W;MG.H=L.H;return L};
+  if(typeof mgFit==='function'){const _fit=mgFit;mgFit=function(){if(PALCO&&MG.view==='game'){try{escolhe(PALCO)}catch(e){console.warn('[GFX60] palco',e)}}return _fit.apply(this,arguments)}}
+
+  /* melhor marca por fase, música ou nível (segue a conta junto com o progresso do Arcade) */
+  G.recorde=(jogo,chave,valor,{menor=false}={})=>{
+    const a=(typeof prog38==='function'?prog38():{}).rec60?.[jogo]?.[chave];if(valor==null)return a??null;
+    const novo=a==null||(menor?valor<a:valor>a);
+    if(novo&&typeof progPut38==='function')progPut38(o=>{o.rec60=o.rec60||{};o.rec60[jogo]={...(o.rec60[jogo]||{}),[chave]:valor}});
+    return{novo,antes:a??null,melhor:novo?valor:a}};
+
+  /* ===================== avisos e cartão final =====================
+     Durante a partida os avisos aparecem na faixa do título (css/75), nunca
+     sobre botões ou cartas; prêmio, missão e conquista ficam anotados e
+     entram no cartão final. */
+  const AV={l:[],on:false};
+  const emJogo=()=>MG.open&&MG.view==='game';
+  const premio=m=>/Miss[ãa]o pronta|Óbolos|desbloqueou|Conquista|conjunto|figurinha|medalha|Dia completo/i.test(m);
+  const anota=(t,forte)=>{t=String(t||'').trim();if(t&&!AV.l.some(a=>a.t===t)){AV.l.push({t,forte});if(MG.over)pintaAv()}};
+  function pintaAv(){
+    const card=document.querySelector('#mgOver:not([hidden]) .mg-ocard');if(!card||!AV.l.length)return;
+    let ul=card.querySelector('.kit-av');if(!ul){ul=document.createElement('ul');ul.className='kit-av';ul.setAttribute('role','status');const lb=card.querySelector('.mg-lbtn');lb?lb.before(ul):card.append(ul)}
+    ul.replaceChildren(...AV.l.slice(-6).map(a=>{const li=document.createElement('li');if(a.forte)li.className='forte';li.textContent=a.t;return li}));
+  }
+  if(typeof toast==='function'){const _t=toast;toast=function(m){
+    if(emJogo()&&premio(m)){
+      /* o cartão já mostra os Óbolos da partida: não repetir */
+      if(!/^🪙 \+\d+ Óbolos · (vitória no Arcade|recorde pessoal|partida no Arcade)/.test(m))anota(m);
+      if(MG.over||/^🪙/.test(m))return}
+    return _t.apply(this,arguments)}}
+  if(typeof achBanner==='function'){const _b=achBanner;achBanner=function(){
+    if(!emJogo()||!document.getElementById('mgOver'))return _b.apply(this,arguments);
+    const ids=ARC.banner.splice(0);if(!ids.length)return;
+    ids.forEach(id=>{const a=ACH[id];if(!a)return;anota(`${a.ico} Conquista: ${a.n}. ${a.d}`,true);if(!MG.over)try{toast(`${a.ico} ${a.n}`)}catch(e){}});
+    fx5('achieve')}}
+  function arruma(){
+    const e=document.getElementById('mgOver'),card=e?.querySelector('.mg-ocard');if(!card||e.hidden)return;
+    card.closest('.mg-game')?.classList.add('kit-fim');
+    /* um botão principal só */
+    const nx=document.getElementById('s38Next'),ag=document.getElementById('mgAgain');if(nx&&ag){ag.classList.remove('primary');ag.classList.add('small')}
+    const x=card.querySelector('.r38-earn');if(x)x.textContent=x.textContent.replace(/\s*·\s*✨ \+0 XP do Perseus/,'').replace(/\+0 Óbolos extras · /,'');
+    pintaAv();
+    if(!e.contains(document.activeElement)){card.tabIndex=-1;try{card.focus({preventScroll:true})}catch(q){}}
+  }
+  if(typeof mgShowOver==='function'){const _so=mgShowOver;mgShowOver=function(){const out=_so.apply(this,arguments);queueMicrotask(()=>{try{arruma()}catch(e){console.warn('[GFX60] fim',e)}});return out}}
+  /* o estilo vem do carregador do Arcade; se ele ainda não o conhecer, entra por aqui */
+  if(!document.querySelector('link[href*="75-arcade-kit"]')){const v=(document.querySelector('script[src*="61-init"]')?.src.match(/\?.*$/)||[''])[0],l=document.createElement('link');l.rel='stylesheet';l.href='css/75-arcade-kit.css'+v;document.head.append(l)}
+
   /* ===================== ganchos no Arcade ===================== */
   if(typeof mgLoop==='function'){const _loop=mgLoop;mgLoop=function(now){const out=_loop.apply(this,arguments);try{sample(now);present()}catch(e){console.warn('[GFX60]',e)}return out}}
-  if(typeof mgStartLocal==='function'){const _start=mgStartLocal;mgStartLocal=function(){G.reset();const out=_start.apply(this,arguments);try{watchStage()}catch(e){console.warn('[GFX60] palco',e)}return out}}
+  if(typeof mgStartLocal==='function'){const _start=mgStartLocal;mgStartLocal=function(){G.reset();PALCO=null;AV.l=[];const out=_start.apply(this,arguments);try{watchStage()}catch(e){console.warn('[GFX60] palco',e)}return out}}
   /* movimento reduzido: sem tremor de tela e com clarão suave (só visual) */
   if(typeof fxOff20==='function'){const _off=fxOff20;fxOff20=function(){return G.reduced()?[0,0]:_off.apply(this,arguments)}}
   if(typeof fx20!=='undefined'){const _flash=fx20.flash;fx20.flash=function(col,a=.35){return _flash.call(this,col,G.reduced()?Math.min(a,.12):a)}}

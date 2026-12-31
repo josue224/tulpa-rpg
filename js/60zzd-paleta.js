@@ -35,8 +35,8 @@
   }
   /* abre o Manual já procurando o nome */
   function noManual(q){
-    T3.manualOpen();
-    setTimeout(function(){var i=document.getElementById('m31q');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}},120);
+    /* na 1ª vez o Manual espera o estilo dele chegar (js/60d) */
+    Promise.resolve(T3.manualOpen()).then(function(){setTimeout(function(){var i=document.getElementById('m31q');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}},120);});
   }
 
   function itens(){

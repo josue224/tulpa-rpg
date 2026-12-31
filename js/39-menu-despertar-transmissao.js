@@ -14,7 +14,7 @@ function top26(){
   $$('.t3-themewrap.in-top').forEach(w=>{
     if(w.querySelector('.t26-arc'))return;
     const a=document.createElement('button');a.type='button';a.className='btn small ghost t26-arc';
-    a.innerHTML='<span aria-hidden="true">🏘️</span> Vila';a.title='Vila do Perseus: Salão Arcade, lojas e a casa do Perseus';
+    a.innerHTML='<span aria-hidden="true">🏘</span> Vila';a.title='Vila do Perseus: Salão Arcade, lojas e a casa do Perseus';
     a.onclick=vilaGo26;w.prepend(a);
   });
 }
@@ -22,7 +22,7 @@ function top26(){
 function bar26(){
   const bar=$('mesaBar');if(!bar||$('mbArc26'))return;
   const g=document.createElement('div');g.id='mbArc26';g.className='mb-group mb-arc26';
-  g.innerHTML='<button type="button" class="btn small" id="arcBtn26" aria-label="Vila do Perseus">🏘️<span class="mb-lbl"> Vila do Perseus</span></button>';
+  g.innerHTML='<button type="button" class="btn small" id="arcBtn26" aria-label="Vila do Perseus">🏘<span class="mb-lbl"> Vila do Perseus</span></button>';
   const after=$('mbHand')||$('mbCall');if(after)after.after(g);else bar.append(g);
   $('arcBtn26').onclick=vilaGo26;
 }
@@ -213,7 +213,7 @@ document.addEventListener('click',e=>{if(e.target.closest?.('[data-awk27]'))awkA
 console.info('[Tulpa] Etapa 27 carregada');
 
 /* ===================================================================
-   TULPA · ETAPA 28 — 🖥️ Transmitir Tela (getDisplayMedia + WebRTC)
+   TULPA · ETAPA 28 — 🖥 Transmitir Tela (getDisplayMedia + WebRTC)
    Mestre transmite livremente; jogador pede permissão ao Mestre.
    Malha própria (separada do áudio da call) no canal "tulpa-screen-<campanha>".
    =================================================================== */
@@ -263,7 +263,7 @@ async function scStart28(audioOnly){
   const keep=audioOnly?st.getTracks():out.getVideoTracks();
   keep.forEach(t=>{t.onended=()=>{if(SC28.stream===out)scStop28()}});
   scSend28({k:'start',name:SC28.sharerName,audio:audioOnly?1:0,since:SC28.since});SC28.lastStart=Date.now();
-  toast(audioOnly?'🎧 O áudio da janela está sendo transmitido para a mesa.':'🖥️ Sua tela está sendo transmitida para a mesa.');scBar28();
+  toast(audioOnly?'🎧 O áudio da janela está sendo transmitido para a mesa.':'🖥 Sua tela está sendo transmitida para a mesa.');scBar28();
 }
 function scStop28(silent){
   const mine=SC28.sharer===uid3()&&SC28.stream;
@@ -283,7 +283,7 @@ function scAsk28(){
 function scAskUi28(u,name){
   if(!isGM6())return;SC28.asks[u]=name;
   let box=$('scAsk28');if(!box){box=document.createElement('div');box.id='scAsk28';box.className='sc28-asks';box.setAttribute('role','alertdialog');document.body.append(box)}
-  box.innerHTML=Object.entries(SC28.asks).map(([id,n])=>`<div class="sc28-ask"><span>🖥️ <b>${esc(n)}</b> quer transmitir a tela</span><span class="sc28-ask-b"><button type="button" class="btn small primary" data-scok="${esc(id)}">Permitir</button><button type="button" class="btn small" data-scno="${esc(id)}">Recusar</button></span></div>`).join('');
+  box.innerHTML=Object.entries(SC28.asks).map(([id,n])=>`<div class="sc28-ask"><span>🖥 <b>${esc(n)}</b> quer transmitir a tela</span><span class="sc28-ask-b"><button type="button" class="btn small primary" data-scok="${esc(id)}">Permitir</button><button type="button" class="btn small" data-scno="${esc(id)}">Recusar</button></span></div>`).join('');
   if(!Object.keys(SC28.asks).length)box.remove();
   $$('[data-scok]',box).forEach(b=>b.onclick=()=>{const id=b.dataset.scok;delete SC28.asks[id];scSend28({k:'grant',to:id});scAskUi28();toast('Permissão enviada.')});
   $$('[data-scno]',box).forEach(b=>b.onclick=()=>{const id=b.dataset.scno;delete SC28.asks[id];scSend28({k:'deny',to:id});scAskUi28()});
@@ -334,7 +334,7 @@ function scPanel28(from,name,audio){
   p.classList.toggle('aud',!!audio);p.classList.toggle('min',!!audio);
   {let mi=true;try{mi=localStorage.getItem('tulpa_aud_mini')!=='0'}catch(x){}p.classList.toggle('mini',!!audio&&mi);
    const mb=p.querySelector('[data-sca="min"]');mb.textContent=audio&&mi?'▢':'▁';mb.title=audio&&mi?'Expandir':'Minimizar';mb.setAttribute('aria-label',audio&&mi?'Expandir o painel de áudio':'Minimizar o painel')}
-  p.querySelector('.sc28-t').textContent=audio?'🎧 Áudio de '+(name||'alguém'):name==='Mestre'?'🖥️ Tela do Mestre':'🖥️ Tela de '+(name||'alguém');
+  p.querySelector('.sc28-t').textContent=audio?'🎧 Áudio de '+(name||'alguém'):name==='Mestre'?'🖥 Tela do Mestre':'🖥 Tela de '+(name||'alguém');
   p.querySelector('[data-sca="full"]').hidden=!!audio;
   p.querySelector('.sc28-kill').hidden=!isGM6();
   return p;
@@ -374,7 +374,7 @@ function scMsg28(m){
       break}
     case'stop':if(SC28.view?.fs===m.fs||SC28.sharerSid===m.fs){scViewClose28();SC28.sharer=null;scBar28()}break;
     case'ask':if(isGM6())scAskUi28(from,m.name||scName28(from));break;
-    case'grant':if(from===vGm8()){SC28.granted=true;SC28.asking=0;scBar28();toast('✅ O Mestre permitiu. Toque em 🖥️ Começar transmissão.');try{T3.fx?.('click')}catch(e){}}break;
+    case'grant':if(from===vGm8()){SC28.granted=true;SC28.asking=0;scBar28();toast('✅ O Mestre permitiu. Toque em 🖥 Começar transmissão.');try{T3.fx?.('click')}catch(e){}}break;
     case'deny':if(from===vGm8()){SC28.asking=0;SC28.granted=false;scBar28();toast('O Mestre recusou a transmissão agora.')}break;
     case'kill':if(from===vGm8()&&SC28.sharer===me){scStop28(true);toast('⛔ O Mestre encerrou a sua transmissão.')}break;
   }
@@ -388,8 +388,8 @@ function scBar28(){
   const sig=[mine,isM,SC28.granted,!!SC28.asking,SC28.sharer||'',!!hid,SC28.audio,SC28.sharerAudio].join('|');if(g.dataset.sig===sig)return;g.dataset.sig=sig;
   let h='';
   if(mine)h=`<button type="button" class="btn small sc28-on" id="scBtn28">⏹ ${SC28.audio?'Parar áudio':'Parar transmissão'}</button>`;
-  else if(isM||SC28.granted)h=`<button type="button" class="btn small ${SC28.granted?'primary':''}" id="scBtn28">🖥️ ${SC28.granted?'Começar transmissão':'Transmitir Tela'}</button>`;
-  else h=`<button type="button" class="btn small" id="scBtn28" ${SC28.asking?'disabled':''}>🖥️ ${SC28.asking?'Esperando o Mestre…':'Transmitir Tela'}</button>`;
+  else if(isM||SC28.granted)h=`<button type="button" class="btn small ${SC28.granted?'primary':''}" id="scBtn28">🖥 ${SC28.granted?'Começar transmissão':'Transmitir Tela'}</button>`;
+  else h=`<button type="button" class="btn small" id="scBtn28" ${SC28.asking?'disabled':''}>🖥 ${SC28.asking?'Esperando o Mestre…':'Transmitir Tela'}</button>`;
   if(!mine&&(isM||SC28.granted)&&scOk28())h+=`<button type="button" class="btn small" id="scAud28" title="Transmite só o som de uma aba ou janela para a mesa ouvir">🎧 Só áudio</button>`;
   if(SC28.sharer&&!mine&&hid)h+=`<button type="button" class="btn small" id="scShow28">👁 ${SC28.sharerAudio?'Ver controle do áudio de':'Ver tela de'} ${esc(SC28.sharerName||'alguém')}</button>`;
   g.innerHTML=h;

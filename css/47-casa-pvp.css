@@ -2,7 +2,6 @@
    Casa de Apostas · Mesas PvP, tutoriais e Guarda-Memória
    Cores próprias do salão (roxo escuro + dourado/âmbar), com contraste >= 4,5:1.
    =================================================================== */
-#mgRoot .mg-casual{grid-column:1/-1;margin:0;padding:var(--sp-2,8px) var(--sp-3,12px);border:1px dashed rgba(244,234,214,.45);border-radius:10px;color:#f4ead6;background:rgba(255,255,255,.05)}
 /* sala de espera da mesa de aposta */
 .cp-wait{display:flex;flex-direction:column;gap:var(--sp-3,12px);margin:var(--sp-3,12px) 0;padding:var(--sp-4,16px);border-radius:14px;border:1px solid #c98f1e;background:linear-gradient(180deg,#1f1130,#150b20);color:#f6edff}
 .cp-wait h3{margin:0;font-size:1.05rem;color:#f4c95d}

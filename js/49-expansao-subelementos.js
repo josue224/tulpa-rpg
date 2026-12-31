@@ -36,7 +36,7 @@ function artSym34(r,size,cls){
 /* ---------- Manual Vivo: seção de cada sub-elemento ---------- */
 LIVE31.subhead=function(b){
   const s=subOf34(b.k);if(!s)return'';
-  const gm=gm31()?`<button type="button" class="gm29-b" data-sub34="${esc(s.id)}" title="Editar conceito" aria-label="Editar conceito de ${esc(s.name)}">✏️</button>`:'';
+  const gm=gm31()?`<button type="button" class="gm29-b" data-sub34="${esc(s.id)}" title="Editar conceito" aria-label="Editar conceito de ${esc(s.name)}">✏</button>`:'';
   const n=RITUALS.filter(r=>r.element===s.name).length;
   return`<div class="sub34-head rs-host">${T3.subEmblem(s.k,'xl')}<div><p class="sub34-eq"><span class="sub34-chip rs-${ELK34[s.a]}">${esc(s.a)}</span> + <span class="sub34-chip rs-${ELK34[s.b]}">${esc(s.b)}</span></p><p class="sub34-desc">${esc(s.desc)} ${gm}</p><p class="sub">${n} ritua${n===1?'l':'is'} de ${esc(s.name)}</p></div></div>`;
 };
@@ -479,7 +479,7 @@ console.info('[Tulpa] Etapa 36 carregada (Onda 3: bestiário, IA, fases e sinerg
 /* ===================================================================
    TULPA · ETAPA 37 — Catálogos da Onda 2 editáveis no Manual
    Aprimoramentos de armas (textos), Ferramentas/Artefatos (efeitos reais)
-   e Consumíveis (efeitos reais) ganham "✏️ Editar tabela". As mudanças
+   e Consumíveis (efeitos reais) ganham "✏ Editar tabela". As mudanças
    ficam no Manual da campanha (tbl.wmods/itemfx/consum) e são aplicadas
    nos catálogos do motor para todos, em tempo real.
    =================================================================== */
