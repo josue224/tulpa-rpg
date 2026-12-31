@@ -63,7 +63,10 @@ def foto(pg, nome):
 
 
 CONTRASTE_JS = r"""(sel=>{
- const rgb=c=>{const m=c.match(/[\d.]+/g)||[0,0,0,0];return{r:+m[0],g:+m[1],b:+m[2],a:m[3]===undefined?1:+m[3]}};
+ /* color-mix pode vir como oklab()/color(): o canvas devolve sempre os canais sRGB */
+ const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+ const sr=c=>{if(/^rgb/.test(c))return c;cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;return'rgba('+d[0]+','+d[1]+','+d[2]+','+d[3]/255+')'};
+ const rgb=c=>{const m=sr(c).match(/[\d.]+/g)||[0,0,0,0];return{r:+m[0],g:+m[1],b:+m[2],a:m[3]===undefined?1:+m[3]}};
  const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
  const mix=(t,b)=>({r:t.r*t.a+b.r*(1-t.a),g:t.g*t.a+b.g*(1-t.a),b:t.b*t.a+b.b*(1-t.a),a:1});
  const fundo=e=>{const pilha=[];for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p),c=rgb(s.backgroundColor);if(s.backgroundImage.includes('gradient'))return null;if(c.a>0){pilha.push(c);if(c.a===1)break}}

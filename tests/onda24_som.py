@@ -143,7 +143,7 @@ def vila(br, url):
     pg.eval("localStorage.setItem('tulpa_vila_hora','manha')"); espera(pg, "T3.ost.state().clima==='praca_dia'", '[vila] a hora muda o trecho sem sair da cena', 20)
     pg.pause(2500); v = pg.eval("__rms(2500)"); print('   praça: rms %.4f' % v); ok(.005 < v < .4, '[vila] soa', v)
     ok(len(pg.eval("T3.som.estado().trilhas")) <= 2, '[vila] no máximo dois laços na memória')
-    pg.eval("T3.vilaClose&&T3.vilaClose()"); espera(pg, "!T3.ost.state().timer&&!T3.ost.state().id", '[vila] sair solta tudo', 6)
+    pg.eval("T3.vila.close()"); espera(pg, "!T3.ost.state().timer&&!T3.ost.state().id", '[vila] sair solta tudo', 6)
     pg.pause(900); ok(pg.eval("__pico(300)") < .003, '[vila] silêncio depois de sair')
     fecha(br, pg, 'vila')
 
@@ -171,7 +171,8 @@ def arcade(br, url):
 
 def reserva(br, url):
     pg = br.page()
-    pg.init_script("(()=>{const f=window.fetch;window.fetch=function(u){if(/assets\\/som/.test(String(u&&u.url||u)))return Promise.reject(new TypeError('Failed to fetch'));return f.apply(this,arguments)}})()")
+    # registrado por fora: o abrir_app troca os scripts que o init_script guarda
+    pg.call('Page.addScriptToEvaluateOnNewDocument', {'source': "(()=>{const f=window.fetch;window.fetch=function(u){if(/assets\\/som/.test(String(u&&u.url||u)))return Promise.reject(new TypeError('Failed to fetch'));return f.apply(this,arguments)}})()"})
     abrir_app(pg, url); pg.eval(AN)
     pg.eval("fx5('confirm')"); pg.pause(600)
     p = pg.eval("(async()=>{const p=__pico(500);fx5('error');return p})()")

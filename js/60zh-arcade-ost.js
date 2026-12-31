@@ -396,7 +396,7 @@
   }
   /* ---------- trecho gravado e pré-render ---------- */
   /* os laços foram nivelados entre −18 e −21 LUFS; este ganho os deixa na altura dos temas ao vivo */
-  const LG=.5,PRE=new Map();
+  const LG=1,PRE=new Map();
   const praca=()=>{let m='auto';try{m=localStorage.getItem('tulpa_vila_hora')||'auto'}catch(e){}const n=new Date().getHours();return m==='noite'||m==='auto'&&(n<6||n>=19)?'praca_noite':'praca_dia'};
   /* nome do laço, 'tema' (pré-render), '' (fica ao vivo) ou undefined (mapa ainda não veio) */
   const climaDe=id=>{const c=id==='vila'?praca():id==='hub'?'salao':{salao:1,cassino:1,dojo:1}[id]?id:T3.som.clima(id);return c===null?undefined:c==='propria'?'':c};

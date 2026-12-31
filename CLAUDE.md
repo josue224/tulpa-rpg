@@ -60,7 +60,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026123101`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026123102`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
@@ -520,7 +520,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **CSS sob demanda** (`js/60d`, `T3.cssDe('docs'|'arcade')`; `<link data-css disabled>`): na 1ª vez, `T3.manualOpen()` e afins devolvem promessa; quem age logo depois de abrir precisa esperar por ela.
   - **Kit do Arcade** (`js/60f`, `js/25`, `css/75-arcade-kit.css`): fila de cenas, cartas, recordes, tela de resultado.
   - Testes em máquina ocupada: `TULPA_FOLGA=4` aumenta os prazos de espera.
-  - **Não verificado:** `onda24_som`, `teclado` e `contraste` não rodaram nesta versão (processador ocupado); o som não foi ouvido.
+  - **Verificado na `?v=2026123102`:** `onda24_som`, `teclado` e `contraste` passam; o som não foi ouvido por ninguém.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).
