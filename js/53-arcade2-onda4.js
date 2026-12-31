@@ -50,30 +50,35 @@ function sdPath44(ctrl){const P=ctrl.map(([c,r])=>[c*SD44.CS+SD44.CS/2,r*SD44.CS
   pts.push(P[n-1]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   return{pts,cum,len:cum[cum.length-1]}}
 function sdPos44(p,d){d=Math.max(0,Math.min(p.len,d));let lo=0,hi=p.cum.length-1;while(lo<hi-1){const m=(lo+hi)>>1;if(p.cum[m]<=d)lo=m;else hi=m}const a=p.pts[lo],b=p.pts[hi],k=(d-p.cum[lo])/((p.cum[hi]-p.cum[lo])||1);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+/* cada onda tem um tema: dá para ler a próxima e escolher o totem certo antes de chamar */
+const TEMA44=[{k:'apavorado',w:2,n:'Enxame veloz',d:'Natureza deixa lento quem corre.'},{k:'blindado',w:4,n:'Coluna blindada',d:'Inexistência bate forte; Sentença ignora a armadura.'},{k:'vazio',w:5,n:'Passos no escuro',d:'Só aparecem perto da Verdade.'},
+  {k:'regen',w:7,n:'Carne que volta',d:'Fé junto de Natureza (Sol) corta a cura.'},{k:'divisor',w:9,n:'Os que se partem',d:'Dano em área pega os pedaços.'}];
+function sdTema44(w,seed){if(w<2||w%3===1)return null;const p=TEMA44.filter(t=>w>=t.w);if(w%5===0&&p.length>1)p.pop();return p.length?(TEMA44.find(t=>t.w===w)||p[Math.floor(hrand(seed,w,777)*p.length)]):null}
 function sdWave44(w,seed){
   const out=[],n=Math.min(42,6+Math.floor(w*1.5)),pool=['ansioso'];if(w>=2)pool.push('apavorado');if(w>=4)pool.push('blindado');if(w>=5)pool.push('vazio');if(w>=7)pool.push('regen');if(w>=9)pool.push('divisor');
-  for(let i=0;i<n;i++){const r=hrand(seed,w,i);out.push(r<.35?'ansioso':pool[Math.floor(hrand(seed,w,i+99)*pool.length)])}
+  const tema=sdTema44(w,seed);
+  for(let i=0;i<n;i++){const r=hrand(seed,w,i);out.push(tema&&hrand(seed,w,i+333)<.6?tema.k:r<.35?'ansioso':pool[Math.floor(hrand(seed,w,i+99)*pool.length)])}
   if(w%10===0)out.push(['colapso','juiz','santo'][(w/10-1)%3]);else if(w%5===0)out.push(['arauto','carcereiro','matriarca'][(Math.floor(w/5)-1)%3]);
   return out}
-T3.sd44={maps:SDM44,tot:TOT44,syn:SYN44,foes:FOE44,wave:sdWave44,path:sdPath44};
-function sdProg44(){const p=prog38().sd||{};return{won:p.won||{},best:p.best||{},inf:p.inf||{}}}
+T3.sd44={maps:SDM44,tot:TOT44,syn:SYN44,foes:FOE44,wave:sdWave44,tema:sdTema44,path:sdPath44};
+function sdProg44(){const p=prog38().sd||{};return{won:p.won||{},best:p.best||{},inf:p.inf||{},star:p.star||{}}}
 const sdOpen44=i=>i===0||!!sdProg44().won[i-1];
 
 const sdSetup44={
   intro:()=>'Defenda o Santuário dos Traumas e Estados. Vencer a Campanha de um mapa abre o próximo. O Infinito não acaba: veja até onde você chega.',
   def:()=>{let i=0;while(i<3&&sdOpen44(i+1))i++;return{m:'camp',map:String(i)}},
   fields:o=>{const p=sdProg44();return[{k:'m',l:'Modo',opts:[{v:'camp',n:'Campanha',ico:'📜',d:'30 ondas com mini-chefes e 3 Chefes.'},{v:'inf',n:'Infinito',ico:'♾',d:'Ondas sem fim, cada vez mais fortes.'}]},
-    {k:'map',l:'Mapa',wide:1,opts:SDM44.map((m,i)=>{const lock=!sdOpen44(i);return{v:String(i),n:m.n,ico:m.ico,d:lock?`Vença a Campanha de ${SDM44[i-1].n}.`:`${m.paths.length>1?'Caminho com bifurcação':'Caminho único'}${p.best[i]?` · melhor: onda ${p.best[i]}`:''}${p.inf[i]?` · infinito: ${p.inf[i]}`:''}`,lock,badge:p.won[i]?'🏆':''}})}]},
+    {k:'map',l:'Mapa',wide:1,opts:SDM44.map((m,i)=>{const lock=!sdOpen44(i);return{v:String(i),n:m.n,ico:m.ico,d:lock?`Vença a Campanha de ${SDM44[i-1].n}.`:`${m.paths.length>1?'Caminho com bifurcação':'Caminho único'}${p.best[i]?` · melhor: onda ${p.best[i]}`:''}${p.inf[i]?` · infinito: ${p.inf[i]}`:''}`,lock,badge:p.won[i]?(p.star[i]?'★'.repeat(p.star[i])+'☆'.repeat(3-p.star[i]):'🏆'):''}})}]},
   fix:o=>{if(!['camp','inf'].includes(o.m))o.m='camp';let i=Math.max(0,Math.min(3,+o.map||0));while(i>0&&!sdOpen44(i))i--;o.map=String(i)},
-  sum:()=>`Totens: 1 a 5 escolhem, clique no mapa para construir. Clique num totem para melhorar (até o nível 3) e depois escolher uma de 2 especializações. Totens vizinhos no Ciclo formam Sub-Elementos: ${Object.values(SYN44).map(s=>`${s.g} ${s.n} (${s.d})`).join(' · ')}. Poderes: M Muralha de Fé, C Chuva de Essência. Espaço chama a onda.`
+  sum:()=>`Totens: 1 a 5 escolhem, clique no mapa para construir. Clique num totem para melhorar (até o nível 3) e depois escolher uma de 2 especializações. Totens vizinhos no Ciclo formam Sub-Elementos: ${Object.values(SYN44).map(s=>`${s.g} ${s.n} (${s.d})`).join(' · ')}. Poderes: M Muralha de Fé, C Chuva de Essência. Espaço chama a onda, e chamar antes da hora rende Essência extra. No teclado, as setas movem o cursor e Enter constrói.`
 };
 
 /* ---------- 🎨 arte da Defesa do Santuário (GFX60) · SOMENTE VISUAL ----------
    Direção: maquete noturna de um santuário vista do alto. Cada mapa tem
    solo, trilha, adereços e ar próprios; totens esculpidos e Traumas vivos.
    O sorteio dos adereços usa GFX60.rng, nunca a semente do jogo. */
-function sdArt44(mi,paths,road){
-  const G=window.GFX60,W=800,BH=400,CS=SD44.CS,TAU=Math.PI*2;
+function sdArt44(mi,paths,road,vert,BARH){
+  const G=window.GFX60,W=vert?400:800,BH=vert?800:400,COLS=W/50,ROWS=BH/50,VK=vert?':v':'',CS=SD44.CS,TAU=Math.PI*2;
   const TH=[
     {acc:'#ffd36b',gk:'grama',ga:'#2b3320',gb:'#8a8a4a',pk:'terra',pa:'#7a5c3c',pb:'#d0b080',edge:'#3a2814',lip:'#b08a4a',amb:'brasas',deco:['vela','pedra','tufo','vela','tufo']},
     {acc:'#7dffa8',gk:'grama',ga:'#17402a',gb:'#7ac86a',pk:'terra',pa:'#5c4630',pb:'#a88a60',edge:'#22301a',lip:'#7a9a4a',amb:'folhas',deco:['cogumelo','tufo','raiz','tufo','pedra']},
@@ -100,12 +105,12 @@ function sdArt44(mi,paths,road){
     else{G.poly(g,[[X-7,Y+5],[X-5,Y-12],[X+4,Y-15],[X+7,Y+5]],'#6a5a48');G.poly(g,[[X-4.5,Y+2],[X-3,Y-10],[X+3,Y-12.5],[X+4.5,Y+2]],'#aeeaff');line(g,[[X-2.5,Y-4],[X+2,Y-10]],'#ffffff',1.2)}
   }
   /* posições dos adereços (uma vez por partida) */
-  const D=[];{const r=G.rng(881+mi*17);for(let ry=0;ry<8;ry++)for(let c=0;c<16;c++){const p=r(),k=TH.deco[Math.floor(r()*TH.deco.length)],X=c*CS+13+r()*24,Y=ry*CS+16+r()*22;if(!road.has(c+','+ry)&&p<.27)D.push([k,X,Y])}}
+  const D=[];{const r=G.rng(881+mi*17);for(let ry=0;ry<ROWS;ry++)for(let c=0;c<COLS;c++){const p=r(),k=TH.deco[Math.floor(r()*TH.deco.length)],X=c*CS+13+r()*24,Y=ry*CS+16+r()*22;if(!road.has(c+','+ry)&&p<.27)D.push([k,X,Y])}}
   D.forEach(([k,X,Y])=>{if(k==='vela')candles.push([X,Y-9])});
-  const ground=()=>G.bake(`sd:ground:${mi}`,W,BH,(g,w,h,r)=>{
+  const ground=()=>G.bake(`sd:ground:${mi}${VK}`,W,BH,(g,w,h,r)=>{
       G.fillTile(g,G.tile(TH.gk,{size:100,a:TH.ga,b:TH.gb,seed:mi+3}),0,0,w,h);
       for(let i=0;i<46;i++){const X=r()*w,Y=r()*h,R=30+r()*70,dk=r()<.6;const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,dk?'rgba(0,0,0,.34)':G.rgba(TH.acc,.08));q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2)}
-      for(let ry=1;ry<8;ry++)for(let c=1;c<16;c++)disc(g,c*CS,ry*CS,1,'rgba(255,255,255,.13)');
+      for(let ry=1;ry<ROWS;ry++)for(let c=1;c<COLS;c++)disc(g,c*CS,ry*CS,1,'rgba(255,255,255,.13)');
       const trace=(p,dy=0)=>{g.beginPath();p.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]+dy):g.moveTo(q[0],q[1]+dy))};
       g.lineJoin='round';g.lineCap='round';
       const pass=(lw,col,dy=0)=>paths.forEach(p=>{trace(p,dy);g.lineWidth=lw;g.strokeStyle=col;g.stroke()});
@@ -162,7 +167,7 @@ function sdArt44(mi,paths,road){
   },{s:2})};
   const wall=()=>G.bake('sd:wall',22,52,g=>{box(g,2,2,18,48,'#7a5208',4);for(let i=0;i<6;i++){box(g,3.5+(i%2)*2,4+i*7.6,14,6.4,vg(g,4+i*7.6,10+i*7.6,'#fff0b0','#d89a24'),1.5)}rim(g,2.5,2.5,17,47,4,'#fff6d0',1.2)},{s:2});
   const cloud=()=>G.bake('sd:cloud',120,48,g=>{[[30,30,18],[54,22,22],[80,26,20],[98,32,14],[60,32,20]].forEach(([X,Y,r])=>{disc(g,X,Y,r,'#4a6a8a')});[[30,26,14],[54,17,17],[80,21,15]].forEach(([X,Y,r])=>disc(g,X,Y,r,'#8ab0cc'))},{s:2});
-  const bar=()=>G.bake(`sd:bar:${mi}`,W,50,(g,w,h)=>{G.fillTile(g,G.tile('madeira',{size:64,a:'#35241c',b:'#150c08',seed:6}),0,0,w,h);box(g,0,0,w,h,'rgba(8,4,10,.4)');box(g,0,0,w,3,vg(g,0,3,'#fbe3a0','#8a6218'));box(g,0,3,w,1.5,'rgba(0,0,0,.6)');[4,448,590].forEach(X=>{if(X>4){line(g,[[X,10],[X,42]],'rgba(214,169,74,.4)',1.5)}})});
+  const bar=()=>G.bake(`sd:bar:${mi}${VK}`,W,BARH,(g,w,h)=>{G.fillTile(g,G.tile('madeira',{size:64,a:'#35241c',b:'#150c08',seed:6}),0,0,w,h);box(g,0,0,w,h,'rgba(8,4,10,.4)');box(g,0,0,w,3,vg(g,0,3,'#fbe3a0','#8a6218'));box(g,0,3,w,1.5,'rgba(0,0,0,.6)');if(!vert)[414,532].forEach(X=>line(g,[[X,10],[X,42]],'rgba(214,169,74,.4)',1.5))});
   function slot(x,bb,{on=false,col=TH.acc,dim=false}={}){
     const img=G.bake(`sd:slot:${bb.w}x${bb.h}:${col}:${on?1:0}`,bb.w,bb.h,g=>{box(g,0,0,bb.w,bb.h,on?vg(g,0,bb.h,G.mix(col,'#140e1c',.45),G.mix(col,'#140e1c',.75)):vg(g,0,bb.h,'#2b2236','#120d1a'),8);rim(g,.75,.75,bb.w-1.5,bb.h-1.5,8,on?col:'#5a4a6a',on?2.5:1.2);rim(g,3,3,bb.w-6,bb.h-6,6,'rgba(255,255,255,.08)',1)},{s:2});
     x.drawImage(img,bb.x,bb.y,bb.w,bb.h);if(dim){rr16(x,bb.x,bb.y,bb.w,bb.h,8);x.fillStyle='rgba(6,3,10,.35)';x.fill()}}
@@ -170,10 +175,16 @@ function sdArt44(mi,paths,road){
   return{TH,ground,candles,temple,totem,foe,wall,cloud,bar,slot,sym,lights,amb:G.ambient(TH.amb,{W,H:BH,n:20,seed:21+mi,col:mi===0?'#ffb84a':undefined})};
 }
 function sanctuary44(C){
-  const {CS,COLS,ROWS,TB,W,H}=SD44,o=C.room.opt||{},mi=Math.max(0,Math.min(3,+o.map||0)),M=SDM44[mi],inf=o.m==='inf';
-  const paths=M.paths.map(sdPath44),WAVES=inf?Infinity:Number(window.__sdWaves)||30,HPM=gdPick(C.gd,[.8,1.05,1.4,1.85]);
-  const road=new Set();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=c*CS+CS/2,y=r*CS+CS/2;if(paths.some(p=>p.pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<32)))road.add(c+','+r)}
-  const S={ess:gdPick(C.gd,[240,190,170,150]),vital:gdPick(C.gd,[25,20,15,10]),vital0:0,wave:0,foes:[],towers:[],shots:[],q:[],spawnT:0,sel:null,place:null,hover:null,fast:1,over:false,kills:0,bossK:0,built:new Set(),auto:false,msg:'',msgT:0,lost:0,t:0,ab:{wall:0,rain:0},walls:[],rains:[],pend:null,syns:new Set(),nid:0,betweenPaid:0,specN:0};
+  const CS=SD44.CS;let {COLS,ROWS,TB,W,H}=SD44;const o=C.room.opt||{},mi=Math.max(0,Math.min(3,+o.map||0)),M=SDM44[mi],inf=o.m==='inf';
+  /* celular em pé: o mesmo mapa, deitado de lado. As distâncias não mudam, então a partida é igual. */
+  const PL=M.paths.map(sdPath44),PV=PL.map(p=>({pts:p.pts.map(([a,b])=>[b,a]),cum:p.cum,len:p.len})),paths=PL.slice();let vert=false;
+  const emPe=()=>innerWidth<=860&&innerHeight>innerWidth*1.15;
+  const ck=o.ck&&o.ck.mi===mi&&!inf?o.ck:null;delete o.ck;
+  const WAVES=inf?Infinity:Number(window.__sdWaves)||30,HPM=gdPick(C.gd,[.8,1.05,1.4,1.85]);
+  const road=new Set();
+  function mapRoad(){road.clear();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=c*CS+CS/2,y=r*CS+CS/2;if(paths.some(p=>p.pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<32)))road.add(c+','+r)}}
+  mapRoad();
+  const S={ess:gdPick(C.gd,[240,190,170,150]),vital:gdPick(C.gd,[25,20,15,10]),vital0:0,wave:0,foes:[],towers:[],shots:[],q:[],spawnT:0,sel:null,place:null,hover:null,fast:1,over:false,kills:0,bossK:0,built:new Set(),auto:false,msg:'',msgT:0,lost:0,t:0,ab:{wall:0,rain:0},walls:[],rains:[],pend:null,syns:new Set(),nid:0,betweenPaid:0,specN:0,leak:{},ghost:null,drag:false,vend:null,cur:null,ck:null,from:0,cedo:0};
   S.vital0=S.vital;
   function msg(t){S.msg=t;S.msgT=performance.now()}
   const tcell=(px,py)=>[Math.floor(px/CS),Math.floor(py/CS)];
@@ -188,47 +199,63 @@ function sanctuary44(C){
     if(t.spec==='b'&&t.k==='ilu'){conf*=2;dmg*=2}
     if(t.spec==='b'&&t.k==='ver')dmg*=2;
     if(t.syn?.has('metafora')){rng*=1.25;dmg*=1.15}if(t.syn?.has('confab'))conf+=.4;
-    if(buffed&&t.k!=='ver'&&S.towers.some(q=>q!==t&&q.k==='ver'&&q.spec==='a'&&Math.hypot(q.x-t.x,q.y-t.y)<=b.rng*CS*1.6))dmg*=1.15;
+    if(t.k!=='ver'&&buffed(t))dmg*=1.15;
     return{dmg,rate,rng,slow,conf,reveal:!!b.reveal||t.syn?.has('confab'),revR:rng*(t.k==='ver'&&t.spec==='a'?1.5:1)}}
   const upCost=t=>Math.round(TOT44[t.k].cost*(t.lv===1?.8:t.lv===2?1.25:2));
   function build(k,c,r){
     const b=TOT44[k];if(S.ess<b.cost){msg('Essência insuficiente.');fx5('error');return false}
     if(c<0||r<0||c>=COLS||r>=ROWS||road.has(c+','+r)||towerAt(c,r)){msg('Não dá para construir aqui.');fx5('error');return false}
-    S.ess-=b.cost;S.towers.push({id:S.nid++,k,c,r,lv:1,spec:'',cd:0,spent:b.cost,x:c*CS+CS/2,y:r*CS+CS/2,a:0,jail:0,syn:new Set(),rootT:0});S.built.add(k);fx5('activate');
+    S.ess-=b.cost;S.towers.push({id:S.nid++,k,c,r,lv:1,spec:'',cd:0,spent:b.cost,x:c*CS+CS/2,y:r*CS+CS/2,a:0,jail:0,syn:new Set(),rootT:0,alvo:'pri',n:0,w0:S.wave});S.built.add(k);GFX60.som('madeira_bate','activate');
     if(S.built.size>=5)C.achieve?.('cinco');relink();return true}
   function upgrade(t,br){t=t||S.sel;if(!t)return false;if(t.lv>=4){msg('Totem especializado.');return false}
     if(t.lv===3&&!br){msg('Escolha uma especialização.');return false}
     const c=upCost(t);if(S.ess<c){msg('Essência insuficiente.');fx5('error');return false}
-    S.ess-=c;t.spent+=c;t.lv++;if(t.lv===4){t.spec=br;S.specN++;C.achieve?.('sd_spec');msg(`${TOT44[t.k].n}: ${TOT44[t.k][br.toUpperCase()][0]}!`)}else msg(`${TOT44[t.k].n} nível ${t.lv}`);fx5('activate');return true}
-  function sell(t){t=t||S.sel;if(!t)return;const v=Math.round(t.spent*.6);S.ess+=v;S.towers=S.towers.filter(q=>q!==t);S.sel=null;fx5('click');msg(`Totem vendido: +${v} ⚗`);relink()}
+    S.ess-=c;t.spent+=c;t.lv++;if(t.lv===4){t.spec=br;S.specN++;C.achieve?.('sd_spec');msg(`${TOT44[t.k].n}: ${TOT44[t.k][br.toUpperCase()][0]}!`)}else msg(`${TOT44[t.k].n} nível ${t.lv}`);GFX60.som('jg_fase','round');return true}
+  /* arrependimento: totem erguido desde a última onda volta pelo preço cheio */
+  const parado=()=>!S.q.length&&!S.foes.length,venda=t=>t.w0===S.wave&&parado()?t.spent:Math.round(t.spent*.6);
+  const ALVOS={pri:'Primeiro',for:'Mais forte',per:'Mais perto'};
+  function trocaAlvo(t){t=t||S.sel;if(!t||t.k==='nat')return;const k=Object.keys(ALVOS);t.alvo=k[(k.indexOf(t.alvo)+1)%k.length];fx5('click');msg(`${TOT44[t.k].n} mira: ${ALVOS[t.alvo].toLowerCase()}`)}
+  /* vender pelo painel pede dois toques */
+  function pedeVenda(){const t=S.sel;if(!t)return;if(S.vend&&S.vend.t===t&&performance.now()-S.vend.at<2500){sell(t);return}S.vend={t,at:performance.now()};fx5('click')}
+  function sell(t){t=t||S.sel;if(!t)return;const v=venda(t);S.ess+=v;S.vend=null;S.towers=S.towers.filter(q=>q!==t);S.sel=null;GFX60.som('moeda','mgCoin');msg(`Totem vendido: +${v} ⚗`);relink()}
   function revealedAt(x,y){return S.towers.some(t=>t.jail<=0&&(TOT44[t.k].reveal||t.syn.has('confab'))&&Math.hypot(t.x-x,t.y-y)<=stats(t).revR)}
-  function spawn(k,p,d,hpMul=1){const D=FOE44[k],w=Math.max(1,S.wave),hp=D.hp*HPM*(1+(w-1)*.22)*(1+Math.max(0,w-15)*.07)*(D.boss?1.4:1)*hpMul;S.foes.push({id:S.nid++,k,hp,max:hp,p,d,slow:0,slowK:0,conf:0,root:0,burn:0,vul:0,abT:{heal:3,jail:4,summon:3.5},wob:Math.random()*6})}
+  function spawn(k,p,d,hpMul=1){const D=FOE44[k],w=Math.max(1,S.wave),hp=D.hp*HPM*(1+(w-1)*.22)*(1+Math.max(0,w-15)*.07)*(D.boss?1.4:1)*hpMul;S.foes.push({id:S.nid++,k,hp,max:hp,p,d,slow:0,slowK:0,conf:0,root:0,burn:0,vul:0,abT:{heal:3,jail:4,summon:3.5},wob:Math.random()*6,w})}
   function hit(f,dmg,t,{noChain=false}={}){
     if(f.dead)return;const D=FOE44[f.k];let k=1;if(D.arm&&!(t&&t.k==='ver'&&t.spec==='b')&&!(f.vul>0))k=1-D.arm;if(f.vul>0)k*=1.25;
     f.hp-=dmg*k;f.flash=performance.now();
     if(t){if(t.syn.has('sol'))f.burn=3;if(t.syn.has('desreal'))f.vul=2;
       if(t.syn.has('pofenia')&&!noChain&&Math.random()<.25){const [x,y]=posF(f);const o2=S.foes.find(q=>q!==f&&!q.dead&&Math.hypot(...posF(q).map((v,i)=>v-[x,y][i]))<90);if(o2){const [x2,y2]=posF(o2);S.shots.push({x0:x,y0:y,x1:x2,y1:y2,c:SYN44.pofenia.c,t0:performance.now()});hit(o2,dmg*.5,t,{noChain:true})}}
       if(t.k==='ine'&&t.spec==='b'&&!f.dead&&f.hp>0&&f.hp<f.max*(D.boss?.08:.2))f.hp=0}
-    if(f.hp<=0&&!f.dead){f.dead=true;S.kills++;S.ess+=D.b;if(D.boss){S.bossK++;if(D.boss===2)C.achieve?.('sd_chefe');msg(`${D.n} foi derrotado!`)}fx5(D.boss?'mgWin':'mgCoin');
+    if(f.hp<=0&&!f.dead){f.dead=true;S.kills++;if(t)t.n++;S.ess+=D.b;if(D.boss){S.bossK++;if(D.boss===2)C.achieve?.('sd_chefe');msg(`${D.n} foi derrotado!`)}GFX60.som(D.boss?'jg_vitoria':'moeda',D.boss?'mgWin':'mgCoin');
       const [px,py]=posF(f);if(D.split){spawn(D.split,f.p,Math.max(0,f.d-8),1);spawn(D.split,f.p,Math.max(0,f.d+8),1)}
       if(C.fx){const big=!!D.boss;C.fx.burst(px,py,{n:big?36:10,kind:big?'star':'dot',col:big?['#ffd36b','#ff5a6e','#fff']:['#ffd36b','#c9b0ff','#fff'],sp:big?260:150,life:big?.9:.5,size:big?4:2.6,grav:big?200:300});C.fx.float(px,py-18,'+'+D.b+' ⚗',{col:'#ffd36b',size:big?24:14,life:.7});if(big){C.fx.shake(8,.4);C.fx.flash('#ffd36b',.25)}}}}
-  function startWave(){if(S.over||S.wave>=WAVES||S.q.length||S.foes.length)return false;S.wave++;S.q=sdWave44(S.wave,C.seed+mi).map((k,i)=>({k,p:i%paths.length}));S.spawnT=0;
-    const bk=S.q.find(q=>FOE44[q.k].boss);msg(bk?`Onda ${S.wave}: ${FOE44[bk.k].boss===2?'👑 CHEFE':'⚔ Mini-chefe'} ${FOE44[bk.k].n}!`:`Onda ${S.wave}${inf?'':' de '+WAVES}`);fx5('round');return true}
+  /* chamar antes da hora: só com a onda atual toda na trilha e nenhuma sobra da anterior */
+  const podeCedo=()=>!S.q.length&&S.foes.length>0&&S.wave>0&&S.wave<WAVES&&!S.foes.some(f=>f.w<S.wave&&!f.dead);
+  const premioCedo=()=>Math.round(6+S.wave*.8+S.foes.length*2);
+  function startWave(){if(S.over||S.wave>=WAVES||S.q.length)return false;
+    if(S.foes.length){if(!podeCedo())return false;const p=premioCedo(),b=S.betweenPaid===S.wave?0:15+S.wave*3;S.betweenPaid=S.wave;S.ess+=p+b;S.cedo+=p;C.fx?.float(W/2,TB*.5,`Antes da hora: +${p+b}`,{col:'#ffd36b',size:22,life:1.3});GFX60.som('moeda','mgCoin')}
+    S.autoT=0;S.wave++;S.q=sdWave44(S.wave,C.seed+mi).map((k,i)=>({k,p:i%paths.length}));S.spawnT=0;
+    const bk=S.q.find(q=>FOE44[q.k].boss);msg(bk?`Onda ${S.wave}: ${FOE44[bk.k].boss===2?'👑 CHEFE':'⚔ Mini-chefe'} ${FOE44[bk.k].n}!`:`Onda ${S.wave}${inf?'':' de '+WAVES}`);GFX60.som('jg_fase','round');return true}
   function useAb(k,x,y){if(S.ab[k]>0){msg(`${ABL44[k].n}: recarregando (${Math.ceil(S.ab[k])} s).`);return false}
     if(k==='wall'){let best=null;paths.forEach((p,pi)=>p.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(!best||d<best.dd)best={dd:d,p:pi,d:p.cum[i],x:q[0],y:q[1]}}));if(!best||best.dd>60){msg('Coloque a Muralha em cima do caminho.');return false}
-      paths.forEach((p,pi)=>{if(pi===best.p||paths.length===1)return;});S.walls.push({p:best.p,d:best.d,x:best.x,y:best.y,t:5});if(paths.length>1){const o2=paths.map((p,pi)=>{if(pi===best.p)return null;let b2=null;p.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-best.x,q[1]-best.y);if(!b2||d<b2.dd)b2={dd:d,d:p.cum[i]}});return b2&&b2.dd<20?{p:pi,d:b2.d,x:best.x,y:best.y,t:5}:null}).filter(Boolean);S.walls.push(...o2)}}
+      S.walls.push({p:best.p,d:best.d,x:best.x,y:best.y,t:5});if(paths.length>1){const o2=paths.map((p,pi)=>{if(pi===best.p)return null;let b2=null;p.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-best.x,q[1]-best.y);if(!b2||d<b2.dd)b2={dd:d,d:p.cum[i]}});return b2&&b2.dd<20?{p:pi,d:b2.d,x:best.x,y:best.y,t:5}:null}).filter(Boolean);S.walls.push(...o2)}}
     else S.rains.push({x,y,t:1.5,dps:(150+S.wave*20)/1.5});
-    S.ab[k]=ABL44[k].cd;fx5('activate');msg(`${ABL44[k].g} ${ABL44[k].n}!`);return true}
+    S.ab[k]=ABL44[k].cd;GFX60.som(k==='wall'?'madeira_bate':'jg_agua','activate');msg(`${ABL44[k].g} ${ABL44[k].n}!`);return true}
   function bossAbility(f,ab){const [x,y]=posF(f),D=FOE44[f.k];
     if(ab==='heal'){S.foes.forEach(q=>{if(q!==f&&!q.dead&&Math.hypot(...posF(q).map((v,i)=>v-[x,y][i]))<130)q.hp=Math.min(q.max,q.hp+q.max*.15)});C.fx?.burst(x,y,{n:14,col:'#7dffa8',kind:'ring',sp:160,life:.5});msg(`💚 ${D.n} curou os aliados`)}
     if(ab==='jail'){const n=D.boss===2?2:1;S.towers.filter(t=>t.jail<=0).map(t=>[t,Math.hypot(t.x-x,t.y-y)]).filter(([,d])=>d<240).sort((a,b)=>a[1]-b[1]).slice(0,n).forEach(([t])=>{t.jail=3});msg(`⛓ ${D.n} prendeu totens!`)}
     if(ab==='summon'){for(let i=0;i<3;i++)spawn('ansioso',f.p,Math.max(0,f.d-10-i*12),.8);msg(`🦂 ${D.n} invocou lacaios`)}}
+  const falta=(a,b)=>b.d/paths[b.p].len-a.d/paths[a.p].len,longe=(f,t)=>{const [x,y]=posF(f);return(x-t.x)**2+(y-t.y)**2};
+  const MIRA={pri:()=>falta,for:()=>(a,b)=>b.hp-a.hp||falta(a,b),per:t=>(a,b)=>longe(a,t)-longe(b,t)};
+  /* um som por Elemento, sem virar metralhadora com a tela cheia */
+  const TIRO={fe:'jg_laser',ver:'jg_laser',ilu:'jg_poder',ine:'jg_golpe'};let tiroT=0;
+  function somTiro(k){const n=performance.now();if(n-tiroT<(k==='ine'?90:170))return;tiroT=n;GFX60.som(TIRO[k])}
   function sim(dt){
     if(S.over)return;S.t+=dt;S.ab.wall=Math.max(0,S.ab.wall-dt);S.ab.rain=Math.max(0,S.ab.rain-dt);
     if(S.q.length){S.spawnT-=dt;if(S.spawnT<=0){const q=S.q.shift();spawn(q.k,q.p,0);S.spawnT=FOE44[q.k].boss?2:Math.max(.38,.95-S.wave*.02)}}
     S.walls.forEach(w=>w.t-=dt);S.walls=S.walls.filter(w=>w.t>0);
     S.rains.forEach(r=>{r.t-=dt;S.foes.forEach(f=>{if(f.dead)return;const [x,y]=posF(f);if(Math.hypot(x-r.x,y-r.y)<80)hit(f,r.dps*dt,null)})});S.rains=S.rains.filter(r=>r.t>0);
-    S.foes.forEach(f=>{if(f.dead)return;const D=FOE44[f.k],P=paths[f.p];let sp=D.sp*(f.slow>0?(1-f.slowK):1);if(D.wob)sp*=1+Math.sin(S.t*3+f.wob)*.35;
+    S.foes.forEach(f=>{if(f.dead)return;const D=FOE44[f.k],P=paths[f.p];let sp=D.sp*(f.slow>0?(1-f.slowK):1);
       f.slow=Math.max(0,f.slow-dt);if(f.slow<=0)f.slowK=0;f.vul=Math.max(0,f.vul-dt);
       if(f.burn>0){f.burn-=dt;f.hp-=(6+S.wave*.8)*dt}else if(D.regen)f.hp=Math.min(f.max,f.hp+f.max*D.regen*dt);
       if(f.hp<=0){hit(f,0,null);return}
@@ -237,13 +264,13 @@ function sanctuary44(C){
       let nd;if(f.conf>0){f.conf-=dt;nd=Math.max(0,f.d-sp*.6*dt)}else nd=f.d+sp*dt;
       const wall=S.walls.find(w=>w.p===f.p&&f.d<=w.d&&nd>=w.d-2);if(wall&&nd>f.d){nd=Math.min(nd,wall.d-2);if(D.boss)wall.t-=dt}
       f.d=nd;
-      if(f.d>=P.len){f.dead=true;f.out=true;const L=D.lives||1;S.vital-=L;S.lost+=L;fx5('fumble');msg(`${D.n} chegou ao Santuário: −${L} Vital`);C.fx?.shake(6+L*2,.35);C.fx?.flash('#e0233b',.25)}});
+      if(f.d>=P.len){f.dead=true;f.out=true;const L=D.lives||1;S.vital-=L;S.lost+=L;S.leak[f.k]=(S.leak[f.k]||0)+1;GFX60.som('jg_dano','fumble');msg(`${D.n} chegou ao Santuário: −${L} Vital`);C.fx?.shake(6+L*2,.35);C.fx?.flash('#e0233b',.25)}});
     S.towers.forEach(t=>{t.jail=Math.max(0,t.jail-dt);if(t.jail>0)return;const st=stats(t),b=TOT44[t.k];t.cd-=dt;
       if(b.slow){t.rootT-=dt;S.foes.forEach(f=>{if(f.dead)return;const [x,y]=posF(f);if(Math.hypot(x-t.x,y-t.y)<=st.rng){f.slow=.3;f.slowK=Math.max(f.slowK||0,st.slow);hit(f,st.dmg*dt*4,t,{noChain:true})}});
         if(t.spec==='b'&&t.rootT<=0){const f=S.foes.find(f=>!f.dead&&!FOE44[f.k].boss&&Math.hypot(...posF(f).map((v,i)=>v-[t.x,t.y][i]))<=st.rng);if(f){f.root=1;t.rootT=2}}return}
       if(t.cd>0)return;
-      const inR=S.foes.filter(f=>{if(f.dead)return false;const [x,y]=posF(f);if(FOE44[f.k].inv&&!revealedAt(x,y))return false;return Math.hypot(x-t.x,y-t.y)<=st.rng}).sort((a,b)=>b.d/paths[b.p].len-a.d/paths[a.p].len);
-      if(!inR.length)return;t.cd=st.rate;const tg=inR[0],[x,y]=posF(tg);t.a=Math.atan2(y-t.y,x-t.x);
+      const inR=S.foes.filter(f=>{if(f.dead)return false;const [x,y]=posF(f);if(FOE44[f.k].inv&&!revealedAt(x,y))return false;return Math.hypot(x-t.x,y-t.y)<=st.rng}).sort(MIRA[t.alvo]?.(t)||MIRA.pri());
+      if(!inR.length)return;t.cd=st.rate;const tg=inR[0],[x,y]=posF(tg);t.a=Math.atan2(y-t.y,x-t.x);somTiro(t.k);
       const targets=t.k==='fe'&&t.spec==='a'?inR.slice(0,3):[tg];
       targets.forEach(f=>{const [fx,fy]=posF(f);S.shots.push({x0:t.x,y0:t.y,x1:fx,y1:fy,c:b.c,t0:performance.now(),big:t.k==='ine'});
         let d=st.dmg;if(t.k==='fe'&&t.spec==='b'&&Math.random()<.3)d*=3;hit(f,d,t);
@@ -253,33 +280,55 @@ function sanctuary44(C){
     });
     S.foes=S.foes.filter(f=>!f.dead);
     if(S.vital<=0){S.vital=0;lose();return}
-    if(!S.q.length&&!S.foes.length&&S.wave>0&&S.betweenPaid!==S.wave){S.betweenPaid=S.wave;const bonus=15+S.wave*3;S.ess+=bonus;msg(`Onda ${S.wave} vencida! +${bonus} ⚗`);C.fx?.float(400,200,`ONDA ${S.wave} VENCIDA! +${bonus} ⚗`,{col:'#ffd36b',size:28,life:1.4});if(S.wave>=WAVES){win();return}if(S.auto)S.autoT=1.5}
+    if(!S.q.length&&!S.foes.length&&S.wave>0&&S.betweenPaid!==S.wave){S.betweenPaid=S.wave;S.autoT=0;const bonus=15+S.wave*3;S.ess+=bonus;C.fx?.float(W/2,TB*.5,`Onda ${S.wave} vencida: +${bonus}`,{col:'#ffd36b',size:26,life:1.4});if(S.wave>=WAVES){win();return}if(S.wave%10===0&&!inf){S.ck=foto();msg('Ponto de retorno guardado.')}if(S.auto)S.autoT=1.5}
     if(S.autoT>0&&!S.q.length&&!S.foes.length){S.autoT-=dt;if(S.autoT<=0)startWave()}
-    if(S.vital<=0){S.vital=0;lose()}
   }
-  function save(won){let rec=false;progPut38(p=>{p.sd=p.sd||{};['won','best','inf'].forEach(k=>p.sd[k]=p.sd[k]||{});if(inf){if(S.wave>(p.sd.inf[mi]||0)){p.sd.inf[mi]=S.wave;rec=true}}else{if(S.wave>(p.sd.best[mi]||0)){p.sd.best[mi]=S.wave;rec=true}if(won){S.first=!p.sd.won[mi];p.sd.won[mi]=1}}});return rec}
+  /* ponto de retorno: guarda a defesa ao vencer as ondas 10 e 20 */
+  function foto(){return{mi,w:S.wave,ess:S.ess,vital:S.vital,lost:S.lost,kills:S.kills,bossK:S.bossK,specN:S.specN,leak:{...S.leak},syns:[...S.syns],tw:S.towers.map(t=>({k:t.k,c:vert?t.r:t.c,r:vert?t.c:t.r,lv:t.lv,spec:t.spec,spent:t.spent,alvo:t.alvo,n:t.n}))}}
+  function volta(k){S.wave=S.betweenPaid=S.from=k.w;S.ess=k.ess;S.vital=k.vital;S.lost=k.lost;S.kills=k.kills;S.bossK=k.bossK;S.specN=k.specN;S.leak={...k.leak};S.syns=new Set(k.syns);S.ck=k;
+    S.towers=k.tw.map(t=>({id:S.nid++,...t,cd:0,x:t.c*CS+CS/2,y:t.r*CS+CS/2,a:0,jail:0,syn:new Set(),rootT:0,w0:-1}));S.towers.forEach(t=>S.built.add(t.k));relink();msg(`De volta à onda ${k.w+1}`)}
+  const estrelas=()=>S.lost===0?3:S.vital>=S.vital0*.5?2:1;
+  function save(won){let rec=false;progPut38(p=>{p.sd=p.sd||{};['won','best','inf'].forEach(k=>p.sd[k]=p.sd[k]||{});if(won&&!inf){p.sd.star=p.sd.star||{};p.sd.star[mi]=Math.max(p.sd.star[mi]||0,estrelas())}if(inf){if(S.wave>(p.sd.inf[mi]||0)){p.sd.inf[mi]=S.wave;rec=true}}else{if(S.wave>(p.sd.best[mi]||0)){p.sd.best[mi]=S.wave;rec=true}if(won){S.first=!p.sd.won[mi];p.sd.won[mi]=1}}});return rec}
   function end(won){S.over=true;const rec=save(won);if(inf&&S.wave>=40)C.achieve?.('sd_infinito');
-    const mul=gdMul38(C.gd);S.rw={ob:Math.round((S.wave*1.2+S.bossK*8+(won?40:0))*mul+(S.first?40:0)),why:[`${S.wave} ondas`,S.bossK?`${S.bossK} chefe${S.bossK>1?'s':''}`:'',won?'campanha vencida':'',rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
+    const mul=gdMul38(C.gd);S.rw={ob:Math.round(((S.wave-S.from)*1.2+Math.max(0,S.bossK-(ck?.bossK||0))*8+(won?40:0))*mul+(S.first?40:0)),why:[`${S.wave-S.from} ondas`,S.bossK?`${S.bossK} chefe${S.bossK>1?'s':''}`:'',won?'campanha vencida':'',rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     const score=S.wave*100+S.vital*10+S.kills;
     C.finish({title:won?`🏆 O Santuário resistiu às ${WAVES} ondas de ${M.n}!`:inf?`♾ ${M.n} · você chegou à onda ${S.wave}`:`O Santuário caiu na onda ${S.wave} de ${M.n}`,rows:[{u:C.me,n:(C.players[0]||{}).n||'Você',c:(C.players[0]||{}).c||0,s:score,w:won}],unit:'pts',
-      html:`<ul class="r38-l"><li>🌊 Ondas: <b>${S.wave}</b></li><li>☠ Inimigos: <b>${S.kills}</b></li><li>👑 Chefes: <b>${S.bossK}</b></li><li>❤ Vital: <b>${S.vital}/${S.vital0}</b></li><li>🗼 Totens: <b>${S.towers.length}</b> (${S.specN} especializados)</li><li>✨ Sinergias: <b>${[...S.syns].map(k=>SYN44[k].g).join(' ')||'nenhuma'}</b></li></ul>${S.first&&mi<3?`<p class="r38-hi">🗺 ${esc(SDM44[mi+1].n)} foi aberto!</p>`:''}`})}
+      html:`${won?`<p class="r38-hi" aria-label="${estrelas()} de 3 estrelas">${'★'.repeat(estrelas())}${'☆'.repeat(3-estrelas())} ${estrelas()===3?'Ninguém passou.':estrelas()===2?'Metade do Vital ou mais de pé. Sem deixar ninguém passar, são 3 estrelas.':'Termine com metade do Vital para a 2ª estrela.'}</p>`:''}${licao()}<ul class="r38-l"><li>🌊 Ondas: <b>${S.wave}</b></li><li>☠ Inimigos: <b>${S.kills}</b></li><li>👑 Chefes: <b>${S.bossK}</b></li><li>❤ Vital: <b>${S.vital}/${S.vital0}</b></li><li>🗼 Totens: <b>${S.towers.length}</b> (${S.specN} especializados)</li><li>✨ Sinergias: <b>${[...S.syns].map(k=>SYN44[k].g).join(' ')||'nenhuma'}</b></li></ul>${S.first&&mi<3?`<p class="r38-hi">🗺 ${esc(SDM44[mi+1].n)} foi aberto!</p>`:''}`})}
+  /* o que passou e o que resolveria: a derrota vira plano */
+  function licao(){const L=Object.entries(S.leak).sort((a,b)=>b[1]-a[1]);if(!L.length)return'';const k=L[0][0],D=FOE44[k],tem=q=>S.towers.some(t=>t.k===q),
+      d=D.inv?(tem('ver')?'Vazio só leva dano perto da Verdade: cubra a trilha com ela mais de uma vez.':'Vazio é invisível: erga um totem da Verdade ao lado da trilha.'):D.boss?'Chefe cai com golpes pesados: especialize a Inexistência e use a Muralha quando ele estiver no alcance.':(TEMA44.find(t=>t.k===k)?.d||'Melhore os totens das curvas: ali cada tiro rende mais.');
+    return`<p>O que mais passou: <b>${L.slice(0,3).map(([q,n])=>`${n} ${esc(FOE44[q].n)}`).join(', ')}</b>.<br>${esc(d)}</p>`}
   function win(){C.achieve?.('guardiao');if(C.gd==='pesadelo'&&S.lost===0)C.achieve?.('inabalavel');C.say('Hm. O Santuário de pé. Admito: foi elegante.',false);end(true)}
   function lose(){C.say('Os Traumas venceram. Eles sempre voltam, sabia?',false);end(false)}
   /* barra de baixo */
-  const KEYS=Object.keys(TOT44),BTN=k=>({x:6+KEYS.indexOf(k)*88,y:TB+6,w:84,h:38}),BAB=k=>({x:452+(k==='wall'?0:68),y:TB+6,w:64,h:38});
-  const B_WAVE={x:W-184,y:TB+6,w:104,h:38},B_FAST={x:W-76,y:TB+6,w:70,h:38};
+  const KEYS=Object.keys(TOT44),BTN=k=>vert?{x:6+KEYS.indexOf(k)*78,y:TB+7,w:75,h:60}:{x:6+KEYS.indexOf(k)*81,y:TB+6,w:78,h:38};
+  const BAB=k=>vert?{x:k==='wall'?6:70,y:TB+72,w:60,h:60}:{x:k==='wall'?420:476,y:TB+6,w:52,h:38};
+  const B_AUTO=()=>vert?{x:134,y:TB+72,w:60,h:60}:{x:538,y:TB+6,w:58,h:38},B_WAVE=()=>vert?{x:198,y:TB+72,w:132,h:60}:{x:600,y:TB+6,w:132,h:38},B_FAST=()=>vert?{x:334,y:TB+72,w:60,h:60}:{x:736,y:TB+6,w:58,h:38};
   const inB=(b,px,py)=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h;
-  function panel(){const t=S.sel;if(!t)return null;const x0=clamp12(t.x-110,4,W-224),y0=t.y>200?t.y-136:t.y+30;const P={x:x0,y:y0,w:220,h:106};
-    if(t.lv===3){P.a={x:x0+8,y:y0+52,w:100,h:44};P.b={x:x0+112,y:y0+52,w:100,h:44};P.sell={x:x0+150,y:y0+6,w:62,h:22}}else{P.up={x:x0+8,y:y0+62,w:100,h:34};P.sell={x:x0+112,y:y0+62,w:100,h:34}}return P}
-  const GX=window.GFX60,art=sdArt44(mi,paths,road),V={dir:new Map(),tw:null,wave:0,lost:0,boss:0,bossAt:null,syn:0,banner:null,hurt:-1e9};
+  /* painel do totem: em pé, ocupa a barra (alvos grandes); deitado, abre ao lado do totem */
+  function panel(){const t=S.sel;if(!t)return null;const w=vert?W:322,h=vert?H-TB:120,x0=vert?0:clamp12(t.x-w/2,4,W-w-4),y0=vert?TB:t.y>205?t.y-150:t.y+30,by=y0+(vert?68:72),bh=vert?62:42,P={x:x0,y:y0,w,h};
+    const L=[];if(t.lv<3)L.push(['up',1.5]);else if(t.lv===3)L.push(['a',1.35],['b',1.35]);if(t.k!=='nat')L.push(['alvo',1]);L.push(['sell',1]);
+    const tot=L.reduce((a,q)=>a+q[1],0),lg=w-16-(L.length-1)*6;let X=x0+8;L.forEach(([k,p])=>{const bw=lg*p/tot;P[k]={x:X,y:by,w:Math.round(bw),h:bh};X+=bw+6});return P}
+  const GX=window.GFX60;let art;const V={dir:new Map(),tw:null,wave:0,lost:0,boss:0,bossAt:null,syn:0,banner:null,hurt:-1e9};
+  /* troca a disposição (deitado <-> em pé) sem mexer na partida */
+  function gira(v){
+    const troca=v!==vert;vert=v;if(v){COLS=8;ROWS=16;TB=800;W=400;H=938}else ({COLS,ROWS,TB,W,H}=SD44);
+    paths.splice(0,paths.length,...(v?PV:PL));mapRoad();
+    if(troca){[...S.walls,...S.rains,...S.towers].forEach(q=>{[q.x,q.y]=[q.y,q.x]});S.towers.forEach(t=>{[t.c,t.r]=[t.r,t.c]});S.shots=[];S.hover=S.ghost=S.cur=null}
+    art=sdArt44(mi,paths,road,vert,H-TB);V.bossAt=null;MG.W=W;MG.H=H;if(MG.cv&&MG.C===C)mgFit();
+    if(v)document.querySelector('#mgMain .mg-rot')?.remove();
+  }
+  if(ck){volta(ck);V.wave=S.wave;V.lost=S.lost;V.boss=S.bossK;V.syn=S.syns.size}
+  gira(emPe());
   GX.skin({acc:art.TH.acc});
+  const PREV={};function previa(w){if(PREV.w===w)return PREV;PREV.w=w;const m=new Map();sdWave44(w,C.seed+mi).forEach(k=>m.set(k,(m.get(k)||0)+1));PREV.l=[...m].sort((a,b)=>(FOE44[b[0]].boss||0)-(FOE44[a[0]].boss||0)||b[1]-a[1]).slice(0,6);PREV.t=sdTema44(w,C.seed+mi);return PREV}
   const pt=(x,str,X,Y,o)=>GX.hud.text(x,str,X,Y,{min:GX.cssScale()<.7?8:9,stroke:0,...o});
   function wrapTwo(x,str,w){if(str.length<=34)return[str];let i=str.lastIndexOf(' ',Math.ceil(str.length/2)+4);if(i<8)i=str.indexOf(' ',str.length>>1);return i<0?[str]:[str.slice(0,i),str.slice(i+1)]}
   function synBadge(x,X,Y,k){const s=SYN44[k];GX.glow(x,X,Y,20,s.c,.5);x.beginPath();x.arc(X,Y,10,0,7);x.fillStyle='#140e1e';x.fill();x.strokeStyle=s.c;x.lineWidth=2;x.stroke();txt16(x,s.g,X,Y+1,{size:13,w:900,col:s.c})}
   /* efeitos só de imagem, disparados quando o estado muda */
   function fxEvents(ex,ey){
     const now=performance.now();
-    if(S.wave!==V.wave){V.wave=S.wave;const bk=S.q.find(q=>FOE44[q.k].boss);if(S.wave)V.banner={t0:now,t:'Onda '+S.wave,sub:bk?(FOE44[bk.k].boss===2?'Chefe: ':'Mini-chefe: ')+FOE44[bk.k].n:M.n,acc:bk?'#ff6b7a':art.TH.acc}}
+    if(S.wave!==V.wave){V.wave=S.wave;const bk=S.q.find(q=>FOE44[q.k].boss);if(S.wave)V.banner={t0:now,t:'Onda '+S.wave,sub:bk?(FOE44[bk.k].boss===2?'Chefe: ':'Mini-chefe: ')+FOE44[bk.k].n:sdTema44(S.wave,C.seed+mi)?.n||M.n,acc:bk?'#ff6b7a':art.TH.acc}}
     if(S.lost>V.lost){V.lost=S.lost;V.hurt=now;GX.hitstop(90);GX.emit('estilhacos',ex,ey,{col:'#ff6b7a'})}
     const bf=S.foes.find(f=>FOE44[f.k].boss);
     if(S.bossK>V.boss){V.boss=S.bossK;GX.hitstop(130);if(V.bossAt)GX.emit('explosao',V.bossAt[0],V.bossAt[1],{amount:1.4})}
@@ -292,36 +341,49 @@ function sanctuary44(C){
   return{
     g60intro:{title:M.n,sub:inf?'Modo Infinito':'Campanha de '+WAVES+' ondas',acc:art.TH.acc},
     st:()=>S,paths,sim,build,startWave,upgrade,sell,useAb,stats,road,
-    reward:()=>S.rw||null,
-    key(code,down){if(!down)return;const i=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(code);if(i>=0){S.place=KEYS[i];S.pend=null;S.sel=null;return}
-      if(code==='Space'){startWave();return}if(code==='KeyU'&&S.sel&&S.sel.lv<3)upgrade();if(code==='KeyX'&&S.sel)sell();if(code==='KeyQ'){S.place=null;S.sel=null;S.pend=null}
+    reward:()=>S.rw||null,esc:()=>{if(!S.sel&&!S.place&&!S.pend)return false;S.sel=S.place=S.pend=S.ghost=null;return true},vira:gira,alvo:trocaAlvo,cedo:podeCedo,
+    next:()=>{if(inf)return null;if(S.ck&&S.vital<=0)return{label:`Voltar à onda ${S.ck.w+1}`,opt:{ck:S.ck}};if(S.vital>0&&S.over&&mi<3)return{label:SDM44[mi+1].n,opt:{map:String(mi+1)}};return null},
+    key(code,down){if(!down)return;const i=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(code);if(i>=0){S.place=KEYS[i];S.pend=null;S.sel=null;if(S.cur)S.hover=[S.cur[0]*CS+CS/2,S.cur[1]*CS+CS/2];return}
+      const sx=code==='ArrowRight'?1:code==='ArrowLeft'?-1:0,sy=code==='ArrowDown'?1:code==='ArrowUp'?-1:0;
+      if(sx||sy){const h=S.cur||(S.hover?tcell(...S.hover):[COLS>>1,ROWS>>1]);S.cur=[clamp12(h[0]+sx,0,COLS-1),clamp12(h[1]+sy,0,ROWS-1)];S.hover=[S.cur[0]*CS+CS/2,S.cur[1]*CS+CS/2];return}
+      if((code==='Enter'||code==='NumpadEnter')&&S.cur){this.ptr('down',S.cur[0]*CS+CS/2,S.cur[1]*CS+CS/2);return}
+      if(code==='KeyT'){trocaAlvo();return}if(code==='KeyF'){S.fast=S.fast%3+1;return}
+      if(code==='Space'){startWave();return}if(code==='KeyU'&&S.sel&&S.sel.lv<3)upgrade();if(code==='KeyX'&&S.sel)pedeVenda();if(code==='KeyQ'){S.place=null;S.sel=null;S.pend=null}
       if(code==='KeyM'){S.pend='wall';S.place=null}if(code==='KeyC'){S.pend='rain';S.place=null}},
-    ptr(type,px,py){
-      if(type==='move'){S.hover=[px,py];return}if(type!=='down')return;S.hover=[px,py];
-      if(py>=TB){for(const k of KEYS)if(inB(BTN(k),px,py)){S.place=S.place===k?null:k;S.sel=null;S.pend=null;return}
+    ptr(type,px,py,e){
+      const dedo=e?.pointerType==='touch';
+      if(type==='move'){if(dedo&&S.drag==='barra')py-=46;S.hover=[px,py];if(!dedo)S.cur=null;return}
+      if(type==='up'){const d=S.drag;S.drag=false;if(!d||!S.place||!dedo)return;if(d==='barra')py-=46;
+        /* arrastar da barra até o mapa ergue; tocar no mapa mostra o alcance antes, e o segundo toque confirma */
+        if(py<0||py>=TB){if(d==='barra')S.hover=null;return}const [c,r]=tcell(px,py),k=c+','+r;S.hover=[px,py];
+        if(d==='barra'||S.ghost===k&&d==='de novo'){S.ghost=null;if(build(S.place,c,r)){S.hover=null;if(S.ess<TOT44[S.place].cost)S.place=null}}else{S.ghost=k;msg(road.has(k)||towerAt(c,r)?'Não dá para construir aqui.':'Toque de novo para erguer')}return}
+      if(type!=='down')return;S.cur=null;S.hover=dedo&&py>=TB?null:[px,py];
+      const pd=vert?panel():null;if(!pd||!inB(pd,px,py))
+      if(py>=TB){for(const k of KEYS)if(inB(BTN(k),px,py)){S.place=S.place===k&&!dedo?null:k;S.drag='barra';S.ghost=null;S.sel=null;S.pend=null;fx5('click');return}
         for(const k of ['wall','rain'])if(inB(BAB(k),px,py)){S.pend=S.pend===k?null:k;S.place=null;S.sel=null;return}
-        if(inB(B_WAVE,px,py)){if(!S.q.length&&!S.foes.length)startWave();else{S.auto=!S.auto;msg(S.auto?'Ondas automáticas ligadas':'Ondas automáticas desligadas')}return}
-        if(inB(B_FAST,px,py)){S.fast=S.fast===1?2:S.fast===2?3:1;return}return}
+        if(inB(B_WAVE(),px,py)){if(!startWave())msg(S.q.length?'A onda ainda está entrando.':'Limpe a onda anterior primeiro.');return}
+        if(inB(B_AUTO(),px,py)){S.auto=!S.auto;msg(S.auto?'Ondas automáticas ligadas':'Ondas automáticas desligadas');if(S.auto&&parado()&&S.wave>0)S.autoT=.6;return}
+        if(inB(B_FAST(),px,py)){S.fast=S.fast%3+1;return}return}
       if(S.pend){if(useAb(S.pend,px,py))S.pend=null;return}
-      const p=panel();if(p){if(p.up&&inB(p.up,px,py)){upgrade();return}if(p.a&&inB(p.a,px,py)){upgrade(null,'a');return}if(p.b&&inB(p.b,px,py)){upgrade(null,'b');return}if(p.sell&&inB(p.sell,px,py)){sell();return}if(inB(p,px,py))return}
+      const p=panel();if(p){if(p.up&&inB(p.up,px,py)){upgrade();return}if(p.a&&inB(p.a,px,py)){upgrade(null,'a');return}if(p.b&&inB(p.b,px,py)){upgrade(null,'b');return}if(p.alvo&&inB(p.alvo,px,py)){trocaAlvo();return}if(p.sell&&inB(p.sell,px,py)){pedeVenda();return}if(inB(p,px,py))return}
       const [c,r]=tcell(px,py),t=towerAt(c,r);
-      if(t){S.sel=S.sel===t?null:t;S.place=null;return}
-      if(S.place){build(S.place,c,r);return}
+      if(t){S.sel=S.sel===t?null:t;S.place=null;S.vend=null;return}
+      if(S.place){if(dedo){S.drag=S.ghost===c+','+r?'de novo':'mapa';return}build(S.place,c,r);return}
       S.sel=null;
     },
-    step(dt){if(Date.now()<C.t0||S.over)return;for(let i=0;i<S.fast;i++)sim(dt);
-      C.hud(GX.chips([{icon:'bandeira',value:M.n},{icon:'coracao',label:'Vital',value:S.vital,tone:S.vital<=S.vital0*.3?'bad':null},{icon:'gota',label:'Essência',value:Math.floor(S.ess)},{icon:'raio',label:'Onda',value:S.wave+(inf?' · infinito':'/'+WAVES)},
-        S.links?.length?{icon:'estrela',value:[...new Set(S.links.map(l=>l[2]))].map(k=>SYN44[k].g).join(' '),tone:'ok'}:null,S.wave===0?{icon:'alvo',value:'coloque totens e chame a onda'}:null]))},
+    step(dt){if(emPe()!==vert)gira(!vert);if(Date.now()<C.t0||S.over)return;for(let i=0;i<S.fast;i++)sim(dt);
+      C.hud(GX.chips([vert?null:{icon:'bandeira',value:M.n},{icon:'coracao',label:'Vital',value:S.vital,tone:S.vital<=S.vital0*.3?'bad':null},{icon:'gota',label:'Essência',value:Math.floor(S.ess)},{icon:'raio',label:'Onda',value:S.wave+(inf?' · infinito':'/'+WAVES)},
+        S.links?.length?{icon:'estrela',value:[...new Set(S.links.map(l=>l[2]))].map(k=>SYN44[k].g).join(' '),tone:'ok'}:null,S.wave===0&&!vert?{icon:'alvo',value:'erga totens ao lado da trilha e chame a onda'}:null]))},
     draw(x){
       const now=performance.now(),t=now/1000,red=GX.reduced(),small=GX.cssScale()<.7;
       const bg=art.ground();x.drawImage(bg,0,0,W,TB);
       /* luz do santuário, das velas e dos totens (só sobre o terreno) */
-      const [ex0,ey]=paths[0].pts[paths[0].pts.length-1],ex=Math.min(ex0,W-30);
+      const [ex0,ey0]=paths[0].pts[paths[0].pts.length-1],ex=Math.min(ex0,W-30),ey=Math.min(ey0,TB-26);
       art.lights.begin().add(ex,ey,150,art.TH.acc);
       art.candles.slice(0,8).forEach(([cx,cy],i)=>art.lights.add(cx,cy,42,'#ff9a3c',.7+(red?0:.15*Math.sin(t*8+i))));
       S.towers.slice(0,14).forEach(tw=>art.lights.add(tw.x,tw.y,58,TOT44[tw.k].c,.75));
       art.lights.apply(x,{glow:.16});
-      paths.forEach(p=>{const [sx,sy]=sdPos44(p,CS*1.15);GX.glow(x,Math.max(6,sx-CS*.8),sy,34,'#8a3ad0',.55+(red?0:.2*Math.sin(t*3)))});
+      paths.forEach(p=>{const [sx,sy]=sdPos44(p,CS*1.15);GX.glow(x,vert?sx:Math.max(6,sx-CS*.8),vert?Math.max(6,sy-CS*.8):sy,34,'#8a3ad0',.55+(red?0:.2*Math.sin(t*3)))});
       /* Santuário */
       GX.glow(x,ex,ey-8,64,'#ffd36b',.38+(red?0:.1*Math.sin(t*2.4)));
       GX.draw(x,art.temple(),ex,ey+20,{ay:68/76});
@@ -333,7 +395,7 @@ function sanctuary44(C){
         x.globalAlpha=.9;x.lineWidth=2.5;x.setLineDash([7,7]);x.lineDashOffset=red?0:-t*22;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.restore()});
       /* totens, de cima para baixo */
       S.towers.slice().sort((a,b)=>a.y-b.y).forEach(tw=>{const b=TOT44[tw.k],st=stats(tw),sel=S.sel===tw;
-        if(sel){x.beginPath();x.arc(tw.x,tw.y,st.rng,0,7);x.fillStyle=b.c+'18';x.fill();x.setLineDash([9,6]);x.lineDashOffset=red?0:-t*16;x.strokeStyle=b.c+'cc';x.lineWidth=2;x.stroke();x.setLineDash([])}
+        if(sel||(!S.place&&!S.pend&&S.hover&&Math.abs(S.hover[0]-tw.x)<CS/2&&Math.abs(S.hover[1]-tw.y)<CS/2)){x.beginPath();x.arc(tw.x,tw.y,st.rng,0,7);x.fillStyle=b.c+'18';x.fill();x.setLineDash([9,6]);x.lineDashOffset=red?0:-t*16;x.strokeStyle=b.c+'cc';x.lineWidth=2;x.stroke();x.setLineDash([])}
         GX.shadow(x,tw.x,tw.y+17,46,{alpha:.6});
         const shot=tw.jail<=0&&tw.cd>st.rate-.14&&!b.slow;if(shot)GX.glow(x,tw.x,tw.y-10,34,b.c,.75);else if(sel||b.slow)GX.glow(x,tw.x,tw.y-4,30,b.c,sel?.55:.2);
         GX.draw(x,art.totem(tw.k,tw.lv,tw.spec),tw.x,tw.y+16+(shot&&!red?1.5:0),{ay:52/62});
@@ -371,44 +433,57 @@ function sanctuary44(C){
       if(S.place&&S.hover&&S.hover[1]<TB){const [c,r]=tcell(...S.hover),ok=!road.has(c+','+r)&&!towerAt(c,r)&&S.ess>=TOT44[S.place].cost,b=TOT44[S.place],cx=c*CS+CS/2,cy=r*CS+CS/2;
         rr16(x,c*CS+2,r*CS+2,CS-4,CS-4,8);x.fillStyle=ok?'rgba(125,255,168,.24)':'rgba(255,90,80,.34)';x.fill();x.strokeStyle=ok?'#7dffa8':'#ff6b5b';x.lineWidth=2.5;x.stroke();
         if(!ok){x.beginPath();x.moveTo(cx-10,cy-10);x.lineTo(cx+10,cy+10);x.moveTo(cx+10,cy-10);x.lineTo(cx-10,cy+10);x.stroke()}else GX.draw(x,art.totem(S.place,1,''),cx,cy+16,{ay:52/62,alpha:.65});
-        x.beginPath();x.arc(cx,cy,b.rng*CS,0,7);x.strokeStyle=b.c;x.lineWidth=1.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([]);
+        x.beginPath();x.arc(cx,cy,b.rng*CS,0,7);x.fillStyle=b.c+'14';x.fill();x.strokeStyle=b.c;x.lineWidth=1.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([]);
+        /* o pedaço da trilha que este totem alcança */
+        if(ok){const R2=(b.rng*CS)**2;x.save();x.globalCompositeOperation='lighter';x.strokeStyle=b.c;x.globalAlpha=.55;x.lineWidth=9;x.lineCap='round';paths.forEach(p=>{let on=false;x.beginPath();for(const q of p.pts){const d=(q[0]-cx)**2+(q[1]-cy)**2<=R2;if(d){if(on)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1])}on=d}x.stroke()});x.restore()}
+        if(S.ghost===c+','+r&&ok)pt(x,'Toque de novo',cx,cy-34,{size:13,w:800,al:'center',stroke:4,min:11});
         S.towers.forEach(tw=>{if(Math.hypot(tw.x-cx,tw.y-cy)<=CS*1.5+1){const k=synOf44(tw.k,S.place);if(k)synBadge(x,tw.x,tw.y-34,k)}})}
       if(S.pend&&S.hover&&S.hover[1]<TB){const R=S.pend==='rain'?80:24;GX.glow(x,S.hover[0],S.hover[1],R*1.2,S.pend==='rain'?'#3ac8ff':'#ffc43c',.35);x.strokeStyle='#ffd36b';x.lineWidth=2;x.setLineDash([6,5]);x.lineDashOffset=red?0:-t*20;x.beginPath();x.arc(S.hover[0],S.hover[1],R,0,7);x.stroke();x.setLineDash([])}
       (S.links||[]).forEach(([a,b,k])=>synBadge(x,(a.x+b.x)/2,(a.y+b.y)/2+4,k));
       GX.vignette(x,W,TB,{a:.34});
-      const p=panel();if(p){const tw=S.sel,b=TOT44[tw.k],sp4=tw.lv>3;
-        GX.hud.panel(x,p.x,p.y,p.w,p.h,{r:10,acc:b.c,a:.97});
-        art.sym(x,tw.k,p.x+16,p.y+15,15,GX.shade(b.c,.4));
-        pt(x,`${b.n} · ${sp4?b[tw.spec.toUpperCase()][0]:'nível '+tw.lv}`,p.x+28,p.y+15,{size:13,w:800,max:p.a?p.w-106:p.w-36});
-        const info=sp4?b[tw.spec.toUpperCase()][1]:b.info,two=!tw.syn.size,ls=wrapTwo(x,info,p.w-18);
-        if(two&&ls[1]){pt(x,ls[0],p.x+10,p.y+32,{size:11,w:500,col:'#e4d8c4',max:p.w-18});pt(x,ls[1],p.x+10,p.y+45,{size:11,w:500,col:'#e4d8c4',max:p.w-18})}else pt(x,info,p.x+10,p.y+32,{size:11,w:500,col:'#e4d8c4',max:p.w-18});
-        if(tw.syn.size)pt(x,[...tw.syn].map(k=>`${SYN44[k].g} ${SYN44[k].n}`).join(' · '),p.x+10,p.y+46,{size:10,w:700,col:'#ffd36b',max:p.w-18});
-        const bt=(bb,l,on,col='#c99a3a')=>{art.slot(x,bb,{on,col});pt(x,l,bb.x+bb.w/2,bb.y+bb.h/2+1,{size:12,w:800,al:'center',col:on?'#ffffff':'#a8987e',max:bb.w-6})};
-        if(p.up)bt(p.up,sp4?'Especializado':`Melhorar ${upCost(tw)}`,tw.lv<3&&S.ess>=upCost(tw),'#3fae5a');
-        if(p.a){['a','b'].forEach(k=>{const bb=p[k],sp=b[k.toUpperCase()],can=S.ess>=upCost(tw);art.slot(x,bb,{on:can,col:b.c});pt(x,`${k.toUpperCase()} · ${sp[0]}`,bb.x+bb.w/2,bb.y+14,{size:11,w:800,al:'center',max:bb.w-6});GX.icon(x,'gota',bb.x+bb.w/2-18,bb.y+31,11,'#ffd36b');pt(x,String(upCost(tw)),bb.x+bb.w/2+6,bb.y+32,{size:12,w:800,al:'center',col:'#ffd36b'})})}
-        bt(p.sell,`Vender +${Math.round(tw.spent*.6)}`,true)}
+      /* próxima onda: quem vem, quantos e o que resolve. Some quando há um totem na mão perto do topo */
+      if(parado()&&!S.over&&S.wave<WAVES&&Date.now()>=C.t0){const q=previa(S.wave+1),cw=vert?56:58,pw=Math.max(vert?270:286,q.l.length*cw+20),ph=q.t?88:72,X=W/2-pw/2,Y=6,sai=S.place&&S.hover&&S.hover[1]<ph+40;
+        x.save();x.globalAlpha=sai?.16:1;GX.hud.panel(x,X,Y,pw,ph,{r:10,acc:art.TH.acc,a:sai?.5:.94});
+        pt(x,`Onda ${S.wave+1}${q.t?' · '+q.t.n:''}`,W/2,Y+14,{size:13,w:800,al:'center',max:pw-16,min:11});
+        const x0=W/2-(q.l.length-1)*cw/2;q.l.forEach(([k,n],i)=>{const D=FOE44[k],cx=x0+i*cw,im=art.foe(k,D,0);GX.draw(x,im,cx-9,Y+42,{h:Math.min(40,D.r*2.7)});pt(x,'×'+n,cx+9,Y+46,{size:13,w:900,min:11,col:D.boss?'#ff9aa6':'#fff4d8',stroke:3})});
+        if(q.t)pt(x,q.t.d,W/2,Y+75,{size:12,w:600,al:'center',col:'#ffe0a0',max:pw-14,min:10.5});x.restore()}
       /* barra de construção */
       x.drawImage(art.bar(),0,TB,W,H-TB);
-      KEYS.forEach((k,i)=>{const b=TOT44[k],bb=BTN(k),on=S.place===k,can=S.ess>=b.cost;art.slot(x,bb,{on,col:b.c});
-        if(on)GX.glow(x,bb.x+18,bb.y+19,28,b.c,.5);
-        GX.draw(x,art.totem(k,1,''),bb.x+18,bb.y+32,{ay:52/62,w:32,alpha:can?1:.45});
-        if(!small)pt(x,`${i+1} ${b.n}`,bb.x+33,bb.y+11,{size:11,w:700,col:can?'#fff4e0':'#a8987e',max:bb.w-36});
-        const cy=small?bb.y+19:bb.y+27;GX.icon(x,'gota',bb.x+39,cy,small?14:12,can?'#ffd36b':'#8a7a66');
-        GX.hud.text(x,String(b.cost),bb.x+47,cy+1,{size:small?17:13,w:900,col:can?'#ffd36b':'#a8987e',min:small?10:9,max:bb.w-50,stroke:0})});
-      ['wall','rain'].forEach(k=>{const a=ABL44[k],bb=BAB(k),cd=S.ab[k],on=S.pend===k,cx=bb.x+bb.w/2;art.slot(x,bb,{on,col:'#ffd36b'});
-        if(k==='wall')GX.draw(x,art.wall(),cx,bb.y+14,{w:10,h:22});else{GX.draw(x,art.cloud(),cx,bb.y+10,{w:34});x.strokeStyle='#9fe0ff';x.lineWidth=1.8;[-9,0,9].forEach(d=>{x.beginPath();x.moveTo(cx+d,bb.y+17);x.lineTo(cx+d-2,bb.y+23);x.stroke()})}
+      const p=panel();
+      if(!p||!vert)KEYS.forEach((k,i)=>{const b=TOT44[k],bb=BTN(k),on=S.place===k,can=S.ess>=b.cost;art.slot(x,bb,{on,col:b.c});
+        if(on)GX.glow(x,vert?bb.x+bb.w/2:bb.x+17,bb.y+(vert?22:19),28,b.c,.5);
+        if(vert){GX.draw(x,art.totem(k,1,''),bb.x+bb.w/2,bb.y+36,{ay:52/62,w:34,alpha:can?1:.45});GX.icon(x,'gota',bb.x+bb.w/2-15,bb.y+48,14,can?'#ffd36b':'#8a7a66');GX.hud.text(x,String(b.cost),bb.x+bb.w/2-5,bb.y+49,{size:17,w:900,col:can?'#ffd36b':'#b5a58a',min:12,stroke:0});return}
+        GX.draw(x,art.totem(k,1,''),bb.x+17,bb.y+32,{ay:52/62,w:32,alpha:can?1:.45});
+        if(!small)pt(x,`${i+1} ${b.n}`,bb.x+31,bb.y+11,{size:11,w:700,col:can?'#fff4e0':'#b5a58a',max:bb.w-34});
+        const cy=small?bb.y+19:bb.y+27;GX.icon(x,'gota',bb.x+37,cy,small?14:12,can?'#ffd36b':'#8a7a66');
+        GX.hud.text(x,String(b.cost),bb.x+45,cy+1,{size:small?17:13,w:900,col:can?'#ffd36b':'#b5a58a',min:small?10:9,max:bb.w-48,stroke:0})});
+      if(!p||!vert)['wall','rain'].forEach(k=>{const a=ABL44[k],bb=BAB(k),cd=S.ab[k],on=S.pend===k,cx=bb.x+bb.w/2,d=vert?9:0;art.slot(x,bb,{on,col:'#ffd36b'});
+        if(k==='wall')GX.draw(x,art.wall(),cx,bb.y+14+d,{w:10+d*.5,h:22+d});else{GX.draw(x,art.cloud(),cx,bb.y+10+d*.6,{w:34+d});x.strokeStyle='#9fe0ff';x.lineWidth=1.8;[-9,0,9].forEach(q=>{x.beginPath();x.moveTo(cx+q,bb.y+17+d*1.2);x.lineTo(cx+q-2,bb.y+23+d*1.2);x.stroke()})}
         if(cd>0){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(bb.x,bb.y,bb.w*cd/a.cd,bb.h)}
-        GX.hud.text(x,cd>0?`${Math.ceil(cd)} s`:k==='wall'?'M':'C',cx,bb.y+31,{size:11,w:900,al:'center',col:cd>0?'#e8dcc8':'#ffd36b',min:small?9:8})});
-      const busy=S.q.length||S.foes.length;
-      [[B_WAVE,busy?(S.auto?'Auto: ligado':'Auto: desligado'):'Onda '+(S.wave+1),busy?(S.auto?'pausa':'play'):'play',!busy],[B_FAST,'x'+S.fast,'ff',false]].forEach(([bb,l,ic,hot])=>{
-        if(hot&&!S.over)GX.glow(x,bb.x+bb.w/2,bb.y+bb.h/2,64,'#ffd36b',.3+(red?0:.18*Math.sin(t*4)),{sy:.55});
-        art.slot(x,bb,{on:hot||(ic==='pausa')||(ic==='ff'&&S.fast>1),col:'#c99a3a'});
-        const ix=bb.x+15,iy=bb.y+bb.h/2;
-        if(ic==='pausa'){x.fillStyle='#ffd36b';x.fillRect(ix-5,iy-6,4,12);x.fillRect(ix+2,iy-6,4,12)}else{GX.poly(x,[[ix-4,iy-7],[ix+6,iy],[ix-4,iy+7]],'#ffd36b');if(ic==='ff')GX.poly(x,[[ix+4,iy-7],[ix+14,iy],[ix+4,iy+7]],'#ffd36b')}
-        GX.hud.text(x,l,bb.x+(ic==='ff'?34:26),iy+1,{size:13,w:900,col:'#ffe6a0',min:9,max:bb.w-(ic==='ff'?38:30),stroke:0})});
-      GX.hud.chip(x,W-8,15,{icon:'coracao',text:String(S.vital),col:'#ff8a8a',size:13,al:'right',min:10});
-      GX.hud.chip(x,W-8,small?44:40,{icon:'gota',text:String(Math.floor(S.ess)),col:'#ffd36b',size:13,al:'right',min:10});
-      if(S.msg&&now-S.msgT<2400){x.save();x.globalAlpha=Math.min(1,(2400-(now-S.msgT))/400);GX.hud.text(x,GX.clean(S.msg),W/2,24,{size:17,w:900,al:'center',col:'#fff4d8',stroke:5,min:10,max:W-170});x.restore()}
+        if(cd>0||!vert)GX.hud.text(x,cd>0?`${Math.ceil(cd)} s`:k==='wall'?'M':'C',cx,bb.y+(vert?48:31),{size:11,w:900,al:'center',col:cd>0?'#e8dcc8':'#ffd36b',min:small?10:8})});
+      if(!p||!vert){const ini=parado(),cedo=!ini&&podeCedo(),bw=B_WAVE(),ult=S.wave>=WAVES;
+        const lw=ini?`Onda ${S.wave+1}`:cedo?`Já: +${premioCedo()}`:ult?'Última onda':S.q.length?'Entrando':'Na trilha';
+        [[bw,lw,'play',ini||cedo],[B_AUTO(),'Auto',S.auto?'pausa':'auto',S.auto],[B_FAST(),'x'+S.fast,'ff',S.fast>1]].forEach(([bb,l,ic,hot])=>{
+          if(bb===bw&&ini&&!S.over&&S.towers.length)GX.glow(x,bb.x+bb.w/2,bb.y+bb.h/2,64,'#ffd36b',.3+(red?0:.18*Math.sin(t*4)),{sy:.55});
+          art.slot(x,bb,{on:hot,col:cedo&&bb===bw?'#3fae5a':'#c99a3a'});const c=hot?'#ffd36b':'#cdbb95',wide=bb===bw,ix=wide?bb.x+16:bb.x+bb.w/2,iy=wide?bb.y+bb.h/2:bb.y+bb.h*.32;
+          if(ic==='pausa'){x.fillStyle=c;x.fillRect(ix-5,iy-6,4,12);x.fillRect(ix+2,iy-6,4,12)}else if(ic==='auto'){x.strokeStyle=c;x.lineWidth=2.4;x.beginPath();x.arc(ix,iy,6,.6,5.6);x.stroke();GX.poly(x,[[ix+2,iy-7],[ix+10,iy-6],[ix+5,iy+1]],c)}else{const o=ic==='ff'?-4:0;GX.poly(x,[[ix-4+o,iy-7],[ix+6+o,iy],[ix-4+o,iy+7]],c);if(ic==='ff')GX.poly(x,[[ix+4+o,iy-7],[ix+14+o,iy],[ix+4+o,iy+7]],c)}
+          GX.hud.text(x,l,wide?bb.x+30:bb.x+bb.w/2,wide?iy+1:bb.y+bb.h*.76,{size:wide?15:12,w:900,al:wide?'left':'center',col:hot?'#ffe6a0':'#dccba6',min:11,max:bb.w-(wide?34:6),stroke:0})})}
+      if(p){const tw=S.sel,b=TOT44[tw.k],sp4=tw.lv>3,st=stats(tw),n1=v=>String(Math.round(v*10)/10).replace('.',',');
+        GX.hud.panel(x,p.x+(vert?2:0),p.y+(vert?2:0),p.w-(vert?4:0),p.h-(vert?4:0),{r:10,acc:b.c,a:1});
+        art.sym(x,tw.k,p.x+17,p.y+17,16,GX.shade(b.c,.4));
+        pt(x,`${b.n} · ${sp4?b[tw.spec.toUpperCase()][0]:'nível '+tw.lv}`,p.x+30,p.y+17,{size:14,w:800,max:p.w-140,min:12});
+        pt(x,`Purificou ${tw.n}`,p.x+p.w-10,p.y+17,{size:12,w:700,al:'right',col:'#d8c8ae',max:104,min:11});
+        /* números de agora e, em verde, o que a melhoria muda */
+        let up=null;if(tw.lv<3){tw.lv++;up=stats(tw);tw.lv--}
+        const cad=s=>b.slow?'contínuo':n1(s.rate)+' s',bits=[['Dano',b.slow?n1(st.dmg*4)+'/s':n1(st.dmg),up&&(b.slow?n1(up.dmg*4)+'/s':n1(up.dmg))],['Alcance',n1(st.rng/CS),up&&n1(up.rng/CS)],['Tiro',cad(st),up&&cad(up)]];
+        const LW=[.4,.37,.23];bits.forEach(([l,v,u],i)=>{const fw=(p.w-20)*LW[i],X=p.x+10+(p.w-20)*[0,.4,.77][i],mu=u&&u!==v;pt(x,`${l} ${v}`,X,p.y+38,{size:12.5,w:700,col:'#f4ead6',max:mu?fw*.56:fw-6,min:11});if(mu)pt(x,'→ '+u,X+fw*.59,p.y+38,{size:12.5,w:800,col:'#8dffb4',max:fw*.37,min:11})});
+        const info=tw.lv===3?`A: ${b.A[1]} B: ${b.B[1]}`:tw.syn.size?[...tw.syn].map(k=>`${SYN44[k].n}: ${SYN44[k].d}`).join(' · '):sp4?b[tw.spec.toUpperCase()][1]:b.info;
+        pt(x,info,p.x+10,p.y+57,{size:12,w:500,col:tw.syn.size&&tw.lv!==3?'#ffd36b':'#e4d8c4',max:p.w-20,min:11});
+        const vd=S.vend&&S.vend.t===tw&&now-S.vend.at<2500,c=tw.lv<4?upCost(tw):0,can=S.ess>=c;
+        const bt=(bb,l1,l2,on,col)=>{if(!bb)return;art.slot(x,bb,{on,col});const cx=bb.x+bb.w/2;pt(x,l1,cx,bb.y+bb.h*.33,{size:12.5,w:800,al:'center',col:on?'#ffffff':'#d0c2a8',max:bb.w-8,min:11});pt(x,l2,cx,bb.y+bb.h*.71,{size:12.5,w:800,al:'center',col:on?'#ffe08a':'#c2b18e',max:bb.w-8,min:11})};
+        bt(p.up,'Melhorar',`${c} de Essência`,can,'#3fae5a');['a','b'].forEach(k=>bt(p[k],b[k.toUpperCase()][0],String(c),can,b.c));
+        bt(p.alvo,'Mira',ALVOS[tw.alvo],true,'#5a6a9a');bt(p.sell,vd?'Confirmar':venda(tw)===tw.spent?'Desfazer':'Vender','+'+venda(tw),vd,'#c0455a')}
+      if(S.msg&&now-S.msgT<2400){x.save();x.globalAlpha=Math.min(1,(2400-(now-S.msgT))/400);GX.hud.text(x,GX.clean(S.msg),W/2,TB-20,{size:17,w:900,al:'center',col:'#fff4d8',stroke:5,min:12,max:W-24});x.restore()}
       if(Date.now()>=C.t0&&V.banner&&now-V.banner.t0<1500){const a=now-V.banner.t0;GX.hud.banner(x,W,TB,V.banner.t,{sub:V.banner.sub,acc:V.banner.acc,k:Math.min(1,a/150,(1500-a)/400),y:TB*.42})}
       if(now-V.hurt<500)GX.vignette(x,W,H,{a:.8*(1-(now-V.hurt)/500),col:'#b0102a'});
       GX.hud.frame(x,W,H,{acc:art.TH.acc,a:.55});
@@ -425,7 +500,7 @@ Object.assign(ACH,{
 ACH.guardiao&&(ACH.guardiao.d='Vença as 30 ondas da Campanha da Defesa do Santuário.');
 defineArcadeGame('santuario',{...GAMES12.santuario,make:sanctuary44,setup:sdSetup44,
   desc:'4 mapas, Campanha de 30 ondas ou Infinito, chefes com habilidades, totens com especializações, sinergias de Sub-Elementos e poderes ativos.',
-  keys:'1-5 totens · clique no mapa · clique no totem para melhorar/especializar · M Muralha · C Chuva · Espaço onda · U melhora · X vende',touch:'Toque no totem embaixo e depois no mapa · toque num totem para melhorar ou especializar · 🧱 e 🌧 são os poderes'});
+  keys:'1 a 5 totens · clique ou setas e Enter constroem · Espaço chama a onda, também antes da hora · F velocidade · U melhora · T mira · X vende · M Muralha · C Chuva',touch:'Arraste o totem até o mapa, ou toque no lugar para ver o alcance e toque de novo para erguer'});
 console.info('[Tulpa] Etapa 44 carregada (Defesa do Santuário 2.0)');
 
 /* ===================================================================
