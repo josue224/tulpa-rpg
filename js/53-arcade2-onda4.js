@@ -533,6 +533,12 @@ const MOD45={
   dividas:{n:'Dívidas da Ordem',g:'💸',d:'Ganhos de Mestre valem metade.'},
   pacto:{n:'Marca do Pacto',g:'🩸',d:'−1 de Vital a cada sessão.'},
 };
+/* decreto: a regra do ano. Vale 12 sessões e soma por sessão */
+const DEC45={
+  aberta:{n:'Mesa aberta',fx:[0,1,-1,0]},ferro:{n:'Regras de ferro',fx:[1,-1,0,0]},vigilia:{n:'Vigília de estudo',fx:[0,0,-1,1]},
+  festa:{n:'Festa toda lua',fx:[-1,1,0,0]},descanso:{n:'Domingo de descanso',fx:[0,-1,1,0]},sonho:{n:'Portas do sonho',fx:[0,1,0,-1]},oficio:{n:'Diário de bordo',fx:[1,0,0,-1]},silencio:{n:'Hora do silêncio',fx:[-1,0,0,1]},
+};
+const decTxt45=k=>DEC45[k].fx.map((d,i)=>d?`${d>0?'+':'−'}1 ${TRB45[i].split(' ')[1]}`:'').filter(Boolean).join(', ');
 const END45={
   b0:['🫥','O Mestre desapareceu','Sem autoridade, a ordem virou um grupo de mensagens sem dono.'],
   b1:['🤴','O Mestre virou tirano','Ninguém mais aguentava as regras. A mesa ficou vazia.'],
@@ -584,6 +590,14 @@ const TRC45cards=(()=>{
     {id:'duel1',who:'🎭',ico:'🎭',t:'Um Mestre rival desafia você para um duelo de narrativas valendo a ordem.',L:{t:'Aceite o duelo.',roll:{i:0,ok:{fx:[14,10,0,0],t:'Sua história arrancou aplausos.'},no:{fx:[-16,-6,0,0],t:'O rival foi melhor desta vez.'}}},R:{t:'Recuse.',fx:[-6,-4,4,4]},req:(F,n)=>n>=10},
     {id:'duel2',who:'🎭',ico:'🌫',t:'O rival voltou, agora com um dado do Véu. A aposta é seu lugar no mundo.',L:{t:'Aposte tudo.',roll:{i:3,ok:{fx:[16,8,0,8],t:'O dado do Véu caiu do seu lado.'},no:{fx:[0,0,0,0],t:'O Véu te puxou.',end:'exilio'}}},R:{t:'Fuja do duelo.',fx:[-12,-8,0,0]},req:(F,n)=>n>=30,once:1},
     {id:'pizza2',who:'🍕',ico:'🍕',req:F=>F.pizza,t:'Desde a crise, a ordem só fala da pizza. Abriram até um cardápio.',L:{t:'Abra a pizzaria.',fx:[0,0,0,0],end:'pizzaria'},R:{t:'Volte para a campanha.',fx:[6,-8,0,4]},once:1},
+    /* O aprendiz: quem você ensina hoje senta na sua frente amanhã */
+    {id:'apr1',who:'Novato',ico:'🧒',req:(F,n)=>n>=8,t:'O novato anota tudo o que você faz. Ele quer aprender a mestrar.',L:{t:'Ensine.',fx:[-4,6,0,4],sched:['apr2',7,11]},R:{t:'Ainda não.',fx:[6,-6,0,0],sched:['apr2b',9,13]},once:1,arc:1},
+    {id:'apr2',_sched:1,who:'Novato',ico:'🧒',t:'O novato mestrou a primeira sessão. A mesa aplaudiu de pé.',L:{t:'Os domingos são dele.',fx:[-10,10,8,0]},R:{t:'Corrija os erros em público.',fx:[10,-14,0,-4],sched:['apr3',6,10]},once:1,arc:1},
+    {id:'apr2b',_sched:1,who:'Novato',ico:'🧒',t:'O novato abriu a própria mesa, com metade dos seus jogadores.',L:{t:'Una as duas mesas.',fx:[-8,12,-6,0]},R:{t:'Deixe que vá.',fx:[6,-14,0,6]},once:1,arc:1},
+    {id:'apr3',who:'Novato',ico:'🧒',crisis:1,t:'CRISE: o aprendiz humilhado pede o trono diante da mesa.',L:{t:'Duelo de Mestres.',roll:{i:0,ok:{fx:[14,6,0,0],t:'Ele se curvou, e aprendeu.'},no:{fx:[0,0,0,0],t:'Ele era melhor.',end:'aposentado'}}},R:{t:'Peça perdão.',fx:[-14,10,0,6]},once:1,arc:1},
+    /* O mapa do que ainda não existe */
+    {id:'map1',who:'Viajante',ico:'🧳',req:(F,n)=>n>=22,t:'O viajante vende o mapa de um lugar que você ainda não inventou.',L:{t:'Compre o mapa.',fx:[-4,6,-4,0],sched:['map2',6,10]},R:{t:'Queime o mapa.',fx:[6,-4,0,-6]},once:1,arc:1},
+    {id:'map2',_sched:1,who:'Arquiteto',ico:'🏛',t:'A ordem chegou ao lugar do mapa. Lá existe um trono igual ao seu.',L:{t:'Sente nele.',roll:{i:3,ok:{fx:[10,8,0,8],t:'O trono reconheceu você.'},no:{fx:[-12,0,-8,-12],t:'Era uma armadilha do Véu.'}}},R:{t:'Volte para casa.',fx:[4,-10,6,0]},once:1,arc:1},
     {id:'cafe1',who:'☕',ico:'☕',t:'A curandeira descobriu um bule que nunca esvazia.',L:{t:'Café para todos.',fx:[0,6,4,-4],mod:'cafe'},R:{t:'Guarde para emergências.',fx:[4,-2,0,2]},once:1},
     {id:'ment1',who:'📖',ico:'📖',t:'Uma veterana se oferece para ensinar os novatos da ordem.',L:{t:'Aceite a mentora.',fx:[-4,6,0,4],mod:'mentor'},R:{t:'Aqui quem ensina sou eu.',fx:[8,-6,0,0]},once:1},
   ];
@@ -592,9 +606,31 @@ const TRC45cards=(()=>{
     {id:'cr2',crisis:1,who:'☠',ico:'☠',t:'CRISE: o grupo está à beira de um TPK.',L:{t:'Intervenção divina.',fx:[-12,10,12,0]},R:{t:'Os dados decidem.',roll:{i:2,ok:{fx:[10,10,-6,0],t:'Sobreviveram por um fio.'},no:{fx:[6,-16,-16,0],t:'Fichas novas para todos.'}}}},
     {id:'cr3',crisis:1,who:'💔',ico:'💔',t:'CRISE: um casal da mesa terminou. Os dois querem continuar jogando.',L:{t:'Separe os grupos.',fx:[6,-12,0,0]},R:{t:'Tudo junto e misturado.',fx:[-8,4,0,-12]}},
     {id:'cr4',crisis:1,who:'🌑',ico:'🌑',t:'CRISE: o Véu ameaça engolir o mundo da campanha.',L:{t:'Arco épico de 10 sessões.',fx:[8,8,-12,-8]},R:{t:'Reinicie o mundo.',fx:[-14,-6,10,10]}},
+    {id:'cr6',crisis:1,who:'🌑',ico:'🌑',t:'CRISE: duas sessões aconteceram ao mesmo tempo. Ninguém sabe qual foi a real.',L:{t:'As duas foram.',fx:[0,8,0,-16]},R:{t:'Nenhuma foi.',fx:[-10,-10,6,8]}},
+    {id:'cr7',crisis:1,who:'☠',ico:'☠',t:'CRISE: a ordem perdeu a sede. Sobrou um porão, ou a sua sala.',L:{t:'O porão.',fx:[4,-8,-12,4]},R:{t:'A minha sala.',fx:[-12,10,6,-4]}},
+    {id:'cr8',crisis:1,who:'💔',ico:'💔',t:'CRISE: dois jogadores querem finais opostos para a mesma história.',L:{t:'Uma votação.',fx:[-10,6,0,-6]},R:{t:'O dado escolhe.',roll:{i:1,ok:{fx:[6,10,0,0],t:'Os dois aceitaram o dado.'},no:{fx:[0,-16,0,-6],t:'Ninguém aceitou o dado.'}}}},
+    {id:'cr9',crisis:1,who:'📅',ico:'📅',t:'CRISE DE FIM DE ANO: a mesa chegou para a grande final, e ninguém preparou nada.',L:{t:'Improvise.',roll:{i:0,ok:{fx:[14,10,0,-4],t:'Foi a melhor sessão do ano.'},no:{fx:[-14,-8,0,-4],t:'O silêncio durou uma hora.'}}},R:{t:'Adie.',fx:[-8,-10,8,6]}},
     {id:'cr5',crisis:1,who:'🪑',ico:'🪑',t:'CRISE: um jogador antigo pergunta se você não quer descansar e passar o trono.',L:{t:'Passe o trono.',fx:[0,0,0,0],end:'aposentado'},R:{t:'Ainda não é a hora.',fx:[6,-4,-6,0]},req:(F,n)=>n>=48},
   ];
-  return{base,arc,crises,all:[...base,...arc,...crises]};
+  /* o trono piorou ou melhorou: cartas que só aparecem quando um medidor pede socorro, e respostas tardias a escolhas antigas */
+  const cond=[
+    {id:'lo0',who:'detetive',t:'Sem a sua voz, cada um narra uma cena diferente. O Detetive tomou nota de tudo.',L:{t:'Retome o controle.',fx:[18,-10,0,0]},R:{t:'Divida a narração.',fx:[8,6,0,-8]},req:(F,n,v)=>v[0]<=25},
+    {id:'hi0',who:'Bardo',ico:'🎻',t:'O bardo compôs uma balada sobre um Mestre que nunca escuta.',L:{t:'Ria junto.',fx:[-16,8,0,0]},R:{t:'Proíba a música.',fx:[6,-14,0,-4]},req:(F,n,v)=>v[0]>=75},
+    {id:'lo1',who:'Novato',ico:'🧒',t:'Só três cadeiras ocupadas hoje. O novato pergunta se a campanha acabou.',L:{t:'Sessão aberta a convidados.',fx:[-8,18,-4,0]},R:{t:'Uma carta para quem faltou.',fx:[0,12,0,-8]},req:(F,n,v)=>v[1]<=25},
+    {id:'hi1',who:'combeiro',t:'“A mesa está tão feliz que quer votar cada regra. Eu trouxe as cédulas.”',L:{t:'Um voto por ano.',fx:[12,-14,0,0]},R:{t:'Votem tudo.',fx:[-16,4,0,0]},req:(F,n,v)=>v[1]>=75},
+    {id:'lo2',who:'Curandeira',ico:'🩹',t:'Ataduras no fim, velas no fim. A curandeira pede uma semana parada.',L:{t:'Uma semana de repouso.',fx:[-6,-6,20,0]},R:{t:'Só uma noite.',fx:[0,-2,12,-4]},req:(F,n,v)=>v[2]<=25},
+    {id:'hi2',who:'Guardião',ico:'🛡',t:'Ninguém se fere há meses. O guardião acha que o perigo perdeu a graça.',L:{t:'Monstros de verdade.',fx:[6,6,-18,0]},R:{t:'Deixe a ordem em paz.',fx:[-4,-10,4,4]},req:(F,n,v)=>v[2]>=75},
+    {id:'lo3',who:'Sábio',ico:'🧘',t:'Dois jogadores conversam com uma cadeira vazia. O sábio acha que ela responde.',L:{t:'Retiro em silêncio.',fx:[-4,-6,0,18]},R:{t:'Conte a verdade sobre o Véu.',fx:[-8,4,-4,12]},req:(F,n,v)=>v[3]<=25},
+    {id:'hi3',who:'Sombra',ico:'◐',t:'Tudo faz sentido demais. A Sombra oferece uma dúvida nova.',L:{t:'Aceite a dúvida.',fx:[0,6,0,-18]},R:{t:'Fique com a certeza.',fx:[6,-8,-6,4]},req:(F,n,v)=>v[3]>=75},
+    {id:'al2',who:'monstro',t:'O Monstro trouxe um filhote, embrulhado na sua capa antiga.',L:{t:'Os dois ficam.',fx:[0,8,-12,0]},R:{t:'Um lar no Véu para eles.',fx:[4,-6,0,-6]},req:(F,n)=>F.alimentou&&n>=24,once:1,eco:'mon1'},
+    {id:'me2',who:'Vigia',ico:'👁',t:'O vigia fala sem olhar para você: mentira velha ainda faz sombra.',L:{t:'Assuma diante de todos.',fx:[-12,8,0,8]},R:{t:'Apague os registros.',fx:[8,0,0,-12]},req:(F,n)=>F.mentira&&n>=30,once:1,eco:'det1'},
+    {id:'ol2',who:'detetive',t:'“Agora que confio em você, quero um distintivo.”',L:{t:'Nomeie o Detetive.',fx:[-6,8,0,6]},R:{t:'Confiança não tem crachá.',fx:[6,-6,0,0]},req:(F,n)=>F.olho&&n>=20,once:1,eco:'det2'},
+    {id:'pc3',who:'perseus',t:'“Gastei três vidas por esta ordem. Quero férias.”',L:{t:'Férias com sachê.',fx:[0,-4,6,8]},R:{t:'Uma vida por ano basta.',fx:[6,-6,0,-8]},req:(F,n)=>F.vidas&&n>=30,once:1,eco:'pc1'},
+    {id:'ld1',who:'Bibliotecária',ico:'📚',t:'Cinco anos de atas enchem uma estante. O que a ordem deve lembrar?',L:{t:'As vitórias.',fx:[8,4,0,-8]},R:{t:'Os erros.',fx:[-8,0,0,12]},req:(F,n)=>n>=60,once:1},
+    {id:'ld2',who:'Oráculo',ico:'🔮',t:'O Oráculo viu o último dia da campanha e está sorrindo.',L:{t:'Pergunte a data.',fx:[6,-4,0,-10]},R:{t:'Prefira não saber.',fx:[-4,6,0,6]},req:(F,n)=>n>=72,once:1},
+    {id:'ld3',who:'Jogador',ico:'🙋',t:'Um jogador dos primeiros anos volta, com a ficha amarelada na mão.',L:{t:'A cadeira é dele.',fx:[-4,14,-4,0]},R:{t:'Recomece do começo.',fx:[8,-8,0,4]},req:(F,n)=>n>=84,once:1},
+  ];
+  return{base,arc,crises,cond,all:[...base,...arc,...crises,...cond]};
 })();
 const TRBYID45=Object.fromEntries(TRC45cards.all.map(c=>[c.id,c]));
 function trProg45(){const p=prog38().tr||{};return{ends:p.ends||{},best:p.best||0}}
@@ -777,50 +813,66 @@ function trArt45(){
   return{hall,candelabrum,flames,stat,gauge,modIcon,portrait,card,END,amb:G.ambient('poeira',{W,H,n:28,col:'#ffd98a',seed:31})};
 }
 function trono45(C){
-  const W=480,H=640,K=gdPick(C.gd,[.8,1,1.2,1.45]),rnd=mb32((C.seed^0x7e)>>>0);
-  const S={v:[50,50,50,50],n:0,card:null,dx:0,drag:false,sx:0,anim:0,done:false,end:null,F:{},sched:[],mods:{},used:{},roll:null,log:'',endKey:'',saved:false,arcHits:0,rw:null};
+  const W=480,H=640,K=gdPick(C.gd,[.8,1.08,1.25,1.5]),rnd=mb32((C.seed^0x7e)>>>0);
+  /* o palco cresce no celular em pé: carta e letras maiores */
+  const GX=window.GFX60,L=GX.palco({retrato:[480,810],paisagem:[480,640]}),alto=()=>L.H>700,CK=()=>alto()?1.22:1,CY=()=>alto()?430:380;
+  const S={v:[50,50,50,50],n:0,card:null,dx:0,drag:false,sx:0,anim:0,done:false,end:null,F:{},sched:[],mods:{},used:{},roll:null,log:'',endKey:'',saved:false,arcHits:0,rw:null,inc:0,hov:0,hist:[],dec:null,info:false,saiu:null};
   const year=()=>1+Math.floor(S.n/12),sess=()=>S.n%12+1;
   function pickCard(){
     const due=S.sched.filter(s=>s.at<=S.n).sort((a,b)=>a.at-b.at)[0];
-    if(due){S.sched=S.sched.filter(s=>s!==due);const c=TRBYID45[due.id];if(c&&!S.used[c.id]){S.arcHits++;if(S.arcHits===1)C.achieve?.('tr_arco');return{...c,_due:true}}}
-    if(S.n>0&&S.n%12===0){const cr=TRC45cards.crises.filter(c=>(!c.req||c.req(S.F,S.n))&&!S.used[c.id]);if(cr.length)return cr[Math.floor(rnd()*cr.length)]}
-    const arcs=TRC45cards.arc.filter(c=>!c.crisis&&!c._sched&&!S.used[c.id]&&(c.req?c.req(S.F,S.n):['pact1','det1','comb1','mon1','pc1','cafe1','ment1','duel1'].includes(c.id))&&!S.sched.some(s=>s.id===c.id));
+    if(due){S.sched=S.sched.filter(s=>s!==due);const c=TRBYID45[due.id];if(c&&!S.used[c.id]){S.arcHits++;if(S.arcHits===1)C.achieve?.('tr_arco');return{...c,_due:true,_por:due.por}}}
+    if(S.n>0&&S.n%12===0){const cr=TRC45cards.crises.filter(c=>(!c.req||c.req(S.F,S.n))&&!S.used[c.id]);
+      if(cr.length)return cr[Math.floor(rnd()*cr.length)];
+      const vz=TRC45cards.crises.filter(c=>!c.req&&!S.recent?.includes(c.id));if(vz.length)return vz[Math.floor(rnd()*vz.length)]}
+    /* primeira sessão depois da virada do ano: o decreto */
+    if(S.n%12===1&&S.n<109&&S.decN!==S.n){S.decN=S.n;const ks=Object.keys(DEC45).filter(k=>k!==S.dec?.k),a=ks.splice(Math.floor(rnd()*ks.length),1)[0],op=ks.filter(k=>DEC45[k].fx.some((d,i)=>d!==DEC45[a].fx[i]&&(d||DEC45[a].fx[i]))),b=op[Math.floor(rnd()*op.length)];
+      return{id:'dec'+S.n,who:'🪑',_dec:1,t:`A ordem espera o decreto do ano ${year()}. Ele vale por 12 sessões, e a conta vem a cada uma.`,L:{t:DEC45[a].n,sub:decTxt45(a),dec:a},R:{t:DEC45[b].n,sub:decTxt45(b),dec:b}}}
+    const ap=TRC45cards.cond.filter(c=>!S.used[c.id]&&!S.recent?.includes(c.id)&&c.req(S.F,S.n,S.v));
+    if(ap.length&&rnd()<.32){const c=ap[Math.floor(rnd()*ap.length)],h=c.eco&&S.hist.find(q=>q.id===c.eco);S.recent=[...(S.recent||[]).slice(-12),c.id];return h?{...c,_due:true,_por:h}:c}
+    const arcs=TRC45cards.arc.filter(c=>!c.crisis&&!c._sched&&!S.used[c.id]&&(c.req?c.req(S.F,S.n):['pact1','det1','comb1','mon1','pc1','cafe1','ment1'].includes(c.id))&&!S.sched.some(s=>s.id===c.id));
     if(arcs.length&&rnd()<.3)return arcs[Math.floor(rnd()*arcs.length)];
     const pool=TRC45cards.base.filter(c=>!S.recent?.includes(c.id));const c=pool[Math.floor(rnd()*pool.length)];S.recent=[...(S.recent||[]).slice(-12),c.id];return c}
-  function next(){S.card=pickCard();S.dx=0;S.anim=1}
+  function next(){S.card=pickCard();S.dx=0;S.inc=0;S.anim=1;if(S.card.crisis)GFX60.som('coracao')}
   function scaled(fx){return fx.map((d,i)=>{let v=d*K;if(d>0&&i===1&&S.mods.mentor)v*=1.25;if(d>0&&i===0&&S.mods.dividas)v*=.5;if(d<0&&i===2&&S.mods.guarda)v*=.5;if(d<0&&i===3&&S.mods.birra)v*=1.25;return Math.round(v)})}
   function choose(side){
     if(!S.card||S.done)return;const c=S.card,o=side<0?c.L:c.R;if(!o)return;
     S.lastSide=side<0?-1:1;/* só para a animação */
     if(c.once||c.arc||c.crisis)S.used[c.id]=1;
+    const nota={id:c.id,n:S.n+1,ano:year(),o:GFX60.clean(o.t).replace(/\.$/,''),peso:c._due?3:c.crisis?3:c.arc?2:c._dec?1:0};S.hist.push(nota);
+    if(o.dec){S.dec={k:o.dec,ate:S.n+12};GFX60.som('carimbo','activate');C.fx?.float(W/2,L.H*.2,`Decreto: ${DEC45[o.dec].n}`,{col:'#ffd36b',size:20,life:1.6});S.n++;next();return}
     let fx=o.fx||[0,0,0,0],endK=o.end,txt='';
-    if(o.roll){const p=clamp12(S.v[o.roll.i],5,95)/100,ok=rnd()<p,r=ok?o.roll.ok:o.roll.no;fx=r.fx;txt=`🎲 ${Math.round(p*100)}% · ${ok?'sucesso':'fracasso'}: ${r.t}`;if(r.end)endK=r.end;S.roll={t:txt,until:performance.now()+1600};fx5(ok?'mgWin':'error')}
-    else fx5(side<0?'click':'activate');
-    if(o.set)S.F[o.set]=1;if(o.mod){S.mods[o.mod]=1;S.F[o.mod]=1;C.fx?.float(W/2,150,`${MOD45[o.mod].g} ${MOD45[o.mod].n}`,{col:MOD45[o.mod].good?'#7dffa8':'#ff9b8a',size:18,life:1.6})}if(o.unmod)delete S.mods[o.unmod];
-    if(o.sched){const [id,a,b]=o.sched;S.sched.push({id,at:S.n+1+a+Math.floor(rnd()*(b-a+1))})}
-    const d=scaled(fx);S.v=S.v.map((v,i)=>v+d[i]);S.n++;
+    if(o.roll){const p=clamp12(S.v[o.roll.i],5,95)/100,ok=rnd()<p,r=ok?o.roll.ok:o.roll.no;fx=r.fx;txt=`🎲 ${Math.round(p*100)}% · ${ok?'sucesso':'fracasso'}: ${r.t}`;if(r.end)endK=r.end;S.roll={t:txt,until:performance.now()+1600};nota.o+=ok?' (deu certo)':' (deu errado)';GFX60.som(ok?'jg_vitoria':'ui_erro',ok?'mgWin':'error')}
+    else GFX60.som('carta',side<0?'click':'activate');
+    if(o.set)S.F[o.set]=1;if(o.mod){S.mods[o.mod]=1;S.F[o.mod]=1;S.novo={k:o.mod,at:performance.now()};GFX60.som('carimbo','activate')}if(o.unmod)delete S.mods[o.unmod];
+    if(o.sched){const [id,a,b]=o.sched;S.sched.push({id,at:S.n+1+a+Math.floor(rnd()*(b-a+1)),por:nota})}
+    const d=scaled(fx);S.v=S.v.map((v,i)=>v+d[i]);S.n++;nota.d=d;
+    if(S.dec){const q=DEC45[S.dec.k].fx;S.v=S.v.map((v,i)=>v+q[i]);if(S.n>S.dec.ate)S.dec=null}
     /* efeitos por sessão */
     if(S.mods.cafe)S.v[2]+=1;if(S.mods.tedio)S.v[1]-=1;if(S.mods.teia)S.v[3]-=1;if(S.mods.pacto)S.v[2]-=1;
     if(S.n>=40)C.achieve?.('trono');
     if(endK){finish(endK);return}
     let bad=S.v.findIndex(v=>v<=0||v>=100);
     if(bad>=0&&S.mods.vidas){delete S.mods.vidas;S.v[bad]=50;C.fx?.float(W/2,200,'🐾 As Sete Vidas do Perseus salvaram a ordem!',{col:'#ffd36b',size:16,life:2});fx5('achieve');bad=-1}
-    if(bad>=0){finish('b'+(bad*2+(S.v[bad]>=100?1:0)));return}
+    if(bad>=0){S.saiu={i:bad,alto:S.v[bad]>=100,nota};finish('b'+(bad*2+(S.v[bad]>=100?1:0)));return}
     if(S.n>=120){finish('lenda');return}
     next();
   }
+  /* o reinado contado: o que derrubou a ordem e as decisões que pesaram */
+  function memoria(){const q=S.saiu,cap=q?`<p>O medidor ${TRB45[q.i].split(' ')[1]} ${q.alto?'transbordou':'zerou'} com “${esc(q.nota.o)}”.</p>`:'';
+    const L=S.hist.filter(h=>h.peso>=1||h.d&&Math.max(...h.d.map(Math.abs))>=16).sort((a,b)=>b.peso-a.peso||b.n-a.n).slice(0,5).sort((a,b)=>a.n-b.n);
+    return cap+(L.length?`<ul class="r38-l">${L.map(h=>`<li>Ano ${h.ano}, sessão ${h.n}: <b>${esc(h.o)}</b></li>`).join('')}</ul>`:'')}
   function finish(k){
-    S.done=true;S.endKey=k;S.end=END45[k];S.v=S.v.map(v=>clamp12(v,0,100));
+    S.done=true;S.endKey=k;S.end=END45[k];S.v=S.v.map(v=>clamp12(v,0,100));GX.som(k==='lenda'?'jg_fase':'jg_dano');
     let fresh=false;progPut38(p=>{p.tr=p.tr||{};p.tr.ends=p.tr.ends||{};if(!p.tr.ends[k]){p.tr.ends[k]=Date.now();fresh=true}if(S.n>(p.tr.best||0))p.tr.best=S.n;if(Object.keys(p.tr.ends).length>=10)C.achieve?.('tr_galeria')});
     if(k==='lenda')C.achieve?.('tr_lenda');
     const mul=gdMul38(C.gd);S.rw={ob:Math.round(S.n/3*mul+(fresh?10:0)+(k==='lenda'?60:0)),why:[`${S.n} sessões`,fresh?'final novo':'',k==='lenda'?'campanha lendária':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     const p=trProg45(),got=Object.keys(p.ends).length;
     setTimeout(()=>C.finish({title:`${S.end[0]} ${S.end[1]} · ${S.n} sessões (ano ${year()})`,rows:[{u:C.me,n:me16(C).n,c:me16(C).c,s:S.n,w:k==='lenda'||S.n>=40,st:`${S.n} sessões`}],unit:'sessões',
-      html:`<p>${esc(S.end[2])}</p>${fresh?'<p class="r38-hi">🆕 Final novo na Galeria!</p>':''}<p class="sub">Galeria: ${got} de ${Object.keys(END45).length} finais</p><p class="tr45-gal">${Object.entries(END45).map(([kk,e])=>p.ends[kk]?`<span title="${esc(e[1])}">${e[0]}</span>`:'<span>❔</span>').join(' ')}</p>`}),window.__trFast?0:1400);
+      html:`<p>${esc(S.end[2])}</p>${memoria()}${fresh?'<p class="r38-hi">Final novo na Galeria.</p>':''}<p class="sub">Galeria: ${got} de ${Object.keys(END45).length} finais</p><p class="tr45-gal">${Object.entries(END45).map(([kk,e])=>p.ends[kk]?`<span title="${esc(e[1])}">${e[0]}</span>`:'<span>❔</span>').join(' ')}</p>`}),window.__trFast?0:1400);
   }
-  next();
   const opt=side=>S.card&&(side<0?S.card.L:S.card.R);
-  const GX=window.GFX60,art=trArt45(),V={v:S.v.slice(),pv:S.v.slice(),flash:[-1e9,-1e9,-1e9,-1e9],card:S.card,prev:null,done:false,last:performance.now()};
+  const art=trArt45(),V={v:S.v.slice(),pv:S.v.slice(),flash:[-1e9,-1e9,-1e9,-1e9],card:null,prev:null,perigo:[0,0,0,0],done:false,last:performance.now()};
+  next();V.card=S.card;
   GX.skin({acc:'#ffd36b'});
   const NAME={'🎭':'Mestre Rival','🍕':'A Pizza','☕':'O Bule Sem Fim','📖':'A Mentora','📅':'Fim de Ano','☠':'Perigo Mortal','💔':'A Mesa Dividida','🌑':'O Véu','🪑':'O Trono'};
   function wrapLines(x,str,maxW,size){x.font=`700 ${GX.fs(size,10)}px "IBM Plex Sans",system-ui,sans-serif`;const out=[];let line='';String(str).split(' ').forEach(w=>{const n=line?line+' '+w:w;if(x.measureText(n).width>maxW&&line){out.push(line);line=w}else line=n});if(line)out.push(line);return out}
@@ -832,34 +884,42 @@ function trono45(C){
     if(c.crisis){rr16(x,-110,-178,220,24,12);x.fillStyle='#a01a14';x.fill();GX.icon(x,'chama',-42,-166,15,'#ffd36b');GX.icon(x,'chama',42,-166,15,'#ffd36b');txt16(x,'CRISE',0,-165,{size:14,w:900,col:'#fff'})}
     else if(c._due){rr16(x,-110,-178,220,24,12);x.fillStyle='#5a2cb0';x.fill();GX.icon(x,'relogio',-84,-166,15,'#ffe9a8');txt16(x,'CONSEQUÊNCIA',8,-165,{size:13,w:900,col:'#fff'})}
     txt16(x,who?who.n:NAME[c.who]||c.who,0,-29,{size:18,w:800,col:'#33220c'});
-    if(who){x.font='600 11px "IBM Plex Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#5c4020';x.fillText(who.p,0,-12,290)}
-    wrap16(x,c.t,0,24,278,21,'#2c1c08',15);
+    const p=c._por;
+    if(p){/* a escolha antiga que trouxe esta carta */rr16(x,-148,-15,296,28,8);x.fillStyle='#dccbe6';x.fill();GX.hud.text(x,`Sessão ${p.n}: “${p.o}”`,0,0,{size:13,al:'center',w:700,col:'#4a1f96',stroke:0,min:9,max:284})}
+    else if(who)GX.linhas(x,who.p,0,-16,284,{size:12,min:9,col:'#5c4020',al:'center',peso:600,max:2});
+    GX.linhas(x,c.t,0,p?22:who?24:14,282,{size:17,min:12,col:'#2c1c08',al:'center',max:7});
   }
   /* efeitos só de imagem, disparados quando o estado muda */
   function fxEvents(){
     const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
     for(let i=0;i<4;i++){const v=clamp12(S.v[i],0,100);V.v[i]=GX.reduced()?v:V.v[i]+(v-V.v[i])*Math.min(1,dt*5);
-      if(S.v[i]!==V.pv[i]){const up=S.v[i]>V.pv[i];if(Math.abs(S.v[i]-V.pv[i])>1){V.flash[i]=now;GX.emit(up?'coleta':'estilhacos',70+i*112,46,{col:up?TRC45[i]:'#ff6b5b',amount:.6})}V.pv[i]=S.v[i]}}
-    if(S.card!==V.card){V.prev={c:V.card,t0:now,dir:S.lastSide||1};V.card=S.card;GX.emit('brilho',W/2+(S.lastSide||1)*150,380,{col:'#ffd36b'});
+      if(S.v[i]!==V.pv[i]){const up=S.v[i]>V.pv[i];if(Math.abs(S.v[i]-V.pv[i])>1){V.flash[i]=now;GX.emit(up?'coleta':'estilhacos',70+i*112,46,{col:up?TRC45[i]:'#ff6b5b',amount:.6})}V.pv[i]=S.v[i];const pg=S.v[i]<=15||S.v[i]>=85;if(pg&&!V.perigo[i]&&!S.done)GX.som('ui_erro','error');V.perigo[i]=pg}}
+    if(S.card!==V.card){V.prev={c:V.card,t0:now,dir:S.lastSide||1};V.card=S.card;GX.emit('brilho',W/2+(S.lastSide||1)*150,CY(),{col:'#ffd36b'});
       if(S.card?.crisis){GX.hitstop(100);C.fx?.shake(7,.35);GX.emit('estilhacos',W/2,230,{col:'#ff6b5b',amount:1.4})}}
     if(S.done&&!V.done){V.done=true;GX.hitstop(120);GX.emit(S.endKey==='lenda'?'confete':'fumaca',W/2,300,{amount:2})}
   }
-  return{st:()=>S,choose,
-    g60intro:{title:'O Trono do Mestre',sub:'Arraste a carta ou toque num lado',acc:'#ffd36b'},
-    reward:()=>S.rw,
-    key(code,down){if(!down||Date.now()<C.t0)return;if(code==='ArrowLeft'||code==='KeyA')choose(-1);if(code==='ArrowRight'||code==='KeyD')choose(1)},
-    ptr(t,px){if(Date.now()<C.t0)return;if(t==='down'){S.drag=true;S.sx=px}else if(t==='move'&&S.drag){S.dx=px-S.sx}else if(t==='up'){S.drag=false;if(Math.abs(S.dx)>90)choose(Math.sign(S.dx));else if(Math.abs(S.dx)<6)choose(px<W/2?-1:1);S.dx=0}},
-    step(dt){S.anim=Math.max(0,S.anim-dt*4);if(!S.drag)S.dx*=.8;const ks=Object.keys(S.mods),good=ks.filter(k=>MOD45[k].good).length;
-      C.hud(GX.chips([{icon:'coroa',label:'Ano',value:year()},{icon:'relogio',label:'sessão',value:sess()+'/12'},{icon:'estrela',label:'total',value:S.n},
-        good?{icon:'escudo',label:'bênçãos',value:good,tone:'ok'}:null,ks.length-good?{icon:'caveira',label:'maldições',value:ks.length-good,tone:'bad'}:null,{icon:'seta',value:'arraste a carta'}]))},
+  /* toque e teclado inclinam a carta primeiro (dá para ver o que mexe); repetir o lado confirma. Arrastar decide direto. */
+  const pende=s=>{if(!S.card||S.done||S.anim>.6)return;if(S.inc===s){S.inc=0;choose(s)}else{S.inc=s;S.info=false;GX.som('ui_toque','click')}};
+  return{st:()=>S,choose,pende,
+    g60intro:{title:'O Trono do Mestre',sub:'Incline a carta para ver o efeito',acc:'#ffd36b'},
+    reward:()=>S.rw,esc:()=>{if(!S.inc&&!S.info)return false;S.inc=0;S.info=false;return true},
+    key(code,down){if(!down||Date.now()<C.t0)return;if(code==='ArrowLeft'||code==='KeyA')pende(-1);if(code==='ArrowRight'||code==='KeyD')pende(1);if((code==='Enter'||code==='Space'||code==='ArrowDown')&&S.inc)pende(S.inc);if(code==='KeyI')S.info=!S.info},
+    ptr(t,px,py,e){if(Date.now()<C.t0||S.done)return;const rato=e?.pointerType==='mouse',emb=py>=L.H-90;
+      if(t==='move'&&!S.drag){S.hov=rato&&(emb||Math.abs(py-CY())<190*CK())?(px<W/2?-1:1):0;return}
+      if(t==='down'){S.drag=true;S.sx=px;S.dx=0;S.base=S.inc}else if(t==='move'){S.dx=px-S.sx}
+      else if(t==='up'){if(!S.drag)return;S.drag=false;const d=S.dx;
+        if(Math.abs(d)>90){S.inc=0;choose(Math.sign(d));return}
+        if(Math.abs(d)<8){if(py<CY()-190*CK()){if(Object.keys(S.mods).length||S.dec)S.info=!S.info;return}if(S.info){S.info=false;return}const s=px<W/2?-1:1;if(rato&&emb)choose(s);else pende(s)}}},
+    step(dt){S.anim=Math.max(0,S.anim-dt*4);if(!S.drag){const alvo=(S.inc||S.hov*.7)*54;S.dx+=(alvo-S.dx)*Math.min(1,dt*14)}const ks=Object.keys(S.mods),good=ks.filter(k=>MOD45[k].good).length;
+      C.hud(GX.chips([{icon:'coroa',value:`Ano ${year()}, sessão ${sess()} de 12`},S.dec?{icon:'bandeira',value:DEC45[S.dec.k].n}:null]))},
     draw(x){
-      const now=performance.now(),t=now/1000,red=GX.reduced();
+      const now=performance.now(),t=now/1000,red=GX.reduced(),H=L.H;
       x.drawImage(art.hall(),0,0,W,H);
       GX.glow(x,W/2,236,230,'#ffcf6a',.12+(red?0:.04*Math.sin(t*1.3)));
-      [[44,606],[W-44,606]].forEach(([cx,cy],i)=>{x.drawImage(art.candelabrum(),cx-22,cy-114,44,120);art.flames(x,cx,cy,t,i*3)});
+      [[44,H-34],[W-44,H-34]].forEach(([cx,cy],i)=>{x.drawImage(art.candelabrum(),cx-22,cy-114,44,120);art.flames(x,cx,cy,t,i*3)});
       art.amb.draw(x,t);
       fxEvents();
-      const side=S.dx<-20?-1:S.dx>20?1:0,o=side?opt(side):null,prev=o?(o.roll?null:scaled(o.fx||[0,0,0,0])):null;
+      const side=S.dx<-20?-1:S.dx>20?1:0,o=side?opt(side):null,prev=o?(o.roll?null:o.dec?DEC45[o.dec].fx:scaled(o.fx||[0,0,0,0])):null,exato=S.mods.olho||C.gd==='facil'||o?.dec;
       TRB45.forEach((b,i)=>{const bx=20+i*112,v=clamp12(S.v[i],0,100),shown=V.v[i],col=TRC45[i],danger=S.v[i]<=15||S.v[i]>=85,fl=clamp12(1-(now-V.flash[i])/600,0,1);
         if(danger)GX.glow(x,bx+50,46,72,'#ff3a30',.35+(red?0:.25*Math.sin(t*6)),{sy:.75});if(fl>0)GX.glow(x,bx+50,40,74,col,fl*.7);
         x.drawImage(art.gauge(i,col),bx,12,100,70);
@@ -869,9 +929,8 @@ function trono45(C){
         if(danger){rr16(x,bx+1,13,98,68,11);x.strokeStyle='#ff6b5b';x.lineWidth=2.5;x.stroke()}
         GX.hud.text(x,b.split(' ')[1],bx+50,71,{size:12,al:'center',w:800,col:'#fff0d8',min:9,max:90,stroke:2});
         if(o&&o.roll&&o.roll.i===i){GX.glow(x,bx+50,95,20,'#ffd36b',.7);art.stat(x,0,bx+50,95,22,'#ffe9a8')}
-        else if(prev&&prev[i]){if(S.mods.olho)GX.hud.text(x,(prev[i]>0?'+':'')+prev[i],bx+50,93,{size:15,al:'center',w:900,col:prev[i]>0?'#7dffa8':'#ff9b8a',stroke:4,min:11});else{const s=Math.abs(prev[i])>9?8:4;GX.glow(x,bx+50,92,s*2.6,'#fff0c0',.7);x.beginPath();x.arc(bx+50,92,s,0,TAU16);x.fillStyle='#fff';x.fill();x.strokeStyle='#4a2a08';x.lineWidth=1.5;x.stroke()}}});
-      const mk=Object.keys(S.mods);mk.forEach((k,i)=>{const bx=W/2-(mk.length*36)/2+i*36;x.drawImage(art.modIcon(k,MOD45[k].good),bx,106,32,32)});
-      GX.hud.chip(x,W/2,mk.length?151:124,{icon:'coroa',text:`Ano ${year()} · sessão ${sess()} de 12`,col:'#ffd36b',size:12,al:'center',min:10});
+        else if(prev&&prev[i]){if(exato)GX.hud.text(x,(prev[i]>0?'+':'')+prev[i],bx+50,93,{size:15,al:'center',w:900,col:prev[i]>0?'#7dffa8':'#ff9b8a',stroke:4,min:11});else{const s=Math.abs(prev[i])>9?8:4;GX.glow(x,bx+50,92,s*2.6,'#fff0c0',.7);x.beginPath();x.arc(bx+50,92,s,0,TAU16);x.fillStyle='#fff';x.fill();x.strokeStyle='#4a2a08';x.lineWidth=1.5;x.stroke()}}});
+      const mk=Object.keys(S.mods);if(!side)mk.forEach((k,i)=>{const bx=W/2-(mk.length*36)/2+i*36;x.drawImage(art.modIcon(k,MOD45[k].good),bx,96,32,32)});
       if(S.done&&S.end){const good=S.endKey==='lenda';x.fillStyle='rgba(8,2,6,.74)';x.fillRect(0,175,W,H-175);
         GX.rays(x,W/2,300,{n:11,len:270,col:good?'#ffd36b':'#ff9a7a',a:.16,t});GX.glow(x,W/2,300,150,good?'#ffd36b':'#c8506a',.4);
         rr16(x,W/2-116,218,232,170,14);x.fillStyle='#d6a94a';x.fill();rr16(x,W/2-111,223,222,160,11);x.fillStyle='#14080c';x.fill();
@@ -881,24 +940,28 @@ function trono45(C){
         GX.hud.text(x,`${S.n} sessões`,W/2,540,{size:16,al:'center',w:800,col:'#c9b995',stroke:4});
         GX.vignette(x,W,H,{a:.45});GX.hud.frame(x,W,H,{acc:'#d6a94a',a:.75});return}
       /* carta anterior voando para o lado escolhido */
-      if(V.prev&&!red){const k=(now-V.prev.t0)/320;if(k<1){x.save();x.translate(W/2+V.prev.dir*(60+k*k*430),380-k*30);x.rotate(V.prev.dir*(.12+k*.4));x.globalAlpha=1-k;paintCard(x,V.prev.c);x.restore()}else V.prev=null}
+      if(V.prev&&!red){const k=(now-V.prev.t0)/320;if(k<1){x.save();x.translate(W/2+V.prev.dir*(60+k*k*430),CY()-k*30);x.rotate(V.prev.dir*(.12+k*.4));x.scale(CK(),CK());x.globalAlpha=1-k;paintCard(x,V.prev.c);x.restore()}else V.prev=null}
       const c=S.card;if(!c){GX.vignette(x,W,H,{a:.45});return}
-      const cx=W/2+S.dx,cy=380+S.anim*60,rot=S.dx/600;
-      GX.shadow(x,cx,574,300,{alpha:.6,h:34});
+      const ck=CK(),cx=W/2+S.dx,cy=CY()+S.anim*60,rot=S.dx/600;
+      GX.shadow(x,cx,CY()+194*ck,300*ck,{alpha:.6,h:34});
       if(c.crisis)GX.glow(x,cx,cy,250,'#ff3a20',.28+(red?0:.14*Math.sin(t*5)));else if(c._due)GX.glow(x,cx,cy,250,'#9a5aff',.28);
       if(side)GX.glow(x,cx+side*165,cy,120,side<0?'#5ac8ff':'#ffc040',.45,{sy:1.7});
-      x.save();x.translate(cx,cy);x.rotate(rot);x.globalAlpha=1-S.anim*.6;
+      x.save();x.translate(cx,cy);x.rotate(rot);x.scale(ck,ck);x.globalAlpha=1-S.anim*.6;
       paintCard(x,c);
-      if(side){rr16(x,-160,-180,320,50,14);x.fillStyle='rgba(30,14,6,.95)';x.fill();x.strokeStyle=side<0?'#7fd8ff':'#ffd36b';x.lineWidth=2.5;x.stroke();
-        const lbl=o.t+(o.roll?` (chance ${Math.round(clamp12(S.v[o.roll.i],5,95))}%)`:''),ls=wrapLines(x,lbl,296,14);
+      if(side){rr16(x,-160,-184,320,54,14);x.fillStyle='rgba(30,14,6,.95)';x.fill();x.strokeStyle=side<0?'#7fd8ff':'#ffd36b';x.lineWidth=2.5;x.stroke();
+        const lbl=o.t+(o.roll?` (chance ${Math.round(clamp12(S.v[o.roll.i],5,95))}%, pelo medidor ${TRB45[o.roll.i].split(' ')[1]})`:o.sub?` ${o.sub} por sessão`:''),ls=wrapLines(x,lbl,296,14);
         ls.slice(0,2).forEach((l,i)=>GX.hud.text(x,l,0,(ls.length>1?-164:-155)+i*19,{size:14,al:'center',w:900,col:'#ffe08a',stroke:0,min:10,max:300}))}
       x.restore();
       if(S.roll&&now<S.roll.until){const ls=wrapLines(x,GX.clean(S.roll.t),W-60,13),h=ls.length*19+14;GX.hud.panel(x,20,170,W-40,h,{r:10,acc:'#ffd36b',a:.97});ls.forEach((l,i)=>GX.hud.text(x,l,W/2,187+i*19,{size:13,al:'center',w:800,col:'#ffe08a',stroke:0,min:10,max:W-56}))}
       /* as duas escolhas (toque no lado da tela) */
-      [[-1,c.L.t,8],[1,c.R.t,W/2+4]].forEach(([s,label,X])=>{const on=side===s,w=W/2-12,y=578;
-        GX.hud.panel(x,X,y,w,56,{r:10,acc:on?(s<0?'#7fd8ff':'#ffd36b'):'#a8844a',a:on?1:.93});if(on)GX.glow(x,X+w/2,y+28,130,s<0?'#5ac8ff':'#ffc040',.3,{sy:.35});
-        const ax=s<0?X+14:X+w-14;GX.poly(x,[[ax+s*6,y+28],[ax-s*5,y+20],[ax-s*5,y+36]],s<0?'#7fd8ff':'#ffd36b');
-        const ls=wrapLines(x,label,w-42,13).slice(0,3),tx=X+w/2-s*9;ls.forEach((l,i)=>GX.hud.text(x,l,tx,y+29+(i-(ls.length-1)/2)*17,{size:13,al:'center',w:700,col:on?'#ffffff':'#ecdfc8',stroke:0,min:10,max:w-32}))});
+      const bh=alto()?78:58;[[-1,c.L,8],[1,c.R,W/2+4]].forEach(([s,op,X])=>{const on=side===s,pr=S.inc===s,w=W/2-12,y=H-bh-6,ac=s<0?'#7fd8ff':'#ffd36b';
+        GX.hud.panel(x,X,y,w,bh,{r:10,acc:on?ac:'#a8844a',a:on?1:.93});if(on)GX.glow(x,X+w/2,y+bh/2,130,ac,.3,{sy:.35});if(pr){x.strokeStyle=ac;x.lineWidth=3;rr16(x,X+2,y+2,w-4,bh-4,9);x.stroke()}
+        const ax=s<0?X+14:X+w-14;GX.poly(x,[[ax+s*6,y+bh/2],[ax-s*5,y+bh/2-8],[ax-s*5,y+bh/2+8]],ac);
+        const sub=pr?'De novo para decidir':op.sub||'',ls=wrapLines(x,op.t,w-42,14).slice(0,sub?2:3),tx=X+w/2-s*9,n=ls.length+(sub?1:0),lh=GX.fs(14,12)*1.25;ls.forEach((l,i)=>GX.hud.text(x,l,tx,y+bh/2+1+(i-(n-1)/2)*lh,{size:14,al:'center',w:700,col:on?'#ffffff':'#ecdfc8',stroke:0,min:12,max:w-32}));
+        if(sub)GX.hud.text(x,sub,tx,y+bh/2+1+(n-1)/2*lh,{size:12,al:'center',w:700,col:pr?ac:'#ffe08a',stroke:0,min:11,max:w-32})});
+      /* bênçãos, maldições e decreto por extenso */
+      const nv=S.novo&&now-S.novo.at<2600?S.novo.k:null,li=S.info?[...mk.map(k=>[MOD45[k].good,MOD45[k].n,MOD45[k].d]),...(S.dec?[[2,'Decreto: '+DEC45[S.dec.k].n,`${decTxt45(S.dec.k)} por sessão, por mais ${Math.max(1,S.dec.ate+1-S.n)} sessões.`]]:[])]:nv?[[MOD45[nv].good,MOD45[nv].n,MOD45[nv].d]]:[];
+      if(li.length){const lh=46,h=li.length*lh+14;GX.hud.panel(x,20,132,W-40,h,{r:10,acc:li[0][0]?'#7dffa8':'#ff9b8a',a:.98});li.forEach(([g,n,d],i)=>{GX.hud.text(x,n,W/2,132+20+i*lh,{size:15,al:'center',w:800,col:g===2?'#ffd36b':g?'#8dffb4':'#ffb0a4',stroke:0,min:12,max:W-60});GX.hud.text(x,d,W/2,132+39+i*lh,{size:13,al:'center',w:600,col:'#f0e4d0',stroke:0,min:11.5,max:W-60})})}
       GX.vignette(x,W,H,{a:.4});GX.hud.frame(x,W,H,{acc:'#d6a94a',a:.7});
     }
   };
@@ -910,6 +973,6 @@ Object.assign(ACH,{
 });
 defineArcadeGame('trono',{...GAMES12.trono,make:trono45,setup:trSetup45,
   desc:'Arcos narrativos com consequências anos depois, elenco fixo, bênçãos e maldições, crises, duelos no dado e 18 finais para colecionar.',
-  keys:'← e → (ou arraste a carta)',touch:'Arraste a carta para um lado'});
+  keys:'← e → inclinam a carta, de novo decide · I mostra bênçãos, maldições e decreto',touch:'Arraste a carta, ou toque num lado para ver o efeito e toque de novo para decidir'});
 console.info('[Tulpa] Etapa 45 carregada (O Trono do Mestre 2.0)');
 

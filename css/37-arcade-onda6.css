@@ -63,6 +63,7 @@ html body[class] #mgRoot .mg-lobby :is(.sub,.mg-players li.empty){color:#d3c8b6!
 #mgRoot .spec-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mgRoot .spec-chip[aria-pressed="true"]{background:#ffd36b;color:#1b1000;border-color:#ffd36b}
 #mgRoot .spec-now{flex:1 0 100%;margin:0;text-align:center;font-size:var(--fs-xs,12px);color:#f4ead6;overflow-wrap:anywhere}
+html body.t3-pal #mgRoot .spec60 .spec-now{color:#f4ead6!important}
 
 /* ---------- inclinação ---------- */
 #mgRoot .mg-game.spec-on .giro60{display:none}
