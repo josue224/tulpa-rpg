@@ -192,11 +192,11 @@
   }
   function skeleton(){
     return '<div class="gm" id="gmRoot">'+
-      '<div class="gm-top"><p class="gm-priv">'+ic(IC.lock)+'<span>Só o Mestre vê este guia. Os jogadores só recebem o que você usar em "Revelar para os Jogadores".</span></p><p class="gm-stat" id="gmStat" role="status" aria-live="polite"></p></div>'+
-      secHtml('pin','Pinboard Executivo','<div id="gmPin"></div>')+
-      secHtml('clk','Relógios de Ameaça & Tensão','<div id="gmClk"></div>')+
-      secHtml('chk','Checklist da Sessão','<div id="gmChk"></div>')+
-      secHtml('flow','Fluxograma de Campanha','<p class="gm-help">Nós: Ato, Cena de Investigação, Encontro, Ponto de Virada, Segredo Oculto, Gancho e NPC/Facção. Abra um nó (botão "Detalhes") para texto público, notas secretas, status e revelar. Use "Modelos" para começar.</p><div class="gm-flow" id="gmFlow"></div>')+
+      '<div class="gm-top"><p class="gm-priv u-via"><b>Só você vê.</b> <span>Os jogadores recebem apenas o que você revelar.</span></p><p class="gm-stat" id="gmStat" role="status" aria-live="polite"></p></div>'+
+      secHtml('pin','Segredos e pistas','<div id="gmPin"></div>')+
+      secHtml('clk','Relógios','<div id="gmClk"></div>')+
+      secHtml('chk','Cenas da sessão','<div id="gmChk"></div>')+
+      secHtml('flow','Fluxograma da campanha','<p class="gm-help">Comece por "Modelos" ou por um elemento da faixa. Em "Detalhes", cada nó guarda texto público, notas secretas e status.</p><div class="gm-flow" id="gmFlow"></div>')+
     '</div>';
   }
 
@@ -220,7 +220,7 @@
     if(!c.col){
       h+='<label class="gm-lab" for="gmX_'+E(c.id)+'">Texto público (o que pode ser revelado)</label>'+
         '<textarea class="gm-in" id="gmX_'+E(c.id)+'" rows="3" maxlength="1200" data-t="c" data-k="text" data-id="'+E(c.id)+'">'+E(c.text)+'</textarea>'+
-        '<label class="gm-lab gm-lab-s" for="gmS_'+E(c.id)+'">'+ic(IC.lock)+'<span>Notas secretas (só você; nunca são reveladas)</span></label>'+
+        '<label class="gm-lab gm-lab-s" for="gmS_'+E(c.id)+'">'+ic(IC.lock)+'<span>Notas secretas (só você vê)</span></label>'+
         '<textarea class="gm-in gm-secret" id="gmS_'+E(c.id)+'" rows="3" maxlength="1500" data-t="c" data-k="secret" data-id="'+E(c.id)+'">'+E(c.secret)+'</textarea>';
       if(isP){
         h+='<fieldset class="gm-paths"><legend>Regra das 3 Pistas: três caminhos de descoberta (só você vê)</legend>';
@@ -228,7 +228,7 @@
         h+='<p class="gm-cov'+(cov>=3?' ok':' warn')+'" data-cov="'+E(c.id)+'">'+covText(cov)+'</p></fieldset>';
       }
     }
-    h+='<footer class="gm-cf"><button type="button" class="btn small gm-rev" data-g="crev" data-id="'+E(c.id)+'">'+ic(IC.eye)+'<span>Revelar para os Jogadores</span></button>'+
+    h+='<footer class="gm-cf"><button type="button" class="btn small gm-rev" data-g="crev" data-id="'+E(c.id)+'">'+ic(IC.eye)+'<span>Revelar</span></button>'+
       (c.revealed?'<span class="gm-pill">Revelado em '+E(when(c.revealed))+'</span>':'')+'</footer></article>';
     return h;
   }
@@ -237,16 +237,16 @@
     var host=ST.host&&ST.host.querySelector('#gmPin');if(!host||!G)return;
     var list=sortedCards(),pistas=G.cards.filter(function(c){return c.cat==='pista'}),ok=pistas.filter(function(c){return covOf(c)>=3}).length;
     var h='<div class="gm-bar">'+
-      '<div class="gm-fld"><label class="gm-lab" for="gmNewCat">Nova categoria de card</label><select class="gm-in" id="gmNewCat">'+CATS.map(function(c){return '<option value="'+c.id+'">'+E(c.label)+'</option>'}).join('')+'</select></div>'+
+      '<div class="gm-fld"><label class="gm-lab" for="gmNewCat">Categoria</label><select class="gm-in" id="gmNewCat">'+CATS.map(function(c){return '<option value="'+c.id+'">'+E(c.label)+'</option>'}).join('')+'</select></div>'+
       '<button type="button" class="btn small primary" data-g="cadd">'+ic(IC.plus)+'<span>Adicionar card</span></button></div>'+
-      '<div class="gm-bar gm-filt" role="group" aria-label="Filtrar cards">'+
+      (G.cards.length?'<div class="gm-bar gm-filt" role="group" aria-label="Filtrar cards">'+
         '<button type="button" class="gm-tag'+(!ST.fp?' on':'')+'" data-g="cfilt" data-p="" aria-pressed="'+(!ST.fp?'true':'false')+'"><span>Todas as etiquetas</span></button>'+
         PRIOS.map(function(p){return '<button type="button" class="gm-tag'+(ST.fp===p.id?' on':'')+'" data-g="cfilt" data-p="'+p.id+'" aria-pressed="'+(ST.fp===p.id?'true':'false')+'">'+ic(p.svg)+'<span>'+E(p.label)+'</span></button>'}).join('')+
         '<div class="gm-fld"><label class="gm-lab" for="gmFc">Categoria</label><select class="gm-in" id="gmFc"><option value="">Todas</option>'+CATS.map(function(c){return '<option value="'+c.id+'"'+(ST.fc===c.id?' selected':'')+'>'+E(c.label)+'</option>'}).join('')+'</select></div>'+
       '</div>'+
-      '<p class="gm-help" aria-live="polite">'+(pistas.length?'Regra das 3 Pistas: '+ok+' de '+pistas.length+(pistas.length===1?' pista obrigatória coberta':' pistas obrigatórias cobertas')+' (3 caminhos cada).':'Regra das 3 Pistas: crie cards de "Pistas Obrigatórias" e preencha 3 caminhos de descoberta para cada.')+' Mostrando '+list.length+' de '+G.cards.length+' cards.</p>';
+      '<p class="gm-help" aria-live="polite">'+(pistas.length?'Regra das 3 Pistas: '+ok+' de '+pistas.length+(pistas.length===1?' pista obrigatória coberta':' pistas obrigatórias cobertas')+' (3 caminhos cada).':'Regra das 3 Pistas: crie cards de "Pistas Obrigatórias" e preencha 3 caminhos de descoberta para cada.')+' Mostrando '+list.length+' de '+G.cards.length+' cards.</p>':'');
     h+=list.length?'<div class="gm-grid">'+list.map(function(c,i){return cardHtml(c,i,list)}).join('')+'</div>'
-      :'<p class="gm-empty">'+(G.cards.length?'Nenhum card com esse filtro.':'Nenhum card ainda. Escolha uma categoria e use "Adicionar card" para fixar premissa, segredos, pistas, fraquezas e lembretes.')+'</p>';
+      :'<p class="gm-empty">'+(G.cards.length?'Nenhum card com esse filtro.':'Guarde aqui a premissa, os segredos, as pistas obrigatórias (com três caminhos para achar cada uma), as fraquezas e os lembretes.')+'</p>';
     host.innerHTML=h;
   }
 
@@ -279,7 +279,7 @@
         '<div class="gm-fld"><span class="gm-lab" id="gmKCl_'+E(k.id)+'">Cor</span><div class="gm-sws" role="group" aria-labelledby="gmKCl_'+E(k.id)+'">'+COLORS.map(function(c){return '<button type="button" class="gm-sw'+(c.id===k.color?' on':'')+'" data-g="kcol" data-id="'+E(k.id)+'" data-c="'+c.id+'" aria-pressed="'+(c.id===k.color?'true':'false')+'" aria-label="'+c.label+'" title="'+c.label+'" style="--sw:'+c.hex+'"></button>'}).join('')+'</div></div></div>'+
         '<label class="gm-lab" for="gmKW_'+E(k.id)+'">Quando completo (gatilho)</label><input type="text" class="gm-in" id="gmKW_'+E(k.id)+'" maxlength="200" value="'+E(k.when)+'" data-t="k" data-k="when" data-id="'+E(k.id)+'" autocomplete="off" placeholder="O que acontece quando o relógio fecha?">'+
         (full?'<p class="gm-trig" role="status"><b>Gatilho:</b> '+(E(k.when)||'defina o gatilho acima')+'</p>':'')+
-      '</article>'}).join('')+'</div>':'<p class="gm-empty">Nenhum relógio. Crie um para acompanhar uma ameaça ou tensão que cresce a cada cena.</p>';
+      '</article>'}).join('')+'</div>':'<p class="gm-empty">Um relógio mostra quanto falta para uma ameaça acontecer. Avance uma fatia quando o grupo demorar ou falhar.</p>';
     host.innerHTML=h;
   }
 
@@ -294,13 +294,13 @@
       return '<li class="gm-item'+(i.done?' done':'')+'" data-id="'+E(i.id)+'">'+
         '<input type="checkbox" class="gm-cb" id="gmCb_'+E(i.id)+'" data-g="itog" data-id="'+E(i.id)+'"'+(i.done?' checked':'')+' aria-label="Concluída: '+E(i.text||'item')+'">'+
         '<div class="gm-grow"><label class="gm-lab gm-sr" for="gmIt_'+E(i.id)+'">Texto do item</label><input type="text" class="gm-in" id="gmIt_'+E(i.id)+'" maxlength="300" value="'+E(i.text)+'" data-t="i" data-k="text" data-id="'+E(i.id)+'" autocomplete="off"></div>'+
-        (i.done?'<button type="button" class="btn small gm-rev" data-g="irev" data-id="'+E(i.id)+'">'+ic(IC.eye)+'<span>Revelar para os Jogadores</span></button>':'')+
+        (i.done?'<button type="button" class="btn small gm-rev" data-g="irev" data-id="'+E(i.id)+'">'+ic(IC.eye)+'<span>Revelar</span></button>':'')+
         (i.revealed?'<span class="gm-pill">Revelado</span>':'')+
         '<span class="gm-ca"><button type="button" class="gm-ib" data-g="iup" data-id="'+E(i.id)+'" aria-label="Mover o item para cima"'+(ix===0?' disabled':'')+'>'+ic(IC.up)+'</button>'+
         '<button type="button" class="gm-ib" data-g="idn" data-id="'+E(i.id)+'" aria-label="Mover o item para baixo"'+(ix===G.check.length-1?' disabled':'')+'>'+ic(IC.down)+'</button>'+
         '<button type="button" class="gm-ib" data-g="idel" data-id="'+E(i.id)+'" aria-label="Excluir o item">'+ic(IC.trash)+'</button></span></li>'}).join('')+'</ul>'
-      :'<p class="gm-empty">Nenhuma cena ainda. Liste as cenas e objetivos da sessão e marque ao concluir.</p>';
-    h+='<label class="gm-lab" for="gmNotes">Anotações rápidas do Mestre (nunca reveladas)</label><textarea class="gm-in gm-secret" id="gmNotes" rows="4" maxlength="4000" data-t="n" data-k="notes">'+E(G.notes)+'</textarea>';
+      :'<p class="gm-empty">Liste as cenas e objetivos de hoje e marque ao concluir.</p>';
+    h+='<label class="gm-lab" for="gmNotes">Anotações rápidas (só você vê)</label><textarea class="gm-in gm-secret" id="gmNotes" rows="4" maxlength="4000" data-t="n" data-k="notes">'+E(G.notes)+'</textarea>';
     host.innerHTML=h;
   }
   function renderAll(){renderPin();renderClocks();renderCheck()}

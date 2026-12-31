@@ -103,13 +103,9 @@
       'A conta de cada ficha aparece logo abaixo dos dois números; o capítulo de combate do <b>Manual Vivo</b> explica tudo.'])}},
     manual:{t:'Manual Vivo',h:function(){return ul([
       'As regras em vigor <b>nesta campanha</b>, as mesmas usadas pela ficha e pelo combate.',
-      gm()?'Você edita pelo lápis no <b>Modo Rolagem</b>; a mudança vale para todos na hora.':'Somente leitura. Quando o Mestre mudar algo que afeta você, o Perseus avisa com "!".',
-      '<b>Grimório</b> mostra em páginas; <b>Rolagem</b> é melhor para consultar rápido.',
+      gm()?'Você edita pelo lápis na <b>Rolagem</b>; a mudança vale para todos na hora.':'Somente leitura. Quando o Mestre mudar algo que afeta você, o Perseus avisa com "!".',
+      '<b>Grimório</b> mostra o Manual em páginas para virar, só para ler. <b>Rolagem</b> é o texto corrido, melhor para consultar. O conteúdo é o mesmo e a escolha fica salva neste aparelho.',
       'Use a busca para achar rituais, estados, itens e regras.'])}},
-    grimorio:{t:'Grimório ou Rolagem?',h:function(){return ul([
-      '<b>Modo Grimório:</b> o mesmo Manual em páginas para virar. É só leitura.',
-      '<b>Modo Rolagem:</b> texto corrido, com busca'+(gm()?' e edição do Mestre.':'.'),
-      'O conteúdo é o mesmo nos dois; a escolha fica salva neste aparelho.'])}},
     bancada:{t:function(){var v=bncView();return v==='bancadas'?'Bancadas':v==='guia'?'Guia da Campanha':'Bancada & Investigação'},h:function(){
       var v=bncView();
       if(v==='bancadas')return ul([
@@ -181,7 +177,6 @@
     function(){ /* ao lado dos dois números de defesa, na ficha e nas janelas de combate */
       var l=document.querySelectorAll('.def-duo');for(var i=0;i<l.length;i++)inside(l[i],'defesa')},
     function(){after(q('#man31 .m31-ttl h1'),'manual','aj-man')},
-    function(){inside($id('grBar'),'grimorio')},
     function(){after(q('#bn60r .bn-ttl h1'),'bancada')},
     function(){after(q('#bn60r .bn-scope'),'escopo','aj-esc')},
     function(){after(q('#sys29 .sys29-top h2'),'alteracoes')}

@@ -462,13 +462,16 @@ function open29(sec,key){
   if(!camp3()){toast('Entre numa campanha primeiro.');return}
   let w=$('sys29');
   if(!w){w=document.createElement('div');w.id='sys29';w.className='sys29 hide';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Alterações do Sistema');
-    w.innerHTML=`<div class="sys29-box"><header class="sys29-top"><div><h2>⚙ Alterações do Sistema</h2><p class="sub">Vale para toda a campanha e chega às fichas e ao combate na hora. Só quem for afetado recebe aviso.</p></div><button type="button" class="btn small" id="sys29x">Fechar</button></header><div class="sys29-body"><nav class="sys29-nav" aria-label="Seções"></nav><section class="sys29-main" id="sys29main"></section></div></div>`;
+    w.innerHTML=`<div class="sys29-box"><header class="sys29-top dx-cab"><div class="dx-ttl"><h2>Alterações do Sistema</h2></div><label class="dx-sel"><span class="sr-only">Seção</span><select id="sys29s">${SEC29.map(([id,,n])=>`<option value="${id}">${n}</option>`).join('')}</select></label><div class="dx-ferr"><div class="dx-busca" role="search"><label>${T3.dxi?.lupa||''}<span class="sr-only">Buscar nesta seção</span><input type="search" id="sys29q" autocomplete="off"></label><span class="dx-hits" id="sys29h" aria-live="polite"></span></div><button type="button" class="u-btn pri" id="sys29add">＋ Novo</button><button type="button" class="u-btn nu so dx-x" id="sys29x" aria-label="Fechar as Alterações do Sistema" title="Fechar">${T3.dxi?.x||'×'}</button></div></header><div class="sys29-body"><nav class="sys29-nav" aria-label="Seções"></nav><section class="sys29-main" id="sys29main"></section></div></div>`;
     document.body.append(w);
     w.querySelector('#sys29x').onclick=close29;
+    w.querySelector('#sys29q').oninput=e=>{R29.q=e.target.value;if(R29.edit)R29.edit=null;paint29()};
+    w.querySelector('#sys29add').onclick=()=>{R29.newPericia='';edit29(R29.sec,null)};
+    w.querySelector('#sys29s').onchange=e=>{R29.sec=e.target.value;R29.edit=null;R29.q='';paint29()};
     w.addEventListener('click',e=>{if(e.target===w)close29()});
     w.addEventListener('keydown',e=>{if(e.key==='Escape')close29()});
   }
-  w.querySelector('.sys29-nav').innerHTML=SEC29.map(([id,ico,n])=>`<button type="button" class="sys29-tab" data-s29="${id}">${ico} ${n}</button>`).join('');
+  w.querySelector('.sys29-nav').innerHTML=SEC29.map(([id,,n])=>`<button type="button" class="sys29-tab" data-s29="${id}">${n}</button>`).join('');
   $$('[data-s29]',w).forEach(b=>b.onclick=()=>{R29.sec=b.dataset.s29;R29.edit=null;R29.q='';paint29()});
   if(sec)R29.sec=sec;R29.edit=null;
   w.classList.remove('hide');document.body.classList.add('sys29-open');
@@ -476,19 +479,24 @@ function open29(sec,key){
 }
 function close29(){$('sys29')?.classList.add('hide');document.body.classList.remove('sys29-open');R29.edit=null}
 const stTag29={orig:'',edit:'<span class="pill sys29-p edit">editado</span>',new:'<span class="pill sys29-p new">novo</span>',del:'<span class="pill sys29-p del">removido</span>'};
+/* busca e "Novo" moram no cabeçalho e só aparecem onde funcionam */
+function cab29(){
+  const sec=R29.sec,lbl=SEC29.find(s=>s[0]===sec)?.[2]||'',lista=sec!=='table'&&sec!=='log',q=$('sys29q');
+  $('sys29s').value=sec;$$('[data-s29]',$('sys29')).forEach(b=>{const on=b.dataset.s29===sec;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  q.closest('.dx-busca').hidden=!lista;q.placeholder='Buscar em '+lbl.toLowerCase();if(q.value!==R29.q)q.value=R29.q;
+  $('sys29add').hidden=!lista||!!R29.edit||FIXED29.includes(sec);if(!lista||R29.edit)$('sys29h').textContent='';
+}
 function paint29(){
   const w=$('sys29'),m=$('sys29main');if(!w||!m)return;
-  $$('[data-s29]',w).forEach(b=>b.classList.toggle('on',b.dataset.s29===R29.sec));
+  cab29();
   const sec=R29.sec,lbl=SEC29.find(s=>s[0]===sec)?.[2]||'';
   if(sec==='table')return tableForm29(m);
   if(sec==='log')return logView29(m);
   const q=R29.q.toLowerCase(),rows=list29(sec).filter(r=>!q||(r.name+' '+r.sub).toLowerCase().includes(q));
   const counts=list29(sec).reduce((a,r)=>(a[r.st]=(a[r.st]||0)+1,a),{});
-  m.innerHTML=`<div class="sys29-head"><h3>${esc(lbl)}</h3><span class="sub">${list29(sec).length} no total${counts.edit?` · ${counts.edit} editados`:''}${counts.new&&!['beast','subel'].includes(sec)?` · ${counts.new} novos`:''}${counts.del?` · ${counts.del} removidos`:''}</span>${FIXED29.includes(sec)?'':'<button type="button" class="btn primary small" id="sys29add">＋ Novo</button>'}</div>
-    <input class="search" id="sys29q" placeholder="Buscar em ${esc(lbl.toLowerCase())}" value="${esc(R29.q)}" aria-label="Buscar">
-    <ul class="sys29-list">${rows.slice(0,400).map(r=>`<li class="sys29-row ${r.st}"><div class="grow"><b>${esc(r.name)}</b> ${stTag29[r.st]}<div class="sub">${esc(r.sub)}</div></div><div class="sys29-acts">${r.st==='del'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Restaurar">↺ Restaurar</button>`:`<button type="button" class="btn small" data-e29="${esc(r.key)}" aria-label="Editar ${esc(r.name)}">✏</button>${FIXED29.includes(sec)?'':`<button type="button" class="btn small danger" data-d29="${esc(r.key)}" aria-label="Excluir ${esc(r.name)}">🗑</button>`}${r.st==='edit'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Voltar ao original">↺</button>`:''}`}</div></li>`).join('')||'<li class="empty">Nada por aqui ainda. Use ＋ Novo.</li>'}</ul>`;
-  const qi=$('sys29q');qi.oninput=()=>{R29.q=qi.value;const p=qi.selectionStart;paint29();const n=$('sys29q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
-  if($('sys29add'))$('sys29add').onclick=()=>{R29.newPericia='';edit29(sec,null)};
+  m.innerHTML=`<div class="sys29-head"><h3>${esc(lbl)}</h3><span class="sub">${list29(sec).length} no total${counts.edit?` · ${counts.edit} editados`:''}${counts.new&&!['beast','subel'].includes(sec)?` · ${counts.new} novos`:''}${counts.del?` · ${counts.del} removidos`:''}</span></div>
+    <ul class="sys29-list">${rows.slice(0,400).map(r=>`<li class="sys29-row ${r.st}"><div class="grow"><b>${esc(r.name)}</b> ${stTag29[r.st]}<div class="sub">${esc(r.sub)}</div></div><div class="sys29-acts">${r.st==='del'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Restaurar">↺ Restaurar</button>`:`<button type="button" class="btn small" data-e29="${esc(r.key)}" aria-label="Editar ${esc(r.name)}">✏</button>${FIXED29.includes(sec)?'':`<button type="button" class="btn small danger" data-d29="${esc(r.key)}" aria-label="Excluir ${esc(r.name)}">🗑</button>`}${r.st==='edit'?`<button type="button" class="btn small" data-rs29="${esc(r.key)}" title="Voltar ao original">↺</button>`:''}`}</div></li>`).join('')||`<li class="sys29-nada">${q?'Nada com esse nome nesta seção.':FIXED29.includes(sec)?'Nada nesta seção.':'Nada aqui ainda. Use “Novo” para criar o primeiro.'}</li>`}</ul>`;
+  $('sys29h').textContent=q?`${rows.length} de ${list29(sec).length}`:'';
   $$('[data-e29]',m).forEach(b=>b.onclick=()=>edit29(sec,b.dataset.e29));
   $$('[data-d29]',m).forEach(b=>b.onclick=()=>del29(sec,b.dataset.d29));
   $$('[data-rs29]',m).forEach(b=>b.onclick=()=>restore29(sec,b.dataset.rs29));
@@ -501,7 +509,7 @@ const fC29=(id,l,v)=>`<label class="t3-check"><input type="checkbox" id="${id}" 
 const gv29=id=>{const e=$(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};
 function edit29(sec,key){
   const m=$('sys29main');if(!m){open29(sec,key);return}
-  R29.sec=sec;R29.edit={sec,key};$$('[data-s29]').forEach(b=>b.classList.toggle('on',b.dataset.s29===sec));
+  R29.sec=sec;R29.edit={sec,key};cab29();
   const isNew=key==null,c=isNew?null:cur29(sec,key),lbl=KIND29[sec];
   let f='';
   if(sec==='voc'){const v=c||{name:'',desc:'',skills:['','',''],talents:[{name:'',cost:1,desc:''},{name:'',cost:2,desc:''}]},sk=['',...skills29()];

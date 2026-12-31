@@ -46,20 +46,22 @@ function open(d){
   const style=ESTILOS.some(s=>s[0]===get(LS))?get(LS):'tema';
   const el=document.createElement('div');
   el.className='lt';el.dataset.estilo=style;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Leitura: '+(d.title||'documento'));
-  el.innerHTML=`<header class="lt-bar">
-      <b class="lt-title">${esc((d.code?d.code+' · ':'')+(d.title||'Documento'))}</b>
+  el.innerHTML=`<header class="lt-bar dx-cab">
+      <div class="dx-ttl"><h2 class="lt-title">${esc((d.code?d.code+' · ':'')+(d.title||'Documento'))}</h2></div>
+      <div class="dx-ferr">
       <label class="lt-f"><span class="sr-only">Aparência</span><select class="lt-style">${ESTILOS.map(([v,l])=>`<option value="${v}" ${v===style?'selected':''}>${l}</option>`).join('')}</select></label>
-      <button type="button" class="btn small" data-lt="menos" aria-label="Diminuir a letra">A−</button>
-      <button type="button" class="btn small" data-lt="mais" aria-label="Aumentar a letra">A+</button>
-      ${d.img?'<span class="lt-zg"><button type="button" class="btn small" data-lt="zout" aria-label="Afastar a imagem">−</button><span data-lt-z>100%</span><button type="button" class="btn small" data-lt="zin" aria-label="Aproximar a imagem">＋</button><button type="button" class="btn small" data-lt="lupa" aria-pressed="false">🔍 Lupa</button></span>':''}
-      <button type="button" class="btn small" data-lt="nota" aria-pressed="false">📌 Post-it</button>
-      <button type="button" class="btn small primary" data-lt="x">Fechar</button>
+      <button type="button" class="u-btn nu so" data-lt="menos" aria-label="Diminuir a letra">A−</button>
+      <button type="button" class="u-btn nu so" data-lt="mais" aria-label="Aumentar a letra">A+</button>
+      ${d.img?'<span class="lt-zg"><button type="button" class="u-btn nu so" data-lt="zout" aria-label="Afastar a imagem">−</button><span data-lt-z>100%</span><button type="button" class="u-btn nu so" data-lt="zin" aria-label="Aproximar a imagem">＋</button><button type="button" class="u-btn nu" data-lt="lupa" aria-pressed="false">Lupa</button></span>':''}
+      <button type="button" class="u-btn nu" data-lt="nota" aria-pressed="false">Minha nota</button>
+      <button type="button" class="u-btn nu so dx-x" data-lt="x" aria-label="Fechar a leitura" title="Fechar">${T3.dxi?.x||'×'}</button>
+      </div>
     </header>
     <div class="lt-scroll" tabindex="0"><article class="lt-page">
       ${d.img?'<figure class="lt-fig"><div class="lt-pan"><img class="lt-img" alt="Imagem do documento"></div><div class="lt-lens" hidden aria-hidden="true"></div></figure>':''}
       <div class="lt-text"></div>
     </article></div>
-    <aside class="lt-note" hidden><label for="ltNote">Meu post-it <span>(só você vê, neste aparelho)</span></label><textarea id="ltNote" maxlength="2000" rows="6"></textarea></aside>`;
+    <aside class="lt-note u-via" hidden><label for="ltNote">Minha nota <span>Só você vê, neste aparelho</span></label><textarea id="ltNote" maxlength="2000" rows="6"></textarea></aside>`;
   el.querySelector('.lt-text').innerHTML=d.html||'<p><em>Sem texto.</em></p>';
   const img=el.querySelector('.lt-img');if(img)img.src=d.img;
   document.body.append(el);root=el;

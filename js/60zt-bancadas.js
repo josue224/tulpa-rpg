@@ -430,11 +430,14 @@
   function build(){
     if(HOST.dataset.built==='1')return;HOST.dataset.built='1';
     HOST.innerHTML='<div class="bx-wrap"><nav class="bx-list" aria-label="Bancadas" id="bxList"></nav>'+
-      '<section class="bx-main"><header class="bx-head"><div><h2 id="bxTitle"></h2><p class="sub" id="bxWho"></p></div><div class="bx-act" id="bxAct"></div></header>'+
-      '<div class="bx-work"><aside class="bx-panel" id="bxPanel" aria-label="Ferramentas da bancada"></aside><div class="bx-canvas" id="bxCanvas"></div></div></section></div>'+
+      '<section class="bx-main"><header class="bx-head"><div><h2 id="bxTitle"></h2><p class="sub" id="bxWho"></p></div><div class="bx-act" id="bxAct"></div><button type="button" class="u-btn" id="bxItens" data-act="itens" aria-expanded="true" aria-controls="bxPanel">Inserir</button></header>'+
+      '<div class="bx-work"><div class="bx-canvas" id="bxCanvas"></div><aside class="bx-panel" id="bxPanel" aria-label="O que dá para pôr nesta bancada"></aside></div></section></div>'+
       '<div class="bx-dlg" id="bxDlg" hidden></div>';
     HOST.addEventListener('click',onClick);
+    painel(!matchMedia('(max-width:1100px)').matches);
   }
+  /* o painel de inserir sai da frente quando falta largura */
+  function painel(on){var w=$('.bx-wrap'),b=$('#bxItens');w.classList.toggle('bx-aberto',on);b.setAttribute('aria-expanded',String(on))}
   function paintAll(){
     if(!OPEN||!HOST)return;
     build();
@@ -447,7 +450,7 @@
     group('Principais',list.filter(function(b){return b.kind==='gm'||b.kind==='shared'||(b.kind==='personal'&&b.owner===me())}));
     group(gm()?'Pessoais dos jogadores':'',gm()?list.filter(function(b){return b.kind==='personal'&&b.owner!==me()}):[]);
     group('Personalizadas',list.filter(function(b){return b.kind==='custom'}));
-    h+='<button type="button" class="btn small primary bx-new" data-act="new">'+ic(ICO.plus)+' Nova bancada</button>';
+    h+='<button type="button" class="u-btn bx-new" data-act="new">'+ic(ICO.plus)+' Nova bancada</button>';
     var L=$('#bxList');if(L.dataset.h!==h){L.dataset.h=h;L.innerHTML=h}
     var b=benchById(CUR);if(!b)return;
     $('#bxTitle').textContent=label(b);
@@ -471,13 +474,13 @@
     if(b.id==='shared'){try{inst.refresh(function(n){return n.t==='doc'||n.t==='mdoc'||n.t==='tok'})}catch(e){}}
   }
   function curInst(){var b=benchById(CUR);if(!b)return null;return b.id==='shared'?(T3.quadro&&T3.quadro.instance()):INST[b.id]&&INST[b.id].inst}
-  function focusTab(t){TAB=t;if(OPEN)paintPanel();var p=$('#bxPanel');if(p)try{p.scrollIntoView({block:'nearest'})}catch(e){}}
+  function focusTab(t){TAB=t;if(OPEN){paintPanel();if($('#bxItens'))painel(true)}var p=$('#bxPanel');if(p)try{p.scrollIntoView({block:'nearest'})}catch(e){}}
 
   /* painel lateral: Documentos · Tokens · Imagens · (Mestre) */
   function paintPanel(){
     if(!OPEN||!HOST||!HOST.dataset.built)return;
     var b=benchById(CUR);if(!b)return;
-    var tabs=[['docs','Documentos'],['toks','Tokens'],['imgs','Imagens']];if(gm())tabs.push(['mestre','Painel do Mestre']);
+    var tabs=[['docs','Documentos'],['toks','Tokens'],['imgs','Imagens']];if(gm())tabs.push(['mestre','Liberar']);
     if(!tabs.some(function(t){return t[0]===TAB}))TAB='docs';
     var parts=partsOf(b),h='<div class="bx-tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(TAB===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div class="bx-tb">';
     var edit=canEdit(b);
@@ -491,7 +494,7 @@
           '<button type="button" class="btn small" data-ins="doc" data-k="'+esc(d.key)+'"'+(ok&&edit?'':' disabled')+'>Inserir</button></li>'}).join('')+'</ul>';
     }else if(TAB==='toks'){
       var tl=gm()?tokenCandidates():myTokens();
-      h+='<p class="bx-hint">'+(gm()?'Todos os tokens. Os jogadores só veem os que você liberar (aba Painel do Mestre).':'Tokens que o Mestre liberou para você. Só entram na bancada se liberados para todos os participantes.')+'</p>';
+      h+='<p class="bx-hint">'+(gm()?'Todos os tokens. Os jogadores só veem os que você liberar (aba Liberar).':'Tokens que o Mestre liberou para você. Só entram na bancada se liberados para todos os participantes.')+'</p>';
       if(!tl.length)h+='<p class="sub">Nenhum token liberado por enquanto.</p>';
       h+='<ul class="bx-ul">'+tl.map(function(t){
         var miss=gm()&&!REL.map[t.id]&&parts.length?parts.map(pname):tokMissing(t.id,parts).map(pname),ok=gm()&&!parts.length?true:!miss.length;
@@ -647,7 +650,8 @@
     if(t.dataset.tab){TAB=t.dataset.tab;paintPanel();return}
     if(t.dataset.ins){insert(t.dataset.ins,t.dataset.k);return}
     var a=t.dataset.act;
-    if(a==='new')benchForm(null);
+    if(a==='itens')painel(t.getAttribute('aria-expanded')!=='true');
+    else if(a==='new')benchForm(null);
     else if(a==='manage')benchForm(benchById(CUR));
     else if(a==='create')doCreate();
     else if(a==='savem')doManage();

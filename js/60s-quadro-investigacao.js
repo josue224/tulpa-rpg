@@ -1219,6 +1219,7 @@
     root.addEventListener('keydown',onKey);
     (function(){
       var q=root.querySelector('.qd-q');if(!q)return;
+      /* na Bancada quem recebe o texto é a busca do cabeçalho, que repassa para cá */
       q.addEventListener('input',function(){find(q.value)});
       q.addEventListener('keydown',function(e){
         e.stopPropagation();

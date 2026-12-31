@@ -403,38 +403,41 @@
   function $r(sel){return root?root.querySelector(sel):null}
   function build(){
     if(root)return;
+    var DX=T3.dxi||{};
     root=document.createElement('div');root.id='bn60r';root.className='bn60r hide';
     root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Bancada & Investigação');
     root.innerHTML=
       '<div class="bn-box" id="bn60rBox">'+
-        '<header class="bn-top">'+
-          '<div class="bn-ttl"><h1>Bancada &amp; Investigação</h1><p class="sub" id="bnSub"></p></div>'+
-          '<div class="bn-views" role="group" aria-label="Visão da Bancada">'+
-            '<button type="button" data-view="docs" aria-pressed="true">Documentos</button>'+
-            '<button type="button" data-view="bancadas" aria-pressed="false">Bancadas</button>'+
+        '<header class="bn-top dx-cab">'+
+          '<div class="bn-ttl dx-ttl"><h1>Investigação</h1></div>'+
+          '<div class="bn-views u-abas" role="group" aria-label="Visão da Bancada">'+
+            '<button type="button" class="u-aba" data-view="docs" aria-pressed="true">Documentos</button>'+
+            '<button type="button" class="u-aba" data-view="bancadas" aria-pressed="false">Bancadas</button>'+
           '</div>'+
-          '<div class="bn-scope" role="group" aria-label="Bancada geral ou caderno pessoal">'+
-            '<button type="button" data-scope="shared" aria-pressed="true"><span>Bancada da Campanha</span><small>Geral · todos veem</small></button>'+
-            '<button type="button" data-scope="personal" aria-pressed="false"><span>Caderno Pessoal</span><small>Pessoal · só você</small></button>'+
-          '</div>'+
-          '<div class="bn-tools">'+
-            '<button type="button" class="btn small primary" data-act="new">'+ic(ICO.plus)+'<span>Novo documento</span></button>'+
-            '<button type="button" class="btn small" data-act="export" title="Baixar os documentos desta lista em JSON">Exportar JSON</button>'+
-            '<button type="button" class="btn small" data-act="print" title="Abrir a visão imprimível">Imprimir</button>'+
-            '<button type="button" class="btn small" data-act="k7" id="bn60rK7" title="Gravador K7: fitas para tocar na mesa" hidden>📼 Fitas K7</button>'+
-            '<button type="button" class="btn small" data-act="close" id="bn60rClose">Fechar</button>'+
+          '<div class="bn-tools dx-ferr">'+
+            '<div class="dx-busca" role="search"><label>'+DX.lupa+'<span class="sr-only">Buscar</span><input type="search" id="bnQ" autocomplete="off"></label><span class="dx-hits" id="bnHits" aria-live="polite"></span></div>'+
+            '<button type="button" class="u-btn pri" data-act="new">'+ic(ICO.plus)+'<span>Novo documento</span></button>'+
+            '<details class="dx-mais"><summary class="u-btn nu so" aria-label="Mais opções da Bancada" title="Mais opções">'+DX.mais+'</summary><div class="dx-menu">'+
+              '<button type="button" class="u-btn nu" data-act="print" title="Abrir a visão imprimível">Imprimir a lista</button>'+
+              '<button type="button" class="u-btn nu" data-act="export" title="Baixar os documentos desta lista em JSON">Baixar cópia (JSON)</button>'+
+              '<button type="button" class="u-btn nu" data-act="k7" id="bn60rK7" title="Fitas para tocar na mesa" hidden>Gravador K7</button>'+
+            '</div></details>'+
+            '<button type="button" class="u-btn nu so dx-x" data-act="close" id="bn60rClose" aria-label="Fechar a Bancada" title="Fechar">'+DX.x+'</button>'+
           '</div>'+
         '</header>'+
         '<div class="bn-body">'+
           '<section class="bn-left" aria-label="Lista de documentos">'+
+            '<div class="bn-scope" role="group" aria-label="Bancada geral ou caderno pessoal">'+
+              '<button type="button" data-scope="shared" aria-pressed="true"><span>Da campanha</span><small>Todos veem</small></button>'+
+              '<button type="button" data-scope="personal" aria-pressed="false"><span>Meu caderno</span><small>Só você vê</small></button>'+
+            '</div>'+
+            '<p class="sr-only" id="bnSub"></p>'+
             '<div class="bn-filters">'+
-              '<label class="bn-lab" for="bnQ">Buscar por palavra ou tag</label>'+
-              '<input type="search" id="bnQ" class="search" autocomplete="off" placeholder="Ex.: porto, DOC-03, #cultista">'+
               '<div class="bn-row2">'+
-                '<div><label class="bn-lab" for="bnCat">Categoria</label><select id="bnCat"><option value="">Todas</option>'+CATS.map(function(c){return '<option value="'+c.id+'">'+E(c.label)+'</option>'}).join('')+'</select></div>'+
-                '<div><label class="bn-lab" for="bnSt">Selo</label><select id="bnSt"><option value="">Todos</option>'+STATS.map(function(c){return '<option value="'+c.id+'">'+E(c.label)+'</option>'}).join('')+'</select></div>'+
+                '<select id="bnCat" aria-label="Categoria"><option value="">Todas as categorias</option>'+CATS.map(function(c){return '<option value="'+c.id+'">'+E(c.label)+'</option>'}).join('')+'</select>'+
+                '<select id="bnSt" aria-label="Selo"><option value="">Todos os selos</option>'+STATS.map(function(c){return '<option value="'+c.id+'">'+E(c.label)+'</option>'}).join('')+'</select>'+
               '</div>'+
-              '<div class="bn-chips" id="bnTags" role="group" aria-label="Filtrar por tag"></div>'+
+            '<div class="bn-chips" id="bnTags" role="group" aria-label="Filtrar por tag"></div>'+
               '<button type="button" class="bn-chip" id="bnFavF" aria-pressed="false">'+ic(ICO.star)+'<span>Só favoritos</span></button>'+
               '<p class="sub bn-count" id="bnCount" aria-live="polite"></p>'+
             '</div>'+
@@ -448,11 +451,27 @@
     box=$r('#bn60rBox');
 
     root.addEventListener('click',onClick);
-    var q=$r('#bnQ');q.addEventListener('input',function(){S.q=q.value;paintList()});
+    var q=$r('#bnQ');
+    q.addEventListener('input',function(){if(S.view==='docs'){S.q=q.value;paintList()}else mural('input')});
+    q.addEventListener('keydown',function(e){if(S.view!=='docs'&&e.key==='Enter'){e.preventDefault();mural('enter',e.shiftKey)}});
     $r('#bnCat').addEventListener('change',function(e){S.cat=e.target.value;paintList()});
     $r('#bnSt').addEventListener('change',function(e){S.status=e.target.value;paintList()});
     $r('#bnFavF').addEventListener('click',function(){S.fav=!S.fav;paintList()});
     root.addEventListener('keydown',onKey);
+  }
+
+  /* a busca do cabeçalho serve às três visões: nos murais e no Guia ela conduz a busca do próprio mural */
+  function mural(k,shift){
+    var h=hostOf(S.view),m=h&&h.querySelector('.qd-q'),hits=$r('#bnHits');if(!m)return;
+    if(k==='enter')m.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',shiftKey:!!shift,cancelable:true}));
+    else{m.value=$r('#bnQ').value;m.dispatchEvent(new Event('input'))}
+    if(S.view==='guia'&&m.value){var f=h.querySelector('#gmFlow');if(f)f.scrollIntoView({block:'nearest'})}
+    setTimeout(function(){var n=m.parentNode.querySelector('.qd-qn');if(S.view!=='docs')hits.textContent=n?n.textContent.replace('/',' de '):''},120);
+  }
+  function syncBusca(){
+    var q=$r('#bnQ'),v=S.view;if(q.dataset.v===v)return;q.dataset.v=v;
+    q.placeholder=v==='docs'?'Título, código, tag ou texto':v==='guia'?'Buscar no fluxograma':'Buscar nesta bancada';
+    q.value=v==='docs'?S.q:'';$r('#bnHits').textContent='';
   }
 
   function onKey(e){
@@ -531,7 +550,7 @@
     if(!root)return;
     var vs=$r('.bn-views'),b=$r('[data-view="guia"]'),h=$r('#bnGuia');
     if(gm()){
-      if(!b&&vs){b=document.createElement('button');b.type='button';b.setAttribute('data-view','guia');b.setAttribute('aria-pressed','false');b.textContent='Guia da Campanha';vs.appendChild(b)}
+      if(!b&&vs){b=document.createElement('button');b.type='button';b.className='u-aba';b.setAttribute('data-view','guia');b.setAttribute('aria-pressed','false');b.title='Guia da Campanha: só você vê';b.setAttribute('aria-label','Guia da Campanha');b.textContent='Guia';vs.appendChild(b)}
       if(!h&&box){h=document.createElement('div');h.className='bn-qwrap';h.id='bnGuia';h.hidden=true;box.appendChild(h)}
     }else{
       if(b)b.remove();
@@ -573,6 +592,8 @@
     var gh=$r('#bnGuia');if(gh)gh.hidden=S.view!=='guia';
     var bh=$r('#bnBancadas');if(bh)bh.hidden=S.view!=='bancadas';
     var k7=$r('#bn60rK7');if(k7&&k7.hidden===gm())k7.hidden=!gm();
+    syncBusca();
+    box.classList.toggle('bn-so-eu',S.view==='docs'&&S.scope==='personal');
     $r('#bnSub').textContent=S.view==='guia'?'Guia da Campanha: apoio só seu. Nada daqui chega aos jogadores até você usar "Revelar".':S.view==='bancadas'?'Bancadas: a do Mestre, a sua pessoal, a do grupo e as personalizadas. Cada uma só mostra o que os participantes têm direito de ver.':subText();
     box.classList.toggle('bn-show-detail',!!S.detail);
     if(S.view==='docs'){paintList();paintDetail()}
@@ -614,6 +635,8 @@
     }
     var rows=filtered();
     $r('#bnCount').textContent=all.length?(rows.length===all.length?all.length+(all.length===1?' documento':' documentos'):rows.length+' de '+all.length+' documentos'):'';
+    box.classList.toggle('bn-vazia',!all.length&&S.mode!=='edit');
+    if(S.view==='docs')$r('#bnHits').textContent=S.q.trim()&&all.length?rows.length+' de '+all.length:'';
     if(!all.length){
       list.innerHTML=S.scope==='personal'
         ?'<div class="bn-empty"><p><b>Seu Caderno está vazio.</b></p><p class="sub">'+(gm()?'Guarde rascunhos de pistas aqui e entregue aos jogadores quando chegar a hora.':'Anote o que descobriu: laudos, suspeitos, trechos de diário. Só você vê.')+'</p><button type="button" class="btn small primary" data-act="new">Criar primeiro documento</button></div>'
@@ -638,11 +661,11 @@
   }
   function paintDetail(){
     if(!root||!S.open)return;
-    if(S.mode==='edit')return;
+    if(S.mode==='edit'){box.classList.remove('bn-vazia');return}
     var el=$r('#bnDetail'),d=S.sel?getDoc(S.sel):null;
     if(S.sel&&!d){S.sel=null}
     if(!d){
-      el.innerHTML='<div class="bn-empty bn-pick"><p><b>Selecione um documento</b></p><p class="sub">Abra um item da lista para ler, anotar na margem ou fixar no mural.</p></div>';
+      el.innerHTML='<div class="bn-empty bn-pick"><p><b>Escolha um documento da lista</b></p><p class="sub">Ele abre aqui para ler, anotar na margem ou levar ao mural.</p></div>';
       return;
     }
     var c=catOf(d.cat),s=statOf(d.status),fav=isFav(d.id),ed=canEdit(d);
@@ -660,7 +683,7 @@
       '<div class="bn-fig" id="bnFig" hidden></div>'+
       '<div class="bn-text" id="bnText"></div>'+
       '<div class="bn-acts">'+
-        '<button type="button" class="btn small" data-act="read">📖 <span>Leitura imersiva</span></button>'+
+        '<button type="button" class="btn small" data-act="read">Ler em tela cheia</button>'+
         '<button type="button" class="btn small" data-act="pin" title="Levar este documento ao mural da Bancada Compartilhada">'+ic(ICO.pin)+'<span>Fixar no mural</span></button>'+
         (gm()&&d._scope==='personal'?'<button type="button" class="btn small primary" data-act="deliver">'+ic(ICO.send)+'<span>Entregar aos Jogadores</span></button>':'')+
         (ed?'<button type="button" class="btn small" data-act="edit">'+ic(ICO.edit)+'<span>Editar</span></button>':'')+
@@ -1030,7 +1053,7 @@
     loadShared(false).then(function(){if(S.open&&S.scope==='shared'&&S.view==='docs')markSeenSoon()});
     if(gm())scanReqs();
     if(S.scope==='shared'&&SH.loaded&&S.view==='docs')markSeenSoon();
-    var q=$r('#bnQ');if(q&&S.view==='docs')try{q.focus({preventScroll:true})}catch(e){}
+    var q=$r('#bnQ');if(q&&S.view==='docs'&&matchMedia('(hover:hover)').matches)try{q.focus({preventScroll:true})}catch(e){}
   }
   function close(){
     if(!root||!S.open)return;

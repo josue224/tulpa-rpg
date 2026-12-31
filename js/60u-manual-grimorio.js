@@ -125,7 +125,7 @@
     w.classList.toggle('gr-full',on);document.body.classList.toggle('gr-full-on',on);
     var b=$('grFull');
     if(b){
-      b.innerHTML=(on?FSOUT:FSIN)+' <span class="gr-bt">'+(on?'Sair da Tela Cheia':'Tela Cheia')+'</span>';
+      b.innerHTML=(on?FSOUT:FSIN)+' <span class="gr-bt">'+(on?'Sair da tela cheia':'Tela cheia')+'</span>';
       b.setAttribute('aria-label',on?'Sair da tela cheia':'Abrir em tela cheia');
       b.title=on?'Sair da tela cheia (Esc)':'Tela cheia (tecla F)';
     }
@@ -165,7 +165,7 @@
     if(m!=='grimorio')setFull(false);
     w.classList.toggle('m31-grim',m==='grimorio');
     $('grWrap').inert=(m!=='grimorio');
-    qa('[data-gr-mode]',$('grBar')).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.grMode===m))});
+    qa('.gr-mode',$('grBar')).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.grMode===m))});
     if(o.persist!==false)lsSet(KMODE,m);
     banner();
     if(m==='grimorio'){
@@ -189,12 +189,12 @@
     if($('grWrap'))return true;
     var main=$('m31main'),box=w.querySelector('.m31-box'),body=w.querySelector('.m31-body');
     if(!main||!box||!body)return false;
-    var bar=document.createElement('div');bar.id='grBar';bar.className='gr-bar';
-    bar.innerHTML='<div class="gr-modes" role="group" aria-label="Modo de leitura do Manual">'+
-      '<button type="button" class="gr-mode" data-gr-mode="grimorio" aria-pressed="false" aria-label="Modo Grimório (Páginas)"><span aria-hidden="true">📖</span> <span class="gr-ml">Modo Grimório</span><span class="gr-lg"> (Páginas)</span></button>'+
-      '<button type="button" class="gr-mode" data-gr-mode="rolagem" aria-pressed="false" aria-label="Modo Rolagem (Consulta Rápida)"><span aria-hidden="true">📜</span> <span class="gr-ml">Modo Rolagem</span><span class="gr-lg"> (Consulta Rápida)</span></button></div>'+
-      '<p class="gr-gmnote sub" id="grGm" hidden>O Grimório é só de leitura. Para editar (✏), reconciliar textos ou usar a pré-visualização de Player, volte ao <button type="button" class="gr-link" data-gr-mode="rolagem">Modo Rolagem</button>.</p>';
-    box.insertBefore(bar,body);
+    var bar=document.createElement('div');bar.id='grBar';bar.className='gr-bar';var tools=w.querySelector('.m31-tools');
+    bar.innerHTML='<div class="gr-modes u-abas" role="group" aria-label="Modo de leitura do Manual">'+
+      '<button type="button" class="gr-mode u-aba" data-gr-mode="grimorio" aria-pressed="false" aria-label="Modo Grimório (Páginas)">Grimório</button>'+
+      '<button type="button" class="gr-mode u-aba" data-gr-mode="rolagem" aria-pressed="false" aria-label="Modo Rolagem (Consulta Rápida)">Rolagem</button></div>'+
+      '<span class="gr-gmnote" id="grGm" hidden><button type="button" class="u-btn nu" data-gr-mode="rolagem" title="O Grimório é só de leitura. Editar abre a Rolagem, com os lápis.">Editar</button></span>';
+    tools.parentNode.insertBefore(bar,tools);
     var wrap=document.createElement('div');wrap.id='grWrap';wrap.className='gr-wrap gr-db';
     wrap.innerHTML=DEFS+
       '<div class="gr-area" id="grArea">'+
@@ -208,13 +208,13 @@
         '<nav class="gr-tabs" id="grTabs" aria-label="Capítulos do Manual"></nav>'+
       '</div>'+
       '<div class="gr-ctl" id="grCtl">'+
-        '<button type="button" class="btn small gr-prev" id="grPrev" aria-label="Página Anterior"><span aria-hidden="true">‹</span> <span class="gr-bt">Página Anterior</span></button>'+
+        '<button type="button" class="btn small gr-prev" id="grPrev" aria-label="Página Anterior"><span aria-hidden="true">‹</span> <span class="gr-bt">Anterior</span></button>'+
         '<span class="gr-st" id="grSt" aria-hidden="true"></span>'+
-        '<button type="button" class="btn small gr-next" id="grNext" aria-label="Próxima Página"><span class="gr-bt">Próxima Página</span> <span aria-hidden="true">›</span></button>'+
-        '<button type="button" class="btn small gr-ix" id="grIx" aria-label="Ir ao Índice"><span aria-hidden="true">☰</span> <span class="gr-bt">Índice</span></button>'+
+        '<button type="button" class="btn small gr-next" id="grNext" aria-label="Próxima Página"><span class="gr-bt">Próxima</span> <span aria-hidden="true">›</span></button>'+
+        '<button type="button" class="btn small gr-ix" id="grIx" aria-label="Ir ao Índice"><span class="gr-bt">Ir ao índice</span></button>'+
         '<button type="button" class="btn small gr-sealbtn" id="grSeal" aria-pressed="false" aria-label="Lacre: marcar esta página"><svg viewBox="0 0 48 56" width="16" height="18" aria-hidden="true" focusable="false"><use href="#gr-seal"/></svg> <span class="gr-bt">Lacre</span></button>'+
         '<button type="button" class="btn small gr-sealgo" id="grSealGo" hidden><span class="gr-bt">Ir ao lacre</span></button>'+
-        '<button type="button" class="btn small gr-fullbtn" id="grFull" aria-label="Abrir em tela cheia" aria-keyshortcuts="F" title="Tela cheia (tecla F)">'+FSIN+' <span class="gr-bt">Tela Cheia</span></button>'+
+        '<button type="button" class="btn small gr-fullbtn" id="grFull" aria-label="Abrir em tela cheia" aria-keyshortcuts="F" title="Tela cheia (tecla F)">'+FSIN+' <span class="gr-bt">Tela cheia</span></button>'+
       '</div>'+
       '<p class="sr-only" id="grLive" aria-live="polite"></p>'+
       '<div class="gr-in gr-measure" id="grMeasure" aria-hidden="true"></div>';
@@ -307,7 +307,7 @@
     s.setProperty('--gr-pw',pw+'px');s.setProperty('--gr-ph',ph+'px');s.setProperty('--gr-n',dbl?'2':'1');
     s.setProperty('--gr-px',px+'px');s.setProperty('--gr-pt',pt+'px');s.setProperty('--gr-pb',pb+'px');
     s.setProperty('--gr-cw',cw+'px');s.setProperty('--gr-gap',GAP+'px');
-    s.setProperty('--gr-fs','.86rem');
+    s.setProperty('--gr-fs',dbl?'.92rem':'.86rem');
     return {dbl:dbl,pw:pw,ph:ph,W:W,H:ph-pt-pb,cols:cols,cw:cw};
   }
 
@@ -707,6 +707,14 @@
   /* ---------- páginas e posições ---------- */
   function pageToT(i){return G.dbl?Math.ceil(Math.max(0,i)/2):Math.max(0,i)}
   function tToIdx(t){return G.dbl?(t===0?0:2*t-1):t}
+  /* verso da capa: em vez de uma folha vazia, o caminho para cada capítulo */
+  function rosto(){
+    var e=document.createElement('article');e.className='gr-page gr-rosto';e.setAttribute('role','group');e.setAttribute('aria-label','Capítulos');
+    var sl=sealIdx();
+    e.innerHTML='<div class="gr-in"><h2 class="gr-h2">Capítulos</h2>'+(sl>0?'<button type="button" class="gr-ixe" data-gr-pg="'+sl+'"><span class="gr-ixt">Continuar do lacre</span><span class="gr-ixd" aria-hidden="true"></span><span class="gr-ixn">'+(sl+1)+'</span></button>':'')+
+      G.chaps.map(function(c){var i=G.chapPg[c.id];return '<button type="button" class="gr-ixe" data-gr-pg="'+i+'"><span class="gr-ixt">'+esc(c.t)+'</span><span class="gr-ixd" aria-hidden="true"></span><span class="gr-ixn">'+(i+1)+'</span></button>'}).join('')+'</div>';
+    return e;
+  }
   function blank(){var e=document.createElement('article');e.className='gr-page gr-blank';e.setAttribute('aria-hidden','true');e.innerHTML=CORNERS;return e}
   function sealIdx(){
     var s=safe(function(){return JSON.parse(lsGet(userKey('lacre'))||'null')},null);if(!s||!G.N)return -1;
@@ -756,7 +764,7 @@
   function pgEl(i){return (i<0||i>=G.N)?blank():buildEl(i)}
   function setSlots(t){
     var SL=$('grSL'),SR=$('grSR');
-    if(G.dbl){put(SL,t===0?blank():pgEl(2*t-1),true);put(SR,pgEl(2*t),false)}
+    if(G.dbl){put(SL,t===0?rosto():pgEl(2*t-1),true);put(SR,pgEl(2*t),false)}
     else{while(SL.firstChild)SL.removeChild(SL.firstChild);put(SR,pgEl(t),false)}
   }
 
@@ -834,14 +842,14 @@
       leaf.appendChild(back.f);back.f.appendChild(back.s);
       if(fwd){
         var cur=SR.firstElementChild||blank();front.f.insertBefore(cur,front.s);cur.classList.add('gr-r');cur.classList.remove('gr-v');
-        var l2=t2===0?blank():pgEl(2*t2-1);l2.classList.add('gr-v');l2.classList.remove('gr-r');back.f.insertBefore(l2,back.s);
+        var l2=t2===0?rosto():pgEl(2*t2-1);l2.classList.add('gr-v');l2.classList.remove('gr-r');back.f.insertBefore(l2,back.s);
         put(SR,pgEl(2*t2),false);
         kf=[{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}];
         finish=function(){put(SL,l2,true)};
       }else{
         var cl=SL.firstElementChild||blank();front.f.insertBefore(cl,front.s);cl.classList.add('gr-v');cl.classList.remove('gr-r');
         var r2=pgEl(2*t2);r2.classList.add('gr-r');r2.classList.remove('gr-v');back.f.insertBefore(r2,back.s);
-        put(SL,t2===0?blank():pgEl(2*t2-1),true);
+        put(SL,t2===0?rosto():pgEl(2*t2-1),true);
         kf=[{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}];
         finish=function(){put(SR,r2,false)};
       }
@@ -886,6 +894,7 @@
     if(!quiet){var lv=$('grLive');if(lv)lv.textContent=txt+(ct?' — '+ct:'')}
     $('grPrev').disabled=t<=0;$('grNext').disabled=t>=G.max;
     var cur=G.P[a],cid=cur&&cur.cid;
+    safe(function(){tocOn31(cur&&cur.sid&&cur.sid.charAt(0)!=='_'?cur.sid:cid||'')});
     qa('.gr-tab',$('grTabs')).forEach(function(x){if(x.dataset.grChap===cid)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')});
     var sl=sealIdx();
     G.P.forEach(function(p,i){if(p.el)p.el.classList.toggle('gr-sealed',i===sl)});
@@ -937,6 +946,6 @@
     /* para conferência: monta a página i fora do livro (não muda o que está na tela) */
     inspect:function(i){return buildEl(i)},
     state:function(){return {mode:G.mode,dbl:G.dbl,cols:G.cols,full:G.full,t:G.t,max:G.max,pages:G.N,index:G.ixN,pw:G.pw,ph:G.ph,anim:G.anim,chaps:G.chaps.map(function(c){return {id:c.id,t:c.t,pg:G.chapPg[c.id]}}),secPg:G.secPg}},
-    defMode:defMode
+    defMode:defMode,hit:nextHit
   };
 })();

@@ -212,20 +212,35 @@ function toc31(){
     return`<li data-tc="${esc(c.id)}"><details><summary><a href="#m31-${esc(c.id)}" data-go="${esc(c.id)}">${esc(h)}</a></summary>${secs.length?`<ol>${secs.map(s=>`<li data-ts="${esc(s.id)}"><a href="#m31-${esc(s.id)}" data-go="${esc(s.id)}">${esc(D.ttl[s.id]!=null?D.ttl[s.id]:s.h)}</a></li>`).join('')}</ol>`:''}</details></li>`}).join('')}</ol>`;
 }
 
+/* ---------- cabeçalho comum dos documentos (Manual, Bancada, Alterações, leitura): ícones e menu "Mais" ---------- */
+const DXI=(p=>Object.fromEntries(Object.entries(p).map(([k,d])=>[k,`<svg class="u-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`])))({
+  lista:'<path d="M4 6h16M4 12h16M4 18h10"/>',lupa:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',cima:'<path d="M6 15l6-6 6 6"/>',baixo:'<path d="M6 9l6 6 6-6"/>',
+  mais:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'});
+T3.dxi=DXI;
+document.addEventListener('click',e=>{document.querySelectorAll('.dx-mais[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.dx-menu button'))d.open=false})});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('.dx-mais[open]');if(d){e.preventDefault();e.stopImmediatePropagation();d.open=false;d.querySelector('summary').focus()}},true);
+
 /* ---------- janela ---------- */
+function toc31Set(on){const w=$('man31');M31.toc=!!on;w.classList.toggle('m31-tocopen',M31.toc);$('m31toc').setAttribute('aria-expanded',String(M31.toc))}
 function shell31(){
   let w=$('man31');if(w)return w;
   w=document.createElement('div');w.id='man31';w.className='man31 hide';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Manual do Sistema');
   w.innerHTML=`<div class="m31-box">
-    <header class="m31-top">
-      <button type="button" class="btn small m31-tocbtn" id="m31toc" aria-expanded="false" aria-controls="m31nav">☰ Sumário</button>
-      <div class="m31-ttl"><h1>📖 ${esc(MAN31_TITLE)}</h1><p class="sub">${esc(MAN31_SUB)}</p></div>
-      <div class="m31-tools">
-        <label class="m31-search"><span class="sr-only">Buscar no Manual</span><input type="search" id="m31q" placeholder="Buscar ritual, estado, vocação, item ou regra…" autocomplete="off"></label>
-        <span class="m31-hits sub" id="m31hits" aria-live="polite"></span>
-        <label class="t3-switch m31-pvsw hide" id="m31pvw"><input type="checkbox" id="m31pv"><span>👁 Pré-visualizar como Player</span></label>
-        <button type="button" class="btn small" id="m31print" title="Monta um PDF do Manual com o que você lê agora (use Salvar como PDF na janela de impressão)" aria-label="Exportar Manual em PDF">📥 <span class="m31-pl">Exportar Manual </span>(PDF)</button>
-        <button type="button" class="btn small" id="m31x">Fechar</button>
+    <header class="m31-top dx-cab">
+      <div class="m31-ttl dx-ttl"><h1>Manual</h1></div>
+      <button type="button" class="u-btn nu m31-tocbtn" id="m31toc" aria-expanded="false" aria-controls="m31nav">${DXI.lista}<span>Índice</span></button>
+      <div class="m31-tools dx-ferr">
+        <div class="dx-busca" role="search">
+          <label class="m31-search">${DXI.lupa}<span class="sr-only">Buscar no Manual</span><input type="search" id="m31q" placeholder="Buscar regra, ritual, item…" autocomplete="off"></label>
+          <span class="m31-hits" id="m31hits" aria-live="polite"></span>
+          <button type="button" class="u-btn nu so dx-nav" id="m31ant" aria-label="Resultado anterior" title="Resultado anterior" hidden>${DXI.cima}</button>
+          <button type="button" class="u-btn nu so dx-nav" id="m31prox" aria-label="Próximo resultado" title="Próximo resultado (Enter)" hidden>${DXI.baixo}</button>
+        </div>
+        <details class="dx-mais"><summary class="u-btn nu so" aria-label="Mais opções do Manual" title="Mais opções">${DXI.mais}</summary><div class="dx-menu">
+          <button type="button" class="u-btn nu" id="m31print" title="Monta um PDF do Manual com o que você lê agora (use Salvar como PDF na janela de impressão)">Exportar em PDF</button>
+          <label class="t3-switch m31-pvsw hide" id="m31pvw"><input type="checkbox" id="m31pv"><span>Ver como jogador</span></label>
+        </div></details>
+        <button type="button" class="u-btn nu so dx-x" id="m31x" aria-label="Fechar o Manual" title="Fechar">${DXI.x}</button>
       </div>
     </header>
     <div class="m31-body">
@@ -235,12 +250,15 @@ function shell31(){
   </div><div class="m31-pop hide" id="m31pop" role="tooltip"></div>`;
   document.body.append(w);
   $('m31x').onclick=close31;
-  w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('m31pop').classList.contains('hide')){pop31(null);return}if($('sys29')&&!$('sys29').classList.contains('hide'))return;close31()}});
-  $('m31toc').onclick=()=>{M31.toc=!M31.toc;w.classList.toggle('m31-tocopen',M31.toc);$('m31toc').setAttribute('aria-expanded',String(M31.toc))};
-  let qt=0;$('m31q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{M31.q=e.target.value.trim();paint31(!M31.q);const f=$q('#m31content mark.m31-hl');if(f)f.scrollIntoView({block:'center'});else if(M31.q)$('m31main').scrollTop=0},140)};
+  w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('m31pop').classList.contains('hide')){pop31(null);return}if($('sys29')&&!$('sys29').classList.contains('hide'))return;if(M31.toc){toc31Set(false);$('m31toc').focus();return}close31()}});
+  $('m31toc').onclick=()=>{toc31Set(!M31.toc);if(M31.toc)($q('#m31nav a.on')||$q('#m31nav a'))?.focus()};
+  $('m31main').addEventListener('pointerdown',()=>{if(M31.toc)toc31Set(false)},true);
+  $('m31ant').onclick=()=>hit31(-1);$('m31prox').onclick=()=>hit31(1);
+  $('m31q').addEventListener('keydown',e=>{if(e.key==='Enter'&&M31.q&&!w.classList.contains('m31-grim')){e.preventDefault();hit31(e.shiftKey?-1:1)}});
+  let qt=0;$('m31q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{M31.q=e.target.value.trim();paint31(!M31.q);M31.hit=-1;if(!hit31(1)&&M31.q)$('m31main').scrollTop=0},140)};
   $('m31pv').onchange=e=>{M31.pv=e.target.checked;M31.edit=null;paint31(true)};
   $('m31print').onclick=()=>{if(T3.manualPdf&&T3.manualPdf.run)T3.manualPdf.run();else print31()};
-  $('m31nav').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();go31(a.dataset.go);if(innerWidth<900){M31.toc=false;w.classList.remove('m31-tocopen');$('m31toc').setAttribute('aria-expanded','false')}});
+  $('m31nav').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();go31(a.dataset.go);if(M31.toc)toc31Set(false)});
   const main=$('m31main');
   main.addEventListener('click',click31);
   main.addEventListener('mouseover',e=>{const r=e.target.closest('.m31-ref');if(r&&matchMedia('(hover:hover)').matches)pop31(r)});
@@ -276,17 +294,36 @@ function paint31(keep){
   w.classList.toggle('m31-gmmode',gm31());
   const c=camp3();$('m31camp').textContent=c?`Campanha: ${c.name||''}${isM?(gm31()?' · Mestre (edição ligada)':' · pré-visualização de Player'):''}`:'Manual base (entre numa campanha para ver as regras da sua mesa)';
   $('m31content').innerHTML=content31();
+  /* no celular cada linha de tabela vira uma ficha: a célula leva o nome da coluna */
+  $$('#m31content .m31-tb').forEach(t=>{const h=[...t.rows[0]?.cells||[]].map(c=>c.textContent);[...t.tBodies[0]?.rows||[]].forEach(r=>[...r.cells].forEach((c,i)=>{if(i&&h[i])c.dataset.l=h[i]}))});
   $('m31nav').innerHTML=toc31();
   try{bindGm29($('m31content'))}catch(e){}
-  if(M31.q)search31(true);else $('m31hits').textContent='';
+  if(M31.q)search31(true);else{$('m31hits').textContent='';$('m31ant').hidden=$('m31prox').hidden=true}
   main.scrollTop=top;spy31();
   if(M31.edit){const t=$('m31ta')||$('m31ti');if(t){t.focus();t.scrollIntoView?.({block:'center'})}}
 }
 function go31(id){const el=$('m31-'+id);if(!el)return;const main=$('m31main');const y=el.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop;main.scrollTo({top:y-12,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.add('m31-flash');setTimeout(()=>el.classList.remove('m31-flash'),1200)}
 function spy31(){
-  const main=$('m31main');if(!main)return;const y=main.scrollTop+80;let cur='';
+  const main=$('m31main');if(!main||$('man31').classList.contains('m31-grim'))return;const y=main.scrollTop+80;let cur='';
   $$('.m31-sec,.m31-chap',main).forEach(s=>{if(s.offsetTop<=y&&!s.classList.contains('m31-hid'))cur=s.dataset.sec||s.dataset.chap||cur});
-  $$('#m31nav a').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));
+  tocOn31(cur);
+}
+/* marca a seção atual no índice e abre só o capítulo dela (o que a pessoa abriu fica aberto) */
+function tocOn31(cur){
+  if(M31.cur===cur&&$q('#m31nav a.on'))return;M31.cur=cur;
+  $$('#m31nav a').forEach(a=>{const on=a.dataset.go===cur;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  const d=$q('#m31nav a.on')?.closest('details');
+  $$('#m31nav details[data-auto]').forEach(x=>{if(x!==d){x.open=false;delete x.dataset.auto}});
+  if(d&&!d.open){d.open=true;d.dataset.auto='1'}
+}
+/* anterior e próximo resultado da busca */
+function hit31(d){
+  if($('man31').classList.contains('m31-grim')){T3.manualGrim?.hit?.(d);return true}
+  const L=$$('#m31content mark.m31-hl');if(!L.length)return false;
+  L[M31.hit]?.classList.remove('m31-now');
+  M31.hit=((Number.isInteger(M31.hit)?M31.hit:-1)+d+L.length)%L.length;
+  const m=L[M31.hit],o=m.closest('details:not([open])');if(o)o.open=true;
+  m.classList.add('m31-now');m.scrollIntoView({block:'center'});$('m31hits').textContent=`${M31.hit+1} de ${L.length}`;return true;
 }
 
 /* ---------- busca instantânea com destaque ---------- */
@@ -295,7 +332,7 @@ function search31(silent){
   if(!silent){paint31(true);return}
   const q=norm31(M31.q);let hits=0;
   $$('mark.m31-hl',main).forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
-  if(!q){$$('.m31-hid',main).forEach(e=>e.classList.remove('m31-hid'));$('m31hits').textContent='';$$('#m31nav li').forEach(l=>l.classList.remove('m31-dim'));return}
+  if(!q){$$('.m31-hid',main).forEach(e=>e.classList.remove('m31-hid'));$('m31hits').textContent='';$('m31ant').hidden=$('m31prox').hidden=true;$$('#m31nav li').forEach(l=>l.classList.remove('m31-dim'));return}
   const has=el=>norm31(el.textContent).includes(q);
   $$('.m31-sec',main).forEach(sec=>{
     const rows=$$('.m31-row',sec),head=$q('.m31-h3',sec);
@@ -312,7 +349,7 @@ function search31(silent){
   nodes.forEach(n=>{const v=n.nodeValue,f=norm31(v);if(f.length!==v.length)return;const frag=document.createDocumentFragment();let i=0,j;
     while((j=f.indexOf(q,i))>=0){frag.append(v.slice(i,j));const m=document.createElement('mark');m.className='m31-hl';m.textContent=v.slice(j,j+q.length);frag.append(m);hits++;i=j+q.length}
     frag.append(v.slice(i));n.replaceWith(frag)});
-  $('m31hits').textContent=hits?`${hits} resultado${hits>1?'s':''}`:'Nada encontrado';
+  $('m31hits').textContent=hits?`${hits} resultado${hits>1?'s':''}`:'Nada encontrado';$('m31ant').hidden=$('m31prox').hidden=hits<2;
   $$('#m31nav [data-ts],#m31nav [data-tc]').forEach(l=>{const id=l.dataset.ts||l.dataset.tc,el=$('m31-'+id);l.classList.toggle('m31-dim',!!el&&el.classList.contains('m31-hid'))});
 }
 
