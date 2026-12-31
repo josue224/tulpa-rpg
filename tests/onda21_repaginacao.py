@@ -428,6 +428,11 @@ def frequencia(br, url):
     pg.viewport(390, 844, True)
     e20.abrir_jogo(pg, 'frequencia', {'n': 3, 'm': 'diario'})
     pg.pause(600)
+    # o Dia de cada nível vale uma vez; a segunda é treino
+    for vez in (1, 2):
+        pg.eval("(()=>{const S=MG.g.state();S.cur=S.cod.slice();MG.g.key('Enter',true)})()"); pg.wait("MG.over", 8, 'dia decifrado')
+        ok(pg.eval("MG.over.rows[0].s>0") == (vez == 1), '[freq] Desafio do Dia, vez %d' % vez, pg.eval("MG.over.rows[0].s"))
+        e20.sai(pg); e20.abrir_jogo(pg, 'frequencia', {'n': 3, 'm': 'diario'}); pg.pause(400)
     ok(pg.eval("MG.g.state().cod.join()===T3.frequencia.codigoDoDia(3).join()&&MG.g.state().cod.length===5"), '[freq] nível Colapso no desafio do dia')
     pg.pause(300)
     pg.eval("MG.g.state().rest=.05")
@@ -521,7 +526,7 @@ def acesso(br, url):
 
 # aperta o Elemento certo assim que o selo aparece (atraso em ms)
 ROBO = """clearInterval(window.__tr);window.__trn=-1;window.__tr=setInterval(()=>{const g=MG.g;if(!g||!g.state)return;const P=g.state();
-  if(P.fase!=='alvo'||P.n===window.__trn||!P.pairs[P.m].includes(uid3()))return;window.__trn=P.n;const k=(P.alvo+4)%%5+1,n=P.n;
+  if(P.fase!=='alvo'||P.n===window.__trn||!P.pairs[P.m].includes(uid3())||!g.pronta())return;window.__trn=P.n;const k=g.certa()+1,n=P.n;
   setTimeout(()=>MG.g&&MG.g.key&&MG.g.key('Digit'+k,true),%d)},20)"""
 
 

@@ -91,6 +91,13 @@ def sinal(br, url):
     ok(pg.eval("MG.g.state().round===%d&&MG.g.state().ent==='eco'" % st['round']), '[sinal] restoreState')
     pg.eval("(()=>{MG.g.key('Enter',true);MG.g.key('Digit1',true);MG.g.key('Enter',true)})()")
     ok(pg.eval("MG.g.state().round===%d" % (st['round'] + 1)), '[sinal] carimbo certo avança o caso', pg.eval("MG.g.state().round"))
+    # a porta continua ao alcance do dedo com o dossiê aberto; Esc fecha só o dossiê
+    pg.eval("(()=>{const s=MG.g.state();s.dossier=true;s.door=false;s.bat=80})()"); pg.frames(3)
+    pg.eval("(()=>{for(let y=0;y<MG.H;y+=12)for(let x=0;x<MG.W;x+=24)if(!MG.g.state().door&&y>MG.H*.5){const a=JSON.stringify(MG.g.state().risc),e=MG.g.state().sel,d=MG.g.state().dossier;MG.g.ptr('down',x,y);MG.g.ptr('up',x,y);const s=MG.g.state();if(!s.door){s.risc=JSON.parse(a);s.sel=null;s.dossier=true}}})()")
+    ok(pg.eval("MG.g.state().door"), '[sinal] a porta fecha pelo toque com o dossiê aberto')
+    pg.eval("MG.g.state().dossier=true"); pg.key('Escape', 'Escape', 27)
+    ok(pg.eval("MG.view==='game'&&!!MG.g&&!MG.g.state().dossier"), '[sinal] Esc fecha o dossiê sem sair do jogo')
+    pg.eval("(()=>{const s=MG.g.state();s.door=false;s.sel=null;s.round=Math.min(s.round,5);s.over=false})()")
     # três erros encerram
     for _ in range(3):
         pg.eval("(()=>{const s=MG.g.state();if(s.over)return;s.dossier=true;s.sel=s.ent==='eco'?'som':'eco';MG.g.key('Enter',true)})()")
@@ -107,6 +114,9 @@ def arena(br, url):
     roda(pg, 700)
     pg.eval("MG.g.key('KeyD',false)")
     ok(pg.eval("MG.g.state().px") > x0 + 20, '[arena] anda com o teclado')
+    # no canto, ninguém nasce em cima de quem joga
+    r = pg.eval("(async()=>{const S=MG.g.state(),p=[];S.max=S.hp=1e9;const ids=new Set();for(let i=0;i<140;i++){S.px=20;S.py=20;S.inv=9;S.spawn=0;S.t=Math.max(S.t,46);S.en.forEach(e=>{if(!ids.has(e.id)){ids.add(e.id);p.push(Math.hypot(e.x-20,e.y-20))}});S.en.length=0;if(S.choose)MG.g.key('Digit1',true);await new Promise(r=>requestAnimationFrame(r))}S.hp=S.max=100;S.t=5;S.xp=0;return[p.length,Math.min(...p)]})()")
+    ok(r[0] > 40 and r[1] > 200, '[arena] inimigo não nasce em cima do jogador no canto', r)
     pg.eval("MG.g.state().xp=99")
     espera(pg, "MG.g.state().choose&&MG.g.state().choose.length===3", '[arena] três cartas ao subir de nível', 4)
     foto(pg, 'arena-cartas')

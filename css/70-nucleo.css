@@ -144,4 +144,6 @@ html body.t3-pal.t3-pal.t3-pal[data-aesthetic="chave"] :is(input:not([type="chec
 html body.t3-pal.t3-pal.t3-pal[data-aesthetic="chave"] :is(.pill,.tag){background:var(--panel2)!important;border-color:transparent!important;color:var(--text)!important;border-radius:var(--ae-rad)}
 html body.t3-pal.t3-pal.t3-pal[data-aesthetic="chave"] .notice{background:var(--panel2)!important;border-left-color:var(--accent)!important;color:var(--text)!important}
 html body.t3-pal.t3-pal.t3-pal[data-aesthetic="chave"] .modal{border:0!important;box-shadow:0 16px 48px -20px color-mix(in srgb,var(--text) 60%,transparent)!important}
+/* o modo Leve (js/60zzq) tira as sombras também nesta pele */
+html body.t3-pal.t3-pal.t3-pal[data-aesthetic="chave"][data-q="leve"] .modal{box-shadow:none!important}
 html body.t3-pal[data-aesthetic="chave"] .modal-wrap{background:color-mix(in srgb,var(--text) 52%,transparent)}
