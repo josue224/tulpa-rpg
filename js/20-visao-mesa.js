@@ -476,19 +476,22 @@ function entryFlow6(force=false){
     gate.hidden=false;return;
   }
   const d=dOf6(ch),hasA=avOk(d.avatar),hasT=tokOk6(d);
-  if(hasA&&hasT){gate.hidden=true;gate.dataset.sig='';return}
+  /* foto e token são opcionais: quem escolhe entrar sem eles não vê o cartão de novo neste aparelho */
+  let sem=false;try{sem=localStorage.getItem('tulpa_semfoto_'+ch.id)==='1'}catch(e){}
+  if(hasA&&hasT||sem){gate.hidden=true;gate.dataset.sig='';return}
   const sig='img:'+ch.id+hasA+hasT;
   if(gate.dataset.sig!==sig){
     gate.dataset.sig=sig;
-    gate.innerHTML=`<div class="gate-card" role="dialog" aria-label="Foto e token do personagem"><h3>${esc(nm(ch))} precisa de foto e de token</h3><p class="sub">A foto aparece no seu lugar à mesa e na chamada. O token é a peça que você move no mapa.</p>
+    gate.innerHTML=`<div class="gate-card" role="dialog" aria-label="Foto e token do personagem"><h3>Foto e token de ${esc(nm(ch))}</h3><p class="sub">A foto aparece no seu lugar à mesa e na chamada. O token é a peça que você move no mapa. Sem eles, aparece o retrato desenhado, e dá para escolher depois pela ficha.</p>
      <div class="gate-imgs">
       <div class="gate-slot ${hasA?'ok':''}"><div class="gate-prev">${hasA?`<img src="${d.avatar}" alt="">`:'<span>?</span>'}</div><b>Foto de perfil</b><button type="button" class="btn small ${hasA?'':'primary'}" data-up="avatar">${hasA?'Trocar foto':'Escolher foto'}</button></div>
       <div class="gate-slot round ${hasT?'ok':''}"><div class="gate-prev">${hasT?`<img src="${d.tokenAvatar}" alt="">`:'<span>?</span>'}</div><b>Token do mapa</b><button type="button" class="btn small ${hasT?'':'primary'}" data-up="tokenAvatar">${hasT?'Trocar token':'Escolher token'}</button>${hasA&&!hasT?'<button type="button" class="btn small" data-same>Usar a mesma foto</button>':''}</div>
-     </div><input type="file" accept="image/*" id="gateFile" hidden>${mine.length>1?'<button type="button" class="btn small" data-back>← Escolher outro personagem</button>':''}</div>`;
+     </div><input type="file" accept="image/*" id="gateFile" hidden><button type="button" class="btn small" data-skip>Entrar sem foto</button>${mine.length>1?'<button type="button" class="btn small" data-back>← Escolher outro personagem</button>':''}</div>`;
     let field='avatar';
     $$('[data-up]',gate).forEach(b=>b.onclick=()=>{field=b.dataset.up;$('gateFile').click()});
     $('gateFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const img=await imgSquare6(f);mutateChar(ch,x=>{x[field]=img});fx5('confirm');layoutMesa6()}catch(err){toast('Não consegui usar essa imagem: '+(err.message||'erro')+'.')}};
     const same=$q('[data-same]',gate);if(same)same.onclick=()=>{mutateChar(ch,x=>{x.tokenAvatar=x.avatar});fx5('confirm');layoutMesa6()};
+    const skip=$q('[data-skip]',gate);if(skip)skip.onclick=()=>{try{localStorage.setItem('tulpa_semfoto_'+ch.id,'1')}catch(e){}gate.dataset.sig='';entryFlow6(true)};
     const back=$q('[data-back]',gate);if(back)back.onclick=()=>{M6.myChar=null;gate.dataset.sig='';entryFlow6(true)};
   }
   gate.hidden=false;
