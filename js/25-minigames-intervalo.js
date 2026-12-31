@@ -29,6 +29,87 @@ const DIFF12={
   dificil:{n:'Difícil',ico:'🔥',d:'Calcula a trajetória, prevê quiques na parede e busca ângulos difíceis.'},
   pesadelo:{n:'Pesadelo',ico:'💀',d:'Reflexos quase instantâneos, cortadas na rede e provocações ácidas.'},
 };
+/* textos da dificuldade do Perseus por jogo (quem não tem texto próprio usa o de DIFF12) */
+const DIFF_PD12={
+  rhythm:{
+    facil:'Canta devagar e erra de vez em quando: a frase chega lenta e as setas dão tempo de sobra.',
+    medio:'Equilibrado: repete a frase no ritmo certo e só erra nas passagens mais rápidas.',
+    dificil:'Ritmo rápido e sem aviso: encadeia setas em sequências longas e troca de compasso.',
+    pesadelo:'Quase perfeito: não perde o tempo e canta as sequências mais longas e velozes.',
+  },
+  volley:{
+    facil:'Demora para pular na bola e erra os saques fortes; devolve no meio da quadra.',
+    medio:'Acompanha a bola e devolve jogadas normais, sem cortadas perfeitas.',
+    dificil:'Calcula a trajetória, aproveita os quiques e busca os cantos da quadra.',
+    pesadelo:'Cortadas precisas e blocos na rede; quase não deixa ponto fácil.',
+  },
+  velha:{
+    facil:'Joga às vezes ao acaso e esquece de bloquear a linha. Deixa você vencer com facilidade.',
+    medio:'Bloqueia as linhas abertas e cria dupla ameaça de vez em quando.',
+    dificil:'Pensa várias jogadas à frente e raramente deixa uma casa livre sem resposta.',
+    pesadelo:'Joga sem erro: se você começar mal, ela empata ou vence.',
+  },
+  rinha:{
+    facil:'Luta devagar, demora a defender e quase não usa o raio de Inexistência.',
+    medio:'Alterna golpe e defesa e usa o raio quando a barra enche.',
+    dificil:'Lê seus golpes, bloqueia no tempo certo e guarda o raio para o momento decisivo.',
+    pesadelo:'Golpes e defesas em sequência sem pausa; o raio sai assim que a barra enche.',
+  },
+  uno:{
+    facil:'Joga cartas comuns e esquece de avisar quando está com uma só.',
+    medio:'Joga a carta mais forte do momento e usa ⊘ e ⇄ com cuidado.',
+    dificil:'Guarda os +4 para o pior momento e tenta esvaziar a mão antes de você.',
+    pesadelo:'Calcula cada descarte e cobra +2 e +4 sem piedade.',
+  },
+  santuario:{
+    facil:'Demora para montar os Totens e deixa os Traumas avançarem pelas brechas.',
+    medio:'Gasta Essência nos Totens certos e segura as ondas de forma equilibrada.',
+    dificil:'Monta os Totens antes da onda chegar e escolhe os Elementos pelo caminho inimigo.',
+    pesadelo:'Ondas rápidas e Traumas em sequência; cada Totem precisa estar no lugar certo.',
+  },
+  trono:{
+    facil:'Joga sem muito cálculo e se deixa levar pelo medidor de Vital.',
+    medio:'Equilibra Mestre, Jogadores, Vital e Lucidez com decisões normais.',
+    dificil:'Antecipa os medidores e joga a carta que mais muda o equilíbrio.',
+    pesadelo:'Calcula cada medidor até o fim e joga para derrubar o Mestre no momento certo.',
+  },
+  stop:{
+    facil:'Demora para achar a palavra e grita STOP! quando já está atrasado.',
+    medio:'Preenche as categorias com palavras comuns e grita STOP! na hora certa.',
+    dificil:'Acha palavras menos comuns depressa e grita STOP! assim que completa a rodada.',
+    pesadelo:'Palavras difíceis e rápidas; quase nunca deixa categoria em branco.',
+  },
+  codenames:{
+    facil:'Dá dicas óbvias e erra alguns palpites na hora de adivinhar.',
+    medio:'Dá dicas que ligam duas ou três palavras e acerta a maior parte dos palpites.',
+    dificil:'Dá dicas ambíguas e quase sempre sabe o que você vai chutar.',
+    pesadelo:'Dicas precisas, quase sem erro de palpite, e evita a Entidade a todo custo.',
+  },
+  battletabs:{
+    facil:'Atira em casas aleatórias e demora a usar as habilidades dos navios.',
+    medio:'Atira em padrão e usa as habilidades quando a recarga permite.',
+    dificil:'Caça seus navios depois de cada acerto e guarda as habilidades para o ataque certo.',
+    pesadelo:'Caça quase perfeita e habilidade pronta no momento decisivo.',
+  },
+  buckshot:{
+    facil:'Atira sem muito critério e usa pouco a Lupa da Verdade.',
+    medio:'Usa a contagem de reais e vazios e a Lupa quando faz sentido.',
+    dificil:'Deduz pela contagem e usa a Lupa no cartucho que mais importa.',
+    pesadelo:'Calcula cada recarga e atira só quando a conta fecha a seu favor.',
+  },
+  card_jitsu:{
+    facil:'Joga carta aleatória e esquece os Elementos que você já usou.',
+    medio:'Segue o Ciclo Elemental e usa as cartas de Sub-elemento com cuidado.',
+    dificil:'Conta os Elementos que você jogou e antecipa a sua próxima carta.',
+    pesadelo:'Lê suas cartas pelo Ciclo e vence quase sempre na faixa de poder.',
+  },
+  dama:{
+    facil:'Anda sem planejar e deixa peças presas para captura.',
+    medio:'Obriga a captura quando é preciso e promove peças com cuidado.',
+    dificil:'Prevê cadeias de captura e guarda as Damas para o momento certo.',
+    pesadelo:'Calcula cadeias longas, arma armadilhas e promove a Dama antes de você.',
+  },
+};
 const diffGet=()=>{let v='medio';try{v=localStorage.getItem('tulpa_mg_diff')||v}catch(e){}return DIFF12[v]?v:'medio'};
 const diffSet=v=>{if(!DIFF12[v])return;try{localStorage.setItem('tulpa_mg_diff',v)}catch(e){}};
 /* dificuldade do JOGO (física e desafios), independente da IA do Perseus */
@@ -234,11 +315,11 @@ function mgHub(){
 }
 
 /* escolha de dificuldade antes da partida contra o Perseus */
-function diffChips(cur,attr){return`<div class="mg-diff" role="radiogroup" aria-label="Dificuldade do Perseus">${Object.entries(DIFF12).map(([k,d])=>`<button type="button" role="radio" aria-checked="${k===cur}" class="mg-dbtn d-${k} ${k===cur?'on':''}" ${attr}="${k}"><span class="mg-dico" aria-hidden="true">${d.ico}</span><b>${d.n}</b><span class="mg-dtx">${d.d}</span></button>`).join('')}</div>`}
+function diffChips(cur,attr,g){const pd=(g&&DIFF_PD12[g])||{};return`<div class="mg-diff" role="radiogroup" aria-label="Dificuldade do Perseus">${Object.entries(DIFF12).map(([k,d])=>`<button type="button" role="radio" aria-checked="${k===cur}" class="mg-dbtn d-${k} ${k===cur?'on':''}" ${attr}="${k}"><span class="mg-dico" aria-hidden="true">${d.ico}</span><b>${d.n}</b><span class="mg-dtx">${pd[k]||d.d}</span></button>`).join('')}</div>`}
 function mgDiffPick(g){
   const def=GAMES12[g];if(!def)return;MG.view='diff';mgStop();mgTitle(def.ico+' '+def.name);
   const m=$('mgMain');if(!m)return;
-  m.innerHTML=`<div class="mg-lobby mg-dpick"><h2>${def.ico} ${def.name}</h2><p class="sub">Escolha a dificuldade do Perseus.</p>${diffChips(diffGet(),'data-diff')}<div class="mg-lbtn"><button type="button" class="btn small" id="mgDiffBack">Voltar</button></div></div>`;
+  m.innerHTML=`<div class="mg-lobby mg-dpick"><h2>${def.ico} ${def.name}</h2><p class="sub">Escolha a dificuldade do Perseus.</p>${diffChips(diffGet(),'data-diff',g)}<div class="mg-lbtn"><button type="button" class="btn small" id="mgDiffBack">Voltar</button></div></div>`;
   $$('[data-diff]',m).forEach(b=>b.onclick=()=>{diffSet(b.dataset.diff);mgCreate(g,false,b.dataset.diff)});
   $('mgDiffBack').onclick=()=>mgHub();
   m.querySelector('.mg-dbtn.on')?.focus();
@@ -271,7 +352,7 @@ function mgLobby(){
    <ul class="mg-players">${r.players.map(p=>`<li><span class="mg-dot" style="background:${mgCol(p.c)}"></span><b>${esc(p.n)}</b><span class="sub">${mgColName(p.c)}${p.u===r.host?' · anfitrião':''}${p.u===uid3()?' · você':''}</span></li>`).join('')}${Array.from({length:Math.max(0,(r.max||MG_MAX)-r.players.length)},()=>'<li class="empty">vaga livre</li>').join('')}</ul>
    <p class="sub mg-rule">${g.rule||''}</p>
    ${host?`<p class="mgb-h">Dificuldade do jogo</p>${gdChips(r.gd||'medio','data-lgd')}`:`<p class="sub">Dificuldade do jogo: ${DIFF12[r.gd||'medio'].ico} ${DIFF12[r.gd||'medio'].n}</p>`}
-   ${r.g==='volley'&&r.bots!==false?(host?`<p class="mgb-h">Dificuldade do Perseus quando ele completar um time</p>${diffChips(r.diff||'medio','data-ldiff').replace('mg-diff','mg-diff mini')}`:`<p class="sub">Perseus, se entrar: ${DIFF12[r.diff||'medio'].ico} ${DIFF12[r.diff||'medio'].n}</p>`):''}
+   ${r.g==='volley'&&r.bots!==false?(host?`<p class="mgb-h">Dificuldade do Perseus quando ele completar um time</p>${diffChips(r.diff||'medio','data-ldiff',r.g).replace('mg-diff','mg-diff mini')}`:`<p class="sub">Perseus, se entrar: ${DIFF12[r.diff||'medio'].ico} ${DIFF12[r.diff||'medio'].n}</p>`):''}
    <div class="mg-lbtn">${host?`<button type="button" class="btn" id="mgInvite">✉ Convidar Jogadores</button><button type="button" class="btn primary" id="mgStart" ${r.players.length<2?'disabled':''}>▶ Começar</button>`:''}<button type="button" class="btn small" id="mgLeave">Sair da sala</button></div>
    ${host&&r.players.length<2?'<p class="sub">Precisa de pelo menos 2 jogadores na sala. Sozinho, use o modo solo ou contra o Perseus.</p>':''}<div id="mgInvBox"></div></div>`;
   $$('[data-lgd]',m).forEach(b=>b.onclick=()=>{gdSet(b.dataset.lgd);MG.room.gd=b.dataset.lgd;mgPublish();mgLobby()});
