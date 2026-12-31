@@ -56,19 +56,18 @@ def sintaxe(br):
 
 
 def index_confere():
-    """todo js/css do index existe e usa o mesmo token ?v=; 61-init é o último"""
+    """todo js/css do index existe e tem o token certo (um só, ou um por arquivo: tests/tokens.py); 61-init é o último"""
     import re
+    import tokens
     html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
     refs = re.findall(r'(?:src|href)="((?:js|css)/[^"?]+)\?v=([^"]+)"', html)
-    toks = {t for _, t in refs}
-    check(len(toks) == 1, 'token ?v= único', str(toks))
+    modo, tok, ruim = tokens.confere()
+    check(not ruim, 'tokens ?v= em dia', str(ruim[:6]))
     for p, _ in refs:
         check(os.path.isfile(os.path.join(REPO, p)), 'arquivo referenciado existe', p)
     scripts = [p for p, _ in refs if p.startswith('js/')]
     check(scripts[-1] == 'js/61-init.js', '61-init é o último', scripts[-1])
     lazy = open(os.path.join(REPO, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()
-    tok = next(iter(toks))
-    check(tok in lazy, 'VER reserva do 60d igual ao token', tok)
     lazy += open(os.path.join(REPO, 'js', '37-perseus-animator.js'), encoding='utf-8').read()  # baixa o 36 na 1ª reação
     fora = [os.path.basename(f) for f in glob.glob(os.path.join(REPO, 'js', '*.js'))
             if 'js/' + os.path.basename(f) not in scripts and os.path.basename(f)[:3] not in lazy and ("'" + os.path.basename(f)[:-3]) not in lazy and os.path.basename(f) not in lazy]

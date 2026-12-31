@@ -336,7 +336,7 @@ async function loadItemRows(force=false){
     try{const {data:rows,error}=await sb().from('campaign_rolls').select('*').eq('campaign_id',c.id).eq('detail->>cmb','item').order('created_at',{ascending:true}).limit(500);
       if(error)throw error;(rows||[]).forEach(r=>{CB.seen.add(r.id);applyItemRow({...r.detail,item:r.detail.item&&{...r.detail.item,byId:r.detail.item.byId||r.roller_id}})})}catch(e2){console.warn('[T3] itens da campanha (antigo)',e2)}
   }
-  try{if($('addList'))renderAddList()}catch(e){}
+  try{if(!window.tulpaFichaPend&&$('addList'))renderAddList()}catch(e){}
 }
 T3.loadItemRows=loadItemRows;
 T3.shareItem=async(op,item)=>{

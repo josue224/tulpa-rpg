@@ -698,18 +698,20 @@
     var _pr=processRow;
     processRow=function(row,live){
       var out=_pr.apply(this,arguments);
-      try{if(row&&row.detail&&row.detail.cmb==='bchreq'&&gm())applyReq(row)}catch(e){console.warn('[bancadas] linha',e)}
+      try{if(row&&row.detail&&row.detail.cmb==='bchreq'&&gm()&&T3.bancadasX.pronta)applyReq(row)}catch(e){console.warn('[bancadas] linha',e)}
       return out;
     };
   }
   var lastCamp=null,tick=0;
-  setInterval(function(){
+  function vigia(){
     try{
       var c=cid();
       if(c!==lastCamp){lastCamp=c;destroyAll();LIST=[];LISTED=false;REL={map:{},all:[],mine:[],loaded:false,camp:null};MOUNTED=null;CAMP=c}
       else if(c&&gm()&&++tick%12===0)scanReqs();
     }catch(e){}
-  },4000);
+  }
+  setInterval(vigia,4000);
+  vigia();
 
   T3.bancadasX={
     typesFor:typesFor,vet:vet,
@@ -719,4 +721,13 @@
     benches:allBenches,state:function(){return{cur:CUR,tab:TAB,open:OPEN,list:LIST.length,rel:REL}},
     _acl:{canRead:canRead,docMissing:docMissing,partsOf:partsOf}
   };
+  /* este arquivo chega depois da entrada na campanha (js/60d). Os pedidos que esperavam só são aplicados com a lista de
+     bancadas, os acessos e os documentos lidos: antes disso o filtro de sigilo recusaria o que é permitido */
+  function pronto(){
+    T3.bancadasX.pronta=true;
+    window.dispatchEvent(new CustomEvent('tulpa:bancadas-prontas'));
+    if(cid()&&gm())scanReqs();
+  }
+  if(!cid())pronto();
+  else Promise.all([loadList(),loadRel(),gm()&&typeof refreshDocs6==='function'?refreshDocs6():null].map(function(p){return Promise.resolve(p).catch(function(e){console.warn('[bancadas] carga',e)})})).then(pronto);
 })();

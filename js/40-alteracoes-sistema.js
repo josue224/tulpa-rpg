@@ -242,9 +242,11 @@ function setRules29(r,{notify=false}={}){
   /* os números mudaram: abas abertas se redesenham e a ficha republica Defesa e máximos */
   try{if(camp3()?.combat?.active)renderCombatUI()}catch(e){}
   if(notify&&vivo&&sig!==JSON.stringify(REGRA_NUM)&&activeCharacterId&&charById(activeCharacterId)?.ownerId===uid3())setTimeout(()=>{try{save()}catch(e){}},80);
-  try{if(typeof renderAddList==='function'&&$('addList'))renderAddList()}catch(e){}
-  try{if(typeof renderStatesList==='function'&&$('stList'))renderStatesList()}catch(e){}
-  try{if($('ritualCatalog'))renderRituals()}catch(e){}
+  /* listas da ficha: com ela por desenhar (js/61), o próximo render() já sai com as regras novas */
+  const fichaPronta=!window.tulpaFichaPend;
+  try{if(fichaPronta&&typeof renderAddList==='function'&&$('addList'))renderAddList()}catch(e){}
+  try{if(fichaPronta&&typeof renderStatesList==='function'&&$('stList'))renderStatesList()}catch(e){}
+  try{if(fichaPronta&&$('ritualCatalog'))renderRituals()}catch(e){}
   try{subelPanel29()}catch(e){}
   if(notify)notify29();else seenAll29();
   if($('sys29')&&!$('sys29').classList.contains('hide')&&!R29.edit)paint29();
@@ -450,7 +452,7 @@ const isNative29=(sec,key)=>{const B=base29();return sec==='voc'?B.voc.some(x=>x
 function sysBtn29(){
   const gm=isGM6()&&!!camp3();
   const mb=$('masterBtn');if(mb){if(!mb.dataset.t29){mb.dataset.t29='1';mb.innerHTML='⚙ Alterações do Sistema';mb.onclick=()=>open29()}mb.classList.toggle('hide',!gm)}
-  $('masterPanel')?.classList.remove('open');
+  {const mp=$('masterPanel');if(mp?.classList.contains('open'))mp.classList.remove('open')}
   const grid=$q('#campaignHub .portal-grid');
   if(grid){let b=$('openSys29');
     if(!b&&gm){b=document.createElement('button');b.className='portal-card sys29-card';b.id='openSys29';b.innerHTML='<div class="symbol">⚙</div><h2>Alterações do Sistema</h2><p>Vocações, Trilhas, Atributos, Especializações, valores de combate, Rituais, Itens, Estados e Bestiário desta campanha.</p>';b.onclick=()=>open29();grid.append(b)}

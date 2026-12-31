@@ -756,14 +756,16 @@ function mountUi10(st){
   $('tacAct').onclick=()=>{TAC10.armed=true;interact10()};
 }
 const touchUi10=()=>document.body.classList.contains('t3-mobile')||!!window.matchMedia?.('(pointer:coarse)').matches;
+/* chamada a cada 1,2 s e a cada quadro com mudança: só escreve o que mudou (regravar igual acorda os observadores) */
+const put10=(e,k,v)=>{if(e[k]!==v)e[k]=v};
 function actButton10(){
   const b=$('tacAct'),j=$('tacJoy'),h=$('tacHint');if(!b)return;
   if(MAP7.cv)MAP7.cv.style.cursor=TAC10.placing||MAP7.tool==='edit'||MAP7.tool==='laser'?'crosshair':MAP7.tool==='ruler'?'cell':'';
   const t=ctlTok10(),touch=touchUi10(),near=t&&canMove7(t)?reach10(t):null;
-  if(j)j.hidden=!(touch&&t&&canMove7(t));if(MAP7.stage)MAP7.stage.classList.toggle('has-joy',!!(j&&!j.hidden));
-  b.hidden=!(t&&(touch||near));b.classList.toggle('ready',!!near);b.disabled=!near;
-  b.textContent=near?(near.kind==='sw'?(swLamps10(geo10(),near.obj).some(lampBase10)?'💡 Apagar a luz':'💡 Acender a luz'):(near.obj.door.locked&&!isGM6()?'🔒 Tentar abrir':doorOpen10(near.obj)?'✋ Fechar porta':'✋ Abrir porta')):'✋ Interagir';
-  if(h){const msg=TAC10.placing?'Clique no local do mapa onde o token deve aparecer (Esc cancela).':(isGM6()&&MAP7.tool==='edit')?editHint10():(!touch&&t&&canMove7(t)&&!TAC10.hintSeen?'WASD ou setas: andar · mouse ou Q/E: virar · Espaço ou toque em E: interagir · F: lanterna · Shift: correr':(t&&canMove7(t)&&geo10().dark&&hasLight10(charById(t.charId))&&!torchOn10(t)?'Está escuro: aperte F (ou o botão 🔦) para ligar a lanterna.':''));h.hidden=!msg;h.textContent=msg}
+  if(j)put10(j,'hidden',!(touch&&t&&canMove7(t)));if(MAP7.stage)MAP7.stage.classList.toggle('has-joy',!!(j&&!j.hidden));
+  put10(b,'hidden',!(t&&(touch||near)));b.classList.toggle('ready',!!near);put10(b,'disabled',!near);
+  put10(b,'textContent',near?(near.kind==='sw'?(swLamps10(geo10(),near.obj).some(lampBase10)?'💡 Apagar a luz':'💡 Acender a luz'):(near.obj.door.locked&&!isGM6()?'🔒 Tentar abrir':doorOpen10(near.obj)?'✋ Fechar porta':'✋ Abrir porta')):'✋ Interagir');
+  if(h){const msg=TAC10.placing?'Clique no local do mapa onde o token deve aparecer (Esc cancela).':(isGM6()&&MAP7.tool==='edit')?editHint10():(!touch&&t&&canMove7(t)&&!TAC10.hintSeen?'WASD ou setas: andar · mouse ou Q/E: virar · Espaço ou toque em E: interagir · F: lanterna · Shift: correr':(t&&canMove7(t)&&geo10().dark&&hasLight10(charById(t.charId))&&!torchOn10(t)?'Está escuro: aperte F (ou o botão 🔦) para ligar a lanterna.':''));put10(h,'hidden',!msg);put10(h,'textContent',msg)}
 }
 function editHint10(){return{wall:'Parede: clique para marcar pontos; clique duplo (ou Enter) termina a linha. Segure o botão direito para mover o mapa.',door:'Porta: clique numa parede para torná-la porta, ou clique dois pontos para criar uma porta nova.',room:'Cômodo: clique os cantos; clique duplo (ou Enter, ou o primeiro ponto) confirma. Segure o botão direito para mover o mapa.',roomfog:'Névoa do cômodo: clique dentro de um cômodo para revelar ou recolocar a névoa.',rough:'Terreno difícil: clique dentro de um cômodo. Em combate, andar ali custa o dobro (9 m viram 4,5 m).',lamp:'Lâmpada: clique dentro de um cômodo para colocar; clique numa lâmpada para ligar ou apagar.',sw:'Interruptor: clique perto de uma parede do cômodo. Ele liga e apaga as lâmpadas daquele cômodo.',erase:'Apagar: clique numa parede, porta, lâmpada, interruptor ou dentro de um cômodo.'}[TAC10.edit]||''}
 

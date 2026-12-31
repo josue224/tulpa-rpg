@@ -1564,7 +1564,7 @@
   /* ---- Mestre aplica os pedidos ---- */
   function applyReq(row){
     var dt=row&&row.detail;
-    if(!dt||dt.cmb!=='quadroreq'||!gm()||!row.id)return Promise.resolve();
+    if(!dt||dt.cmb!=='quadroreq'||!gm()||!row.id||!(T3.bancadasX&&T3.bancadasX.pronta))return Promise.resolve();
     if(INFL[row.id])return Promise.resolve();
     if(row.created_at&&Date.now()-Date.parse(row.created_at)>14*DAY_)return Promise.resolve();
     var inst=ensure();if(!inst)return Promise.resolve();
@@ -1632,6 +1632,10 @@
     }else if(c&&gm()&&++tick%12===0)scanReqs();
   }
   setInterval(function(){try{watch()}catch(e){}},4000);
+  /* este arquivo chega depois da entrada na campanha. Os pedidos que esperavam são aplicados quando o js/60zt,
+     o último do pacote, avisa que leu os acessos: é dele o filtro de sigilo (vet) */
+  try{watch()}catch(e){}
+  window.addEventListener('tulpa:bancadas-prontas',function(){if(cid()&&gm())scanReqs()});
 
   T3.quadro={
     open:openMural,

@@ -430,7 +430,7 @@ def bancada(br, url):
     pg.eval("T3.leitura.open({id:'t',title:'Recorte',code:'DOC-02',html:'<p>%s</p>',img:''})" % ('texto longo ' * 60))
     tela_ok(pg, 'leitura 390')
     foto(pg, 'leitura-390')
-    pg.eval("T3.leitura.close();T3.quadro.open()")
+    pg.eval("T3.leitura.close();T3.sob('bancada').then(()=>T3.quadro.open())")
     pg.pause(1200)
     tela_ok(pg, 'mural 390')
     foto(pg, 'mural-390')

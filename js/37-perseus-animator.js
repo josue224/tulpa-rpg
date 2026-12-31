@@ -39,7 +39,7 @@ const paReady24=()=>typeof PGIF24!=='undefined';
 function paAssets24(){
   if(paReady24())return Promise.resolve(true);
   return PALOAD24||(PALOAD24=new Promise(res=>{
-    const s=document.createElement('script');s.src=PASRC24;
+    const s=document.createElement('script');s.src=window.tulpaToken?PASRC24.replace(/\?.*/,'')+'?v='+window.tulpaToken('js/36-assets-perseus-gif.js'):PASRC24;
     s.onload=()=>res(true);s.onerror=()=>{s.remove();PALOAD24=null;res(false)};
     document.body.appendChild(s);
   }));

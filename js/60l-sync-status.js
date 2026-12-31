@@ -66,7 +66,7 @@
   }
 
   /* ---------- checagem leve + relida só do que mudou ---------- */
-  async function probe(force){
+  async function probe(force,primeira){
     if(ST.probing||!cloudOn())return;
     ST.probing=true;var id=campId();
     try{
@@ -86,7 +86,9 @@
       if(changed.state&&T3.mesaResync)await T3.mesaResync();
       if(changed.manual&&typeof fetchMan31==='function')fetchMan31();
       if(changed.rules&&typeof fetchRules29==='function')fetchRules29(true);
-      if(force&&window.tulpaResyncCharacters)await window.tulpaResyncCharacters();
+      /* 1ª conexão desta campanha: as fichas acabaram de ser lidas, basta conferir as datas */
+      if(primeira&&window.tulpaCheckCharacters)await window.tulpaCheckCharacters();
+      else if(force&&window.tulpaResyncCharacters)await window.tulpaResyncCharacters();
     }catch(e){console.warn('[sync] conferência',e&&e.message||e)}
     finally{ST.probing=false}
   }
@@ -128,10 +130,13 @@
     if(st!==prev){
       ST.cur=st;paint(st);
       if(st==='ok'&&prev&&prev!=='ok'){ /* voltou: relê tudo uma vez */
+        var primeira=ST.okCamp!==campId()&&!ST.attempt;
         ST.attempt=0;ST.badSince=0;if(ST.timer){clearTimeout(ST.timer);ST.timer=0}
-        probe(true);
+        probe(true,primeira);
       }
     }
+    if(st==='ok')ST.okCamp=campId();
+    else if(!st)ST.okCamp='';
     if(st==='reconnecting'||st==='offline'){
       if(!ST.badSince)ST.badSince=Date.now();
       schedule();

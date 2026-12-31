@@ -553,7 +553,7 @@ function updateBanner8(remoteKey){
 }
 async function updateCheck8(){
   if(!/^https?:$/.test(location.protocol)||BUILD8.indexOf('__')===0)return;
-  try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const k=verKey8(await r.text());if(k&&k!==localVer8())updateBanner8(k)}catch(e){}
+  try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;const k=verKey8(await r.text());if(k&&k!==localVer8())updateBanner8(k)}catch(e){}
 }
 setTimeout(updateCheck8,10000);setInterval(updateCheck8,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateCheck8()});

@@ -123,7 +123,7 @@ def abrir_solo(pg, g, modo, opcoes, diff=True):
 # ================================================================== carga
 def carga(br, url):
     html = open(os.path.join(RAIZ, 'index.html'), encoding='utf-8').read()
-    ok('60r-arcade-lote8' not in html, '[carga] o lote não tem <script> no index.html')
+    ok('src="js/60r-arcade-lote8' not in html, '[carga] o lote não tem <script> no index.html')
     ok('css/40-arcade-lote8.css' in html, '[carga] a folha de estilos do lote está ligada')
     ok('js/60r-bancada-investigacao.js' in html, '[carga] a Bancada (outro 60r) continua no index.html')
     ld = open(os.path.join(RAIZ, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()

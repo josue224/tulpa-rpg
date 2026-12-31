@@ -91,6 +91,7 @@ ACL_JS = r"""
 
 def bancadas(br, url):
     pg = pagina(br, url)
+    espera(pg, "!!(T3.bancadasX&&T3.bancadasX.pronta)", '[bancadas] o pacote da Bancada chega sozinho ao Mestre', 20)
     r = pg.eval(ACL_JS)
     ok(not r.get('erro'), '[bancadas] campanha tem 2+ jogadores', r)
     if not r.get('erro'):

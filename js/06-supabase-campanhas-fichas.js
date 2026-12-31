@@ -65,10 +65,17 @@
    $id('portalDashboard').classList.add('hide');$id('campaignHub').classList.remove('hide');$id('charactersPanel').classList.add('hide');$id('tablePanel').classList.remove('hide');
    renderTable();
  }
- async function loadCombatState(campaignId){
-   const {data,error}=await sb.from('campaign_runtime').select('combat_state').eq('campaign_id',campaignId).maybeSingle();
-   if(error)throw error;
-   const c=currentCampaign();if(c?.id===campaignId){c.combat=cleanCombatState(data?.combat_state||{});if(!c.combat.active&&window.__cbOpened===c.id)window.__cbOpened=''}
+ /* a leitura do combate corre junto com a das fichas. combatVer muda a cada estado mais novo (tempo real ou
+    publicado aqui): uma leitura que saiu antes dele chega velha e é descartada */
+ let combatVer=0;
+ function fetchCombatState(campaignId){
+   const ver=combatVer;
+   return Promise.resolve(sb.from('campaign_runtime').select('combat_state').eq('campaign_id',campaignId).maybeSingle())
+     .then(({data,error})=>error?{error}:{ver,state:cleanCombatState(data?.combat_state||{})},error=>({error}));
+ }
+ function applyCombatState(campaignId,r){
+   const c=currentCampaign();if(!c||c.id!==campaignId||r.error||r.ver!==combatVer)return;
+   c.combat=r.state;if(!c.combat.active&&window.__cbOpened===c.id)window.__cbOpened='';
  }
  async function fetchCombatRolls(campaignId){
    const {data,error}=await sb.from('campaign_reflex_rolls').select('character_id,roller_id,dice,bonus,total,created_at').eq('campaign_id',campaignId);
@@ -82,7 +89,7 @@
    const safeState=cleanCombatState(state);
    const {error}=await sb.rpc('save_campaign_combat_state',{p_campaign_id:c.id,p_combat_state:safeState});
    if(error)throw error;
-   c.combat=safeState;renderTable();return safeState;
+   combatVer++;c.combat=safeState;renderTable();return safeState;
  }
  async function refreshCombatRolls(campaignId=currentCampaign()?.id,{skipRender=false}={}){
    if(!campaignId)return [];
@@ -113,29 +120,32 @@
    if(n)n.textContent='Campanha: '+(currentCampaign()?.name||'não vinculada');
  };
  async function loadDashboard(){
-   if(!uid())return;
+   const eu=uid();if(!eu)return;
    const {data:campaigns,error}=await sb.from('campaigns')
      .select('id,name,description,invite_code,created_by,created_at,updated_at')
      .order('created_at',{ascending:false});
+   if(uid()!==eu)return; /* saiu da conta enquanto carregava */
    if(error)throw error;
    /* a lista é refeita a cada aviso do banco (inclusive troca de mapa): a campanha aberta mantém personagens, combate e o resto já carregado */
    const prevCamps=new Map((portalStore.campaigns||[]).map(x=>[x.id,x]));
    portalStore.campaigns=(campaigns||[]).map(row=>{const n=mapCampaign(row),o=prevCamps.get(n.id);return o?{...o,...n,characters:o.characters||[],participants:o.participants||[]}:n});
-    await refreshCampaignCharacterCounts();
-   for(const c of portalStore.campaigns){
-     const {data:members,error:me}=await sb.from('campaign_members')
-       .select('user_id,role').eq('campaign_id',c.id);
-     if(me)throw me;
-     c.participants=(members||[]).map(m=>m.user_id);
-     c.members=members||[];
+   const lista=portalStore.campaigns,ids=lista.map(c=>c.id);
+   /* contagem e participantes em paralelo, uma consulta cada. Uma que falhe não esconde a lista */
+   const [rc,rm]=await Promise.allSettled([refreshCampaignCharacterCounts(),ids.length?sb.from('campaign_members').select('campaign_id,user_id,role').in('campaign_id',ids):{data:[]}]);
+   if(uid()!==eu)return;
+   const erros=[rc.status==='rejected'&&rc.reason,rm.status==='rejected'?rm.reason:rm.value.error].filter(Boolean);
+   if(rm.status==='fulfilled'&&!rm.value.error){
+     const por=new Map(ids.map(id=>[id,[]]));
+     (rm.value.data||[]).forEach(m=>por.get(m.campaign_id)?.push({user_id:m.user_id,role:m.role}));
+     lista.forEach(c=>{c.members=por.get(c.id);c.participants=c.members.map(m=>m.user_id)});
    }
    renderCampaigns();
    subscribeDashboard();
-   setCloudBadge('Nuvem sincronizada');
+   if(erros.length){erros.forEach(e=>console.error('[Tulpa Cloud] lista de campanhas',e));setCloudBadge('Lista incompleta');say('A lista abriu, mas faltaram dados de fichas ou participantes. Recarregue a página se algo não aparecer.')}
+   else setCloudBadge('Nuvem sincronizada');
  }
   async function refreshCampaignCharacterCounts(){
     const campaigns=portalStore.campaigns||[];
-    campaigns.forEach(c=>{c.characterCount=0});
     if(!campaigns.length)return;
     const ids=campaigns.map(c=>c.id);
     const {data:rows,error}=await sb.from('characters').select('campaign_id').in('campaign_id',ids);
@@ -145,6 +155,7 @@
     campaigns.forEach(c=>{c.characterCount=counts.get(c.id)||0});
   }
  async function loadCampaignCharacters(campaignId){
+   const lendoCombate=fetchCombatState(campaignId);
    const {data:rows,error}=await sb.from('characters')
      .select('id,campaign_id,owner_id,owner_label,public_data,in_scene,created_at,updated_at')
      .eq('campaign_id',campaignId).order('created_at',{ascending:true});
@@ -185,12 +196,23 @@
      };
    });
     c.characterCount=c.characters.length;
-   await loadCombatState(campaignId);
-   await refreshCombatRolls(campaignId,{skipRender:true});
+   c._carimbos=carimbos(rows,sheets);
+   const combate=await lendoCombate;
+   if(currentCampaign()?.id!==campaignId)return; /* trocou de campanha no meio */
+   applyCombatState(campaignId,combate);
+   /* os Reflexos só importam enquanto a iniciativa está sendo rolada */
+   if(currentCampaign().combat?.phase==='rolling')await refreshCombatRolls(campaignId,{skipRender:true});
+   if(currentCampaign()?.id!==campaignId)return;
    renderCharacters();
    /* a mesa é desenhada uma vez por leitura (antes eram duas seguidas) */
    if(currentCampaign()?.id===campaignId){try{renderTable()}catch(e){console.error('[Tulpa Cloud] desenhar a mesa',e)}}
-   if(role()==='player'&&c.combat?.active)openCombatView();
+   if(role()==='player'&&currentCampaign()?.combat?.active)openCombatView();
+   if(combate.error)throw combate.error; /* as fichas já estão na tela; quem chamou avisa */
+ }
+ /* id → datas da última gravação: toda gravação de ficha deste site muda updated_at */
+ function carimbos(rows,sheets){
+   const s=new Map((sheets||[]).map(x=>[x.character_id,x.updated_at||'']));
+   return new Map((rows||[]).map(r=>[r.id,(r.updated_at||'')+'|'+(s.get(r.id)??'-')]));
  }
  async function cloudOpenCampaign(id){
    /* trocar de campanha desliga a mesa anterior já no clique (antes de portalCampaignId mudar).
@@ -207,8 +229,12 @@
    $id('hubCampaignDesc').textContent=c.desc||'Campanha de Tulpa RPG';
    $id('charactersPanel').classList.remove('hide');
    $id('tablePanel').classList.add('hide');
-   try{await loadCampaignCharacters(id);subscribeCampaign(id)}
-   catch(e){fail('carregar personagens',e)}
+   let erro=null;
+   try{await loadCampaignCharacters(id)}catch(e){erro=e}
+   /* a pessoa já foi para outra campanha ou voltou à lista: esta resposta não liga canal nem avisa */
+   if(portalCampaignId!==id||!uid())return;
+   if(erro)fail(c._carimbos?'carregar o combate':'carregar personagens',erro);
+   subscribeCampaign(id);
  }
  async function createCloudCampaign(){
    if(role()!=='master'){say('Somente o Mestre pode criar campanhas.');return}
@@ -355,7 +381,7 @@
        const id=payload.new.campaign_id;
        if(activeCharacterId&&typeof syncActiveCharacter==='function')syncActiveCharacter();
        if(portalCampaignId!==id)await cloudOpenCampaign(id);
-       else {const c=currentCampaign();if(c)c.combat=cleanCombatState(payload.new.combat_state);openCombatView()}
+       else {const c=currentCampaign();combatVer++;if(c)c.combat=cleanCombatState(payload.new.combat_state);openCombatView()}
      })
      .subscribe();
  }
@@ -379,7 +405,7 @@
        const c=currentCampaign();if(!c||c.id!==id)return;
        const nextState=cleanCombatState(payload.new?.combat_state||{}),previousRound=Number(c.combat?.round)||0;
        if(role()==='master'&&nextState.active&&nextState.round>previousRound)window.tulpaExpireRoundEffects?.();
-       c.combat=nextState;
+       combatVer++;c.combat=nextState;
        if(!c.combat.active&&window.__cbOpened===c.id)window.__cbOpened='';
        if(c.combat.active&&role()==='player')openCombatView();
        renderTable();
@@ -404,6 +430,27 @@
  /* usados pelo js/60l (ressincronização): refaz o canal da campanha e relê as fichas sem esperar o tempo real */
  window.tulpaResubCampaign=()=>{const c=currentCampaign();if(!c||!uid())return false;subscribeCampaign(c.id);return true};
  window.tulpaResyncCharacters=async()=>{const c=currentCampaign();if(!c||!uid()||cloudLoading)return false;await loadCampaignCharacters(c.id);return true};
+ /* primeira conexão do canal: as fichas acabaram de ser lidas, então confere só as datas e relê tudo apenas se algo
+    mudou entre a leitura e a assinatura. O combate vem inteiro (é pequeno) */
+ window.tulpaCheckCharacters=async()=>{
+   const c=currentCampaign();if(!c||!uid())return false;
+   const id=c.id,antes=c._carimbos;if(!antes||cloudLoading)return window.tulpaResyncCharacters();
+   const ids=[...antes.keys()],[cs,ss,cb]=await Promise.all([
+     sb.from('characters').select('id,updated_at').eq('campaign_id',id),
+     ids.length?sb.from('character_sheets').select('character_id,updated_at').in('character_id',ids):{data:[]},
+     fetchCombatState(id)]);
+   if(cs.error)throw cs.error;if(ss.error)throw ss.error;
+   const agora=currentCampaign();if(agora?.id!==id)return false;
+   if(agora._carimbos!==antes)return true; /* já houve releitura completa depois */
+   const novos=carimbos(cs.data,ss.data);
+   if(novos.size!==antes.size||[...novos].some(([k,v])=>antes.get(k)!==v)||cb.error)return window.tulpaResyncCharacters();
+   if(cb.ver===combatVer&&JSON.stringify(cb.state)!==JSON.stringify(agora.combat||cleanCombatState({}))){
+     applyCombatState(id,cb);
+     if(agora.combat.phase==='rolling')await refreshCombatRolls(id,{skipRender:true});
+     renderTable();if(role()==='player'&&currentCampaign()?.combat?.active)openCombatView();
+   }
+   return true;
+ };
  // Replace local-only portal operations with cloud-backed versions.
  const localOpenDashboard=openDashboard;
  openDashboard=function(r,playerId=null){
@@ -622,7 +669,7 @@
    const c=currentCampaign();if(!c)return;
    try{
      const {data,error}=await sb.rpc('complete_player_combat_turn',{p_campaign_id:c.id,p_character_id:characterId});if(error)throw error;
-     c.combat=cleanCombatState(data);renderTable();if(typeof fx==='function')fx('confirm');
+     combatVer++;c.combat=cleanCombatState(data);renderTable();if(typeof fx==='function')fx('confirm');
    }catch(e){fail('concluir ação',e)}
  };
  window.tulpaPersistCombatSheets=async()=>{

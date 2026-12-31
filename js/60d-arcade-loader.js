@@ -21,8 +21,9 @@
   if(window.__arcLoad60d)return;
   window.__arcLoad60d=true;
 
-  /* Extrai o token ?v=... deste próprio script para manter cache-busting alinhado */
-  var VER='2026123113';
+  /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
+     index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
+  var VER='2026123114';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -30,6 +31,12 @@
       if(m)VER=m[1];
     }
   }catch(e){}
+  var TOKENS=null;
+  try{
+    var tj=document.getElementById('tulpaTokens');
+    if(tj){TOKENS=JSON.parse(tj.textContent);var mb=document.querySelector('meta[name="tulpa-build"]');if(mb&&mb.content)VER=mb.content.trim()}
+  }catch(e){TOKENS=null}
+  function tok(src){return TOKENS&&TOKENS[src]||VER}
 
   /* QUEUE = tudo do Arcade, na ordem original. CORE e GAME são recortes dela;
      arquivo novo de jogo entra na QUEUE e em GAME. */
@@ -178,12 +185,13 @@
       .then(function(){cssOk[grupo]=true;return true},function(e){cssP[grupo]=null;throw e});
     return cssP[grupo];
   }
-  /* a tela só abre com o estilo pronto; depois da primeira vez a chamada volta a ser direta */
-  function comCss(grupo,fn,o){
+  /* a tela só abre com o estilo (e os pacotes de js) pronto; depois da primeira vez a chamada volta a ser direta */
+  function comCss(grupo,fn,o,pacotes){
     return function(){
-      if(cssOk[grupo])return fn.apply(this,arguments);
+      var ps=pacotes||[];
+      if(cssOk[grupo]&&ps.every(tem))return fn.apply(this,arguments);
       var self=this,args=arguments,vis=false,t=setTimeout(function(){vis=true;carga.show(o)},250);
-      return cssDe(grupo).then(function(){clearTimeout(t);if(vis)carga.hide();return fn.apply(self,args)},
+      return Promise.all([cssDe(grupo)].concat(ps.map(baixa))).then(function(){clearTimeout(t);if(vis)carga.hide();return fn.apply(self,args)},
         function(e){clearTimeout(t);if(vis)carga.hide(0);return fail(e,'esta tela')});
     };
   }
@@ -194,6 +202,11 @@
     document.querySelectorAll('link[data-css="docs"][disabled]').forEach(function(l){
       var p=document.createElement('link');p.rel='prefetch';p.as='style';p.href=l.href;document.head.appendChild(p);
     });
+    /* quem abre o Manual depois já encontra os arquivos no cache */
+    PACOTE.manual().forEach(function(s){
+      if(done[s]||files[s])return;
+      var p=document.createElement('link');p.rel='prefetch';p.as='script';p.href=s+'?v='+encodeURIComponent(tok(s));document.head.appendChild(p);
+    });
   }
 
   /* ===================== arquivos ===================== */
@@ -203,7 +216,7 @@
     if(files[src])return files[src];
     files[src]=new Promise(function(resolve,reject){
       var s=document.createElement('script');
-      s.src=src+'?v='+encodeURIComponent(VER);
+      s.src=src+'?v='+encodeURIComponent(tok(src));
       s.async=false;
       s.onload=function(){done[src]=1;resolve()};
       s.onerror=function(){delete files[src];s.remove();reject(new Error('Falha ao carregar '+src))};
@@ -217,14 +230,55 @@
     var run=chain.then(function(){
       var need=list.filter(function(s){return!done[s]});
       if(!need.length)return true;
-      carga.show(o);
-      var p=cssDe('arcade');
-      need.forEach(function(src,i){p=p.then(function(){return loadOne(src).then(function(){carga.step((i+1)/need.length,(i+1)+' / '+need.length+' módulos')})})});
-      return p.then(function(){carga.hide();return true},function(e){carga.hide(0);throw e});
+      var q=!!(o&&o.quieto);if(!q)carga.show(o);
+      var p=q?Promise.resolve():cssDe('arcade');
+      need.forEach(function(src,i){p=p.then(function(){return loadOne(src).then(function(){if(!q)carga.step((i+1)/need.length,(i+1)+' / '+need.length+' módulos')})})});
+      return p.then(function(){if(!q)carga.hide();return true},function(e){if(!q)carga.hide(0);throw e});
     });
     chain=run.catch(function(){});
     return run;
   }
+  /* ===================== pacotes sob demanda fora do Arcade =====================
+     Arquivos de js/ sem <script> no index.html que não são do Arcade. T3.sob(nome) baixa na ordem da lista,
+     uma vez só, e devolve uma promessa (true, ou false com aviso se a rede falhar; dá para tentar de novo).
+     Cada um envolve funções que já existem quando ele chega: nada posterior pode envolvê-las antes.
+     - simbolos: traços antigos dos rituais. Os oficiais já têm arte no js/47; js/46 só pede para ritual sem ela
+     - guia: texto das Notas de Atualização (js/24 pede ao abrir)
+     - manual: reconciliação, PDF e Grimório (antes de abrir o Manual)
+     - bancada: mural, Guia do Mestre e Bancadas (antes de abrir a Bancada; no aparelho do Mestre, também logo
+       depois de entrar na campanha, porque é ele que aplica os pedidos dos jogadores)
+     - recorte: recortador de imagem */
+  var PACOTE={
+    simbolos:function(){return['js/45-assets-simbolos-rituais.js']},
+    guia:function(){return['js/24b-guia-texto.js']},
+    manual:function(){return['js/60p-manual-reconciliar.js','js/60q-manual-pdf.js','js/60u-manual-grimorio.js']},
+    bancada:function(){var l=['js/60s-quadro-investigacao.js'];if(mestre())l.push('js/60t-guia-mestre.js');l.push('js/60zt-bancadas.js');return l},
+    recorte:function(){return['js/60v-image-cropper.js']}
+  };
+  function mestre(){try{return!!isGM6()}catch(e){return false}}
+  function tem(nome){return PACOTE[nome]().every(function(s){return done[s]})}
+  function baixa(nome){return tem(nome)?Promise.resolve(true):loadList(PACOTE[nome](),{quieto:true})}
+  function sob(nome,o){
+    if(tem(nome))return Promise.resolve(true);
+    var vis=false,t=o&&o.quieto?0:setTimeout(function(){vis=true;carga.show(o)},250);
+    return baixa(nome).then(function(){clearTimeout(t);if(vis)carga.hide();return true},
+      function(e){clearTimeout(t);if(vis)carga.hide(0);if(o&&o.quieto){console.warn('[Tulpa] pacote '+nome,e);return false}return fail(e,'esta parte do site')});
+  }
+  /* o Mestre recebe a Bancada completa pouco depois de entrar na campanha, sem disputar rede com a abertura */
+  function vigiaBancada(){
+    var desde=0,camp='',falhas=0;
+    var t=setInterval(function(){
+      try{
+        if(mestre()&&tem('bancada')){clearInterval(t);return}
+        var id=M6.loaded&&M6.campId&&mestre()?M6.campId:'';
+        if(id!==camp){camp=id;desde=Date.now();return}
+        if(!id||Date.now()-desde<Math.min(60000,2500*Math.pow(2,falhas)))return;
+        desde=Date.now();
+        sob('bancada',{quieto:true}).then(function(ok){falhas=ok?0:falhas+1});
+      }catch(e){}
+    },1000);
+  }
+
   function fail(err,what){
     console.error('[Tulpa] Erro ao carregar '+what+':',err);
     try{toast('Não foi possível carregar '+what+'. Verifique sua conexão e tente novamente.')}catch(e){}
@@ -353,14 +407,24 @@
   installLazy();
   if(window.T3){
     T3.cssDe=cssDe;
+    T3.sob=sob;
+    window.tulpaToken=tok;
+    vigiaBancada();
+    /* recortador (js/60v): estas funções existem só até ele chegar e pôr as definitivas no lugar */
+    var REC={t:'Abrindo o recortador'};
+    T3.cropImage=function(f,o){return sob('recorte',REC).then(function(ok){return ok?T3.cropImage(f,o):null})};
+    if(typeof imgSquare6==='function'&&typeof avLoad==='function'){
+      imgSquare6=T3._imgSquare=function(f){return sob('recorte',REC).then(function(ok){if(!ok)throw new Error('o recortador não carregou');return imgSquare6(f)})};
+      avLoad=T3._avLoad=function(f){return f?sob('recorte',REC).then(function(ok){if(ok)return avLoad(f)}):Promise.resolve()};
+    }
     var DOCS={t:'Abrindo os documentos',s:'Preparando a página'};
     /* Manual (js/43) e Alterações (js/40) são chamados pelo nome global */
-    if(typeof window.open31==='function')window.open31=T3.manualOpen=comCss('docs',window.open31,DOCS);
+    if(typeof window.open31==='function')window.open31=T3.manualOpen=comCss('docs',window.open31,DOCS,['manual']);
     if(typeof window.open29==='function')window.open29=T3.open29=comCss('docs',window.open29,DOCS);
     /* Bancadas (js/60r) e leitura (js/60zzj) vêm depois deste arquivo; o Perseus (js/33) ganha camadas depois */
     document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){
       var B=T3.bancada,L=T3.leitura;
-      if(B)['open','show','setView'].forEach(function(k){if(typeof B[k]==='function')B[k]=comCss('docs',B[k],DOCS)});
+      if(B)['open','show','setView'].forEach(function(k){if(typeof B[k]==='function')B[k]=comCss('docs',B[k],DOCS,['bancada'])});
       if(L&&L.open)L.open=comCss('docs',L.open,DOCS);
       if(typeof window.petOpen20==='function')window.petOpen20=T3.petOpen=comCss('arcade',window.petOpen20,{t:'Chamando o Perseus',s:'Arrumando o quarto'});
     },0)});

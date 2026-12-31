@@ -390,7 +390,7 @@ function bar(){
   const many=isGM6()||new Set(list.map(x=>x[1].ch.id)).size>1;
   const html=list.slice(0,innerWidth<=860?2:3).map(([e,o])=>pickButton(e,o,many)).join('');
   if(DI.barSig!==html){DI.barSig=html;el.innerHTML=html;bindPick(el)}
-  el.hidden=!html;
+  if(el.hidden!==!html)el.hidden=!html;
 }
 function refresh(){try{mapDraw7();bar();tip()}catch(e){console.warn('[T12] mapa',e)}}
 

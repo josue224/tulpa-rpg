@@ -88,6 +88,8 @@ def trilhas(br, url):
 
 def ui(br, url):
     pg = pagina(br, url)
+    # o Despertar acontece com a ficha aberta (sem ficha na tela, o site não a desenha)
+    pg.eval("loadCharacter('ch-1')")
     pg.eval("""(()=>{data.stage=4;data.awakened=false;data.track='';data.baseElement='';data.archetype='';save()})()""")
     pg.eval("T3.awaken()")
     espera(pg, "!!document.getElementById('awEl60')", '[ui] o Despertar pede o Elemento Base', 6)

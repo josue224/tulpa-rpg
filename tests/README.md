@@ -60,3 +60,7 @@ Supabase real e suas políticas (RLS), vários aparelhos, call e eco de verdade,
 - Os dados do falso são inventados. Nunca copie para cá dados, chaves ou e-mails reais.
 
 `onda23_turn.py`: call e transmissão com WebRTC de verdade entre duas páginas e um mini servidor TURN local (perto de 1 minuto).
+
+`onda25_carga.py`: consultas da entrada, corridas entre campanhas, primeira conexão, ficha não desenhada à toa, Mesa parada e pacotes sob demanda (perto de 1 minuto; `--so painel|troca|conexao|ficha|parada|demanda|recorte`).
+
+`tokens.py`: não é teste. Põe um token `?v=` por arquivo; `--conferir` só verifica, `--unico X` volta ao token único.

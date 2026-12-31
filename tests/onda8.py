@@ -115,7 +115,7 @@ def escuta(pg):
 # ================================================================== carga
 def carga(br, url):
     html = open(os.path.join(RAIZ, 'index.html'), encoding='utf-8').read()
-    ok('60q-arcade-lote7' not in html, '[carga] o lote não tem <script> no index.html')
+    ok('src="js/60q-arcade-lote7' not in html, '[carga] o lote não tem <script> no index.html')
     ok('css/39-arcade-lote7.css' in html, '[carga] a folha de estilos do lote está ligada')
     ld = open(os.path.join(RAIZ, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()
     fila = ld[ld.index('var QUEUE'):ld.index('];', ld.index('var QUEUE'))]

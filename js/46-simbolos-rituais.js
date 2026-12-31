@@ -16,6 +16,19 @@ function ritOf32(x){
   if(!x)return null;if(typeof x==='object')return x;
   return RITUALS.find(r=>r.name===x)||RITUALS.find(r=>nrm32(r.name)===nrm32(x))||null;
 }
+/* os traços do js/45 (53 KB comprimidos) só servem a ritual sem arte no js/47 e vêm sob demanda: até chegarem, o símbolo é só o anel e é trocado no lugar */
+const temSym32=()=>typeof RSYM32!=='undefined';
+let pede32=0;
+function pedeSym32(){
+  if(pede32||!T3.sob)return;pede32=1;
+  T3.sob('simbolos',{quieto:true}).then(ok=>{
+    if(!ok){pede32=0;return}
+    document.querySelectorAll('svg.rsym[data-rs]').forEach(el=>{
+      const t=document.createElement('span');t.innerHTML=ritSym32(el.dataset.rs,el.dataset.rz);const n=t.firstElementChild;if(!n)return;
+      n.setAttribute('class',el.getAttribute('class'));el.replaceWith(n);
+    });
+  });
+}
 function symData32(r){return RSYM32[r.id]||RSYM32[slug32(r.name)]||null}
 function ring32(s){
   const R=s.r;
@@ -29,16 +42,18 @@ function ritSym32(x,size='md',{cls=''}={}){
   const el=EL32[r.element]||'etc';
   if(r.sym&&/^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/.test(r.sym))
     return`<span class="rsym rs-${size} rs-${el} rs-img ${cls}" aria-hidden="true"><img src="${esc(r.sym)}" alt="" loading="lazy" decoding="async"></span>`;
-  const s=symData32(r);
+  const falta=!temSym32(),s=falta?null:symData32(r);
+  if(falta)pedeSym32();
   let body;
-  if(s){
+  if(falta)body='<circle class="rs-disc" cx="50" cy="50" r="46"/><circle class="rs-ring" cx="50" cy="50" r="46"/>';
+  else if(s){
     const R=s.r||46;
     body=`<circle class="rs-disc" cx="50" cy="50" r="${R}"/><g class="rs-spin">${s.r?ring32(s)+`<circle class="rs-hair" cx="50" cy="50" r="${(R-5.4).toFixed(1)}"/>`:''}<path class="rs-ink" fill-rule="evenodd" d="${s.d}"/></g>`;
   }else{ /* ritual criado pelo Mestre sem imagem: selo com a inicial */
     const ch=esc((String(r.name||'?').replace(/^ritual\s+d[aoe]s?\s+/i,'').trim()[0]||'?').toUpperCase());
     body=`<circle class="rs-disc" cx="50" cy="50" r="42"/><g class="rs-spin"><circle class="rs-ring" cx="50" cy="50" r="42"/><circle class="rs-hair" cx="50" cy="50" r="36.6"/><text class="rs-mono" x="50" y="51" text-anchor="middle" dominant-baseline="central">${ch}</text></g>`;
   }
-  return`<svg class="rsym rs-${size} rs-${el} ${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${body}</svg>`;
+  return`<svg class="rsym rs-${size} rs-${el} ${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"${falta?` data-rs="${esc(r.name)}" data-rz="${size}"`:''}>${body}</svg>`;
 }
 T3.ritSym=ritSym32;window.tulpaRitSym=ritSym32;
 

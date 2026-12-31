@@ -192,9 +192,9 @@ def zera(pg, extra=None):
 # ================================================================== carga
 def carga(br, url):
     html = open(os.path.join(RAIZ, 'index.html'), encoding='utf-8').read()
-    ok('60t-arcade-lote10' not in html, '[carga] o lote não tem <script> no index.html')
+    ok('src="js/60t-arcade-lote10' not in html, '[carga] o lote não tem <script> no index.html')
     ok('css/42-arcade-lote10.css' in html, '[carga] a folha de estilos do lote está ligada')
-    ok('js/60t-guia-mestre.js' in html, '[carga] o Guia do Mestre (outro 60t) continua no index.html')
+    ok('js/60t-guia-mestre.js' in open(os.path.join(RAIZ, 'js', '60d-arcade-loader.js'), encoding='utf-8').read(), '[carga] o outro arquivo de mesmo número continua no pacote da Bancada (js/60d)')
     ld = open(os.path.join(RAIZ, 'js', '60d-arcade-loader.js'), encoding='utf-8').read()
     fila = ld[ld.index('var QUEUE'):ld.index('];', ld.index('var QUEUE'))]
     ok(fila.index('60f-arcade-gfx') < fila.index('60t-arcade-lote10') and fila.index('60s-arcade-lote9') < fila.index('60t-arcade-lote10'), '[carga] o lote entra na fila depois dos anteriores')

@@ -8,7 +8,7 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const currentCampaign=()=>portalStore.campaigns.find(c=>c.id===portalCampaignId);
 const currentCharacter=()=>currentCampaign()?.characters.find(c=>c.id===activeCharacterId);
 const portalShow=id=>{['portalHome','portalLogin','portalDashboard','campaignHub'].forEach(x=>$(x).classList.toggle('hide',x!==id));document.body.classList.toggle('app-locked',id!=='app')};
-const showApp=()=>{document.body.classList.remove('app-locked');$('portal').classList.add('hide');$('portal').style.display='none';$('portal').setAttribute('aria-hidden','true');document.querySelector('.topbar').style.display='flex';document.querySelector('.shell').style.display='block'};
+const showApp=()=>{document.body.classList.remove('app-locked');$('portal').classList.add('hide');$('portal').style.display='none';$('portal').setAttribute('aria-hidden','true');document.querySelector('.topbar').style.display='flex';document.querySelector('.shell').style.display='block';if(window.tulpaFichaPend)render()};
 function portalHome(){document.body.classList.add('app-locked');$('portal').classList.remove('hide');$('portal').style.display='block';$('portal').setAttribute('aria-hidden','false');$('portalHome').classList.remove('hide');$('portalLogin').classList.add('hide');$('portalDashboard').classList.add('hide');$('campaignHub').classList.add('hide')}
 /* preferências gravadas ANTES desta abertura: outros arquivos as gravam ao carregar (js/38 usa isto) */
 try{window.__tulpaJaUsava=!!localStorage.getItem('tulpa_prefs_v2')}catch(e){}

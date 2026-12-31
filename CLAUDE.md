@@ -51,7 +51,9 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 ### Carregamento sob demanda (`js/60d-arcade-loader.js`)
 
 - Os 8 jogos de `js/games/` (`termo`, `slither`, `agar`, `buckshot`, `dama`, `tank_boom`, `battletabs`, `card_jitsu`) também **não têm `<script>`**: cada um é um módulo próprio na `QUEUE` e no `GAME` do `60d`, sem depender de outro jogo.
-- Os arquivos do Arcade (`js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f`, `js/60zh`–`js/60zj`, `js/60zo`, `js/60q-arcade-lote7`, `js/60r-arcade-lote8`, `js/60s-arcade-lote9`, `js/60t-arcade-lote10`) e os da Vila (`js/60zp`, `js/60zs`, `js/60zq`) **não têm `<script>` no `index.html`**. **Não confundir** os lotes com `js/60q-manual-pdf.js`, `js/60r-bancada-investigacao.js`, `js/60s-quadro-investigacao.js` e `js/60t-guia-mestre.js`, que têm `<script>`.
+- Os arquivos do Arcade (`js/29`, `js/30`, `js/31`, `js/34`, `js/50`–`js/60`, `js/60f`, `js/60zh`–`js/60zj`, `js/60zo`, `js/60q-arcade-lote7`, `js/60r-arcade-lote8`, `js/60s-arcade-lote9`, `js/60t-arcade-lote10`) e os da Vila (`js/60zp`, `js/60zs`, `js/60zq`) **não têm `<script>` no `index.html`**. **Não confundir** os lotes com `js/60q-manual-pdf.js`, `js/60r-bancada-investigacao.js`, `js/60s-quadro-investigacao.js` e `js/60t-guia-mestre.js`: só o `60r` tem `<script>`, os outros três são pacotes (abaixo).
+- **Pacotes fora do Arcade** (`PACOTE` no `60d`, `await T3.sob(nome)`): `simbolos` (`js/45`), `guia` (`js/24b`, o texto do guia; o `js/24` é só a casquinha), `manual` (`60p`, `60q`, `60u`), `bancada` (`60s`, `60t` só para o Mestre, `60zt`) e `recorte` (`60v`). `T3.manualOpen`, `T3.bancada.open/show/setView`, `T3.openGuide` e `T3.cropImage` já esperam o pacote; fora disso, nada pode contar com eles na abertura nem envolver depois uma função que eles envolvem (`paint31`, `go31`, `processRow`, `onStoreChange6`).
+- O **aparelho do Mestre** baixa a `bancada` sozinho segundos depois de entrar na campanha, porque é ele que aplica `quadroreq` e `bchreq`; os pedidos só são aplicados com os acessos lidos (`T3.bancadasX.pronta`).
 - **Três níveis:** NÚCLEO (`CORE`: `60f`, `29`, `30`, `31`, `34`, `50`, `60zh`–`60zj`, `60zo`) na 1ª abertura do Arcade; MÓDULO DO JOGO (`GAME`) só ao abrir, criar sala ou aceitar convite daquele jogo; VILA ao entrar. `T3.ensureArcadeLoaded()` ainda baixa tudo.
 - Jogo novo do Arcade: crie o arquivo, **acrescente à `QUEUE` e ao mapa `GAME` do `60d`** (não ao `index.html`) e rode `python tests/gerar_arcade_meta.py` (também ao mudar nome, descrição, modos ou conquista). `js/60zo-arcade-meta.js` é gerado: não edite à mão.
 - Um módulo de jogo só pode depender do núcleo e dos arquivos listados na linha dele em `GAME` (hoje só o lote 8 depende do lote 7). Confira com `tests/onda12.py --so carga`, que abre cada jogo isolado.
@@ -65,6 +67,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
   ```
+- **Alternativa, um token por arquivo:** `python tests/tokens.py` (sem build; `--conferir`, `--unico`). Quem volta baixa só o que mudou. O `validar.py` aceita os dois jeitos. Nunca escreva `?v=` à mão em arquivo sob demanda: use `window.tulpaToken(caminho)`.
 - Atualize também `<meta name="tulpa-build">`. O `VER` reserva dentro do `60d` (`'2026122901'`) é só um fallback.
 
 ### Como verificar antes de commitar
@@ -115,6 +118,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
     - observe o menor pedaço possível, não o `body` inteiro com atributos;
     - não leia `offsetWidth`/`getBoundingClientRect`/`getComputedStyle` em observador ou laço sem necessidade;
     - em `prefers-reduced-motion`, zere a transição com `transition-duration:0s`, **nunca `.01ms` em `*`** (travava o Manual por segundos);
+    - sem ficha aberta e com o portal na frente, `render()` não desenha (`js/61`, `window.tulpaFichaPend`); `showApp()` desenha o que ficou pendente. Lista da ficha redesenhada fora do `render()` consulta essa marca;
+    - consultas independentes da entrada correm juntas e cada resposta confere se a campanha ainda é a mesma (`js/06`); a 1ª conexão só confere as datas (`tulpaCheckCharacters`), a reconexão relê tudo. Gravação de ficha nova precisa mudar `updated_at`. Teste: `tests/onda25_carga.py`;
     - aviso de tempo real que só manda reler o banco pode ser agrupado (`coalesce` no `js/06`); **fila de eventos (`campaign_rolls`) nunca**.
 
 ---
@@ -299,7 +304,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Taverna do Perseus e Labirinto do Véu** (`js/60t-arcade-lote10.js`): passo fixo de 1/120 s com simulação pura (`T3.lote10.dn` e `T3.lote10.pm`). Mexeu num labirinto, nos espectros, nos dias, nas metas ou nos tempos da Taverna: rode o `tests/onda11.py` (valida os 4 labirintos, vence-os com robô e vence os 5 dias nas 4 dificuldades só com cliques, sem melhorias). Labirinto novo: escreva a metade esquerda; a simetria sai do espelho. No duelo cada aparelho joga o próprio labirinto e o anfitrião confere os relatos; no Mutirão o anfitrião simula tudo. O caixa da Taverna é do jogo, nunca Óbolos reais.
 - **Conquistas:** 328 no total, 67 secretas, em 44 jogos (contadas em `ACH` com o Arcade carregado; as 16 do Sinal de Interferência, Arena Elemental, 21 da Interferência e Ritmo da Ressonância, 4 secretas, nos arquivos de `js/games/`; as 81 do diário estão no `js/60zn`, 7 delas secretas; as 36 dos 8 jogos dos Elementos, 10 secretas, nos próprios arquivos de `js/games/`; as 16 da Taverna do Perseus e do Labirinto do Véu, 4 secretas, no `js/60t-arcade-lote10.js`; as 16 do Chama & Abismo e do Sorvete Quebrado, 5 secretas, no `js/60s-arcade-lote9.js`; as 13 do Blackjack e do Stop!, 4 secretas, no `js/60q-arcade-lote7.js`; as 16 do Código do Véu e do Esboço Oculto, 4 secretas, no `js/60r-arcade-lote8.js`). Atualize a contagem ao criar novas; toda conquista precisa de um gatilho que dê para cumprir (`PROG20` no `js/60zn`).
 - **Óbolos** (`js/41`) são moeda fora das regras do RPG. A **aposta amistosa começa em 0**.
-- Jogo novo ou nova versão também ganha uma entrada no guia de novidades (`js/24`).
+- Jogo novo ou nova versão também ganha uma entrada no guia de novidades (`js/24b`).
 - **Visual dos jogos:** use o motor `GFX60` (`js/60f`, documentado no `ARQUITETURA.md`). Ele é **somente visual**: hit-stop, partículas e cenário nunca mudam `step`, timers, rede, RNG, pontuação ou `C.finish`, e respeitam `prefers-reduced-motion`. É o único arquivo de camada que expõe um global.
 
 ---

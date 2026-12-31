@@ -218,7 +218,7 @@
   };
 
   /* ===================== assets opcionais (assets/arcade/) ===================== */
-  let VER='';try{VER=(document.currentScript.src.match(/[?&]v=([^&]+)/)||[])[1]||''}catch(e){}
+  let VER='';try{VER=window.T3?.arcLoader?.version||(document.currentScript.src.match(/[?&]v=([^&]+)/)||[])[1]||''}catch(e){}
   /* o manifesto começa vazio: nada é requisitado (sem 404) */
   const MAN={},IMG={};
   function loadOne(n){
