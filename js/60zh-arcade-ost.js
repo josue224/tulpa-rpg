@@ -398,11 +398,18 @@
   /* os laços foram nivelados entre −18 e −21 LUFS; este ganho os deixa na altura dos temas ao vivo */
   const LG=1,PRE=new Map();
   const praca=()=>{let m='auto';try{m=localStorage.getItem('tulpa_vila_hora')||'auto'}catch(e){}const n=new Date().getHours();return m==='noite'||m==='auto'&&(n<6||n>=19)?'praca_noite':'praca_dia'};
+  /* a sala de cada jogo (menu, preparo, dificuldade) toca uma trilha gravada, escolhida pelo clima dele */
+  const MENU={rhythm:'salao',fuga:'velocidade',ritmo:'sanct',runner:'velocidade',vazio:'velocidade',corrida:'velocidade',tank_boom:'combat',torneio:'chefe',
+    volley:'praca_dia',voo:'praca_noite',salto:'praca_noite',coleta:'praca_dia',poco:'sanct',eco:'sanct',blast:'sanct',slither:'noir',agar:'noir',pacman:'velocidade',elemental_duo:'dojo',ice_breaker:'praca_dia',
+    doom:'terror',sinal:'terror',abismo:'horror',frequencia:'noir',buckshot:'noir',julgamento:'chefe',rinha:'combat',arena:'combat',santuario:'chefe',battletabs:'chefe',card_jitsu:'dojo',
+    uno:'taverna',blackjack:'cassino',vinteum:'cassino',stop:'taverna',diner:'taverna',trono:'tregua',gartic:'salao',codenames:'noir',sudoku:'calmo',termo:'calmo',dama:'calmo',velha:'calmo',clicker:'calmo'};
+  /* na partida, os jogos que só tinham o tema sintetizado passam a tocar trilha gravada também */
+  const JOGO={volley:'praca_dia',voo:'praca_noite',salto:'velocidade',coleta:'calmo',poco:'sanct',blast:'salao',slither:'noir',agar:'terror',elemental_duo:'dojo',ice_breaker:'velocidade',pacman:'velocidade'};
   /* nome do laço, 'tema' (pré-render), '' (fica ao vivo) ou undefined (mapa ainda não veio) */
-  const climaDe=id=>{const c=id==='vila'?praca():id==='hub'?'salao':{salao:1,cassino:1,dojo:1}[id]?id:T3.som.clima(id);return c===null?undefined:c==='propria'?'':c};
+  const climaDe=(id,menu)=>{if(menu&&MENU[id])return MENU[id];if(JOGO[id])return JOGO[id];const c=id==='vila'?praca():id==='hub'?'salao':{salao:1,cassino:1,dojo:1}[id]?id:T3.som.clima(id);return c===null?undefined:c==='propria'?'':c};
   function promover(T){
     if(O.log||!T3.som||T.pede||Date.now()-(T.falha||0)<60000||!audible())return;
-    const cl=climaDe(T.id);if(cl===''||cl!==undefined&&cl===T.clima)return;
+    const cl=climaDe(T.id,T.menu);if(cl===''||cl!==undefined&&cl===T.clima)return;
     const pronto=cl&&(cl==='tema'?PRE.get(T.id)&&PRE.get(T.id).pronta:T3.som.trilhaPronta(cl));
     if(pronto)return entra(T,pronto,cl);
     T.pede=true;
@@ -565,7 +572,7 @@
       if(g==='eco'){const st=MG.g&&MG.g.st&&MG.g.st();gain=st&&(st.ph==='show'||st.ph==='spin'||st.ph==='input')?.35:.8}
       return{id:g,gain,delay};
     }
-    if((v==='lobby'||v==='setup'||v==='diff')&&g)return{id:g,gain:.7};
+    if((v==='lobby'||v==='setup'||v==='diff')&&g)return{id:g,gain:.9,menu:true};
     return{id:'hub',gain:1};
   }
   function sync(){
@@ -578,7 +585,7 @@
     applyLevel();
     if(T3.som)T3.som.pre(arcOpen()?'arcade':'vila');
     const w=wanted();
-    if(!w||!P.on)stopTrack(w?.2:.15);else{playTrack(w.id,w);if(O.track)promover(O.track)}
+    if(!w||!P.on)stopTrack(w?.2:.15);else{playTrack(w.id,w);if(O.track){O.track.menu=!!w.menu;promover(O.track)}}
     paintBtn();
   }
   function tick(){
