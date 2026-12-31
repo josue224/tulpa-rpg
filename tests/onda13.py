@@ -376,6 +376,48 @@ def roleta(br, url):
             break
     ok(not pg.errors, '[roleta] sem erros durante a partida', pg.errors[:3])
     ok(pg.eval("MG.g.state().over||MG.g.state().pl.some(p=>p.hp<2)||MG.g.state().round>0"), '[roleta] a partida andou (tiros foram disparados)', pg.eval("JSON.stringify(MG.g.state().pl.map(p=>p.hp))"))
+    # Dealer com Lupa e Ejetor não pode parar no próprio turno
+    abrir_jogo(pg, 'buckshot')
+    pg.wait("MG.g.state().ph==='turn'", 15)
+    pg.eval("(()=>{window.__r=Math.random;Math.random=()=>.01})()")
+    viu = parado = False
+    for _ in range(16):
+        pg.eval("(()=>{const P=MG.g.state();P.pl.forEach(p=>p.hp=p.max=6);if(P.ph==='turn'&&P.turn===1&&!P.pl[1].items.length)P.pl[1].items=['lupa','ejetor'];if(P.ph==='turn'&&P.turn===0){P.pl[1].items=['lupa','ejetor'];P.pl[0].items=[];MG.g.key('KeyQ',true)}})()")
+        pg.pause(700)
+        a = pg.eval("(()=>{const P=MG.g.state();return[P.ph,P.turn,P.left,P.ev.id,P.ev.it||'']})()")
+        if a[4] == 'ejetor' and a[1] == 1 and a[2] > 0:
+            viu = True
+            for _ in range(8):
+                pg.pause(600)
+                if pg.eval("MG.g.state().ev.id") != a[3]:
+                    break
+            else:
+                parado = True
+            break
+    pg.eval("Math.random=__r")
+    ok(not parado, '[roleta] o Dealer continua jogando depois do Ejetor (%s)' % ('visto' if viu else 'situação não sorteada'))
+    # a Lupa acompanha o Espelho; o Ejetor apaga o que ela mostrou; câmara vazia não aceita tiro
+    abrir_jogo(pg, 'buckshot')
+    pg.wait("MG.g.state().ph==='turn'&&MG.g.state().turn===0", 20)
+    usa = "(k=>{const P=MG.g.state(),i=P.pl[0].items.indexOf(k);MG.g.key('Digit'+(i+1),true);MG.g.key('Enter',true)})"
+    pg.eval("MG.g.state().pl[0].items=['lupa','espelho']"); pg.frames(3)
+    pg.eval(usa + "('lupa')"); pg.frames(4); antes = pg.eval("MG.g.viu()")
+    pg.eval(usa + "('espelho')"); pg.frames(4); depois = pg.eval("MG.g.viu()")
+    ok({antes, depois} == {'R', 'F'}, '[roleta] a Lupa mostra o cartucho certo depois do Espelho', [antes, depois])
+    pg.eval("(()=>{const P=MG.g.state();P.pl[0].items=Array(6).fill('ejetor')})()")
+    for _ in range(8):
+        if pg.eval("MG.g.state().ph!=='turn'||MG.g.state().left<1"):
+            break
+        pg.eval("(()=>{const P=MG.g.state();P.pl[0].items=['ejetor']})()"); pg.eval(usa + "('ejetor')"); pg.frames(3)
+        ok(pg.eval("MG.g.viu()") is None, '[roleta] o Ejetor apaga o que a Lupa mostrou')
+    r = pg.eval("(()=>{const P=MG.g.state(),a=[P.ph,P.left];MG.g.key('KeyQ',true);return[a,P.ph,P.left]})()")
+    ok(r[2] >= 0 and r[1] != 'turn', '[roleta] sem cartucho não há tiro', r)
+    # Selo e tiro no mesmo lance: o evento leva os dois
+    abrir_jogo(pg, 'buckshot')
+    pg.wait("MG.g.state().ph==='turn'&&MG.g.state().turn===0", 20)
+    r = pg.eval("(()=>{const P=MG.g.state();P.pl[1].cuff=true;P.pl.forEach(p=>p.hp=p.max=6);MG.g.key('KeyQ',true);return[P.ev.k,!!P.ev.shot,P.ev.shot&&P.ev.shot.preso,P.turn]})()")
+    ok(r[0] in ('real', 'fake') and r[1] and r[2] == 1 and r[3] == 0, '[roleta] tiro com o rival no Selo mostra o tiro e a vez perdida', r)
+    ok(not pg.errors, '[roleta] sem erros nos consertos', pg.errors[:3])
     base.fecha(br, pg, 'roleta')
 
 

@@ -782,7 +782,7 @@
   const escolhe=p=>{const st=document.getElementById('mgStage'),r=st?.getBoundingClientRect();if(!r||r.width<10||r.height<10)return;
     let best=null,nota=-1;for(const id of ['retrato','paisagem']){const o=p.o[id];if(!o)continue;const s=Math.min(r.width/o[0],r.height/o[1]),n=s*s*o[0]*o[1];if(n>nota*(p.L.id===id?.98:1.02)){nota=n;best=id}}
     if(best&&best!==p.L.id){p.L.id=best;[p.L.W,p.L.H]=p.o[best];MG.W=p.L.W;MG.H=p.L.H;p.L.muda?.()}};
-  G.palco=o=>{const a=o.paisagem||o.retrato,L={W:a[0],H:a[1],id:''};PALCO={o,L};escolhe(PALCO);if(!L.id)L.id=o.paisagem?'paisagem':'retrato';MG.W=L.W;MG.H=L.H;return L};
+  G.palco=o=>{const a=o.paisagem||o.retrato,L={W:a[0],H:a[1],id:''};PALCO={o,L};escolhe(PALCO);if(!L.id)L.id=o.paisagem?'paisagem':'retrato';MG.W=L.W;MG.H=L.H;if(o.retrato)document.querySelector('#mgMain .mg-rot')?.remove();return L};
   if(typeof mgFit==='function'){const _fit=mgFit;mgFit=function(){if(PALCO&&MG.view==='game'){try{escolhe(PALCO)}catch(e){console.warn('[GFX60] palco',e)}}return _fit.apply(this,arguments)}}
 
   /* melhor marca por fase, música ou nível (segue a conta junto com o progresso do Arcade) */

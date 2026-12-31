@@ -13,6 +13,9 @@ html body.mg-jogo .toast,html body.vila-on.mg-jogo .toast{
   max-height:46px;overflow:hidden;background:#f4ead6!important;color:#1b1424!important;border:0;box-shadow:none
 }
 
+/* dica de controles embaixo do palco: legível em qualquer estética */
+html body #mgRoot #mgMain .mg-game>:is(.mg-keys,.mg-rot){color:#cbbfd6!important;opacity:1;font-size:14px}
+
 /* 2. Cartão final: legível, com um botão principal e nada escondido no celular */
 #mgRoot .mg-ocard{
   --text:#f4ead6;--text-primary:#f4ead6;--text-secondary:#ddd0c0;--text-muted:#cbbfd6;--ink-dim:#cbbfd6;
@@ -21,7 +24,7 @@ html body.mg-jogo .toast,html body.vila-on.mg-jogo .toast{
   width:min(100%,440px);padding:var(--sp-5) var(--sp-4) 0;text-align:left;outline:none
 }
 #mgRoot .mg-ocard h3{margin:0 0 var(--sp-2);font-size:22px;line-height:1.25;font-weight:600;color:#f4ead6;text-align:left}
-#mgRoot .mg-ocard :is(p,li,td,th,b,span,caption):not([style*="color"]){color:inherit}
+#mgRoot .mg-ocard :is(p,li,td,th,b,span,caption){color:inherit}
 #mgRoot #mgOver .mg-ocard :is(.sub,.muted,small){color:#cbbfd6}
 #mgRoot #mgOver .mg-ocard p.pt-earn{margin:0 0 var(--sp-3);color:#ffd36b;font-weight:600;font-size:15px;line-height:1.45}
 #mgRoot #mgOver .mg-ocard .pt-earn+.pt-earn{margin-top:calc(-1 * var(--sp-2))}
@@ -39,7 +42,10 @@ html body.mg-jogo .toast,html body.vila-on.mg-jogo .toast{
   padding:var(--sp-3) var(--sp-4);background:#1b1424;animation:kit-arma 420ms steps(1,end)
 }
 @keyframes kit-arma{from{pointer-events:none}to{pointer-events:auto}}
-#mgRoot .mg-ocard .mg-lbtn .btn{min-height:44px}
+html body #mgRoot #mgOver .mg-ocard .btn{min-height:44px;background:#2e2540!important;color:#f4ead6!important;border:1px solid #ffffff3d!important;box-shadow:none!important;text-shadow:none}
+html body #mgRoot #mgOver .mg-ocard .btn.primary{background:#ffd36b!important;color:#1b1424!important;border-color:#ffd36b!important}
+html body #mgRoot #mgOver .mg-ocard .btn:hover:not(:disabled){filter:brightness(1.12)}
+html body #mgRoot #mgOver .mg-ocard .btn:disabled{opacity:.6}
 #mgRoot .mg-ocard .mg-lbtn .sub{align-self:center}
 /* com o resultado na tela, HUD, dicas e botões do jogo não têm mais o que dizer */
 #mgRoot .mg-game.kit-fim>:is(.mg-hud,.mg-keys,.mg-pad,.mg-rot,.giro60){display:none}
