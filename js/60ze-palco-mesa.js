@@ -153,7 +153,7 @@
     box.innerHTML='<div class="palco-card" hidden><button type="button" class="palco-face" data-pl="face"><img alt=""></button>'+
       '<div class="palco-name"><b></b><small></small></div>'+
       '<button type="button" class="palco-min" data-pl="min"></button></div>'+
-      '<div class="palco-gm" hidden><button type="button" class="palco-open" data-pl="open" aria-haspopup="dialog" aria-expanded="false" aria-controls="palcoSel"><span aria-hidden="true">🎭</span> Quem fala</button><div class="palco-recent" role="group" aria-label="Falantes recentes"></div></div>'+
+      '<div class="palco-gm" hidden><button type="button" class="palco-open" data-pl="open" aria-haspopup="dialog" aria-expanded="false" aria-controls="palcoSel">'+T3.mesaIc('fala')+'<span class="palco-lbl">Quem fala</span></button><div class="palco-recent" role="group" aria-label="Falantes recentes"></div></div>'+
       '<span class="palco-live" aria-live="polite"></span>';
     var sel=document.createElement('div');sel.id='palcoSel';sel.className='palco-sel mesa-pop';sel.hidden=true;
     sel.setAttribute('role','dialog');sel.setAttribute('aria-labelledby','palcoSelT');

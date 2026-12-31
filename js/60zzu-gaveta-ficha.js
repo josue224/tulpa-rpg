@@ -45,14 +45,14 @@ function conteudo(ch){
   const rit=(d.knownRituals||[]).map(id=>RITUALS.find(r=>r.id===id)).filter(Boolean);
   const per=pericias(ch);
   const sec=(t,html)=>html?'<section><h4>'+t+'</h4>'+html+'</section>':'';
-  return'<header><span class="gv-face">'+(foto?'<img src="'+foto+'" alt="">':'')+'</span><div><h3 id="gvT">'+esc(nm(ch))+'</h3><span class="sub">Estágio '+(d.stage||1)+' · Base '+E.defenseInfo(d).DB+' · Defesa '+E.defenseInfo(d).DF+'</span></div><button type="button" class="mp-x" data-gvx aria-label="Fechar a mini-ficha">✕</button></header>'+
+  return'<header><span class="gv-face">'+(foto?'<img src="'+foto+'" alt="">':Forma.selo(d))+'</span><div><h3 id="gvT">'+esc(nm(ch))+'</h3><span class="sub">Estágio '+(d.stage||1)+' · Base '+E.defenseInfo(d).DB+' · Defesa '+E.defenseInfo(d).DF+'</span></div><button type="button" class="mp-x" data-gvx aria-label="Fechar a mini-ficha">✕</button></header>'+
     '<div class="gv-body">'+
     sec('Recursos',rec)+
     sec('Ações favoritas',favs.map((f,i)=>{const r=rotFav(f);return r?'<button type="button" class="btn small" data-gvf="'+i+'">★ '+esc(r)+'</button>':''}).join(''))+
     sec('Atributos',ATTR8.map(a=>'<button type="button" class="mesa-skill" data-gva="'+a+'"><b>'+a+'</b><small>'+attrDice6(d,a,m)+'d20</small></button>').join(''))+
-    sec('Perícias principais',per.map(x=>'<button type="button" class="btn small" data-gvs="'+esc(x.n)+'">🎲 '+esc(x.n)+' <small>+'+x.b+'</small></button>').join('')+'<button type="button" class="btn small primary" data-gvall>Todas as perícias…</button>')+
-    sec('Armas',armas.map(i=>'<button type="button" class="btn small" data-gvw="'+esc(i.id)+'">⚔ '+esc(i.name)+(i.mag?' <small class="'+(i.mag.cur?'':'gv-vazio')+'">'+i.mag.cur+'/'+i.mag.cap+'</small>':'')+'</button>').join(''))+
-    sec('Rituais',rit.map(r=>'<button type="button" class="btn small" data-gvc="'+esc(r.id)+'">✦ '+esc(r.name)+'</button>').join(''))+
+    sec('Perícias principais',per.map(x=>'<button type="button" class="btn small" data-gvs="'+esc(x.n)+'">'+esc(x.n)+' <small>+'+x.b+'</small></button>').join('')+'<button type="button" class="btn small primary" data-gvall>Todas as perícias…</button>')+
+    sec('Armas',armas.map(i=>'<button type="button" class="btn small" data-gvw="'+esc(i.id)+'">'+esc(i.name)+(i.mag?' <small class="'+(i.mag.cur?'':'gv-vazio')+'">'+i.mag.cur+'/'+i.mag.cap+'</small>':'')+'</button>').join(''))+
+    sec('Rituais',rit.map(r=>'<button type="button" class="btn small" data-gvc="'+esc(r.id)+'">'+esc(r.name)+'</button>').join(''))+
     extras.map(x=>{try{return sec(x.titulo,x.html(ch))}catch(e){return''}}).join('')+
     '<button type="button" class="btn small gv-full" data-gvfull>Abrir a ficha completa</button></div>';
 }
@@ -133,7 +133,7 @@ function botao(){
   const bar=$('mesaBar');if(!bar)return;
   const velho=$('gvBtn');if(velho){T3.trabalho?.encaixa(velho,$('wsBtn')||$('mbMoreBtn60'));return}
   const b=document.createElement('button');b.type='button';b.id='gvBtn';b.className='btn small';
-  b.innerHTML='<span aria-hidden="true">📋</span><span class="ws-l"> Mini-ficha</span>';
+  b.innerHTML=''+T3.mesaIc('ficha')+'<span class="ws-l">Mini-ficha</span>';
   b.setAttribute('aria-label','Mini-ficha');b.title='Mini-ficha sobre o mapa';
   b.onclick=()=>{if(el){fecha();return}const ch=minha();if(!ch){toast(isGM6()?'Selecione um token ou use o menu da Barra do Grupo.':'Você ainda não tem personagem nesta mesa.');return}volta=b;abre(ch.id)};
   T3.trabalho?T3.trabalho.encaixa(b,$('wsBtn')||$('mbMoreBtn60')):bar.appendChild(b);

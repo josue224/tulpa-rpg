@@ -295,6 +295,24 @@ function seats6(){
 function charOfUser6(uid){const s=seats6().players.find(x=>x.uid===uid);return s?s.ch:null}
 T3.mesaSeats=seats6;T3.mesaCharOfUser=charOfUser6;
 
+/* ícones de linha da Mesa (24×24); quem veste é o css/73 (.mic) */
+const MIC6={
+  combate:'M5 4l11 11M19 4L8 15M4 13l7 7M20 13l-7 7M6.5 16.5L4 20M17.5 16.5L20 20',rolagens:'M12 3l8 4.6v8.8L12 21l-8-4.6V7.6zM12 3l4.2 11.2H7.8zM4 7.6l3.8 6.6L4 16.4M20 7.6l-3.8 6.6 3.8 2.2M7.8 14.2L12 21l4.2-6.8',
+  chat:'M4 5h16v11H10l-4 4v-4H4z',docs:'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',musica:'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11',notas:'M5 4h14v10l-5 6H5zM14 20v-6h5M8 8h8M8 11.5h5',
+  move:'M6 3l13 8-6 1.6L9.6 19z',multi:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z',ruler:'M4 16L16 4l4 4L8 20zM7 13l2 2M10 10l2 2M13 7l2 2',rapida:'M13 3L5 14h6l-1 7 8-11h-6z',
+  mapa:'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14',luz:'M4 8c2.7-2 5.3-2 8 0s5.3 2 8 0M4 13c2.7-2 5.3-2 8 0s5.3 2 8 0M4 18c2.7-2 5.3-2 8 0s5.3 2 8 0',moldes:'M4 20L20 4v16zM14 15.5h2.5V13',cena:'M4 9h16v11H4zM4 9l1-4 15-1-.5 5M9 5l2 4M14 4.5l2 4',mestre:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  tokens:'M12 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM5 20c.5-4 3-6 7-6s6.5 2 7 6z',npc:'M10 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM3 20c.5-4 3-6 7-6 1 0 2 .1 2.8.4M18 14v6M15 17h6',grid:'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16',edit:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',follow:'M12 7a5 5 0 110 10 5 5 0 010-10zM12 3v4M12 17v4M3 12h4M17 12h4',
+  fog:'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7M4 13h7v7H4',visao:'M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7zM12 9a3 3 0 110 6 3 3 0 010-6z',dark:'M19 14.5A8 8 0 019.5 5 8 8 0 1019 14.5z',power:'M13 3L6 13h5l-1 8 8-11h-5z',torch:'M8 3h8v4l-2 4v10h-4V11L8 7zM8 7h8M12 14v2',
+  tpl:'M12 4a8 8 0 110 16 8 8 0 010-16zM12 12l5.5-5.5',mping:'M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 8a2 2 0 110 4 2 2 0 010-4z',laser:'M12 10a2 2 0 110 4 2 2 0 010-4zM12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2',bars:'M4 7h16v3H4zM4 14h16v3H4zM7 4v16M17 4v16',
+  vivo:'M12 11a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM8 16a5 5 0 010-8M16 8a5 5 0 010 8M5 19a9 9 0 010-14M19 5a9 9 0 010 14',pront:'M6 5h12v16H6zM9 3h6v4H9zM9 11h6M9 15h6',clima:'M7 18a4 4 0 010-8 5 5 0 019.5-1A4 4 0 0117 18z',zonas:'M4 6h16v12H4zM4 10h16M8 6v4M12 6v4M16 6v4',
+  zin:'M12 5v14M5 12h14',zout:'M5 12h14',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',full:'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7',
+  mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5.5 11a6.5 6.5 0 0013 0M12 17.5V21',micoff:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16',
+  mudo:'M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',mao:'M7 12V6.5a1.5 1.5 0 013 0V11M10 10.5V4.5a1.5 1.5 0 013 0V11M13 10.5V5.5a1.5 1.5 0 013 0V12M16 9.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6c-3 0-4.5-1.2-6-3.5L4 13.5c.8-1.5 2.2-1.5 3-.5',
+  fala:'M4 5h12v9H9l-3 3v-3H4zM19 8c1.3 1.5 1.3 4 0 5.5',recursos:'M4 7h16M4 12h11M4 17h7',grupo:'M9 5a3 3 0 110 6 3 3 0 010-6zM3 19c.4-3.5 2.5-5 6-5s5.6 1.5 6 5M16 5.5a3 3 0 010 5M17.5 14.3c2 .5 3.2 2 3.5 4.7',painel:'M4 5h16v14H4zM14 5v14',mais:'M6 12h.01M12 12h.01M18 12h.01',modos:'M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z',ficha:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',call:'M6 4l3 1 1 4-2 1.5a11 11 0 005.5 5.5L15 14l4 1 1 3-2 2C10 20 4 14 4 6z'
+};
+const mic6=id=>'<svg class="mic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(MIC6[id]||'')+'"/></svg>';
+T3.mesaIc=mic6;
+
 function paneEl6(id){return $q(`#mesaDock [data-pane="${id}"]`)}
 function ensureMesaDom6(){
   const tp=$('tablePanel'),box=$('tableCharacters');if(!tp||!box)return null;
@@ -308,14 +326,14 @@ function ensureMesaDom6(){
   w=document.createElement('div');w.id='mesaWrap';
   const center=document.createElement('div');center.id='mesaCenter';
   center.innerHTML=`<section id="mapStage" class="map-stage" aria-label="Mesa: mapa tático"><div class="map-empty"><b>MESA</b><span>O mapa aparece aqui.</span></div></section>
-   <section id="mesaDock" class="mesa-dock" aria-label="Painel da mesa"><div class="dock-tabs" role="tablist">${[['combate','⚔','Combate'],['rolagens','🎲','Rolagens'],['chat','💬','Chat'],['docs','📂','Docs','Documentos'],['musica','🎵','Áudio','Música e ambientes'],['notas','📝','Notas']].map(([id,i,l,t])=>`<button type="button" role="tab" data-dock="${id}" title="${t||l}"><span class="dt-i" aria-hidden="true">${i}</span><span class="dt-l">${l}</span></button>`).join('')}</div>${['combate','rolagens','chat','docs','musica','notas'].map(id=>`<div class="dock-pane" data-pane="${id}" hidden></div>`).join('')}<details class="dock-midia" id="dockMidia" hidden><summary>📺 Transmissão</summary><div class="dm-box"></div></details></section>
+   <section id="mesaDock" class="mesa-dock" aria-label="Painel da mesa"><div class="dock-tabs" role="tablist">${[['combate','Combate'],['rolagens','Rolagens'],['chat','Chat'],['docs','Docs','Documentos'],['musica','Áudio','Música e ambientes'],['notas','Notas']].map(([id,l,t])=>`<button type="button" role="tab" data-dock="${id}" title="${t||l}"><span class="dt-i" aria-hidden="true">${mic6(id)}</span><span class="dt-l">${l}</span></button>`).join('')}</div>${['combate','rolagens','chat','docs','musica','notas'].map(id=>`<div class="dock-pane" data-pane="${id}" hidden></div>`).join('')}<details class="dock-midia" id="dockMidia" hidden><summary>Transmissão</summary><div class="dm-box"></div></details></section>
    <aside id="grupoFichas" aria-label="Fichas do grupo"><div class="gf-head"><b>Fichas do grupo</b><button type="button" class="gf-x" aria-label="Fechar as fichas do grupo">✕</button></div></aside>`;
   tp.insertBefore(bar,box);tp.insertBefore(w,box);w.append(center);
   center.querySelector('#grupoFichas').append(box);
   center.querySelector('.gf-x').onclick=()=>$('mbSeats60')?.click();
   const gate=document.createElement('div');gate.id='mesaGate';gate.hidden=true;w.append(gate);
   $$('[data-dock]',center).forEach(b=>b.onclick=()=>{setDock6(b.dataset.dock,true);if(window.innerWidth<=860)document.body.classList.add('mesa-sheet')});
-  paneEl6('rolagens').innerHTML='<button type="button" class="btn primary mesa-rolar" id="mesaRolar">🎲 Rolar perícia ou atributo</button><div id="mesaQuick" class="mesa-quick"></div>';
+  paneEl6('rolagens').innerHTML='<button type="button" class="btn primary mesa-rolar" id="mesaRolar">Rolar perícia ou atributo</button><div id="mesaQuick" class="mesa-quick"></div>';
   paneEl6('chat').innerHTML='<div id="mesaChat"></div>';
   paneEl6('docs').innerHTML='<div id="mesaDocs"></div>';
   paneEl6('musica').innerHTML='<div id="mesaMusic"></div>';
@@ -382,9 +400,9 @@ function seatCard6(card,s){
   /* rolagem pela mesa com escolha de atributo */
   let rb=card.querySelector('.mesa-roll-btn');
   if(!rb&&(isGM6()||s.uid===uid3())){rb=document.createElement('button');rb.type='button';rb.className='btn primary small mesa-roll-btn';let row=card.querySelector('.table-actions');if(!row){row=document.createElement('div');row.className='table-actions';card.append(row)}row.prepend(rb)}
-  if(rb){rb.textContent='🎲 Rolar';rb.onclick=()=>openRollPicker6(ch)}
+  if(rb){rb.textContent='Rolar';rb.onclick=()=>openRollPicker6(ch)}
   if(s.uid===uid3()&&!isGM6()&&(s.others.length)&&!card.querySelector('.seat-swap')){
-    const sw=document.createElement('button');sw.type='button';sw.className='btn small seat-swap';sw.textContent='⇄ Trocar personagem';sw.onclick=()=>{M6.myChar=null;try{sessionStorage.removeItem('tulpa_mychar_'+camp3().id)}catch(e){}entryFlow6(true)};
+    const sw=document.createElement('button');sw.type='button';sw.className='btn small seat-swap';sw.textContent='Trocar personagem';sw.onclick=()=>{M6.myChar=null;try{sessionStorage.removeItem('tulpa_mychar_'+camp3().id)}catch(e){}entryFlow6(true)};
     card.append(sw);
   }
 }
@@ -396,7 +414,7 @@ function renderBar6(){
   const sig=[isM,p].join();
   if(g.dataset.sig!==sig){
     g.dataset.sig=sig;
-    g.innerHTML=isM?`<button type="button" class="btn small" id="mbImg">🖼 Enviar imagem</button><button type="button" class="btn small ${p?'primary':''}" id="mbPause">${p?'▶ Retomar sessão':'⏸ Intervalo'}</button>`:'';
+    g.innerHTML=isM?`<button type="button" class="btn small" id="mbImg">Enviar imagem</button><button type="button" class="btn small ${p?'primary':''}" id="mbPause">${p?'Retomar sessão':'Intervalo'}</button>`:'';
     if(isM){$('mbImg').onclick=openSendDoc6;$('mbPause').onclick=()=>togglePause6()}
   }
   renderVol6();T3.voiceBar?.();
@@ -553,7 +571,7 @@ function renderQuick6(){
   const mineFirst=isGM6()?mine.filter(gmChar6).concat(mine.filter(c=>!gmChar6(c))):mine;
   const sig=mineFirst.map(c=>c.id+nm(c)).join('|');
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=mineFirst.length?`<span class="sub">Rolar por:</span>${mineFirst.map(c=>`<button type="button" class="btn small" data-qroll="${c.id}">🎲 ${esc(nm(c))}</button>`).join('')}`:'<span class="sub">Crie um personagem para rolar pela mesa.</span>';
+  box.innerHTML=mineFirst.length?`<span class="sub">Rolar por:</span>${mineFirst.map(c=>`<button type="button" class="btn small" data-qroll="${c.id}">${esc(nm(c))}</button>`).join('')}`:'<span class="sub">Crie um personagem para rolar pela mesa.</span>';
   $$('[data-qroll]',box).forEach(b=>b.onclick=()=>openRollPicker6(charById(b.dataset.qroll)));
 }
 /* na ficha: escolher o atributo de cada perícia e rolar atributo puro */
@@ -683,12 +701,12 @@ function removePrivDoc6(ch,id){
   renderDocs6();renderSheetDocs6();
 }
 function docRows6(list,{del}={}){
-  return list.map(x=>`<li><button type="button" class="doc-open" data-dopen="${esc(x.key||'doc:'+x.id)}" data-dtitle="${esc(x.title||'Imagem')}">🖼 ${esc(x.title||'Imagem')}</button><small>${bnDate6(x.at)}${x.who?' · '+esc(x.who):''}</small>${del?`<button type="button" class="bn-x" data-ddel="${esc(x.key||x.id)}" title="Apagar" aria-label="Apagar ${esc(x.title||'imagem')}">✕</button>`:''}</li>`).join('');
+  return list.map(x=>`<li><button type="button" class="doc-open" data-dopen="${esc(x.key||'doc:'+x.id)}" data-dtitle="${esc(x.title||'Imagem')}">${esc(x.title||'Imagem')}</button><small>${bnDate6(x.at)}${x.who?' · '+esc(x.who):''}</small>${del?`<button type="button" class="bn-x" data-ddel="${esc(x.key||x.id)}" title="Apagar" aria-label="Apagar ${esc(x.title||'imagem')}">✕</button>`:''}</li>`).join('');
 }
 function renderDocs6(){
   const box=$('mesaDocs');if(!box)return;const isM=isGM6();
   const pub=M6.docs.filter(d=>!d.audience),prv=isM?M6.docs.filter(d=>d.audience).map(d=>({...d,who:'só para '+d.audience.map(u=>nm(charOfUser6(u))||'jogador').join(', ')})):privDocs6();
-  box.innerHTML=`${isM?'<div class="inline"><button type="button" class="btn primary small" id="docSend">🖼 Enviar imagem</button><span class="sub">Abre como pop-up na tela de quem você escolher.</span></div>':''}
+  box.innerHTML=`${isM?'<div class="inline"><button type="button" class="btn primary small" id="docSend">Enviar imagem</button><span class="sub">Abre como pop-up na tela de quem você escolher.</span></div>':''}
    <h4>Para todos na mesa</h4>${pub.length?`<ul class="doc-list">${docRows6(pub,{del:isM})}</ul>`:'<p class="sub">O Mestre ainda não enviou nenhuma imagem para a mesa.</p>'}
    <h4>${isM?'Enviadas em particular':'Só para você'}</h4>${prv.length?`<ul class="doc-list">${docRows6(prv,{del:true})}</ul>`:`<p class="sub">${isM?'Nenhuma imagem particular enviada.':'Nenhuma pista particular. Quando o Mestre mandar, ela aparece aqui e na sua ficha.'}</p>`}`;
   const s=$('docSend');if(s)s.onclick=openSendDoc6;
@@ -874,14 +892,14 @@ function renderVol6(){
   const b=$('mbMusic');if(!b)return;const m=wantMusic6(),on=!!(m&&m.playing);
   const label=on?(m.synth?(m.wait?'Música de espera':'Caixinha de música'):(m.title||'Música da mesa')):'Sem música';
   if(!b.firstChild){
-    b.innerHTML=`<button type="button" class="mb-ico" id="mbMute" aria-label="Silenciar a música"></button><input type="range" id="mbVol" min="0" max="100" step="1" aria-label="Volume da música"><span class="mb-now" id="mbNow"></span><button type="button" class="btn small primary hide" id="mbUnlock">▶ Ativar som</button><button type="button" class="btn small hide" id="mbAmbLocal">Ativar Ambiente</button><select id="mbAmb" class="mb-amb hide" aria-label="Ambiente sintetizado para a mesa"><option value="">♬ Ambiente…</option>${(T3.ambient?.list||[]).map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}<option value="__stop">⏹ Parar ambiente</option></select>`;
+    b.innerHTML=`<button type="button" class="mb-ico" id="mbMute" aria-label="Silenciar a música"></button><input type="range" id="mbVol" min="0" max="100" step="1" aria-label="Volume da música"><span class="mb-now" id="mbNow"></span><button type="button" class="btn small primary hide" id="mbUnlock">Ativar som</button><button type="button" class="btn small hide" id="mbAmbLocal">Ativar Ambiente</button><select id="mbAmb" class="mb-amb hide" aria-label="Ambiente sintetizado para a mesa"><option value="">Ambiente…</option>${(T3.ambient?.list||[]).map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}<option value="__stop">Parar ambiente</option></select>`;
     $('mbAmbLocal').onclick=toggleLocalAmb6;
     $('mbAmb').onchange=e=>{const v=e.target.value;if(v==='__stop'){if(M6.state.music?.amb)stopMusic6()}else if(v)playAmbient6(v);e.target.value=''};
     $('mbVol').oninput=e=>{setVol6(e.target.value);renderVol6()};
     $('mbMute').onclick=()=>muteMusic6();
     $('mbUnlock').onclick=()=>unlockMusic6();
   }
-  const mudo=musicMuted6();$('mbVol').value=musicVol6();$('mbMute').textContent=mudo?'🔇':'🔊';$('mbMute').title=mudo?'Desmutar a música (só neste aparelho)':'Mutar a música (só neste aparelho)';$('mbMute').setAttribute('aria-label',$('mbMute').title);$('mbMute').setAttribute('aria-pressed',String(mudo));
+  const mudo=musicMuted6();$('mbVol').value=musicVol6();{const h=mic6(mudo?'mudo':'musica');if($('mbMute').__h!==h){$('mbMute').__h=h;$('mbMute').innerHTML=h}}$('mbMute').title=mudo?'Desmutar a música (só neste aparelho)':'Mutar a música (só neste aparelho)';$('mbMute').setAttribute('aria-label',$('mbMute').title);$('mbMute').setAttribute('aria-pressed',String(mudo));
   const file=!!(on&&!m.synth&&!m.amb),bad=file&&!!MU6.err&&MU6.err.tid===m.tid,load=file&&!bad&&!!MU6.load&&MU6.load.tid===m.tid;
   const txt=bad?'⚠ '+label+' · não toca neste aparelho':load?'⬇ '+MU6.load.pct+'% · '+label:(on?'♪ ':'')+label;
   const now=$('mbNow');if(now.textContent!==txt)now.textContent=txt;now.classList.toggle('on',on&&!bad);now.title=bad?MU6.err.msg:label;

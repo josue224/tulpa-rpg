@@ -155,7 +155,7 @@ function fillTab(){
   let hint=$('arqHint60');if(!hint){hint=document.createElement('span');hint.className='sub';hint.id='arqHint60';ar.parentElement.appendChild(hint)}
   hint.textContent=ARQ[ar.value]||'Lutador, Gênio ou Ritualista: o papel do personagem na mesa.';
   const lt=$('trackSelect').parentElement.querySelector('label');if(lt)lt.textContent='Trilha (do Elemento escolhido)';
-  const p=$('tab-track').querySelector('.panel .sub');
+  const p=$('tab-track').querySelector('.panel:not(#awk27) .sub');
   if(p&&!p.dataset.r3){p.dataset.r3='1';p.textContent='No Despertar, escolha o Elemento Base e a Trilha que pertence a ele. O Arquétipo é a identidade do personagem (Lutador, Gênio ou Ritualista) e vale com qualquer Elemento. Trilhas do mesmo Arquétipo do personagem ganham a marca de Afinidade.'}
   fillTracks();
 }

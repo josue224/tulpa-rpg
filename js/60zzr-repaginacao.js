@@ -13,21 +13,31 @@ if(window.__repag)return;window.__repag=true;
 
 /* ===================== dock ===================== */
 const CATS=[
-  {id:'mapa',   ico:'🗺', nome:'Mapa & Tokens', itens:[['[data-mt=tokens]','Tokens'],['.npc-fab:not(.vis-fab)','Novo Token NPC'],['[data-mt=maps]','Mapas'],['[data-mt=grid]','Grade'],['[data-mt=edit]','Paredes e portas'],['[data-mt=zout]','Afastar'],['[data-mt=zin]','Aproximar'],['[data-mt=fit]','Enquadrar'],['[data-mt=full]','Tela cheia'],['[data-mt=follow]','Seguir token']]},
-  {id:'luz',    ico:'🌫', nome:'Névoa & Luz',   itens:[['[data-mt=fog]','Névoa'],['.vis-fab','Visão dos jogadores'],['[data-mt=dark]','Escuridão'],['[data-mt=power]','Queda de luz'],['[data-mt=torch]','Lanterna']]},
-  {id:'moldes', ico:'📐', nome:'Moldes',        itens:[['[data-m2=tpl]','Molde de área'],['[data-m2=mping]','Ping'],['[data-mt=laser]','Laser'],['[data-m2=bars]','Barricadas']]},
-  {id:'cena',   ico:'🎬', nome:'Direção',       itens:[['.ck-open','Mesa ao vivo'],['.pr-open','Prontuário'],['.dc-open','Clima e cartões'],['.m3-open','Zonas e câmera']]},
-  {id:'mestre', ico:'🛡', nome:'Mestre & Escudo', itens:[['.es-open','Escudo do Mestre']]}
+  {id:'mapa',   nome:'Mapa e tokens', itens:[['[data-mt=tokens]','Tokens'],['.npc-fab:not(.vis-fab)','Novo Token NPC'],['[data-mt=maps]','Mapas'],['[data-mt=grid]','Grade'],['[data-mt=edit]','Paredes e portas'],['[data-mt=follow]','Seguir token']]},
+  {id:'luz',    nome:'Névoa e luz', itens:[['[data-mt=fog]','Névoa'],['.vis-fab','Visão dos jogadores'],['[data-mt=dark]','Escuridão'],['[data-mt=power]','Queda de luz'],['[data-mt=torch]','Lanterna']]},
+  {id:'moldes', nome:'Moldes',        itens:[['[data-m2=tpl]','Molde de área'],['[data-m2=mping]','Ping'],['[data-mt=laser]','Laser'],['[data-m2=bars]','Barricadas']]},
+  {id:'cena',   nome:'Direção',       itens:[['.ck-open','Mesa ao vivo'],['.pr-open','Prontuário'],['.dc-open','Clima e cartões'],['.m3-open','Zonas e câmera']]},
+  {id:'mestre', nome:'Do Mestre', itens:[['.mv-open','Ações rápidas'],['.es-open','Escudo do Mestre']]}
 ];
+/* ver o mapa não é ferramenta: zoom e tela cheia ficam num conjunto próprio, no canto do palco */
+const ZOOM=['[data-mt=zin]','[data-mt=zout]','[data-mt=fit]','[data-mt=full]'];
+/* cada botão ganha o ícone de linha, venha do módulo que vier */
+const ICO={'npc-fab':'npc','vis-fab':'visao','ck-open':'vivo','pr-open':'pront','dc-open':'clima','m3-open':'zonas','es-open':'mestre','mv-open':'rapida'};
+const icoDe=b=>b.dataset.mt||b.dataset.m2||ICO[Object.keys(ICO).reverse().find(c=>b.classList.contains(c))]||'';
+function veste(b){
+  if(b.querySelector('.mic')||b.classList.contains('dk-cat'))return;
+  const h=T3.mesaIc(icoDe(b)==='maps'?'mapa':icoDe(b));
+  if(!h.includes('d=""'))b.innerHTML=h;
+}
 /* os botões do Mestre que antes ficavam soltos no mapa nascem aqui */
 function proprios(row){
   const gm=isGM6()&&!!camp3();
-  [['npc-fab','＋','Criar um novo token de NPC',()=>T3.npcForm?.()],['npc-fab vis-fab','👁','Configurar a visão dos jogadores',()=>T3.visionCfg?.open()]].forEach(([cls,ico,rot,run])=>{
+  [['npc-fab','npc','Criar um novo token de NPC',()=>T3.npcForm?.()],['npc-fab vis-fab','visao','Configurar a visão dos jogadores',()=>T3.visionCfg?.open()]].forEach(([cls,ico,rot,run])=>{
     const sel=cls.includes('vis-fab')?'.vis-fab':'.npc-fab:not(.vis-fab)';
     let b=row.querySelector(sel);
     if(!gm){b?.remove();return}
     if(b)return;
-    b=document.createElement('button');b.type='button';b.className='mt-btn '+cls;b.textContent=ico;b.setAttribute('aria-label',rot);b.title=rot;b.onclick=run;
+    b=document.createElement('button');b.type='button';b.className='mt-btn '+cls;b.innerHTML=T3.mesaIc(ico);b.setAttribute('aria-label',rot);b.title=rot;b.onclick=run;
     row.appendChild(b);
   });
 }
@@ -44,7 +54,7 @@ function pop(row,cat){
   let g=row.querySelector(':scope>.dk[data-dk="'+cat.id+'"]');
   if(g)return g;
   g=document.createElement('span');g.className='dk';g.dataset.dk=cat.id;
-  g.innerHTML='<button type="button" class="mt-btn dk-cat" aria-haspopup="true" aria-expanded="false" aria-label="'+cat.nome+'" title="'+cat.nome+'"><span aria-hidden="true">'+cat.ico+'</span><span class="dk-l">'+cat.nome+'</span></button><span class="dk-pop" role="group" aria-label="'+cat.nome+'" hidden></span>';
+  g.innerHTML='<button type="button" class="mt-btn dk-cat" aria-haspopup="true" aria-expanded="false" aria-label="'+cat.nome+'" title="'+cat.nome+'">'+T3.mesaIc(cat.id)+'<span class="dk-l">'+cat.nome+'</span></button><span class="dk-pop" role="group" aria-label="'+cat.nome+'" hidden></span>';
   g.firstChild.onclick=e=>{e.stopPropagation();abre(aberta===cat.id?'':cat.id)};
   row.appendChild(g);
   return g;
@@ -69,8 +79,9 @@ function abre(id){
 /* o menu aberto nunca sai da tela (barra estreita ou encostada num canto) */
 function encosta(p){
   if(!p)return;
-  p.style.marginLeft='';
-  const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth;
+  p.style.marginLeft='';p.style.marginTop='';
+  const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth,q=MAP7.stage?MAP7.stage.getBoundingClientRect():null;
+  if(q&&W>860){const dy=Math.min(0,q.bottom-8-r.bottom);if(dy)p.style.marginTop=Math.round(Math.max(dy,q.top+8-r.top))+'px'}
   const dx=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;
   if(dx)p.style.marginLeft=Math.round(dx)+'px';
 }
@@ -95,6 +106,10 @@ function dock(){
     /* ordem fixa, só mexe no DOM se mudou */
     achados.forEach((b,i)=>{if(p.children[i]!==b)p.insertBefore(b,p.children[i]||null)});
   }
+  row.querySelectorAll('.mt-btn').forEach(veste);
+  let z=box.querySelector(':scope>.mt-zoom');
+  if(!z){z=document.createElement('div');z.className='mt-zoom';z.setAttribute('role','group');z.setAttribute('aria-label','Zoom do mapa');box.appendChild(z)}
+  ZOOM.forEach(q=>{const b=row.querySelector(q);if(b)z.appendChild(b)});
   row.querySelectorAll(':scope>.mt-sep').forEach(s=>{if(!s.classList.contains('dk-off'))s.classList.add('dk-off')});
   if(!row.classList.contains('dk-on'))row.classList.add('dk-on');
   estado(row);

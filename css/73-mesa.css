@@ -1,0 +1,378 @@
+/* ==========================================================================
+   TULPA RPG · Visão de Mesa
+   Cabeçalho de uma linha (em combate, a ordem de turno) · ferramentas na borda
+   do palco · mapa · Grupo numa faixa · painel à direita.
+   Só estrutura: cor, letra e raio vêm da estética. Carrega por último.
+   ========================================================================== */
+body.mesa-view{--mz-bar:56px;--mz-ferr:52px;--mesa-bar-h:var(--mz-bar)}
+.mic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- a tela inteira é da Mesa ---------- */
+html body.mesa-view #portal{padding:0!important}
+html body.mesa-view #portal .portal-wrap{max-width:none;margin:0}
+html body.mesa-view #tablePanel{height:calc(100vh - var(--iv-h,0px));height:calc(100dvh - var(--iv-h,0px));gap:0!important;overflow:hidden}
+html body.mesa-view #mesaWrap{flex:1 1 0;height:auto;min-height:0}
+html body.mesa-view #mesaCenter{height:100%;row-gap:0;background:var(--panel2)}
+
+/* ---------- cabeçalho ---------- */
+html body.mesa-view.mesa-view #mesaBar{
+  flex:none;height:var(--mz-bar);min-height:var(--mz-bar);margin:0;padding:0 var(--sp-3) 0 var(--sp-4);gap:var(--sp-2);
+  background:var(--panel2)!important;color:var(--text);border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html body.mesa-view #mesaBar .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl);font-size:var(--fs-sm);font-weight:600}
+html body.mesa-view #mesaBar>.mb-group.aj-titulo{order:1;padding:0;border:0}
+html body.mesa-view #mesaBar .aj-titulo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body.mesa-view #mesaBar>#mbLeft{order:0;gap:var(--sp-4);flex:0 1 auto}
+html body.mesa-view #mbScene{max-width:22ch;font:400 var(--fs-xl)/1.15 var(--f-display);color:var(--text)}
+html body.mesa-view #mesaBar>#mbCall{order:3;margin-left:auto;margin-right:0}
+html body.mesa-view #mesaBar>#mbHand{order:4;flex:0 1 auto;min-width:0}
+html body.mesa-view #mesaBar>#gvBtn{order:5}
+html body.mesa-view #mesaBar>#mbShell60{order:6;margin:0}
+html body.mesa-view #mesaBar>#mbMoreBtn60{order:7}
+html body.mesa-view #mesaBar #mbK{display:none}
+html body.mesa-view #wsSeg{gap:0;padding:0;border:0}
+html body.mesa-view #wsSeg button{min-height:var(--mz-bar);padding:0 var(--sp-3);border-radius:0;font-size:var(--fs-md);font-weight:500;color:var(--text)}
+html body.mesa-view #wsSeg button[aria-pressed="true"]{background:none;box-shadow:inset 0 -3px var(--accent);font-weight:700}
+html body.mesa-view #wsSeg .ws-n{position:static!important;width:auto;height:auto;clip-path:none}
+html body.mesa-view #wsBtn{padding:0 var(--sp-2)}
+@media (max-width:1240px),(max-width:1500px) and (min-width:861px){body.mesa-view.rail-open #wsSeg{display:none!important}}
+@media (min-width:861px) and (max-width:1240px){
+  html body.mesa-view #mbScene{max-width:14ch}
+  html body.mesa-view #wsSeg button{padding:0 var(--sp-2);font-size:var(--fs-sm)}
+  html body.mesa-view #mesaBar :is(#gvBtn .ws-l,#mbMoreBtn60 .mb-lbl){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* menus que nascem do cabeçalho: folha sobre o painel, longe das ferramentas do mapa */
+html body.mesa-view #mbMore60{top:100%;right:var(--sp-2);background:var(--panel);border:0;box-shadow:0 0 0 1px var(--line),0 12px 32px -18px var(--text)}
+html body.mesa-view #mbMore60>.mb-group::before{font-size:var(--fs-sm);letter-spacing:0;color:var(--text)}
+#mbMore60>#mbVer60::before{content:"Tela"}
+html body.mesa-view #mbCall .vc-menu{
+  position:absolute;inset:calc(100% + var(--sp-2)) 0 auto auto;width:300px;max-width:92vw;flex-direction:column;align-items:stretch;margin:0;padding:var(--sp-3);
+  background:var(--panel);border:0;box-shadow:0 0 0 1px var(--line),0 12px 32px -18px var(--text);z-index:var(--z-popover);
+}
+html body.mesa-view #mesaBar:has(#mbCall .vc-more[open]){flex-wrap:nowrap;height:var(--mz-bar)}
+html body.mesa-view #mesaBar:has(#mbCall .vc-more[open])>#mbCall{flex:0 0 auto;width:auto}
+html body.mesa-view #mesaBar:has(#mbCall .vc-more[open])>#mbCall .vc-more{width:auto}
+
+/* ---------- em combate, o cabeçalho é a ordem de turno ---------- */
+html body.mesa-view.mesa-luta #mesaBar{background:none!important;pointer-events:none;justify-content:flex-end}
+html body.mesa-view.mesa-luta #mesaBar>*{pointer-events:auto}
+html body.mesa-view.mesa-luta #mesaBar>:is(#mbLeft,.aj-titulo,#gvBtn){display:none}
+html body.mesa-view.mesa-luta #mesaBar .vc-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body.mesa-view.mesa-luta #mesaBar :is(#vcStart,#vcTurn){background:none;color:var(--text)}
+html body.mesa-view.mesa-luta #mesaCenter>#cbBar{
+  position:absolute;z-index:3;left:0;right:0;top:calc(-1*var(--mz-bar));height:var(--mz-bar);min-height:0;box-sizing:border-box;
+  margin:0;border:0!important;border-radius:0;box-shadow:none!important;gap:var(--sp-3);padding:0 max(var(--dockw,0px),300px) 0 var(--sp-4);background:var(--panel2)!important;color:var(--text);
+}
+html body.mesa-view #cbBar .cb-round{display:grid;line-height:1.1;font:500 var(--fs-sm)/1.1 var(--f-ui);color:var(--text)!important}
+html body.mesa-view #cbBar .cb-round b{font-size:var(--fs-xl);font-weight:700}
+html body.mesa-view #cbBar .cb-ord{align-self:stretch;gap:0;padding:0;scrollbar-width:none}
+html body.mesa-view #cbBar .cb-ord li,html body.mesa-view #cbBar .cb-ord li:not(.on){
+  display:flex;align-items:center;gap:var(--sp-2);max-width:none;padding:0 var(--sp-3);background:none;color:var(--text);
+  border:0!important;border-radius:0;box-shadow:none;opacity:1;font:600 var(--fs-sm)/1.15 var(--f-ui);
+}
+html body.mesa-view #cbBar .cb-nm{max-width:20ch;overflow:hidden;text-overflow:ellipsis}
+html body.mesa-view #cbBar .cb-ord li.past .cb-nm{color:var(--text-muted)}
+html body.mesa-view #cbBar .cb-ord li.on{background:var(--panel);color:var(--text)}
+html body.mesa-view #cbBar .cb-ord li.on .cb-nm{max-width:18ch;font:400 var(--fs-xl)/1.15 var(--f-display)}
+.cb-av{display:block;width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;background:var(--panel)}
+.cb-av>*{display:block;width:100%;height:100%;object-fit:cover}
+.cb-ord li.on .cb-av{width:40px;height:40px}
+.cb-ord li.down .cb-av{filter:grayscale(1)}
+html body.mesa-view #cbBar .cb-next{min-height:40px;padding:0 var(--sp-4);background:var(--accent);color:var(--text-on-accent);border:0;border-radius:var(--ae-brad,8px);font:600 var(--fs-md)/1.1 var(--f-ui)}
+html body.mesa-view .cac-dot{min-width:22px;height:22px;margin-left:0;background:none;color:inherit;border-color:currentColor}
+html body.mesa-view .cb-retal{color:var(--text);font-size:var(--fs-sm)}
+
+/* ---------- palco ---------- */
+html body.mesa-view #mapStage:not(:fullscreen):not(.cb-full){
+  width:auto;margin:0;border:0;border-radius:0;box-shadow:none;overflow:visible;background:var(--bg);
+  clip-path:inset(var(--mz-c,0px 0px 0px calc(-1*var(--mz-ferr))));
+}
+#mapStage #mapCanvas{display:block}
+/* as faixas do mapa: tom sobre tom, sem sombra */
+html body.mesa-view #mapStage #mapTools>:is(.mt-row:not(.dk-on),.mt-zoom){background:var(--panel);border:0;border-radius:var(--ae-brad,8px);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.mesa-view #mapStage #mapTools .mt-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;color:var(--text);background:none;border-radius:var(--ae-brad,8px)}
+html body.mesa-view #mapStage #mapTools .mt-btn:is(.on,[aria-pressed="true"]){background:var(--accent);color:var(--text-on-accent)}
+html body.mesa-view #mapStage #mapTools .mt-btn.dk-cat[aria-expanded="true"]{background:var(--panel);color:var(--text)}
+@media (hover:hover){html body.mesa-view #mapStage #mapTools .mt-btn:not(.on):not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--text) 12%,transparent)}}
+html body.mesa-view #mapStage #mapTools>.mt-row.dk-on:not(.mt-view){
+  position:absolute;inset:0 auto 0 calc(-1*var(--mz-ferr));width:var(--mz-ferr);max-width:none;margin:0;transform:none;box-sizing:border-box;
+  display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:var(--sp-1);padding:var(--sp-2) 0;
+  background:var(--panel2);border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html body.mesa-view #mapStage #mapTools .dk{display:block;position:relative}
+html body.mesa-view #mapStage #mapTools .dk-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body.mesa-view #mapStage .dk-pop{
+  top:0;left:calc(100% + var(--sp-2));transform:none;grid-template-columns:minmax(200px,1fr);gap:0;max-height:calc(100dvh - 200px);overflow:auto;padding:var(--sp-1);
+  background:var(--panel);color:var(--text);border:0;box-shadow:0 0 0 1px var(--line),0 12px 32px -18px var(--text);
+}
+html body.mesa-view #mapStage #mapTools .dk-pop .mt-btn{width:100%;height:auto;min-height:44px;justify-content:flex-start;gap:var(--sp-3);padding:0 var(--sp-3);font-family:var(--f-ui)}
+.dk-pop .mt-btn::after{font-weight:500;font-size:var(--fs-md)}
+html body.mesa-view #mapStage #mapTools>.mt-zoom{box-shadow:0 0 0 1px var(--fio);position:absolute;right:var(--sp-2);bottom:var(--sp-2);display:flex;flex-direction:column;pointer-events:auto}
+html body.mesa-view #mapStage #mapTools>.mt-view{left:var(--sp-2);bottom:var(--sp-2);gap:0;padding:0;max-width:calc(100% - 76px)}
+html body.mesa-view #mapStage #mapTools>.mt-view .mt-chip{min-height:44px;padding:0 var(--sp-4);border:0;border-radius:var(--ae-brad,8px);background:none;color:var(--text);font:600 var(--fs-md)/1.1 var(--f-ui)}
+html body.mesa-view #mapStage #mapTools>.mt-view .mt-chip:is(.on,[aria-checked="true"]){background:var(--accent);color:var(--text-on-accent)}
+html body.mesa-view #mapStage #mapTools>.mt-view label.mt-chip{font-weight:500}
+html body.mesa-view #mapStage #mapTools>.mt-view select{background:var(--campo);color:var(--text);border:0;min-height:32px}
+/* opções da ferramenta em uso */
+html body.mesa-view #mapStage #mapTools>.mt-row:is(.mt-m2,.mt-fog,.mt-edit):not(.mt-view){
+  position:absolute;left:var(--sp-2);right:auto;top:var(--sp-2);transform:none;margin:0;width:max-content;max-width:calc(100% - 2*var(--sp-2));justify-content:flex-start;gap:0;padding:var(--sp-1);
+}
+html body.mesa-view #mapStage .mt-row:is(.mt-m2,.mt-fog,.mt-edit) .mt-chip{border:0;border-radius:var(--ae-brad,8px);background:none;color:var(--text)}
+html body.mesa-view #mapStage .mt-row:is(.mt-m2,.mt-fog,.mt-edit) .mt-chip:is(.on,[aria-pressed="true"]){background:var(--accent);color:var(--text-on-accent)}
+html body.mesa-view #mapStage .mt-chip select{background:var(--campo);color:var(--text);border-color:var(--line)}
+html body.mesa-view #mapStage .map-info[hidden]{display:none}
+html body.mesa-view #mapStage .map-info{padding:var(--sp-1) var(--sp-2);background:var(--panel);color:var(--text);border-radius:var(--ae-brad,6px);font-size:var(--fs-sm)}
+html body.mesa-view #mapStage:has(#mtView) .map-info{bottom:calc(44px + 2*var(--sp-2))}
+html body #mapStage>button.aj-mapa{z-index:calc(var(--z-stage-hud) + 1);top:auto;left:calc(-1*var(--mz-ferr) + 4px);right:auto;bottom:var(--sp-2);width:44px;height:44px;border:0;background:none;color:var(--text)}
+html body.mesa-view #mapStage .cb-unlock26{bottom:var(--sp-2);min-height:44px;background:var(--panel);color:var(--text);border:0;border-radius:var(--ae-brad,8px);box-shadow:none;opacity:1}
+html body.mesa-view #mapStage .cb-unlock26[aria-pressed="true"]{background:var(--accent);color:var(--text-on-accent)}
+#mapOverlays{top:var(--sp-2);bottom:calc(44px + 3*var(--sp-2))}
+#mapStage>:is(.mv-turn,.sel-bar,.mv-quick){box-shadow:0 0 0 1px var(--line);border:0}
+.mv-turn small{letter-spacing:0;text-transform:none;font-size:var(--fs-sm)}
+#mapStage>.mv-turn{top:var(--sp-3)}
+.mv-turn b{font-weight:400}
+
+#mapStage:has(>.tac-hint:not([hidden])) .map-info,body.zen #mapGuide20[data-kind="gm-empty"]{display:none!important}
+body.zen #mapStage .map-info{left:calc(var(--mz-ferr) + var(--sp-2))!important}
+/* toque: andar com um polegar, interagir com o outro */
+html body.mesa-view #mapStage .tac-joy{background:color-mix(in srgb,var(--panel) 60%,transparent);border-color:var(--text);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.mesa-view #mapStage .tac-knob{background:var(--accent);border-color:var(--panel);box-shadow:none}
+html body.mesa-view #mapStage .tac-act{background:var(--panel);color:var(--text);border:0;border-radius:var(--ae-brad,8px);box-shadow:none;font-family:var(--f-ui)}
+html body.mesa-view #mapStage .tac-act.ready{background:var(--accent);color:var(--text-on-accent)}
+html body.mesa-view #mapStage .tac-act:disabled{display:none}
+html body.mesa-view #mapStage .tac-hint{bottom:calc(44px + 3*var(--sp-2));background:var(--panel);color:var(--text);border:0;border-radius:var(--ae-brad,8px);box-shadow:none}
+body.mesa-view #mesaCenter>#mesaPause{border:0;border-radius:0}
+#mesaGate{inset:0;border-radius:0;background:color-mix(in srgb,var(--text) 52%,transparent)}
+html body .gate-card{border:0;border-radius:var(--ae-rad,8px);box-shadow:none;background:var(--panel);color:var(--text)}
+.gate-card h3{font-weight:400}
+
+/* aviso do mapa: uma faixa acima do palco, que nunca cobre token */
+html body.mesa-view #mapStage:not(:fullscreen):not(.cb-full):has(>#mapGuide20:not([hidden])){margin-top:var(--mz-guia,52px);--mz-ct:calc(-1*var(--mz-guia,52px))}
+html body.mesa-view:not(.zen) #mapStage:not(:fullscreen):not(.cb-full)>#mapGuide20:not([hidden]){
+  top:calc(-1*var(--mz-guia,52px));left:0;right:0;width:auto;max-width:none;height:var(--mz-guia,52px);transform:none;box-sizing:border-box;
+  flex-direction:row;align-items:center;gap:var(--sp-3);padding:0 var(--sp-2) 0 var(--sp-3);text-align:left;background:var(--panel);border:0;border-radius:0;box-shadow:none;
+}
+html body.mesa-view #mapGuide20 b{flex:none;font:600 var(--fs-md)/1.2 var(--f-ui)}
+html body.mesa-view #mapGuide20 p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.mesa-view #mapGuide20 .mg-act{flex:none;flex-wrap:nowrap;margin:0 0 0 auto}
+html body.mesa-view #mapGuide20 .mg-act .btn{min-height:var(--ctl)}
+
+/* ---------- Grupo: uma faixa ---------- */
+html body.mesa-view #partyBar{
+  flex-direction:row;align-items:stretch;gap:var(--sp-2);padding:0 var(--sp-2);min-height:76px;background:var(--panel2);color:var(--text);border:0;border-radius:0;
+}
+html body.mesa-view #partyBar :is(.pb-toggle,.palco-open,.mh-btn,.pb-painel){min-height:44px;border:0;background:none;color:var(--text);border-radius:var(--ae-brad,8px);box-shadow:none;font:600 var(--fs-sm)/1.1 var(--f-ui)}
+html body.mesa-view #partyBar :is(.palco-open[aria-expanded="true"],.mh-btn[aria-pressed="true"],.mh-btn[aria-expanded="true"],.pb-painel[aria-pressed="true"]){background:var(--panel);box-shadow:inset 0 -3px var(--accent)}
+@media (hover:hover){html body.mesa-view #partyBar :is(.pb-toggle,.palco-open,.mh-btn,.pb-more):hover{background:color-mix(in srgb,var(--text) 12%,transparent)}}
+#partyBar .pb-toggle em{font-weight:700}
+#partyBar .palco-card{background:var(--panel);border:0;border-radius:var(--ae-brad,8px)}
+html body.mesa-view #partyBar .pb-list{gap:2px;padding:0;align-items:stretch}
+html body.mesa-view #partyBar .pb-it{flex:1 1 210px;max-width:300px;min-width:200px;gap:var(--sp-2);padding:var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-2);border:0;border-radius:0;background:none}
+html body.mesa-view #partyBar .pb-it.meu{background:var(--panel)}
+html body.mesa-view #partyBar .pb-face{width:44px;height:44px;border:0;background:var(--panel)}
+.pb-face>svg{display:block;width:100%;height:100%}
+#partyBar .pb-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px var(--sp-2);align-items:center}
+#partyBar .pb-n{display:block;-webkit-line-clamp:none;font:600 var(--fs-sm)/1.25 var(--f-ui);white-space:nowrap;text-overflow:ellipsis}
+#partyBar :is(.pb-sts,.pb-mao){display:block;font:500 var(--fs-xs)/1.25 var(--f-ui);color:var(--text-secondary);white-space:nowrap}
+.pb-mr{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2);align-items:center}
+.pb-mr em{min-width:38px;text-align:right;font:500 var(--fs-2xs)/1.2 var(--f-ui);font-variant-numeric:tabular-nums}
+.pb-bar{height:5px;border-radius:0}
+#partyBar .pb-hid{grid-column:1 / -1}
+.pb-menu,.gv-body .pb-bar{border-radius:0}
+html body.mesa-view .pb-menu{border:0;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 12px 32px -18px var(--text)}
+
+/* ---------- ações da vez ---------- */
+html body.mesa-view #cbHud:not(.in-full){
+  position:relative;inset:auto;z-index:auto;margin:0;padding:var(--sp-2) var(--sp-3);gap:var(--sp-2);background:var(--panel);color:var(--text);border:0;border-radius:0;box-shadow:none;max-height:none;
+}
+/* "passar a vez" já está no cabeçalho */
+html body.mesa-view:not(.zen) #cbHud:not(.in-full):has([data-cb="force"]){display:none}
+html body.mesa-view .cb-hud .cbp{background:var(--panel2);color:var(--text);border:0;border-radius:var(--ae-brad,8px)}
+html body.mesa-view .cb-hud .cbp.off{color:var(--text-muted);opacity:1}
+html body.mesa-view .cb-hud :is(.cbp b i,.cbh-acts .btn i){display:none}
+html body.mesa-view .cb-hud .cbp em{color:inherit}
+html body.mesa-view .cb-hud .mvbar{background:color-mix(in srgb,var(--text) 20%,transparent)}
+html body.mesa-view .cb-hud .mvbar s{background:var(--text)}
+html body.mesa-view .cb-hud :is(.cbh-acts,.cbh-btns) .btn:not(.primary){background:var(--panel2)!important;color:var(--text)!important;border-color:transparent!important}
+html body.mesa-view .cb-hud .btn[disabled]{opacity:.5}
+html body.mesa-view .cb-hud :is(.cbh-note,.cbh-auto){color:var(--text)}
+html body.mesa-view .cbh-min{background:var(--panel2);color:var(--text);border:0}
+
+/* ---------- painel ---------- */
+html body.mesa-view #mesaCenter>#mesaDock{margin:0;background:var(--panel)!important;color:var(--text);border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.mesa-view #mesaCenter>#mesaDock .dock-tabs{gap:0;padding:0;border:0;background:var(--panel2)}
+html body.mesa-view #mesaCenter>#mesaDock .dock-tabs>[role="tab"]{position:relative;gap:3px;min-height:56px;border:0;border-radius:0;color:var(--text-secondary);font:500 var(--fs-xs)/1.1 var(--f-ui)}
+html body.mesa-view #mesaCenter>#mesaDock .dock-tabs>[role="tab"].active{background:var(--panel);color:var(--text);font-weight:700}
+html body.mesa-view #mesaCenter>#mesaDock .dock-pane{padding:var(--sp-4)}
+html body.mesa-view #mesaDock .aj-head{margin-bottom:var(--sp-3)}
+html body.t3-pal.mesa-view #mesaDock .aj-head h3,html body.mesa-view #mesaDock .aj-head h3{font:400 var(--fs-xl)/1.15 var(--f-display)}
+html body.mesa-view #mesaDock .aj-head .aj-btn{margin-left:auto;border:0;background:none}
+/* uma folha só: o que era cartão vira seção com um fio em cima */
+html body.mesa-view #mesaDock :is(.combat-panel,#rollHistoryPanel,.mx-player){
+  margin:0;padding:var(--sp-4) 0 0;background:none!important;border:0!important;border-top:1px solid var(--fio)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html body.mesa-view #mesaDock .dock-pane>*+*{margin-top:var(--sp-4)}
+html body.mesa-view #mesaDock :is(h3,h4){font-family:var(--f-ui);font-weight:600;font-size:var(--fs-lg);letter-spacing:0;text-transform:none}
+html body.mesa-view #mesaDock h4{font-size:var(--fs-md);margin:var(--sp-4) 0 var(--sp-2)}
+html body.mesa-view #mesaDock .empty{padding:0;background:none!important;border:0!important;text-align:left}
+#mesaDock :is(#sceneTools>.pill,#beginCombat,#cbEndForce,#t3Combat>.panel-head :is(h3,.pill)){display:none!important}
+#mesaDock #sceneTools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2);margin:0;padding:0;background:none;border:0}
+html body.mesa-view #mesaDock .cb-start{min-height:48px;background:var(--accent);color:var(--text-on-accent);border:0;border-radius:var(--ae-brad,8px);font:600 var(--fs-md)/1 var(--f-ui)}
+#mesaDock :is(.bn-list,.doc-list,.mu-list){gap:0}
+html body.mesa-view #mesaDock :is(.bn-list,.doc-list,.mu-list) li{min-height:44px;padding:var(--sp-1) 0;background:none;border:0;border-radius:0}
+html body.mesa-view #mesaDock :is(.bn-list,.doc-list,.mu-list) li+li{border-top:1px solid var(--fio)}
+html body.mesa-view #mesaDock .mu-list li.cur{box-shadow:inset 3px 0 var(--accent);padding-left:var(--sp-3)}
+/* as mesmas ações já estão na faixa sob o mapa; aqui ficam só as que não estão lá */
+body.mesa-luta.cb-hud-on #mesaDock #t3Combat :is(#cbAtk,#cbAlert,#cbAbil,#cbOther,#cbSut,#cbMan,#cbGuard,#cbEnd){display:none}
+html body.mesa-view #mesaDock .t3-menu{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+/* chat: a conversa ocupa o painel e o campo fica no pé */
+html body.mesa-view #mesaDock .dock-pane[data-pane="chat"]:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+#mesaDock .dock-pane[data-pane="chat"]>#mesaChat{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
+html body.mesa-view #mesaDock .chat-list{flex:1 1 0;min-height:80px;max-height:none}
+html body.mesa-view #mesaDock .chat-msg{max-width:100%;padding:var(--sp-2) 0;background:none;color:var(--text);border-radius:0;box-shadow:none;align-self:stretch}
+html body.mesa-view #mesaDock .chat-msg+.chat-msg{border-top:1px solid var(--fio)}
+html body.mesa-view #mesaDock .chat-msg.priv{padding-inline:var(--sp-3);background:var(--panel2)}
+html body.mesa-view #mesaDock .chat-form{padding-top:var(--sp-3);border-top:1px solid var(--fio)}
+#mesaDock .chat-to{display:flex;align-items:center;gap:var(--sp-2)}
+#mesaDock .chat-to select{flex:1}
+
+/* quem está na vez, ou o token tocado */
+.mz[hidden]{display:none}
+html body.mesa-view #mesaDock .mz:not([hidden])~#sceneTools{margin-top:var(--sp-4)}
+#mesaDock #sceneTools>.sub{display:none}
+/* a ordem e o "passar a vez" estão no cabeçalho */
+body.mesa-luta #mesaDock :is(#combatPanel,#roundRoster,#roundTurnInfo,#roundPanel>.panel-head,#roundHint,#roundControls>:first-child,#roundPanel:not(:has(#roundControls>:nth-child(2)))){display:none}
+html body.mesa-view #mesaDock .dock-pane[data-pane="combate"]:not([hidden]){display:flex;flex-direction:column}
+#mesaDock [data-pane="combate"]>.aj-head{order:-1}
+html body.mesa-view #mesaDock [data-pane]>.aj-head{margin-top:0}
+html body.mesa-view #mesaDock .dock-pane[data-pane="notas"]:not([hidden]){display:flex;flex-direction:column}
+#mesaDock .es-notes{order:2;align-self:flex-start}
+#mesaDock .dock-tabs button.alert::after{position:absolute;top:8px;right:calc(50% - 18px);margin:0;background:var(--c-vital)}
+html body.mesa-view #mesaDock :is(.mx-now,.mx-row,.mx-upst){padding:var(--sp-2) 0;border:0;border-radius:0;box-shadow:none}
+html body.mesa-view #mesaDock .mx-row+.mx-row{border-top:1px solid var(--fio)}
+html body.mesa-view #mesaDock .mx-row.cur{padding-left:var(--sp-3);box-shadow:inset 3px 0 var(--accent)}
+#mesaDock .mx-ttl small{font-size:var(--fs-sm);letter-spacing:0;text-transform:none}
+#mesaDock .mx-ttl b{font-weight:400}
+.mz{display:grid;gap:var(--sp-3)}
+.mz-cab{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:var(--sp-3);align-items:center}
+.mz-av{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--panel2)}
+.mz-av>*{display:block;width:100%;height:100%;object-fit:cover}
+html body.mesa-view #mesaDock .mz h3{margin:0;color:var(--text)!important;font:400 var(--fs-xl)/1.15 var(--f-display);overflow-wrap:anywhere}
+.mz-est{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin:0}
+.mz-rola{justify-self:stretch}
+
+/* aviso curto: no alto do mapa, longe do Grupo e das ações */
+html body.has-shell.mesa-view:not(.doc-open) .toast{top:calc(var(--mz-bar) + var(--sp-3));bottom:auto;height:max-content}
+/* mini-ficha */
+html body #fichaDrawer{border:0;box-shadow:1px 0 0 var(--line);background:var(--panel)}
+#fichaDrawer header{border-color:var(--fio)}
+#fichaDrawer h3{font:400 var(--fs-xl)/1.15 var(--f-display)}
+#fichaDrawer .gv-face{border:0}
+.gv-face>svg{display:block;width:100%;height:100%}
+#fichaDrawer .gv-body h4{font-family:var(--f-ui);font-weight:600;font-size:var(--fs-md)}
+#fichaDrawer .gv-pm button,html body #fichaDrawer .mesa-skill{border:0;background:var(--panel2);box-shadow:none}
+#fichaDrawer section:has(>.mesa-skill){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#fichaDrawer section>h4{grid-column:1 / -1}
+html body #fichaDrawer .mesa-skill{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:44px;padding:0 var(--sp-3)}
+html body #fichaDrawer .mesa-skill b{font-size:var(--fs-sm);font-weight:600}
+/* palavras em caixa normal nos menus da Mesa */
+.ws-t,.gv-body h4{letter-spacing:0;text-transform:none;font-size:var(--fs-sm)}
+#wsMenu,#wsBar{border:0;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 12px 32px -18px var(--text)}
+#wsBar,#wsBar button{border-radius:var(--ae-brad,8px)}
+
+@media (min-width:861px){
+  html body.mesa-view #mapStage:not(:fullscreen):not(.cb-full){margin-left:var(--mz-ferr);height:auto;min-height:240px;clip-path:inset(var(--mz-ct,0px) 0 0 calc(-1*var(--mz-ferr)))}
+  html body.mesa-view #partyBar :is(.pb-head,.pb-row){display:contents}
+  #partyBar .pb-toggle{order:1;align-self:center}
+  #partyBar [data-slot="speaker"]{order:2;align-self:center}
+  #partyBar .pb-list{order:3}
+  #partyBar .pb-tools{order:4;margin-left:auto;align-self:center}
+  body.mesa-view #mesaCenter>#cbBar:not([hidden]){grid-column:1 / -1}
+  html body.zen #mapStage:not(:fullscreen):not(.cb-full){margin:0!important;clip-path:none}
+}
+@media (min-width:861px) and (max-width:1500px){
+  #partyBar .mh-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* tela cheia e Zen: as ferramentas continuam na borda, agora por cima do mapa */
+@media (min-width:861px){
+:is(#mapStage:fullscreen,#mapStage.cb-full,body.zen #mapStage) #mapTools>.mt-row.dk-on:not(.mt-view){inset:0 auto 0 0!important;width:var(--mz-ferr)!important}
+:is(#mapStage:fullscreen,#mapStage.cb-full,body.zen #mapStage) #mapTools>:is(.mt-view,.mt-m2,.mt-fog,.mt-edit){left:calc(var(--mz-ferr) + var(--sp-2))!important}
+}
+
+/* ---------- celular ---------- */
+@media (max-width:860px){
+  body.mesa-view{--mz-bar:52px;--mz-tf:48px}
+  html body.mesa-view #tablePanel{height:calc(100vh - var(--bar-h) - var(--iv-h,0px));height:calc(100dvh - var(--bar-h) - env(safe-area-inset-bottom,0px) - var(--iv-h,0px))}
+  html body.mesa-view #mesaBar{padding:0 var(--sp-1) 0 var(--sp-3);gap:var(--sp-1)}
+  html body.mesa-view #mesaBar>#mbLeft{display:flex}
+  html body.mesa-view #mbScene{font-size:var(--fs-lg);max-width:none}
+  html body.mesa-view #mesaBar>#mbCall{flex:0 0 auto;margin-left:auto}
+  html body.mesa-view #mesaBar #vcTurn{display:none}
+  html body.mesa-view #mbCall .vc-menu{position:fixed;inset:calc(var(--mz-bar) + 4px) var(--sp-2) auto auto}
+  html body.mesa-view #mesaBar .btn{min-height:44px;min-width:44px;margin:0}
+  html body.mesa-view #mapStage #mapTools>.mt-zoom [data-mt=full]{display:none}
+  html body.mesa-view #mesaCenter,html body.mesa-view.mesa-dock-on #mesaCenter{gap:0;height:100%}
+  html body.mesa-view #mapStage:not(:fullscreen):not(.cb-full){width:100%;height:auto;flex:1 1 0;min-height:200px;margin-bottom:var(--mz-tf);clip-path:inset(var(--mz-ct,0px) 0 calc(-1*var(--mz-tf)) 0)}
+  html body.mesa-view #mapStage #mapTools>.mt-row.dk-on:not(.mt-view){inset:auto 0 calc(-1*var(--mz-tf)) 0;width:auto;height:var(--mz-tf);flex-direction:row;gap:0;padding:0 var(--sp-1)}
+  html body.mesa-view #mapStage #mapTools>.mt-row.dk-on>:is(.mt-btn,.dk){flex:1 1 0;min-width:0!important}
+  html body.mesa-view #mapStage #mapTools>.mt-row.dk-on .dk>.dk-cat{width:100%;min-width:0!important}
+  html body.mesa-view #mapStage .dk-pop{top:auto;bottom:calc(100% + var(--sp-1));left:50%;transform:translateX(-50%);max-height:50dvh}
+  html body.mesa-view #mapStage #mapTools>.mt-view .mt-chip{padding:0 var(--sp-3);font-size:var(--fs-sm)}
+  :is(#mapStage:fullscreen,#mapStage.cb-full,body.zen #mapStage) #mapTools>.mt-row.dk-on:not(.mt-view){inset:auto 0 0 0!important}
+  :is(#mapStage:fullscreen,#mapStage.cb-full,body.zen #mapStage) #mapTools>:is(.mt-view,.mt-zoom){bottom:calc(var(--mz-tf) + var(--sp-2))!important}
+  html body.mesa-view #mapStage:has(>#mapTools>.mt-row:is(.mt-m2,.mt-fog,.mt-edit)) .tac-hint{top:calc(56px + 2*var(--sp-2))}
+  /* opções da ferramenta: uma linha que corre de lado */
+  html body.mesa-view #mapStage #mapTools>.mt-row:is(.mt-m2,.mt-fog,.mt-edit):not(.mt-view){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 68px)}
+  html body.mesa-view #mapStage .mt-row:is(.mt-m2,.mt-fog,.mt-edit) .mt-chip{flex:none}
+  html body #mapStage>button.aj-mapa{left:auto;right:var(--sp-2);top:var(--sp-2);bottom:auto;background:var(--panel)}
+  html body.mesa-view #mapStage .cb-unlock26{top:var(--sp-2);bottom:auto;left:var(--sp-2);right:auto;transform:none;max-width:none;white-space:nowrap}
+  html body.mesa-view #mapStage:has(.cb-unlock26) #mapOverlays{top:calc(44px + 2*var(--sp-2))}
+  html body.mesa-view #mapStage .tac-joy{left:var(--sp-2);bottom:var(--sp-2)}
+  html body.mesa-view #mapStage:has(#mtView) .tac-joy{bottom:calc(44px + 2*var(--sp-2))}
+  html body.mesa-view #mapStage .tac-act{right:60px;bottom:var(--sp-2)}
+  html body.mesa-view #mapStage:has(#mtView) .tac-act{bottom:calc(44px + 2*var(--sp-2))}
+  html body.mesa-view #mapStage .tac-hint{bottom:auto;top:var(--sp-2);left:var(--sp-2);right:60px;max-width:none;transform:none}
+  html body.mesa-view #mesaBar .hd-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html body.mesa-view.mesa-luta #mesaBar :is(#vcStart,.vc-off,.vc-live){display:none}
+  html body.mesa-view.mesa-luta:has(#handBtn) #cbBar{--mz-dir:104px}
+  html body.mesa-view.mesa-luta:has(#mbCall .vc-more) #cbBar{--mz-dir:172px}
+  html body.mesa-view #mapGuide20{gap:var(--sp-2)}
+  html body.mesa-view #mapGuide20 b{flex:1 1 0;min-width:0;font-size:var(--fs-sm)}
+  html body.mesa-view #mapGuide20 .mg-act{gap:var(--sp-1)}
+  html body.mesa-view #mapGuide20 .mg-act .btn{min-height:44px;padding:0 var(--sp-2);font-size:var(--fs-sm)}
+  html body.mesa-view #mapStage>.sel-bar .sel-act:has(>:nth-child(4)){grid-template-columns:repeat(5,minmax(0,1fr))}
+  html body.mesa-view #mapStage>.sel-bar{padding:var(--sp-1);bottom:calc(44px + 2*var(--sp-2))}
+  html body.mesa-view #mapStage .sel-bar .sel-btn{padding:0;border:0}
+  /* Grupo: os atalhos numa linha, todo mundo na outra */
+  html body.mesa-view #partyBar{flex-wrap:wrap;gap:0;padding:0 var(--sp-1) var(--sp-1);min-height:0}
+  html body.mesa-view #partyBar .pb-head{flex:1 1 auto;order:1;gap:0}
+  html body.mesa-view #partyBar .pb-row{display:contents}
+  #partyBar [data-slot="speaker"]{order:2}
+  html body.mesa-view #partyBar .pb-list{order:3;flex:1 0 100%}
+  html body.mesa-view #partyBar :is(.pb-toggle,.palco-open,.mh-btn,.pb-painel){min-width:44px;padding:0 var(--sp-2)}
+  html body.mesa-view #partyBar .pb-it{flex:1 1 70px;min-width:70px;max-width:none;display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px var(--sp-1);padding:var(--sp-1)}
+  html body.mesa-view #partyBar .pb-face{width:36px;height:36px}
+  html body.mesa-view #partyBar .pb-more{grid-column:2;grid-row:1;justify-self:end;width:32px;min-height:36px}
+  html body.mesa-view #partyBar .pb-info{grid-column:1 / -1;grid-row:2;grid-template-columns:minmax(0,1fr)}
+  html body.mesa-view #partyBar .pb-n{font-size:var(--fs-xs)}
+  #partyBar .pb-mr{grid-template-columns:minmax(0,1fr)}
+  #partyBar :is(.pb-mr em,.pb-sts){display:none}
+  html body.mesa-view.mesa-sheet #partyBar .pb-head{background:var(--panel2);border:0}
+  html body.mesa-view #mesaCenter>#mesaDock{border-radius:0!important}
+  /* ordem de turno */
+  html body.mesa-view.mesa-luta #mesaCenter>#cbBar{padding:0 var(--mz-dir,56px) 0 var(--sp-2);gap:var(--sp-2)}
+  html body.mesa-view #cbBar .cb-round{font-size:0;gap:0}
+  html body.mesa-view #cbBar .cb-round b{font-size:var(--fs-xl)}
+  html body.mesa-view #cbBar .cb-ord li{padding:0 6px}
+  html body.mesa-view #cbBar .cb-ord li:not(.on) .cb-nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html body.mesa-view #cbBar .cb-ord li.on .cb-nm{max-width:9ch;font-size:var(--fs-lg)}
+  .cb-ord li.on .cb-av{width:32px;height:32px}
+  html body.mesa-view #cbBar .cac-dot{display:none}
+  html body.mesa-view #cbBar .cb-next{min-height:44px;max-width:72px;padding:0 var(--sp-2);font-size:var(--fs-sm)}
+  /* ações da vez: logo acima do menu, sem cobrir o mapa */
+  html body.has-shell.mesa-view.cb-hud-on{padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px))}
+  html body.has-shell.mesa-view .cb-hud:not(.in-full){order:9;max-height:30dvh;padding:var(--sp-2)}
+  html body.mesa-view .cb-hud .cbp b span{display:inline;font-weight:500}
+  html body.mesa-view .cb-hud .cbh-acts .btn{min-height:48px;font-size:var(--fs-sm)}
+}
+@media (prefers-reduced-motion:reduce){#mapStage>.mv-turn{animation:none}}

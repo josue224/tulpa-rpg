@@ -65,7 +65,7 @@
     if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
     var k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
     var a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
-    if(!ctl()||!ctl().offsetParent)return;                     /* só com a ficha à vista */
+    var h=document.getElementById('sheetHead60');if(!ctl()||!h||!h.getClientRects().length)return; /* só com a ficha à vista (o .hist60 é display:contents) */
     if(document.getElementById('mapStage')&&document.getElementById('mapStage').offsetParent)return; /* mapa tem o próprio Ctrl+Z */
     if(document.getElementById('modalWrap')&&document.getElementById('modalWrap').classList.contains('open'))return;
     e.preventDefault();step((k==='z'&&!e.shiftKey)?-1:1);

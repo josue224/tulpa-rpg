@@ -11,7 +11,6 @@
 (()=>{
 'use strict';
 if(window.__party)return;window.__party=true;
-const ICONE={ansioso:'😰',envenenado:'☠',tenso:'😬',agarrado:'✊',caido:'⤵',suprimido:'🔻',atordoado:'💫',exausto:'🥵',confuso:'❓',amedrontado:'😨',sangrando:'🩸',cego:'🙈',surdo:'🔇',silenciado:'🤐',enlouquecido:'🌀',paralisado:'⚡',congelado:'❄',queimando:'🔥',desmaiado:'💫',almavazia:'🕳'};
 const KEY='tulpa_party';
 const acoes=[];
 let el=null,menuDe='';
@@ -20,6 +19,17 @@ const lerAberta=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return 
 const nomeEstado=id=>{try{return(STATUS_DEFS.find(s=>s.id===id)||{}).name||id}catch(e){return id}};
 const estados=d=>(d&&d.statuses||[]).map(s=>typeof s==='string'?s:s&&s.id).filter(Boolean);
 
+/* retrato de qualquer personagem: foto ou a forma. O jogador só vê a forma por nome quando a ficha é oculta ou do Mestre */
+function rosto(ch){
+  if(!ch)return'';
+  const d=dOf6(ch),foto=avOk(d.tokenAvatar)?d.tokenAvatar:avOk(d.avatar)?d.avatar:'';
+  /* criatura fora da vista do jogador entra na ordem só pelo nome: a foto não a denuncia antes da hora */
+  const some=!isGM6()&&gmChar6(ch)&&!(M6.state.tokens||[]).some(t=>t.charId===ch.id&&mapTokVisible7(t));
+  if(foto&&!some)return'<img src="'+foto+'" alt="">';
+  const aberto=isGM6()||ch.ownerId===uid3()||(!d.hideStats&&!gmChar6(ch));
+  return Forma.selo(aberto&&!ch.npcLite?{...d,name:nm(ch)}:{name:nm(ch),hideStats:true});
+}
+T3.rosto=rosto;
 function linhas(){
   const me=uid3(),gm=isGM6();
   return T3.mesaSeats().players.filter(s=>gm||s.uid===me||inScene(s.ch)).map(s=>{
@@ -34,15 +44,15 @@ function linhas(){
 function cartao(r){
   const rec=r.r.map(([nome,cls,v,mx])=>{
     const p=mx?Math.max(0,Math.min(100,v/mx*100)):0;
-    return'<span class="pb-bar '+cls+'" role="img" aria-label="'+nome+' '+v+' de '+mx+'" title="'+nome+' '+v+'/'+mx+'"><i style="width:'+p+'%"></i></span>';
+    return'<span class="pb-mr"><span class="pb-bar '+cls+'" role="img" aria-label="'+nome+' '+v+' de '+mx+'" title="'+nome+' '+v+'/'+mx+'"><i style="width:'+p+'%"></i></span><em aria-hidden="true">'+v+'/'+mx+'</em></span>';
   }).join('');
-  const est=r.st.slice(0,4).map(id=>'<span class="pb-st" role="img" aria-label="'+esc(nomeEstado(id))+'" title="'+esc(nomeEstado(id))+'">'+(ICONE[id]||'●')+'</span>').join('')+(r.st.length>4?'<span class="pb-st">+'+(r.st.length-4)+'</span>':'');
+  const nomes=r.st.map(nomeEstado),est=nomes.length?'<span class="pb-sts" title="'+esc(nomes.join(', '))+'">'+esc(nomes[0])+(nomes.length>1?' +'+(nomes.length-1):'')+'</span>':'';
   const vt=r.r[0];
   const ferido=vt&&vt[3]&&vt[2]/vt[3]<=.3;
   const nome=esc(r.n)+(r.presente?'':', ausente');
   return'<li class="pb-it'+(r.meu?' meu':'')+(r.presente?'':' ausente')+(ferido?' ferido':'')+(r.falando?' falando':'')+'" data-pb="'+esc(r.id)+'" data-uid="'+esc(r.uid)+'">'+
     '<button type="button" class="pb-face" data-pbc="'+esc(r.id)+'" aria-label="'+nome+(r.falando?', falando':'')+': ver no mapa ou abrir a mini-ficha">'+(r.foto?'<img src="'+r.foto+'" alt="">':r.selo)+'</button>'+
-    '<span class="pb-info"><span class="pb-n" title="'+esc(r.n)+'">'+(r.mao?'<span class="pb-mao" role="img" aria-label="Mão levantada">✋</span> ':'')+esc(r.n)+'</span>'+(r.oculto?'<span class="pb-hid">Status ocultos</span>':rec)+(est?'<span class="pb-sts">'+est+'</span>':'')+'</span>'+
+    '<span class="pb-info"><span class="pb-n" title="'+esc(r.n)+'">'+esc(r.n)+'</span>'+(r.mao?'<span class="pb-mao">Mão levantada</span>':est)+(r.oculto?'<span class="pb-hid">Status ocultos</span>':rec)+'</span>'+
     '<button type="button" class="pb-more" data-pbm="'+esc(r.id)+'" aria-haspopup="menu" aria-expanded="'+(menuDe===r.id)+'" aria-label="Ações de '+esc(r.n)+'">⋯</button></li>';
 }
 function noMapa(chId){return(M6.state.tokens||[]).find(t=>t.charId===chId)}
@@ -55,10 +65,10 @@ function centraliza(chId){
 }
 /* ações do menu: {id,label,show(ch),run(ch)} */
 const BASE=[
-  {id:'mapa',label:'📍 Ver no mapa',show:ch=>!!noMapa(ch.id),run:ch=>centraliza(ch.id)},
-  {id:'mini',label:'📋 Mini-ficha',show:ch=>!!T3.gaveta&&T3.gaveta.pode(ch),run:ch=>T3.gaveta.open(ch.id)},
-  {id:'ficha',label:'📄 Abrir a ficha',show:ch=>isGM6()||ch.ownerId===uid3(),run:ch=>loadCharacter(ch.id)},
-  {id:'controles',label:'🪪 Vida, estados e controles',run:ch=>fichas(ch.id)}
+  {id:'mapa',label:'Ver no mapa',show:ch=>!!noMapa(ch.id),run:ch=>centraliza(ch.id)},
+  {id:'mini',label:'Mini-ficha',show:ch=>!!T3.gaveta&&T3.gaveta.pode(ch),run:ch=>T3.gaveta.open(ch.id)},
+  {id:'ficha',label:'Abrir a ficha',show:ch=>isGM6()||ch.ownerId===uid3(),run:ch=>loadCharacter(ch.id)},
+  {id:'controles',label:'Vida, estados e controles',run:ch=>fichas(ch.id)}
 ];
 /* os cartões completos ficam na gaveta; enquanto ela está aberta, a lista compacta sai */
 function fichas(chId){
@@ -104,8 +114,8 @@ function monta(st){
   const centro=$('mesaCenter');if(!centro)return null;
   if(!el){
     el=document.createElement('aside');el.id='partyBar';el.setAttribute('aria-label','Grupo');
-    el.innerHTML='<div class="pb-head"><button type="button" class="pb-toggle" aria-expanded="false" aria-controls="pbList"><span aria-hidden="true">👥</span><span class="pb-tl">Grupo</span><em></em></button>'+
-      '<div class="pb-tools"><div data-slot="tools"></div><button type="button" class="btn small pb-painel" aria-pressed="false">💬 Painel</button></div></div>'+
+    el.innerHTML='<div class="pb-head"><button type="button" class="pb-toggle" aria-expanded="false" aria-controls="pbList">'+T3.mesaIc('grupo')+'<span class="pb-tl">Grupo</span><em></em></button>'+
+      '<div class="pb-tools"><div data-slot="tools"></div><button type="button" class="btn small pb-painel" aria-pressed="false">'+T3.mesaIc('painel')+'<span>Painel</span></button></div></div>'+
       '<div class="pb-row"><div data-slot="speaker"></div><ul class="pb-list" id="pbList" hidden></ul></div>';
     el.querySelector('.pb-toggle').onclick=()=>{
       /* com a gaveta aberta o botão a fecha e mostra a lista compacta */
@@ -148,13 +158,42 @@ function paint(){
   if(foco){const b=ul.querySelector(foco);if(b)b.focus({preventScroll:true})}
   try{T3.voicePaint&&T3.voicePaint()}catch(e){}
 }
-const seguro=()=>{try{paint()}catch(e){console.warn('[grupo]',e)}};
+/* ---------- quem o painel de Combate mostra: o token tocado ou, sem ele, quem está na vez ---------- */
+let foiVez='';
+function alvoVez(){
+  const cm=camp3()?.combat,on=!!cm?.active&&cm.phase==='active',vez=on?cm.order?.[cm.turnIndex||0]?.characterId||'':'';
+  const t=MAP7.sel&&(M6.state.tokens||[]).find(x=>x.id===MAP7.sel);
+  const id=t&&mapTokVisible7(t)?t.charId:vez;
+  return{ch:id?charById(id):null,vez:!!id&&id===vez};
+}
+function pintaVez(){
+  if(M6.tab!=='combate')return;
+  const pane=document.querySelector('#mesaDock [data-pane="combate"]');if(!pane)return;
+  let b=$('mesaVez');
+  if(!b){b=document.createElement('section');b.id='mesaVez';b.className='mz';b.addEventListener('click',e=>{const x=e.target.closest('[data-mz]');if(!x)return;const ch=charById(foiVez);if(!ch)return;x.dataset.mz==='ficha'?T3.gaveta.open(ch.id):openRollPicker6(ch)})}
+  {const cab=pane.querySelector(':scope>.aj-head'),certo=cab?cab.nextSibling===b:pane.firstChild===b;if(!certo){if(cab)cab.after(b);else pane.prepend(b)}}
+  const {ch,vez}=alvoVez();foiVez=ch?ch.id:'';
+  let h='';
+  if(ch){
+    const d=dOf6(ch),gm=isGM6(),meu=ch.ownerId===uid3(),ve=!ch.npcLite&&(gm||meu||(!d.hideStats&&!gmChar6(ch))),mx=ve?dmax(d):null,est=ve?estados(d):[],pode=T3.gaveta&&T3.gaveta.pode(ch);
+    const linha=(n,k,m,t)=>'<div class="u-mlin"><span>'+n+'</span><i class="u-medidor" style="--v:'+Math.max(0,Math.min(m,Number(d[k])||0))+';--n:'+Math.max(1,m)+';--t:var(--c-'+t+')"></i><b>'+(Number(d[k])||0)+'/'+m+'</b></div>';
+    h='<div class="mz-cab"><span class="mz-av" aria-hidden="true">'+rosto(ch)+'</span><div><h3>'+esc(nm(ch))+'</h3><span class="u-mut">'+(vez?'Na vez agora':ch.npcLite?'NPC':gmChar6(ch)?'Personagem do Mestre':esc(ch.ownerLabel||'Jogador'))+(ve?', Defesa '+E.defenseInfo(d).DF:'')+'</span></div>'+
+      (pode?'<button type="button" class="u-btn" data-mz="ficha" aria-label="Abrir a mini-ficha de '+esc(nm(ch))+'">Ficha</button>':'')+'</div>'+
+      (ve?'<div class="u-pilha">'+linha('Vital','vital',mx.vt,'vital')+linha('Essência','essence',mx.es,'essencia')+linha('Lucidez','lucidity',mx.luc,'lucidez')+'</div>':'')+
+      (est.length?'<p class="mz-est">'+est.map(i=>'<span class="u-estado">'+esc(nomeEstado(i))+'</span>').join('')+'</p>':'')+
+      (gm||meu?(ch.npcLite?'':'<button type="button" class="u-btn mz-rola" data-mz="rolar">Rolar por '+esc(nm(ch).split(' ')[0])+'</button>'):'');
+  }
+  if(b.__h!==h){b.__h=h;b.innerHTML=h;b.hidden=!h}
+}
+const seguro=()=>{try{paint();pintaVez()}catch(e){console.warn('[grupo]',e)}};
 document.addEventListener('fullscreenchange',()=>seguro());
 {const _l=layoutMesa6;layoutMesa6=function(){const out=_l.apply(this,arguments);seguro();return out};T3.mesaLayout=layoutMesa6}
 {const _r=renderCombatUI;renderCombatUI=function(){const out=_r.apply(this,arguments);seguro();return out}}
 onState6(seguro);
 /* recursos mudam por várias vias (ficha, mesa, tempo real): conferência leve */
 setInterval(()=>{if(!document.hidden)seguro()},1500);
+{const _s=setDock6;setDock6=function(id){const out=_s.apply(this,arguments);if(id==='combate')seguro();return out}}
+document.addEventListener('pointerup',e=>{if(e.target===MAP7.cv)setTimeout(seguro,30)});
 document.addEventListener('click',e=>{if(menuDe&&el&&!el.contains(e.target))fechaMenu(false)});
 M6.hooks.leave.push(()=>{menuDe='';if(el){el.remove();el=null}});
 

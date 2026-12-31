@@ -60,7 +60,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Cache: tokens `?v=…`
 
-- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026123107`. O `60d` reaproveita o token da própria tag.
+- Todo `src`/`href` local leva `?v=TOKEN`, hoje `?v=2026123112`. O `60d` reaproveita o token da própria tag.
 - **Em todo deploy que mude qualquer arquivo, troque o token em todas as tags:**
   ```bash
   sed -i 's/?v=[^"]*"/?v=AAAAMMDDNN"/g' index.html
@@ -521,6 +521,12 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
   - **Kit do Arcade** (`js/60f`, `js/25`, `css/75-arcade-kit.css`): fila de cenas, cartas, recordes, tela de resultado.
   - Testes em máquina ocupada: `TULPA_FOLGA=4` aumenta os prazos de espera.
   - **Verificado na `?v=2026123102`:** `onda24_som`, `teclado` e `contraste` passam; o som não foi ouvido por ninguém.
+
+- **Reconstrução geral, etapas 2 em diante (`?v=2026123103` a `?v=2026123112`)**:
+  - **Portal e central** (`js/60zzz-central.js`, `css/71`): entrar na própria capa, sem escolha de papel; central do Mestre e do jogador. Menu lateral com 76 px (`--rail-w`), com nome sob o ícone.
+  - **Jogos do Arcade:** todos revistos um a um; kit comum em `js/60f`/`js/25`/`css/75` (fila de cenas, resultado, recordes). No UNO a mão de cada um viaja cifrada (mensagem `uk`).
+  - **Documentos** (`css/74`), **ficha** (`css/72`, `js/60zzz-ficha.js`; `css/11` removido) e **Visão de Mesa** (`css/73`: cabeçalho vira a ordem de turno, ferramentas na borda, Grupo em faixa).
+  - Ainda não refeitas: Vila, Casa de Apostas e revisão de desempenho. Nada foi testado em aparelho real, call real ou login real; o som não foi ouvido.
 
 ### Decisões tomadas na implementação (confirmadas pelo Mestre em 27/11/2026)
 - A especificação cita **49 vertentes**, mas lista 48: nenhuma foi inventada (dá para criar pela central).

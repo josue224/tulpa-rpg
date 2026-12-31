@@ -68,7 +68,7 @@ function mapTools7(){
   const multi=!!T3.selMulti?.();
   const sig=[isM,t,fog.on,MAP7.brush,!!M6.state.map,ex.sig,multi].join();
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=`<div class="mt-row">${b('move','✥',isM?'Mover tokens e a sua câmera':'Mover o seu token e a sua câmera',t==='move')}${isM?b('multi','▣','Selecionar vários tokens para mover juntos',multi):''}${b('ruler','📏','Régua: arraste para medir em metros',t==='ruler')}${ex.main}${isM?b('fog','▦','Névoa por quadrado (pincel)',t==='reveal'||t==='hide'):''}<span class="mt-sep"></span>${isM?`${b('tokens','♟','Adicionar ou tirar tokens')}${b('maps','🗺','Mapas')}${b('grid','#','Ajustar a grade')}<span class="mt-sep"></span>`:''}${b('zout','−','Afastar (só na sua tela)')}${b('zin','＋','Aproximar (só na sua tela)')}${b('fit','⤢','Enquadrar o mapa inteiro')}${ex.view}${b('full','⛶','Tela cheia')}</div>
+  box.innerHTML=`<div class="mt-row">${b('move',mic6('move'),isM?'Mover tokens e a sua câmera':'Mover o seu token e a sua câmera',t==='move')}${isM?b('multi',mic6('multi'),'Selecionar vários tokens para mover juntos',multi):''}${b('ruler',mic6('ruler'),'Régua: arraste para medir em metros',t==='ruler')}${ex.main}${isM?b('fog',mic6('fog'),'Névoa por quadrado (pincel)',t==='reveal'||t==='hide'):''}<span class="mt-sep"></span>${isM?`${b('tokens',mic6('tokens'),'Adicionar ou tirar tokens')}${b('maps',mic6('mapa'),'Mapas')}${b('grid',mic6('grid'),'Ajustar a grade')}<span class="mt-sep"></span>`:''}${b('zout',mic6('zout'),'Afastar (só na sua tela)')}${b('zin',mic6('zin'),'Aproximar (só na sua tela)')}${b('fit',mic6('fit'),'Enquadrar o mapa inteiro')}${ex.view}${b('full',mic6('full'),'Tela cheia')}</div>
    ${isM&&(t==='reveal'||t==='hide')?`<div class="mt-row mt-fog"><button type="button" class="mt-chip ${t==='reveal'?'on':''}" data-mt="reveal">Revelar</button><button type="button" class="mt-chip ${t==='hide'?'on':''}" data-mt="hide">Cobrir</button><label class="mt-chip">Pincel <select id="mtBrush" aria-label="Tamanho do pincel">${[1,3,5].map(n=>`<option value="${n}" ${MAP7.brush===n?'selected':''}>${n}×${n}</option>`).join('')}</select></label><button type="button" class="mt-chip" data-mt="fogall">Cobrir tudo</button><button type="button" class="mt-chip" data-mt="fognone">${fog.on?'Desligar névoa':'Névoa desligada'}</button></div>`:''}${ex.row}`;
   $$('[data-mt]',box).forEach(x=>x.onclick=()=>mapTool7(x.dataset.mt));
   const br=$('mtBrush');if(br)br.onchange=()=>{MAP7.brush=Number(br.value)||1};
@@ -95,11 +95,23 @@ function mapTool7(id){
 /* ---------- câmera: particular de cada pessoa (não mexe na tela dos outros) ---------- */
 const camKey7=()=>'tulpa_cam_'+(camp3()?.id||'x')+'_'+(M6.state.map?.key||'~blank');
 function mapCam7(c){
+  MAP7.camIni=true;
   const z=Math.max(.4,Math.min(10,c.z)),x=Math.max(0,Math.min(1,c.x)),y=Math.max(0,Math.min(1,c.y));
   MAP7.cam={x,y,z};MAP7.target=null;mapDraw7();
   clearTimeout(MAP7.camSave);MAP7.camSave=setTimeout(()=>lsSet6(camKey7(),MAP7.cam),400);
 }
-function mapCamLoad7(){const c=lsGet6(camKey7(),null);MAP7.cam=c&&isFinite(c.x)&&isFinite(c.y)&&isFinite(c.z)?{x:c.x,y:c.y,z:c.z}:{x:.5,y:.5,z:1};MAP7.target=null}
+/* celular em pé: o mapa deitado nasce aproximado, no seu token (o Mestre, no primeiro); “Enquadrar” mostra tudo.
+   Só vale enquanto a pessoa não mexeu na câmera deste mapa */
+function camInicial7(){
+  if(MAP7.camIni||!M6.loaded||window.innerWidth>860)return;
+  const st=MAP7.stage;if(!st||st.clientWidth<50)return;
+  MAP7.camIni=true;if(lsGet6(camKey7(),null))return;
+  const {W,H}=mapWorld7(),k=(st.clientHeight/H)/(st.clientWidth/W);if(k<1.25)return;
+  const z=Math.min(2.2,k),m=.5/z,l=M6.state.tokens||[],t=l.find(q=>charById(q.charId)?.ownerId===uid3())||(isGM6()?l[0]:null);
+  let x=.5;if(t){const g=mapCfg7();x=Math.max(m,Math.min(1-m,(g.ox+(t.x+(t.s||1)/2)*g.cell)/W))}
+  MAP7.cam={x,y:.5,z};
+}
+function mapCamLoad7(){const c=lsGet6(camKey7(),null);MAP7.cam=c&&isFinite(c.x)&&isFinite(c.y)&&isFinite(c.z)?{x:c.x,y:c.y,z:c.z}:{x:.5,y:.5,z:1};MAP7.camIni=false;MAP7.target=null}
 function mapWheel7(e){
   e.preventDefault();
   const v=mapView7(),r=MAP7.cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,[wx,wy]=s2w7(v,sx,sy);
@@ -276,16 +288,36 @@ function mapTokImg7(ch){
   if(!e||e.sig!==sig){const im=new Image();e={sig,im,ok:false};im.onload=()=>{e.ok=true;mapDraw7()};im.src=src;MAP7.imgs.set(key,e)}
   return e.ok?e.im:null;
 }
+/* sem foto: a forma-pensamento, rasterizada uma vez por pessoa e por pele. Ficha oculta (ou do Mestre, para
+   o jogador) usa só o nome: o desenho nunca denuncia atributo nem Elemento */
+function mapSelo7(ch){
+  const d=dOf6(ch),dono=isGM6()||(!!ch.ownerId&&ch.ownerId===uid3()),so=(!dono&&(!!d.hideStats||gmChar6(ch)))||!!ch.npcLite;
+  const f=so?{name:nm(ch),hideStats:true}:{...d,name:nm(ch)},b=document.body;
+  const pele=[b.dataset.aesthetic||'',b.classList.contains('t3-dark'),b.classList.contains('t3-pal')].join('|');
+  if(MAP7.seloPele!==pele){MAP7.seloPele=pele;MAP7.selos=new Map()}
+  const k=(so?'n|':'f|')+f.name+'|'+(so?'':Forma.sinal(f));
+  let e=MAP7.selos.get(k);
+  if(!e){
+    if(MAP7.selos.size>120)MAP7.selos.clear();
+    e={ok:false,im:new Image()};MAP7.selos.set(k,e);
+    const cs=getComputedStyle(b),troca=t=>{let a=String(t),n=0;while(/var\(/.test(a)&&n++<6)a=a.replace(/var\((--[\w-]+)(?:,((?:[^()]|\([^()]*\))*))?\)/g,(m,q,r)=>cs.getPropertyValue(q).trim()||r||'#445');return a};
+    const svg=troca(Forma.selo(f)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ');
+    e.im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(e.im,0,0);e.im=c;e.ok=true;mapDraw7()};
+    e.im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  return e.ok?e.im:null;
+}
 function mapDraw7(){if(MAP7.raf||!MAP7.cv)return;MAP7.raf=requestAnimationFrame(()=>{MAP7.raf=0;try{mapPaint7()}catch(e){console.warn('[T7] mapa',e)}})}
 function mapPaint7(){
   const cv=MAP7.cv,x=MAP7.x;if(!cv||!x||!cv.isConnected)return;
   let again=false;
+  camInicial7();
   try{if(tacFrame10())again=true}catch(e){TAC10.vs=null;console.warn('[T7] quadro',e)}
   if(MAP7.target){const c=MAP7.cam,t=MAP7.target,k=.28;c.x+=(t.x-c.x)*k;c.y+=(t.y-c.y)*k;c.z+=(t.z-c.z)*k;if(Math.abs(t.x-c.x)+Math.abs(t.y-c.y)<.0006&&Math.abs(t.z-c.z)<.003){MAP7.cam={...t};MAP7.target=null}else again=true}
   const dpr=MAP7.dpr||1,v=mapView7(),g=mapCfg7(),isM=isGM6(),dark=document.body.classList.contains('t3-dark');
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,v.cw,v.ch);
-  const pal=document.body.classList.contains('t3-pal'),cssv=pal?getComputedStyle(document.body):null,pv=k=>cssv?cssv.getPropertyValue(k).trim():'';
-  x.fillStyle=pal?(pv('--bg')||'#0d1117'):dark?'#0d1117':'#241b14';x.fillRect(0,0,v.cw,v.ch);
+  const pal=document.body.classList.contains('t3-pal'),cssv=getComputedStyle(document.body),pv=k=>cssv?cssv.getPropertyValue(k).trim():'';
+  x.fillStyle=pv('--bg')||(dark?'#0d1117':'#241b14');x.fillRect(0,0,v.cw,v.ch);
   const [x0,y0]=w2s7(v,0,0),mw=v.W*v.s,mh=v.H*v.s;let blank=false;
   if(MAP7.img&&M6.state.map){x.imageSmoothingQuality='high';x.drawImage(MAP7.img,x0,y0,mw,mh)}
   else{
@@ -314,7 +346,7 @@ function mapPaint7(){
     x.save();sv=1;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.closePath();
     x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=8;x.shadowOffsetY=2;x.fillStyle='#2b211b';x.fill();x.shadowColor='transparent';
     x.clip();
-    const im=mapTokImg7(ch);
+    const im=mapTokImg7(ch)||mapSelo7(ch);
     if(im){if(down)x.filter='grayscale(1) brightness(.6)';x.drawImage(im,cx-r,cy-r,r*2,r*2);x.filter='none'}
     else{let h=0;for(const c of nm(ch))h=(h*31+c.charCodeAt(0))>>>0;x.fillStyle=down?'#555':AV_C[h%AV_C.length];x.fillRect(cx-r,cy-r,r*2,r*2);x.fillStyle='#fff';x.font=`700 ${Math.max(9,r*.8)}px "Cormorant Garamond",Georgia,serif`;x.textAlign='center';x.textBaseline='middle';x.fillText((nm(ch).split(/\s+/).slice(0,2).map(w=>[...w][0]).join('')||'?').toUpperCase(),cx,cy+1)}
     x.restore();sv=0;
@@ -345,7 +377,7 @@ function mapPaint7(){
   if(T3.cbPaint){try{if(T3.cbPaint(x,v,g))again=true}catch(e){console.warn('[T14] desenho',e)}}
   if(T3.selPaint){try{if(T3.selPaint(x,v,g))again=true}catch(e){console.warn('[T19] desenho',e)}}
   if(MAP7.ruler)mapRuler7(v,g,MAP7.ruler.a,MAP7.ruler.b);
-  const info=$('mapInfo');if(info){const m=M6.state.map,gg=geo10(),txt=(m?m.name:'Sem mapa')+' · '+g.mpc.toLocaleString('pt-BR')+' m por quadrado'+(gg.dark?' · 🌑 ambiente escuro':'')+(fog?.on?' · névoa ligada':'');if(info.textContent!==txt)info.textContent=txt}
+  const info=$('mapInfo');if(info){const m=M6.state.map,gg=geo10(),txt=(m?m.name:'Sem mapa')+' · '+g.mpc.toLocaleString('pt-BR')+' m por quadrado'+(gg.dark?' · 🌑 ambiente escuro':'')+(fog?.on?' · névoa ligada':'');if(info.textContent!==txt)info.textContent=txt;const sem=blank&&!gg.dark&&!fog?.on;if(info.hidden!==sem)info.hidden=sem}
   /* mapa escondido (outra tela): nada de laço de quadros; o ResizeObserver redesenha quando ele voltar */
   if(again&&cv.getClientRects().length)mapDraw7();
 }

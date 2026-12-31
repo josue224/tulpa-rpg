@@ -51,24 +51,17 @@
         pa=rgb(gv('--panel2')||gv('--panel'),dark?'#222b38':'#e9dcc0'),
         pb=rgb(gv('--panel'),dark?'#1a212c':'#d6c3a0'),
         ln=rgb(gv('--line'),dark?'#3a4658':'#8a7452'),
-        ac=rgb(gv('--accent'),'#c9a24b'),
         tx=rgb(gv('--text'),dark?'#edf2f7':'#2a1d12'),
         font=gv('--f-ui')||FONT_FB;
   const {x0,y0,mw,mh}=o,cw=v.cw,ch=v.ch,cs=g.cell*v.s;
   if(!(mw>0&&mh>0))return true;
   const base=mix(pa,pb,.5);
-  /* chão + luz ambiente (o foco de luz usa o destaque da estética; a vinheta, o fundo) */
-  const gr=x.createLinearGradient(x0,y0,x0+mw,y0+mh);gr.addColorStop(0,css(pa));gr.addColorStop(1,css(pb));
-  x.fillStyle=gr;x.fillRect(x0,y0,mw,mh);
+  /* chão chapado: o tom da folha da estética */
+  x.fillStyle=css(pb);x.fillRect(x0,y0,mw,mh);
   x.save();x.beginPath();x.rect(x0,y0,mw,mh);x.clip();
-  const mx=x0+mw/2,my=y0+mh/2,R=Math.max(mw,mh)*.72;
-  const amb=x.createRadialGradient(mx,my,0,mx,my,R);amb.addColorStop(0,css(ac,.16));amb.addColorStop(.6,css(ac,.05));amb.addColorStop(1,css(ac,0));
-  x.fillStyle=amb;x.fillRect(x0,y0,mw,mh);
-  const vig=x.createRadialGradient(mx,my,R*.45,mx,my,R*1.05);vig.addColorStop(0,css(bg,0));vig.addColorStop(1,css(bg,.38));
-  x.fillStyle=vig;x.fillRect(x0,y0,mw,mh);
   /* grade nítida (linhas alinhadas ao pixel; a cada 5 quadrados uma linha mais forte) */
   if(g.show&&cs>=7){
-   const minor=css(mix(ln,tx,.28),.85),major=css(mix(ln,tx,.55),.95);
+   const minor=css(ln,.55),major=css(mix(ln,tx,.2),.8);
    const top=Math.max(0,y0),bot=Math.min(ch,y0+mh),left=Math.max(0,x0),right=Math.min(cw,x0+mw);
    [[false,minor],[true,major]].forEach(([isMajor,col])=>{
     x.beginPath();x.lineWidth=isMajor?1.5:1;x.strokeStyle=col;
@@ -78,7 +71,7 @@
    });
   }
   x.restore();
-  x.beginPath();x.lineWidth=2;x.strokeStyle=css(ac,.7);x.rect(x0+1,y0+1,mw-2,mh-2);x.stroke();
+  x.beginPath();x.lineWidth=3;x.strokeStyle=css(tx,.85);x.rect(x0+1,y0+1,mw-2,mh-2);x.stroke();
   /* coordenadas e escala (só com a grade visível) */
   if(g.show&&cs>=12){
    const chipBg=mix(base,bg,.72),ink=inkOn(chipBg,tx),fs=Math.round(Math.max(10,Math.min(13,cs*.32)));
@@ -95,7 +88,7 @@
    const mpc=g.mpc,n=cs*2>=32?2:cs*5>=32?5:10,len=n*cs,label=`1 quadrado = ${mpc.toLocaleString('pt-BR')} m`,end=`${(n*mpc).toLocaleString('pt-BR')} m`;
    x.font=`600 ${fs}px ${font}`;
    const tw=Math.max(x.measureText(label).width,len+x.measureText(end).width+8)+16,bh=h*2+6;
-   const rx=Math.min(x0+mw,cw)-8,ry=Math.min(ch,y0+mh)-bh-8;
+   const rx=Math.min(x0+mw,cw-56)-8,ry=Math.min(ch,y0+mh)-bh-8;
    if(rx-tw>6&&ry>y0+h&&ry+bh<ch-4){
     x.fillStyle=css(chipBg,.88);rrect(x,rx-tw,ry,tw,bh,6);x.fill();
     x.fillStyle=css(ink);x.textAlign='left';x.fillText(label,rx-tw+8,ry+h/2+1);
@@ -139,9 +132,9 @@
   if(kind===lastSig&&el.dataset.mpc===mpc)return;
   lastSig=kind;el.dataset.mpc=mpc;el.dataset.kind=kind;
   if(!kind){el.hidden=true;el.textContent='';return}
-  const act=(open,label)=>`<div class="mg-act"><button type="button" class="btn primary" data-mg="open">${esc(label)}</button>${open?'<button type="button" class="btn" data-mg="hide">Ocultar guia</button>':''}</div>`;
+  const act=(open,label)=>`<div class="mg-act"><button type="button" class="btn primary" data-mg="open">${esc(label)}</button>${open?'<button type="button" class="btn" data-mg="hide">Ocultar</button>':''}</div>`;
   const html={
-   'gm-empty':`<b>Nenhum mapa carregado</b><p>Esta é a grade tática padrão: cada quadrado vale ${esc(mpc)} m. Para jogar sobre uma imagem, envie o mapa (JPG, PNG ou WEBP). Os tokens e a régua já funcionam aqui.</p>${act(true,'Carregar ou trocar mapa')}`,
+   'gm-empty':`<b>Nenhum mapa carregado</b><p>A grade vale ${esc(mpc)} m por quadrado e já funciona.</p>${act(true,'Escolher mapa')}`,
    'gm-err':`<b>Não consegui carregar a imagem deste mapa</b><p>A grade padrão fica na tela até o mapa voltar. Envie a imagem de novo ou escolha outro mapa.</p>${act(false,'Carregar ou trocar mapa')}`,
    'pl-empty':`<b>Aguardando o Mestre carregar o mapa</b><p>Enquanto isso, a grade tática padrão (${esc(mpc)} m por quadrado) fica na tela.</p>`,
    'pl-err':`<b>Aguardando o Mestre</b><p>Não consegui carregar a imagem do mapa agora. Ela aparece sozinha assim que estiver disponível.</p>`,

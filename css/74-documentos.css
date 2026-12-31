@@ -482,7 +482,7 @@ html body:not(#_) #bnBancadas .bx-head h2{font-size:20px}
 /* Alterações: a seção vira uma lista de escolha */
 #sys29 .dx-cab .dx-ttl{flex:1 1 60%!important}
 #sys29 .dx-sel{display:block;order:7;flex:1 1 100%;padding:var(--sp-1) var(--sp-3) 0 0}
-html body:not(#_) #sys29 .dx-sel select{width:100%;min-height:var(--touch);font:600 16px/1.2 var(--f-ui)}
+html body:not(#_) #sys29 .dx-sel select{width:100%;padding:0 var(--sp-3);border:0!important;border-bottom:2px solid var(--text-muted,var(--muted))!important;border-radius:0;background-color:var(--campo)!important;color:var(--text)!important;min-height:var(--touch);font:600 16px/1.2 var(--f-ui)}
 #sys29 .dx-cab #sys29add{order:9;flex:none;margin-right:var(--sp-3)}
 #sys29#sys29 .sys29-nav{display:none}
 #sys29#sys29 .sys29-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}

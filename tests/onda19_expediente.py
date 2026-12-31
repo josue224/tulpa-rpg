@@ -151,7 +151,7 @@ def mapa(br, url):
     gm.eval("T3.mapa2.revealAll()")
     ok(gm.eval("M6.state.fog.open.length===mapCfg7().cols*mapCfg7().rows"), '[mapa] revelar tudo')
     gm.eval("setState6({fog:{on:true,open:[]}});mapTool7('move')")
-    ok(gm.eval("(()=>{mapTool7('fog');const a=document.querySelector('#mapTools>.mt-row').getBoundingClientRect(),b=document.querySelector('#mapTools>.mt-fog').getBoundingClientRect();return b.top>=a.bottom-1&&!!document.querySelector('.mt-fog [data-m2=rect]')})()"), '[mapa] a faixa da névoa não cobre a barra')
+    ok(gm.eval("(()=>{mapTool7('fog');const a=document.querySelector('#mapTools>.mt-row').getBoundingClientRect(),b=document.querySelector('#mapTools>.mt-fog').getBoundingClientRect();return(b.top>=a.bottom-1||b.left>=a.right-1||b.bottom<=a.top+1)&&!!document.querySelector('.mt-fog [data-m2=rect]')})()"), '[mapa] a faixa da névoa não cobre a barra')
     foto(gm, 'mapa-nevoa')
     gm.eval("mapTool7('move')")
     # luz no token abre a névoa para a jogadora

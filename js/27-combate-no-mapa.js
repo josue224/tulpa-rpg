@@ -457,13 +457,13 @@ T3.cbPaint=(x,v,g)=>{
       const mine=controls(cur),rem=mine?(()=>{const i=mvInfo14(cur);return{used:mvState14(cur).used,max:i.max}})():CB14.remote[TURN.key];
       if(rem&&rem.max>0&&(mine||isM)){const left=Math.max(0,rem.max-rem.used),rr=m2px14(left)*v.s+r;
         x.save();x.beginPath();x.arc(sx,sy,rr,0,TAU10);x.fillStyle='rgba(120,220,160,.08)';x.fill();x.setLineDash([6,6]);x.lineWidth=2;x.strokeStyle=left>0?'rgba(120,220,160,.85)':'rgba(220,90,90,.8)';x.stroke();x.setLineDash([]);x.restore();
-        pill14(x,`👣 ${fmtM14(left)} m / ${fmtM14(rem.max)} m`,sx,sy+rr+24,'rgba(16,30,22,.85)',left>0?'#bff5d2':'#ffb3a8',12)}
+        pill14(x,`${fmtM14(left)} m / ${fmtM14(rem.max)} m`,sx,sy+rr+24,'rgba(16,30,22,.85)',left>0?'#bff5d2':'#ffb3a8',12)}
       /* anel luminoso e etiqueta da vez */
       const pul=(Math.sin(now/240)+1)/2;
       x.save();const gr=x.createRadialGradient(sx,sy,r*.9,sx,sy,r*1.9);gr.addColorStop(0,`rgba(255,211,107,${.45+pul*.25})`);gr.addColorStop(1,'rgba(255,211,107,0)');x.fillStyle=gr;x.beginPath();x.arc(sx,sy,r*1.9,0,TAU10);x.fill();
       x.beginPath();x.arc(sx,sy,r+6+pul*3,0,TAU10);x.lineWidth=3;x.strokeStyle='#ffd36b';x.shadowColor='#ffd36b';x.shadowBlur=14;x.stroke();x.restore();
-      const label=!isM&&mine?'⚡ SEU TURNO':'⚡ '+nm(cur),bob=Math.sin(now/300)*3;
-      if(!(CB14.aim&&CB14.aim.ch.id===cur.id)&&!retalOn14())pill14(x,label,sx,sy-r-14+bob,!isM&&mine?'#ffd36b':'rgba(30,20,8,.88)',!isM&&mine?'#2a1a00':'#ffd36b',13);
+      const label='Seu turno',bob=Math.sin(now/300)*3;
+      if(!isM&&mine&&!(CB14.aim&&CB14.aim.ch.id===cur.id)&&!retalOn14())pill14(x,label,sx,sy-r-14+bob,!isM&&mine?'#ffd36b':'rgba(30,20,8,.88)',!isM&&mine?'#2a1a00':'#ffd36b',13);
       again=true;
     }
   }
@@ -542,20 +542,22 @@ function mount14(){
   return true;
 }
 function bar14(){
-  const b=$('cbBar');if(!b)return;const c=camp3(),cm=c?.combat,isM=isGM6();
+  const b=$('cbBar');if(!b)return;
+  {const l=!!inCb14(),B=document.body.classList;if(B.contains('mesa-luta')!==l)B.toggle('mesa-luta',l)} /* o cabeçalho da Mesa vira a ordem de turno (css/73) */
+ const c=camp3(),cm=c?.combat,isM=isGM6();
   let slot=$('cbStartSlot');const pane=$q('#mesaDock [data-pane="combate"]');
   if(!slot&&pane){slot=document.createElement('div');slot.id='cbStartSlot';pane.prepend(slot);CB14.barSig=null}
   if(!inCb14()){
     const sig=isM&&c?'start':'';if(CB14.barSig===sig)return;CB14.barSig=sig;
     b.hidden=true;b.innerHTML='';
-    if(slot){slot.innerHTML=sig?'<button type="button" class="cb-start" id="cbStart">⚔ Iniciar Combate</button>':'';if(sig)$('cbStart').onclick=beginCombat14}
+    if(slot){slot.innerHTML=sig?'<button type="button" class="cb-start" id="cbStart">Iniciar combate</button>':'';if(sig)$('cbStart').onclick=beginCombat14}
     return;
   }
   if(slot&&slot.firstChild)slot.innerHTML='';
   const order=cm.order||[],ti=Math.min(cm.turnIndex||0,order.length-1);
   const sig=JSON.stringify([retalOn14()?CB14.retal.cid:'',cm.round,ti,order.map(o=>[o.characterId,isDeadCh(charById(o.characterId)),isDyingCh(charById(o.characterId)),T3.cacBadge?.(charById(o.characterId))||'']),isM]);
   if(CB14.barSig===sig)return;CB14.barSig=sig;b.hidden=false;
-  b.innerHTML=`<span class="cb-round">⚔ Rodada ${cm.round}</span><ol class="cb-ord">${order.map((o,i)=>{const ch=charById(o.characterId),dead=isDeadCh(ch),dy=isDyingCh(ch);return`<li class="${i===ti?'on':''} ${i<ti?'past':''} ${dead||dy?'down':''} ${ch&&gmChar6(ch)?'npc':''}" title="${esc(nm(ch)||o.name)}"><span class="cb-nm">${i===ti?'⚡ ':''}${esc(nm(ch)||o.name)}${dead?' ☠':dy?' ✚':''}</span>${dead||dy?'':T3.cacBadge?.(ch)||''}</li>`}).join('')}</ol>${retalOn14()?`<span class="cb-retal">↩ Retaliação: ${esc(nm(charById(CB14.retal.cid)))}</span>`:''}${isM?'<button type="button" class="cb-next" id="cbNext" title="Passar para o próximo da ordem">Próximo ⏭</button>':''}`;
+  b.innerHTML=`<span class="cb-round">Rodada <b>${cm.round}</b></span><ol class="cb-ord">${order.map((o,i)=>{const ch=charById(o.characterId),dead=isDeadCh(ch),dy=isDyingCh(ch);return`<li class="${i===ti?'on':''} ${i<ti?'past':''} ${dead||dy?'down':''} ${ch&&gmChar6(ch)?'npc':''}" ${i===ti?'aria-current="step"':''} title="${esc(nm(ch)||o.name)}"><span class="cb-av" aria-hidden="true">${T3.rosto?T3.rosto(ch):''}</span><span class="cb-nm">${esc(nm(ch)||o.name)}${dead?' <small>caído</small>':dy?' <small>morrendo</small>':''}</span>${dead||dy?'':T3.cacBadge?.(ch)||''}</li>`}).join('')}</ol>${retalOn14()?`<span class="cb-retal">Retaliação: ${esc(nm(charById(CB14.retal.cid)))}</span>`:''}${isM?'<button type="button" class="cb-next" id="cbNext" title="Passar para o próximo da ordem (Shift+N)">Passar a vez</button>':''}`;
   const n=$('cbNext');if(n)n.onclick=()=>window.tulpaAdvanceTurn?.(true,true);
   T3.cacBind?.(b);
   b.querySelector('li.on')?.scrollIntoView?.({block:'nearest',inline:'center'});
@@ -620,7 +622,7 @@ function hud14(force){
       else if(rw){sig='rw|'+rw.id;html=`<div class="cbh-aim"><span>⏸ Retaliação de <b>${esc(nm(rw))}</b> em andamento. A ordem continua logo depois.</span></div>`}
       else if(isM){const r=CB14.remote[TURN.key],mi=controls(cur)?null:r;
         sig='gm|'+TURN.key+'|'+(mi?fmtM14(mi.max-mi.used):'')+'|'+isDown(cur);
-        html=`<div class="cbh-aim"><span>⏳ Vez de <b>${esc(nm(cur))}</b>${mi?` · 👣 ${fmtM14(Math.max(0,mi.max-mi.used))} / ${fmtM14(mi.max)} m`:''}${isDown(cur)?' · turno pulado':''}</span><span class="cbh-btns"><button type="button" class="btn small" data-cb="force">Forçar fim do turno</button></span></div>`}
+        html=`<div class="cbh-aim"><span>Vez de <b>${esc(nm(cur))}</b>${mi?` · movimento ${fmtM14(Math.max(0,mi.max-mi.used))} / ${fmtM14(mi.max)} m`:''}${isDown(cur)?' · turno pulado':''}</span><span class="cbh-btns"><button type="button" class="btn small" data-cb="force">Forçar fim do turno</button></span></div>`}
       else{sig='wait|'+TURN.key;html=''}
     }
   }else{sig='';html=''}

@@ -256,7 +256,7 @@ setDock6=function(id){
   const out=_sd.apply(this,arguments);
   try{
     const pane=document.querySelector('.dock-pane[data-pane="notas"]');
-    if(pane&&id==='notas'&&gm()&&!pane.querySelector('.es-notes')){const b=document.createElement('button');b.type='button';b.className='btn small es-notes';b.textContent='📖 Diário e resumo da sessão';b.onclick=()=>open('diario');pane.prepend(b)}
+    if(pane&&id==='notas'&&gm()&&!pane.querySelector('.es-notes')){const b=document.createElement('button');b.type='button';b.className='btn small es-notes';b.textContent='Diário e resumo da sessão';b.onclick=()=>open('diario');pane.prepend(b)}
   }catch(e){console.warn('[escudo]',e)}
   return out;
 };

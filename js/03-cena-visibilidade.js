@@ -17,7 +17,7 @@ function ensureTools(){
  }
  const begin=$id('beginCombat');if(begin){begin.style.display=portalRole==='master'?'':'none';begin.disabled=portalRole!=='master';}const teamBtn=$id('addTeamBonus');if(teamBtn)teamBtn.style.display=portalRole==='master'?'':'none';
  let cp=$id('combatPanel');
- if(!cp){cp=document.createElement('div');cp.id='combatPanel';cp.className='combat-panel hide';cp.innerHTML='<div class="panel-head"><div><h3>⚔ Protocolo de Confronto</h3><p class="sub">A ordem fica compartilhada; os dados permanecem privados.</p></div><button class="btn small" id="closeCombat">Encerrar</button></div><div class="inline" style="margin-bottom:10px"><button class="btn primary small" id="rollNpcReflexes">🎲 Rolar Reflexo de NPCs e chefes</button><span class="sub" id="combatStatus">Aguardando início das rolagens.</span></div><div id="combatOrder" class="combat-order"></div>';
+ if(!cp){cp=document.createElement('div');cp.id='combatPanel';cp.className='combat-panel hide';cp.innerHTML='<div class="panel-head"><div><h3>Protocolo de Confronto</h3><p class="sub">A ordem fica compartilhada; os dados permanecem privados.</p></div><button class="btn small" id="closeCombat">Encerrar</button></div><div class="inline" style="margin-bottom:10px"><button class="btn primary small" id="rollNpcReflexes">Rolar Reflexo de NPCs e chefes</button><span class="sub" id="combatStatus">Aguardando início das rolagens.</span></div><div id="combatOrder" class="combat-order"></div>';
   panel.insertBefore(cp,$id('tableCharacters'));
   $id('closeCombat').onclick=()=>window.tulpaEndCombat?.();
   $id('rollNpcReflexes').onclick=()=>window.tulpaRollNpcReflexes?.();

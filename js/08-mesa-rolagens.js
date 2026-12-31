@@ -68,7 +68,7 @@
  function ensureHistoryPanel(){
    const tp=el('tablePanel');if(!tp||el('rollHistoryPanel'))return;
    const sec=document.createElement('section');sec.id='rollHistoryPanel';sec.className='roll-history-panel';
-   sec.innerHTML='<div class="panel-head"><div><h3>🎲 Histórico de rolagens</h3><p class="sub">Rolagens feitas aqui na Visão de Mesa aparecem para todos. Rolagens feitas dentro da ficha continuam privadas.</p></div><button class="btn small danger" id="clearRollHistory">Limpar histórico</button></div><div id="rollHistoryList" class="roll-history-list"></div>';
+   sec.innerHTML='<div class="panel-head"><div><h3>Histórico de rolagens</h3><p class="sub">Rolagens feitas aqui na Visão de Mesa aparecem para todos. Rolagens feitas dentro da ficha continuam privadas.</p></div><button class="btn small danger" id="clearRollHistory">Limpar histórico</button></div><div id="rollHistoryList" class="roll-history-list"></div>';
    tp.appendChild(sec);
    el('clearRollHistory').onclick=clearHistory;
  }

@@ -95,7 +95,7 @@
       nodes.roll.dataset.sig=sig;
       nodes.who.innerHTML=l.length>1?l.map(function(c){return '<button type="button" class="btn small" data-who="'+h(c.id)+'" aria-pressed="'+(c.id===pick?'true':'false')+'">'+h(nm(c))+'</button>'}).join(''):'';
       nodes.who.hidden=l.length<2;
-      nodes.roll.innerHTML=ch?'<button type="button" class="btn primary mr-main" data-mr="picker">🎲 Rolar perícia ou especialização</button><h4>Atributo puro de '+h(nm(ch))+'</h4><div class="mr-attrs">'+ATTR8.map(function(a){return '<button type="button" class="mesa-skill" data-attr="'+a+'"><b>'+a+'</b><small>'+attrDice6(d,a,m)+'d20</small></button>'}).join('')+'</div>':'<p class="sub">Crie um personagem para rolar pela Mesa.</p>';
+      nodes.roll.innerHTML=ch?'<button type="button" class="btn primary mr-main" data-mr="picker">Rolar perícia ou especialização</button><h4>Atributo puro de '+h(nm(ch))+'</h4><div class="mr-attrs">'+ATTR8.map(function(a){return '<button type="button" class="mesa-skill" data-attr="'+a+'"><b>'+a+'</b><small>'+attrDice6(d,a,m)+'d20</small></button>'}).join('')+'</div>':'<p class="sub">Crie um personagem para rolar pela Mesa.</p>';
       if(fk){var f=nodes.rolls.querySelector(fk);if(f)f.focus({preventScroll:true})}
     }
     paintHist();

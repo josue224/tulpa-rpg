@@ -673,7 +673,7 @@ function handBar13(){
   const sig=[isM,mine,list.map(u=>u+':'+handName13(u)).join(',')].join('|');
   if(HAND13.barSig===sig&&g.childNodes.length)return;HAND13.barSig=sig;
   if(!isM){
-    g.innerHTML=`<button type="button" class="btn small hand-btn ${mine?'up':''}" id="handBtn" aria-pressed="${mine}">${mine?'✋ Abaixar a Mão':'✋ Levantar a Mão'}</button>`;
+    g.innerHTML=`<button type="button" class="btn small hand-btn ${mine?'up':''}" id="handBtn" aria-pressed="${mine}">${mic6('mao')}<span class="hd-l">${mine?'Abaixar a mão':'Levantar a mão'}</span></button>`;
     $('handBtn').onclick=()=>handSet13(!M6.myHand);
     return;
   }

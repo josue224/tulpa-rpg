@@ -343,19 +343,19 @@ function voiceBar8(){
   const outCall=!!(c.on&&!isM&&!V8.on&&V8.leftId&&V8.leftId===c.id);
   const sig=[outCall,isM,c.on,V8.on,V8.muted,V8.listenOnly,V8.blocked,V8.joining,vCount8(),names,w&&w.includes(uid3()),badN,hasTurn,cfgTurn].join('|');
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  if(!c.on){box.innerHTML=isM?'<button type="button" class="btn small primary" id="vcStart">📞 Iniciar call</button><button type="button" class="btn small '+(cfgTurn?'':'warn')+'" id="vcTurn" title="Servidor TURN'+(cfgTurn?' (configurado)':'')+': ajuda a voz a conectar em redes difíceis (4G, Wi-Fi de empresa)" aria-label="Servidor TURN'+(cfgTurn?' configurado':'')+'">🌐'+(cfgTurn?' ✓':'')+'</button><span class="sub">Todos na mesa entram na hora.</span>':'<span class="sub vc-off">📞 Sem call no momento</span>';const s=$('vcStart');if(s)s.onclick=voiceStart8;const tb=$('vcTurn');if(tb)tb.onclick=vTurnModal8;return}
-  if(outCall){box.innerHTML='<span class="sub vc-off">🎧 Você está fora da call</span><button type="button" class="btn small vc-enter" id="vcEnter">📞 Entrar na Call</button>';const e=$('vcEnter');if(e)e.onclick=voiceReenter8;return}
+  if(!c.on){box.innerHTML=isM?'<button type="button" class="btn small primary" id="vcStart" aria-label="Iniciar call">'+mic6('call')+'<span class="vc-l">Iniciar call</span></button><button type="button" class="btn small '+(cfgTurn?'':'warn')+'" id="vcTurn" title="Servidor TURN'+(cfgTurn?' (configurado)':'')+': ajuda a voz a conectar em redes difíceis (4G, Wi-Fi de empresa)" aria-label="Servidor TURN'+(cfgTurn?' configurado':'')+'">🌐'+(cfgTurn?' ✓':'')+'</button><span class="sub">Todos na mesa entram na hora.</span>':'<span class="sub vc-off">Sem call no momento</span>';const s=$('vcStart');if(s)s.onclick=voiceStart8;const tb=$('vcTurn');if(tb)tb.onclick=vTurnModal8;return}
+  if(outCall){box.innerHTML='<span class="sub vc-off">Você está fora da call</span><button type="button" class="btn small vc-enter" id="vcEnter">Entrar na call</button>';const e=$('vcEnter');if(e)e.onclick=voiceReenter8;return}
   box.innerHTML=`<span class="vc-live"><i></i>${V8.joining?'Entrando na call…':`Na call · ${vCount8()}`}</span>
-   ${V8.listenOnly?'<button type="button" class="btn small primary" id="vcMic">🎙 Ligar microfone</button>':`<button type="button" class="btn small ${V8.muted?'danger':''}" id="vcMute" aria-pressed="${V8.muted}">${V8.muted?'🔇 Mudo':'🎙 Microfone'}</button>`}
+   ${V8.listenOnly?'<button type="button" class="btn small primary" id="vcMic">Ligar microfone</button>':`<button type="button" class="btn small ${V8.muted?'danger':''}" id="vcMute" aria-pressed="${V8.muted}">${mic6(V8.muted?'micoff':'mic')}<span class="vc-l">${V8.muted?'Mudo':'Microfone'}</span></button>`}
    <details class="vc-more"><summary class="btn small" aria-label="Mais opções da call" title="Mais opções da call">⋯</summary><div class="vc-menu">
    <label class="mb-vol vc-vol" title="Volume das vozes (só para você)"><span aria-hidden="true">🗣</span><input type="range" id="vcVol" min="0" max="100" step="1" value="${prefs.callVol??100}" aria-label="Volume das vozes"></label>
-   ${V8.blocked?'<button type="button" class="btn small primary" id="vcUnlock">▶ Ativar áudio</button>':''}
-   ${isM?`<button type="button" class="btn small ${w?'primary':''}" id="vcWhisper">🤫 Sussurro</button>${w?'<button type="button" class="btn small" id="vcAll">↩ Áudio geral</button>':''}<button type="button" class="btn small danger" id="vcEnd">Encerrar call</button>`:''}
-   ${!isM&&V8.on?'<button type="button" class="btn small vc-quit" id="vcQuit">📞 Sair da Call</button>':''}
-   <button type="button" class="btn small" id="vcDiag" title="Ver como está a conexão de voz" aria-label="Diagnóstico da voz">🔎</button>
-   ${isM?`<button type="button" class="btn small ${hasTurn?'':'warn'}" id="vcTurn" title="Servidor TURN">🌐 TURN${hasTurn?' ✓':''}</button>`:''}
+   ${V8.blocked?'<button type="button" class="btn small primary" id="vcUnlock">Ativar áudio</button>':''}
+   ${isM?`<button type="button" class="btn small ${w?'primary':''}" id="vcWhisper">Sussurro</button>${w?'<button type="button" class="btn small" id="vcAll">Áudio geral</button>':''}<button type="button" class="btn small danger" id="vcEnd">Encerrar call</button>`:''}
+   ${!isM&&V8.on?'<button type="button" class="btn small vc-quit" id="vcQuit">Sair da call</button>':''}
+   <button type="button" class="btn small" id="vcDiag" title="Ver como está a conexão de voz" >Diagnóstico da voz</button>
+   ${isM?`<button type="button" class="btn small ${hasTurn?'':'warn'}" id="vcTurn" title="Servidor TURN">Servidor TURN${hasTurn?' ✓':''}</button>`:''}
    </div></details>
-   ${badN?`<span class="vc-warn" role="status">⚠ A voz não conectou com ${esc(badN)}. ${hasTurn?'Tentando de novo sozinho. Se demorar, abra ⋯ › 🔎 e teste o servidor.':isM?'Provável rede restrita: configure o servidor TURN em ⋯ › 🌐.':'Tentando de novo. Avise o Mestre: pode faltar um servidor TURN.'}</span>`:''}
+   ${badN?`<span class="vc-warn" role="status">⚠ A voz não conectou com ${esc(badN)}. ${hasTurn?'Tentando de novo sozinho. Se demorar, abra ⋯ › Diagnóstico da voz e teste o servidor.':isM?'Provável rede restrita: configure o servidor TURN em ⋯ › Servidor TURN.':'Tentando de novo. Avise o Mestre: pode faltar um servidor TURN.'}</span>`:''}
    ${w?`<span class="vc-whisper">${isM?'Falando só com '+esc(names):w.includes(uid3())?'🤫 Conversa particular com o Mestre':'🤫 O Mestre está em conversa particular'}</span>`:''}`;
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('vcMute',()=>voiceMute8());on('vcMic',voiceRetryMic8);on('vcEnd',async()=>{if(await T3.dlg.confirm('Encerrar a call para todos?',{ok:'Encerrar',perigo:true}))voiceEnd8()});on('vcAll',()=>voiceWhisper8([]));
@@ -656,7 +656,7 @@ function renderChat9(forceBottom){
   if(!box.firstChild){
     box.innerHTML=`<div class="chat-list" id="chatList" role="log" aria-live="polite" aria-label="Mensagens da mesa"></div>
     <form class="chat-form" id="chatForm" autocomplete="off"><label class="chat-to"><span>Para</span><select id="chatTo" aria-label="Destinatário"></select></label><textarea id="chatText" rows="1" maxlength="${CHTXT9}" placeholder="Escreva uma mensagem…" aria-label="Mensagem"></textarea><button class="btn primary" id="chatSend">Enviar</button></form>
-    <div class="chat-foot"><span class="sub" id="chatNote"></span>${isM?'<button type="button" class="btn small" id="chatClear">🧹 Limpar para todos</button>':''}</div>`;
+    <div class="chat-foot"><span class="sub" id="chatNote"></span>${isM?'<button type="button" class="btn small" id="chatClear">Limpar para todos</button>':''}</div>`;
     const f=$('chatForm'),ta=$('chatText');
     f.onsubmit=e=>{e.preventDefault();if(chSend9(ta.value,$('chatTo').value)){ta.value='';CH9.draft='';ta.style.height=''}ta.focus()};
     ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});

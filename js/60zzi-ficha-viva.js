@@ -165,9 +165,9 @@ function paintFavs(){
   if(!bar){bar=document.createElement('div');bar.id='favBar';bar.className='fv-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Ações favoritas');head.after(bar)}
   const list=favs().map((m,i)=>({m,i,v:resolve(m)})).filter(x=>x.v);
   const sig=JSON.stringify([head.hidden,list.map(x=>[x.m.t,x.m.id,x.v.label])]);
-  bar.hidden=head.hidden;
+  bar.hidden=head.hidden;bar.dataset.n=list.length;
   if(bar.dataset.sig===sig)return;bar.dataset.sig=sig;
-  bar.innerHTML=list.map(x=>`<button type="button" class="fv-act" data-fv="${x.i}"><span aria-hidden="true">${x.v.icon}</span> ${esc(x.v.label)}</button>`).join('')+`<button type="button" class="fv-act fv-edit" data-fv="edit">${list.length?'✎ Editar':'★ Escolher ações favoritas'}</button>`;
+  bar.innerHTML=list.map(x=>`<button type="button" class="fv-act" data-fv="${x.i}">${esc(x.v.label)}</button>`).join('')+`<button type="button" class="fv-act fv-edit" data-fv="edit">${list.length?'Editar':'Escolher ações favoritas'}</button>`;
   bar.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>b.dataset.fv==='edit'?editFavs():runMacro(favs()[+b.dataset.fv]));
 }
 function editFavs(){
@@ -179,7 +179,7 @@ function editFavs(){
     data.macros=sel;closeModal();save();paintFavs();
   });
 }
-T3.favoritos={edit:editFavs,run:i=>runMacro(favs()[i]),paint:paintFavs};
+T3.favoritos={edit:editFavs,run:i=>runMacro(favs()[i]),faz:runMacro,lista:()=>favs().filter(resolve),paint:paintFavs};
 
 /* ===================== inventário: busca, filtro, equipar e carregador ===================== */
 const INV={q:'',kind:''};
@@ -276,7 +276,7 @@ T3.dossie={html:dossieHtml,print:printDossie};
 function decorateHead(){
   const chips=document.querySelector('#sheetHead60 .sh-chips');
   if(chips&&!document.getElementById('dossieBtn')){
-    const b=document.createElement('button');b.type='button';b.id='dossieBtn';b.className='sh-chip';b.textContent='🖨 Dossiê (PDF)';b.title='Imprimir ou salvar a ficha em PDF';b.onclick=printDossie;chips.append(b);
+    const b=document.createElement('button');b.type='button';b.id='dossieBtn';b.className='sh-chip';b.innerHTML='<svg class="u-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></svg>';b.title='Imprimir ou salvar a ficha em PDF';b.setAttribute('aria-label',b.title);b.onclick=printDossie;chips.append(b);
   }
   paintFavs();
 }

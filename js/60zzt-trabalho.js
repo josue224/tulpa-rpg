@@ -15,10 +15,10 @@ const clica=sel=>{const b=document.querySelector(sel);if(b)b.click();return!!b};
 
 /* ===================== modos de trabalho ===================== */
 const MODOS=[
-  {id:'narrativa',ico:'🎭',nome:'Narrativa',desc:'Palco, chat, fitas e relógios',seats:false,dock:true,aba:'chat',grupo:true},
-  {id:'combate',ico:'⚔',nome:'Combate',desc:'Mapa amplo, iniciativa, grupo e ações',seats:false,dock:true,aba:'combate',grupo:true},
-  {id:'investigacao',ico:'🔎',nome:'Investigação',desc:'Bancada, documentos e prontuário',seats:false,dock:true,aba:'docs',grupo:false},
-  {id:'intervalo',ico:'🏕',nome:'Vila',desc:'Vila do Perseus, Arcade e Casa de Apostas',seats:false,dock:true,aba:'chat',grupo:true}
+  {id:'narrativa',nome:'Narrativa',desc:'Palco, chat, fitas e relógios',seats:false,dock:true,aba:'chat',grupo:true},
+  {id:'combate',nome:'Combate',desc:'Mapa amplo, iniciativa, grupo e ações',seats:false,dock:true,aba:'combate',grupo:true},
+  {id:'investigacao',nome:'Investigação',desc:'Bancada, documentos e prontuário',seats:false,dock:true,aba:'docs',grupo:false},
+  {id:'intervalo',nome:'Vila',desc:'Vila do Perseus, Arcade e Casa de Apostas',seats:false,dock:true,aba:'chat',grupo:true}
 ];
 let modo=MODOS.some(m=>m.id===ls('tulpa_modo'))?ls('tulpa_modo'):'';
 
@@ -51,26 +51,26 @@ function irVila(depois){
 const extras={narrativa:[],combate:[],investigacao:[],intervalo:[]};
 const ATALHOS={
   narrativa:[
-    {label:'🎭 Quem fala',run:()=>clica('#mapStage .palco button')},
-    {label:'🎬 Clima e cartões',run:()=>clica('#mapTools .dc-open')},
-    {label:'📼 Fitas K7',gm:true,run:()=>T3.fita?.open()},
-    {label:'⏳ Novo relógio',gm:true,run:()=>T3.relogios?.novo()},
-    {label:'💬 Chat e sussurros',run:()=>setDock6('chat',true)}
+    {label:'Quem fala',run:()=>clica('#mapStage .palco button')},
+    {label:'Clima e cartões',run:()=>clica('#mapTools .dc-open')},
+    {label:'Fitas K7',gm:true,run:()=>T3.fita?.open()},
+    {label:'Novo relógio',gm:true,run:()=>T3.relogios?.novo()},
+    {label:'Chat e sussurros',run:()=>setDock6('chat',true)}
   ],
   combate:[
-    {label:'⚔ Iniciar ou ver combate',run:()=>{setDock6('combate',true);clica('#cbStart')}},
-    {label:'✦ Ações rápidas',gm:true,run:()=>T3.mesaViva?.open()},
-    {label:'🎲 Rolagens',run:()=>T3.mesaHud?.openRolls()}
+    {label:'Iniciar ou ver combate',run:()=>{setDock6('combate',true);clica('#cbStart')}},
+    {label:'Ações rápidas',gm:true,run:()=>T3.mesaViva?.open()},
+    {label:'Rolagens',run:()=>T3.mesaHud?.openRolls()}
   ],
   investigacao:[
-    {label:'🗂 Bancada',run:()=>{fechaAbas();T3.bancada?.open()}},
-    {label:'📂 Documentos',run:()=>{fechaAbas();vaiMesa(()=>setDock6('docs',true))}},
-    {label:'📖 Manual',run:()=>{fechaAbas();T3.manualOpen?.()}}
+    {label:'Bancada',run:()=>{fechaAbas();T3.bancada?.open()}},
+    {label:'Documentos',run:()=>{fechaAbas();vaiMesa(()=>setDock6('docs',true))}},
+    {label:'Manual',run:()=>{fechaAbas();T3.manualOpen?.()}}
   ],
   intervalo:[
-    {label:'🏘 Vila do Perseus',run:()=>irVila()},
-    {label:'🕹 Salão Arcade (pela Vila)',run:()=>irVila()},
-    {label:'🎰 Casa de Apostas',run:()=>irVila(()=>T3.casaApostas?.open())}
+    {label:'Vila do Perseus',run:()=>irVila()},
+    {label:'Salão Arcade (pela Vila)',run:()=>irVila()},
+    {label:'Casa de Apostas',run:()=>irVila(()=>T3.casaApostas?.open())}
   ]
 };
 function fechaAbas(){['#m31x','#sys29x','#bn60rClose'].forEach(s=>{const b=document.querySelector(s),box=b&&b.closest('#man31,#sys29,#bn60r');if(box&&!box.classList.contains('hide'))b.click()})}
@@ -88,9 +88,9 @@ function abreMenu(){
   if(menu){fechaMenu(true);return}
   const b=$('wsBtn');if(!b)return;
   menu=document.createElement('div');menu.id='wsMenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Modos de trabalho');
-  menu.innerHTML='<p class="ws-t">Modos de trabalho</p><div class="ws-modos">'+MODOS.map(m=>'<button type="button" data-ws="'+m.id+'" aria-pressed="'+(modo===m.id)+'"><b>'+m.ico+' '+m.nome+'</b><small>'+m.desc+'</small></button>').join('')+'</div>'+
+  menu.innerHTML='<p class="ws-t">Modos de trabalho</p><div class="ws-modos">'+MODOS.map(m=>'<button type="button" data-ws="'+m.id+'" aria-pressed="'+(modo===m.id)+'"><b>'+m.nome+'</b><small>'+m.desc+'</small></button>').join('')+'</div>'+
     (modo?'<p class="ws-t">Atalhos deste modo</p><div class="ws-kit">'+itens(modo).map((a,i)=>'<button type="button" class="btn small" data-wsa="'+i+'">'+a.label+'</button>').join('')+'<button type="button" class="btn small" data-ws="">Sair do modo</button></div>':'')+
-    '<div class="ws-pe"><button type="button" class="btn small" data-wsz>🌙 Modo Zen</button><button type="button" class="btn small" data-wsk>⌨ Atalhos (Shift+?)</button></div>';
+    '<div class="ws-pe"><button type="button" class="btn small" data-wsz>Modo Zen</button><button type="button" class="btn small" data-wsk>Lista de atalhos</button></div>';
   document.body.appendChild(menu);
   const a=b.getClientRects().length?b:$('mbMoreBtn60'),r=a.getBoundingClientRect(),w=menu.offsetWidth;
   menu.style.top=Math.min(innerHeight-60,r.bottom+6)+'px';
@@ -114,7 +114,7 @@ let tira=null;
 function barra(){
   const on=modo==='investigacao'&&document.body.classList.contains('has-shell')&&!document.body.classList.contains('zen');
   if(!on){if(tira){tira.remove();tira=null}return}
-  const l=[{label:'🗺 Mesa',run:()=>{fechaAbas();vaiMesa(()=>{})}}].concat(itens('investigacao'));
+  const l=[{label:'Mesa',run:()=>{fechaAbas();vaiMesa(()=>{})}}].concat(itens('investigacao'));
   const sig=l.map(a=>a.label).join();
   if(!tira){tira=document.createElement('nav');tira.id='wsBar';tira.setAttribute('aria-label','Alternar na investigação');document.body.appendChild(tira)}
   if(tira.dataset.sig===sig)return;tira.dataset.sig=sig;
@@ -123,7 +123,7 @@ function barra(){
 }
 function rotulo(){
   const b=$('wsBtn');if(!b)return;
-  const m=MODOS.find(x=>x.id===modo),h='<span aria-hidden="true">🧭</span><span class="ws-l"> Atalhos</span>';
+  const m=MODOS.find(x=>x.id===modo),h=T3.mesaIc('modos')+'<span class="ws-l">Atalhos</span>';
   if(b.__h!==h){b.__h=h;b.innerHTML=h;b.setAttribute('aria-label','Modos de trabalho'+(m?': '+m.nome:''))}
 }
 function botao(){
@@ -138,14 +138,21 @@ function botao(){
   if(window.innerWidth<=860||!esq)T3.trabalho.encaixa(b,$('mbMoreBtn60'));
   else if(b.parentNode!==esq)esq.appendChild(b);
   segmentos(b);
+  /* busca já está no menu lateral; fichas do grupo e foco são raros: ficam no Mais, com nome */
+  const mais=$('mbMore60');
+  if(mais){
+    let g=$('mbVer60');if(!g){g=document.createElement('div');g.id='mbVer60';g.className='mb-group';mais.appendChild(g)}
+    [['mbSeats60','Fichas do grupo'],['mbFocus60','Modo Foco']].forEach(([id,n])=>{const x=$(id);if(x&&x.parentNode!==g){x.textContent=n;x.classList.remove('mb-ico');g.appendChild(x)}});
+  }
+  {const d=$('mbDock60');if(d&&!d.querySelector('.mic'))d.innerHTML=T3.mesaIc('painel')}
   rotulo();
 }
-/* os quatro modos à vista; o 🧭 ao lado guarda os atalhos do modo */
+/* os quatro modos à vista; o botão ao lado guarda os atalhos do modo */
 function segmentos(antes){
   let s=$('wsSeg');
   if(!s){
     s=document.createElement('div');s.id='wsSeg';s.setAttribute('role','group');s.setAttribute('aria-label','Modo de trabalho');
-    s.innerHTML=MODOS.map(m=>'<button type="button" data-seg="'+m.id+'" title="'+m.desc+'"><span aria-hidden="true">'+m.ico+'</span><span class="ws-n">'+m.nome+'</span></button>').join('');
+    s.innerHTML=MODOS.map(m=>'<button type="button" data-seg="'+m.id+'" title="'+m.desc+'"><span class="ws-n">'+m.nome+'</span></button>').join('');
     s.onclick=e=>{const x=e.target.closest('[data-seg]');if(x)define(modo===x.dataset.seg?'':x.dataset.seg)};
   }
   if(antes.parentNode&&(s.parentNode!==antes.parentNode||s.nextSibling!==antes))antes.parentNode.insertBefore(s,antes);

@@ -164,6 +164,11 @@ def ficha(br, url):
                 j("document.querySelector('.side [data-tab=%s]').click();render()" % aba)
                 pg.wait("document.querySelector('#tab-%s .def-duo')" % aba, 5, 'defesa em ' + aba)
                 t = j("(()=>{const s=document.getElementById('tab-%s');return [s.querySelector('.def-base').innerText,s.querySelector('.def-df').innerText,s.querySelector('.def-conta').innerText]})()" % aba)
+                if aba == 'overview':  # na Visão geral os dois números ficam na faixa fixa; a conta mora em "Pessoa, foto e estágio"
+                    b = j("(()=>{const q=s=>document.querySelector('#shDef60 '+s).innerText.trim();return [q('.sh-dc'),q('.sh-dn')]})()")
+                    ok(b[0].startswith('Base 10') and b[1].startswith('Defesa'), '[%s] Base e Defesa separadas em overview' % tag, b)
+                    tela(pg, tag, aba)
+                    continue
                 ok('10' in t[0] and 'Defesa Base' in t[0] and 'Defesa:' in t[1] and t[2].startswith('Defesa = 10'), '[%s] Base e Defesa separadas em %s' % (tag, aba), t)
                 j("document.querySelector('#tab-%s .def-duo').scrollIntoView({block:'center'})" % aba)
                 tela(pg, tag, aba)

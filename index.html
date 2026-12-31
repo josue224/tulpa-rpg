@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#090b10">
-<meta name="tulpa-build" content="2026123111">
+<meta name="tulpa-build" content="2026123112">
 <title>TULPA RPG — Registro de Agente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Emoji:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/01-base-layout.css?v=2026123111">
+<link rel="stylesheet" href="css/01-base-layout.css?v=2026123112">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="app-locked">
@@ -77,55 +77,57 @@
  </div>
  <div class="layout">
   <aside class="side">
-   <div class="side-label">ARQUIVO DO AGENTE</div>
-   <button class="navbtn active" data-tab="overview"><span class="ico">⌂</span> Visão geral</button>
-   <button class="navbtn" data-tab="attributes"><span class="ico">◈</span> Atributos</button>
-   <button class="navbtn" data-tab="skills"><span class="ico">▤</span> Perícias & Aptidões</button>
-   <button class="navbtn" data-tab="vocation"><span class="ico">✦</span> Vocação</button>
-   <button class="navbtn" data-tab="track"><span class="ico">⌁</span> Arquétipo & Trilha</button>
-   <button class="navbtn" data-tab="talents"><span class="ico">✧</span> Talentos</button>
-   <button class="navbtn" data-tab="records"><span class="ico">▧</span> Registros</button>
+   <button type="button" class="navbtn active" data-tab="overview">Visão geral</button>
+   <button type="button" class="navbtn" data-tab="attributes">Atributos</button>
+   <button type="button" class="navbtn" data-tab="skills">Perícias</button>
+   <button type="button" class="navbtn" data-tab="vocation">Vocação</button>
+   <button type="button" class="navbtn" data-tab="track">Trilha</button>
+   <button type="button" class="navbtn" data-tab="talents">Talentos</button>
+   <button type="button" class="navbtn" data-tab="records">Registros</button>
   </aside>
   <main class="main">
    <section class="tab active" id="tab-overview">
-    <div class="panel"><div class="panel-head"><h2>Identificação do agente</h2><span class="tag" id="stageTag">ESTÁGIO 1 · INICIANTE</span></div>
+    <div id="ovAviso"></div>
+    <details class="fi-mais" id="ovMais"><summary>Pessoa, foto e estágio</summary>
+    <div class="panel"><div class="panel-head"><h2>Pessoa</h2><span class="tag" id="stageTag">ESTÁGIO 1 · INICIANTE</span></div>
      <div class="grid two">
-      <div class="field"><label>Nome do personagem</label><input id="charName" placeholder="Nome do agente"></div>
-      <div class="field"><label>Idade</label><input id="age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="Idade"></div>
-      <div class="field"><label>Berço</label><input id="birthplace" placeholder="Origem / local de nascimento"></div>
-      <div class="field"><label>Anos de serviço na vocação</label><input id="serviceYears" type="number" min="0" max="120" step="1" inputmode="numeric" value="0"></div>
+      <div class="field"><label for="charName">Nome do personagem</label><input id="charName" placeholder="Nome"></div>
+      <div class="field"><label for="age">Idade</label><input id="age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="Idade"></div>
+      <div class="field"><label for="birthplace">Berço</label><input id="birthplace" placeholder="Onde nasceu"></div>
+      <div class="field"><label for="serviceYears">Anos de serviço na vocação</label><input id="serviceYears" type="number" min="0" max="120" step="1" inputmode="numeric" value="0"></div>
      </div>
     </div>
-    <div class="panel"><div class="panel-head"><h2>Estatísticas vitais</h2><span class="sub">Valores máximos calculados pelo estágio</span></div><div class="stats" id="stats"></div></div>
-    <div class="panel"><div class="panel-head"><h2>Progressão</h2><span class="pill" id="pointsLabel">0 pontos disponíveis</span></div><div class="stage-list" id="stageList"></div><div class="notice">A evolução segue os valores do manual. Aumentar o estágio atualiza os máximos de Vital, Lucidez e Essência, além dos pontos de atributos e escolhas extras de perícia (+5).</div></div>
+    <div class="panel"><div class="panel-head"><h2>Estágio</h2><span class="pill" id="pointsLabel">0 pontos disponíveis</span></div><p class="sub">Subir de estágio aumenta os máximos de Vital, Lucidez e Essência, os pontos de atributo e as escolhas de perícia.</p><div class="stage-list" id="stageList"></div></div>
+    <div id="overviewExtra"></div>
+    <div class="panel"><div class="panel-head"><h2>Recursos</h2><span class="sub">Os máximos saem do estágio e dos atributos</span></div><div class="stats" id="stats"></div></div>
     <div class="grid two">
-     <div class="panel"><h2 style="margin-bottom:12px">Vocação atual</h2><div id="overviewVoc" class="sub">Nenhuma vocação selecionada.</div></div>
-     <div class="panel"><h2 style="margin-bottom:12px">Trilha atual</h2><div id="overviewTrack" class="sub">Nenhuma trilha selecionada.</div></div>
+     <div class="panel"><h2>Vocação</h2><div id="overviewVoc" class="sub">Nenhuma vocação selecionada.</div></div>
+     <div class="panel"><h2>Trilha</h2><div id="overviewTrack" class="sub">Nenhuma trilha selecionada.</div></div>
     </div>
+    </details>
    </section>
    <section class="tab" id="tab-attributes">
-    <div class="panel"><div class="panel-head"><h2>Atributos primordiais</h2><span class="pill" id="attrPoints">7 pontos livres</span></div><p class="sub">Cada ponto de atributo representa um dado adicional em testes. Todos começam em 1; distribua os pontos livres respeitando o limite do estágio.</p><div class="grid four" id="attributes"></div></div>
-    <div class="panel"><h2 style="margin-bottom:12px">Estado do personagem</h2><div class="grid three"><div class="field"><label>Estado</label><input id="state" placeholder="Normal / Êxtase / Trauma"></div><div class="field"><label>Grau de colapso</label><input id="collapse" type="number" min="0" value="0"></div><div class="field"><label>Defesa do equipamento</label><input id="defense" type="number" value="0" readonly></div><div class="field"><label>Defesa base (DB)</label><input id="baseDefense" type="number" value="10" readonly></div><div class="field"><label>Arquétipo</label><input id="archRead" disabled placeholder="Definido na trilha"></div><div class="field"><label>Estágio atual</label><input id="stageRead" disabled></div></div></div>
+    <div class="panel"><div class="panel-head"><h2>Atributos</h2><span class="pill" id="attrPoints">7 pontos livres</span></div><p class="sub">Cada ponto é um dado a mais nos testes. Toque nos dados para rolar o atributo puro.</p><div class="grid four" id="attributes"></div></div>
+    <details class="fi-mais"><summary>Resumo calculado</summary><div class="panel"><div class="grid three"><div class="field"><label>Estado</label><input id="state" placeholder="Normal / Êxtase / Trauma"></div><div class="field"><label>Grau de colapso</label><input id="collapse" type="number" min="0" value="0"></div><div class="field"><label>Defesa do equipamento</label><input id="defense" type="number" value="0" readonly></div><div class="field"><label>Defesa base (DB)</label><input id="baseDefense" type="number" value="10" readonly></div><div class="field"><label>Arquétipo</label><input id="archRead" disabled placeholder="Definido na trilha"></div><div class="field"><label>Estágio atual</label><input id="stageRead" disabled></div></div></div></details>
    </section>
    <section class="tab" id="tab-skills">
-    <div class="panel"><div class="panel-head"><h2>Perícias & Aptidões</h2><span class="pill" id="extraSkillsLabel">0 escolhas extras</span></div><p class="sub">Clique no D20 para rolar. A quantidade de dados corresponde ao atributo associado; o maior resultado é mantido e o bônus da perícia é somado.</p><input class="search" id="skillSearch" placeholder="Buscar perícia..." style="margin-bottom:12px"><div class="skill-grid" id="skillGrid"></div></div>
-    <div class="panel"><div class="panel-head"><h2>Distribuição de perícias extras</h2><span class="pill" id="skillSlots">8 escolhas disponíveis</span></div><p class="sub">O estágio concede escolhas adicionais de +5. Selecione uma perícia para aplicar ou remover um bônus extra. Bônus de vocação são calculados separadamente.</p><div class="grid two"><div class="field"><label>Adicionar +5 em</label><select id="addSkillSelect"></select></div><div class="inline" style="align-items:end"><button class="btn primary" id="addSkillBonus">Aplicar +5</button><button class="btn" id="removeSkillBonus">Remover +5</button></div></div><div id="extraSkillList" class="inline" style="margin-top:12px"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Perícias</h2><span class="pill" id="extraSkillsLabel">0 escolhas extras</span></div><p class="sub">Toque nos dados para rolar: vale o maior, mais o bônus. O seletor troca o atributo só nesta rolagem.</p><input class="search" id="skillSearch" placeholder="Buscar perícia" aria-label="Buscar perícia"><div class="skill-grid" id="skillGrid"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Treinar perícias</h2><span class="pill" id="skillSlots">8 escolhas disponíveis</span></div><p class="sub">Cada estágio dá escolhas de +5. O bônus da vocação entra à parte.</p><div class="grid two"><div class="field"><label for="addSkillSelect">Perícia</label><select id="addSkillSelect"></select></div><div class="inline" style="align-items:end"><button class="btn primary" id="addSkillBonus">Aplicar +5</button><button class="btn" id="removeSkillBonus">Remover +5</button></div></div><div id="extraSkillList" class="inline" style="margin-top:12px"></div></div>
    </section>
    <section class="tab" id="tab-vocation">
-    <div class="panel"><div class="panel-head"><h2>Vocação</h2><span class="pill" id="vocCount">54 vocações</span></div><p class="sub">O que o personagem fazia antes de se envolver com a Teosofia? Selecione uma vocação para consultar suas perícias e talentos antes de confirmar.</p><input class="search" id="vocSearch" placeholder="Pesquisar vocação..." style="margin:12px 0"><div class="grid two"><div class="field"><label>Selecionar vocação</label><select id="vocSelect" size="8" style="height:210px"></select></div><div id="vocPreview" class="choice"><div class="empty">Selecione uma vocação para visualizar o resumo, as perícias e os talentos.</div></div></div><div class="inline" style="margin-top:12px"><button class="btn primary" id="confirmVoc" disabled>Confirmar vocação</button><button class="btn" id="cancelVoc">Cancelar seleção</button><span class="sub" id="currentVoc"></span></div></div>
+    <div class="panel"><div class="panel-head"><h2>Vocação</h2><span class="pill" id="vocCount">54 vocações</span></div><p class="sub">O que o personagem fazia antes de se envolver com a Teosofia.</p><div class="fi-par"><div><input class="search" id="vocSearch" placeholder="Buscar vocação" aria-label="Buscar vocação"><select id="vocSelect" size="8" aria-label="Vocações"></select></div><div><div id="vocPreview" class="choice"><div class="empty">Escolha uma vocação na lista para ler o resumo, as perícias e os talentos.</div></div><div class="inline"><button class="btn primary" id="confirmVoc" disabled>Confirmar vocação</button><button class="btn" id="cancelVoc">Cancelar</button><span class="sub" id="currentVoc"></span></div></div></div></div>
    </section>
    <section class="tab" id="tab-track">
-    <div class="panel"><div class="panel-head"><h2>Arquétipo & Trilha</h2><span class="pill" id="trackCount">18 trilhas</span></div><p class="sub">No Despertar, escolha o Elemento Base e a Trilha que pertence a ele. O Arquétipo (Lutador, Gênio ou Ritualista) é a identidade do personagem e vale com qualquer Elemento.</p><div class="grid two"><div class="field"><label>Arquétipo</label><select id="archSelect"><option value="">Selecione</option><option>Lutador</option><option>Gênio</option><option>Ritualista</option></select></div><div class="field"><label>Trilha</label><select id="trackSelect" size="7" style="height:190px"></select></div></div><div id="trackPreview" class="choice" style="margin-top:12px"><div class="empty">Escolha o Elemento Base e uma trilha.</div></div><div class="inline" style="margin-top:12px"><button class="btn primary" id="confirmTrack" disabled>Confirmar trilha</button><button class="btn" id="cancelTrack">Cancelar seleção</button><span class="sub" id="currentTrack"></span></div></div>
-    <div class="panel"><div class="panel-head"><h2>Habilidades liberadas por estágio</h2><span class="sub">Estágios 3, 5, 8 e 10</span></div><div id="trackStages" class="card-list"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Trilha</h2><span class="pill" id="trackCount">18 trilhas</span></div><p class="sub">No Despertar, escolha o Elemento Base e a Trilha que pertence a ele. O Arquétipo (Lutador, Gênio ou Ritualista) é a identidade do personagem e vale com qualquer Elemento.</p><div class="fi-par"><div><div class="grid two"><div class="field"><label>Arquétipo</label><select id="archSelect"><option value="">Selecione</option><option>Lutador</option><option>Gênio</option><option>Ritualista</option></select></div><div class="field"><label>Trilha</label><select id="trackSelect" size="7"></select></div></div></div><div><div id="trackPreview" class="choice"><div class="empty">Escolha o Elemento Base e uma trilha.</div></div><div class="inline"><button class="btn primary" id="confirmTrack" disabled>Confirmar trilha</button><button class="btn" id="cancelTrack">Cancelar</button><span class="sub" id="currentTrack"></span></div></div></div></div>
+    <div class="panel"><div class="panel-head"><h2>Habilidades por estágio</h2></div><div id="trackStages" class="card-list"></div></div>
    </section>
    <section class="tab" id="tab-talents">
-    <div class="panel"><div class="panel-head"><h2>Talentos e habilidades</h2><span class="pill" id="essenceNow">ES 10 / 10</span></div><p class="sub">Ativar um talento exige confirmação. Ao confirmar, o custo é descontado da Essência e o efeito fica registrado como ativo. O sistema não reembolsa o custo ao desativar.</p><h3>Talentos da vocação</h3><div id="vocationTalents" class="card-list"></div><h3 style="margin-top:18px">Habilidades da trilha</h3><div id="trackTalents" class="card-list"></div><h3 style="margin-top:18px">Talentos especiais / personalizados</h3><div class="field"><label>Adicionar anotação de talento</label><textarea id="customTalent" placeholder="Nome, efeito, custo ou observações..."></textarea></div><button class="btn" style="margin-top:8px" id="saveCustomTalent">Adicionar anotação</button><div id="customTalents" class="card-list" style="margin-top:12px"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Talentos</h2><span class="pill" id="essenceNow">ES 10 / 10</span></div><p class="sub">Usar um talento pede confirmação e desconta a Essência. O custo não volta.</p></div><div class="fi-2"><div class="panel"><h3>Da vocação</h3><div id="vocationTalents" class="card-list"></div></div><div class="panel"><h3>Da trilha</h3><div id="trackTalents" class="card-list"></div></div></div><div class="panel"><h3>Anotações de talento</h3><div id="customTalents" class="card-list"></div><div class="field"><label for="customTalent">Nova anotação</label><textarea id="customTalent" placeholder="Nome, efeito, custo ou observações"></textarea></div><button class="btn" id="saveCustomTalent">Adicionar anotação</button></div>
    </section>
    <section class="tab" id="tab-records">
-    <div class="panel"><div class="panel-head"><h2>Repertório ritualístico</h2><span class="pill" id="ritualCount">0 rituais conhecidos</span></div><p class="sub">Consulte os cinco elementos, aprenda rituais e conjure usando Essência. O custo e os efeitos seguem as descrições do manual.</p><div class="grid two"><div class="field"><label>Buscar ritual</label><input class="search" id="ritualSearch" placeholder="Nome, elemento ou efeito"></div><div class="field"><label>Filtrar elemento</label><select id="ritualElement"><option value="">Todos os elementos</option><option>Natureza</option><option>Inexistência</option><option>Ilusão</option><option>Verdade</option><option>Fé</option><optgroup label="Sub-Elementos"><option value="Sol">Sol (Fé + Natureza)</option><option value="Desrealização">Desrealização (Natureza + Inexistência)</option><option value="Pofenia">Pofenia (Inexistência + Ilusão)</option><option value="Confabulação">Confabulação (Ilusão + Verdade)</option><option value="Metáfora">Metáfora (Verdade + Fé)</option></optgroup></select></div></div><div id="ritualCatalog" class="ritual-list" style="margin-top:12px"></div><div class="inline" style="margin-top:14px"><button class="btn primary" id="addRitualCustom">＋ Adicionar ritual personalizado</button><button class="btn" id="showKnownRituals">Ver apenas conhecidos</button></div><div class="field" style="margin-top:14px"><label>Anotações ritualísticas</label><textarea id="rituals" placeholder="Componentes, descobertas, observações e rituais que não estejam no catálogo..."></textarea></div></div>
-    <div class="grid two"><div class="panel"><h2 style="margin-bottom:12px">Crônica pessoal</h2><div class="field"><textarea id="chronicle" placeholder="História, acontecimentos e memórias..."></textarea></div></div><div class="panel"><h2 style="margin-bottom:12px">Recursos & pertences</h2><div class="field"><textarea id="items" placeholder="Equipamentos, recursos e pertences..."></textarea></div></div></div>
-    <div class="panel"><h2 style="margin-bottom:12px">Conexões & vínculos</h2><div class="field"><textarea id="connections" placeholder="Aliados, contatos, vínculos..."></textarea></div></div>
-    <div class="panel"><h2 style="margin-bottom:12px">Anotações diversas</h2><div class="field"><textarea id="notes" placeholder="Anotações adicionais..."></textarea></div></div>
+    <div class="u-ferr rg-v" id="rgVer" role="group" aria-label="O que mostrar nos registros"><button type="button" class="u-btn" data-rg="rituais" aria-pressed="true">Rituais</button><button type="button" class="u-btn" data-rg="textos" aria-pressed="false">Textos</button></div>
+    <div class="panel"><div class="panel-head"><h2>Rituais</h2><span class="pill" id="ritualCount">0 rituais conhecidos</span></div><p class="sub">Os que você conhece vêm primeiro.</p><div class="grid two"><div class="field"><label>Buscar ritual</label><input class="search" id="ritualSearch" placeholder="Nome, elemento ou efeito"></div><div class="field"><label>Filtrar elemento</label><select id="ritualElement"><option value="">Todos os elementos</option><option>Natureza</option><option>Inexistência</option><option>Ilusão</option><option>Verdade</option><option>Fé</option><optgroup label="Sub-Elementos"><option value="Sol">Sol (Fé + Natureza)</option><option value="Desrealização">Desrealização (Natureza + Inexistência)</option><option value="Pofenia">Pofenia (Inexistência + Ilusão)</option><option value="Confabulação">Confabulação (Ilusão + Verdade)</option><option value="Metáfora">Metáfora (Verdade + Fé)</option></optgroup></select></div></div><div id="ritualCatalog" class="ritual-list" style="margin-top:12px"></div><div class="inline" style="margin-top:14px"><button class="btn primary" id="addRitualCustom">Criar ritual próprio</button><button class="btn" id="showKnownRituals">Ver apenas conhecidos</button></div></div>
+    <div class="rg-tx"><label class="field"><span class="rg-t">Crônica pessoal</span><textarea id="chronicle" placeholder="História, acontecimentos e memórias"></textarea></label><label class="field"><span class="rg-t">Anotações</span><textarea id="notes" placeholder="O que não cabe em outro lugar"></textarea></label><label class="field"><span class="rg-t">Conexões e vínculos</span><textarea id="connections" placeholder="Aliados, contatos, vínculos"></textarea></label><label class="field"><span class="rg-t">Recursos e pertences</span><textarea id="items" placeholder="Equipamentos, recursos e pertences"></textarea></label><label class="field"><span class="rg-t">Anotações ritualísticas</span><textarea id="rituals" placeholder="Componentes, descobertas e rituais fora do catálogo"></textarea></label></div>
    </section>
   </main>
  </div>
@@ -133,193 +135,195 @@
 <div class="modal-wrap" id="modalWrap"><div class="modal"><div class="modal-head"><div><div class="eyebrow" id="modalEyebrow">CONFIRMAÇÃO</div><h2 id="modalTitle">Confirmar escolha</h2></div><button class="btn small" id="modalX" aria-label="Fechar">✕</button></div><div id="modalBody"></div><div class="modal-actions"><button class="btn" id="modalCancel">Cancelar</button><button class="btn primary" id="modalConfirm">Confirmar</button></div></div></div>
 <div class="toast" id="toast"></div><input type="file" id="importFile" accept="application/json" class="hide">
 <!-- ORDEM DE CARREGAMENTO IMPORTA (scripts clássicos, sem módulos). Ver ARQUITETURA.md. -->
-<script src="js/01-dados-base.js?v=2026123111"></script>
-<script src="js/02-portal-campanhas.js?v=2026123111"></script>
-<link rel="stylesheet" href="css/02-cena-ferramentas.css?v=2026123111">
-<script src="js/03-cena-visibilidade.js?v=2026123111"></script>
-<link rel="stylesheet" href="css/03-cena-visibilidade.css?v=2026123111">
-<script src="js/04-sons-efeitos.js?v=2026123111"></script>
-<script src="js/05-supabase-auth.js?v=2026123111"></script>
-<script src="js/06-supabase-campanhas-fichas.js?v=2026123111"></script>
-<link rel="stylesheet" href="css/04-tema-pergaminho.css?v=2026123111">
-<script src="js/07-combate-entrypoints.js?v=2026123111"></script>
-<link rel="stylesheet" href="css/05-mesa-legivel.css?v=2026123111">
-<script src="js/08-mesa-rolagens.js?v=2026123111"></script>
-<link rel="stylesheet" href="css/06-ficha-etapa3.css?v=2026123111">
+<script src="js/01-dados-base.js?v=2026123112"></script>
+<script src="js/02-portal-campanhas.js?v=2026123112"></script>
+<link rel="stylesheet" href="css/02-cena-ferramentas.css?v=2026123112">
+<script src="js/03-cena-visibilidade.js?v=2026123112"></script>
+<link rel="stylesheet" href="css/03-cena-visibilidade.css?v=2026123112">
+<script src="js/04-sons-efeitos.js?v=2026123112"></script>
+<script src="js/05-supabase-auth.js?v=2026123112"></script>
+<script src="js/06-supabase-campanhas-fichas.js?v=2026123112"></script>
+<link rel="stylesheet" href="css/04-tema-pergaminho.css?v=2026123112">
+<script src="js/07-combate-entrypoints.js?v=2026123112"></script>
+<link rel="stylesheet" href="css/05-mesa-legivel.css?v=2026123112">
+<script src="js/08-mesa-rolagens.js?v=2026123112"></script>
+<link rel="stylesheet" href="css/06-ficha-etapa3.css?v=2026123112">
 <!-- Folha com data-css e disabled não é baixada na abertura: o js/60d liga o grupo (arcade ou docs) antes de abrir a tela. A posição é a da cascata: não mova. -->
-<link rel="stylesheet" href="css/07-visual-etapas-5-24.css?v=2026123111">
-<link rel="stylesheet" href="css/08-esteticas.css?v=2026123111">
-<link rel="stylesheet" href="css/09-visual-etapas-26-39.css?v=2026123111">
-<link rel="stylesheet" href="css/09b-arcade-base.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/10-app-shell.css?v=2026123111">
-<link rel="stylesheet" href="css/11-fichas.css?v=2026123111">
-<link rel="stylesheet" href="css/12-docs.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/13-arcade-mapa.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/75-arcade-kit.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/14-polish.css?v=2026123111">
-<link rel="stylesheet" href="css/15-ficha-regras.css?v=2026123111">
-<link rel="stylesheet" href="css/16-combate-cac.css?v=2026123111">
-<link rel="stylesheet" href="css/17-tiroteio.css?v=2026123111">
-<link rel="stylesheet" href="css/18-itens-caidos.css?v=2026123111">
-<link rel="stylesheet" href="css/19-manual-regras.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/19b-fora-das-telas.css?v=2026123111">
-<link rel="stylesheet" href="css/20-sync-status.css?v=2026123111">
-<link rel="stylesheet" href="css/21-mapa-guia.css?v=2026123111">
-<link rel="stylesheet" href="css/22-polish-pro.css?v=2026123111">
-<link rel="stylesheet" href="css/23-vertentes-acoes.css?v=2026123111">
-<link rel="stylesheet" href="css/24-manual-reconciliar.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/25-bancada.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/26-quadro.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/27-guia-mestre.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/28-grimorio.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/29-cropper-npc.css?v=2026123111">
-<link rel="stylesheet" href="css/30-ajuda.css?v=2026123111">
-<link rel="stylesheet" href="css/31-intervalo.css?v=2026123111">
-<link rel="stylesheet" href="css/32-audio-musica.css?v=2026123111">
-<link rel="stylesheet" href="css/33-mao-alerta.css?v=2026123111">
-<link rel="stylesheet" href="css/34-defesa-aprimoramentos.css?v=2026123111">
-<link rel="stylesheet" href="css/35-palco-mesa.css?v=2026123111">
-<link rel="stylesheet" href="css/36-mapa-grupo.css?v=2026123111">
-<link rel="stylesheet" href="css/37-arcade-onda6.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/38-perseus-social.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/39-arcade-lote7.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/40-arcade-lote8.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/41-arcade-lote9.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/42-arcade-lote10.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/43-vila.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/45-ficha-criatura.css?v=2026123111">
-<link rel="stylesheet" href="css/46-bancadas.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/47-casa-pvp.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/48-mesa-feedback.css?v=2026123111">
-<link rel="stylesheet" href="css/49-dialogos.css?v=2026123111">
-<link rel="stylesheet" href="css/50-paleta.css?v=2026123111">
-<link rel="stylesheet" href="css/51-efeitos.css?v=2026123111">
-<link rel="stylesheet" href="css/52-direcao-cena.css?v=2026123111">
-<link rel="stylesheet" href="css/53-mapa-tatico2.css?v=2026123111">
-<link rel="stylesheet" href="css/54-escudo-mestre.css?v=2026123111">
-<link rel="stylesheet" href="css/55-ficha-viva.css?v=2026123111">
-<link rel="stylesheet" href="css/56-leitura-quadro.css?v=2026123111" data-css="docs" disabled>
-<link rel="stylesheet" href="css/57-vitrine.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/58-fila-telas.css?v=2026123111">
-<link rel="stylesheet" href="css/59-arcade-extra.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/60-mecanicas.css?v=2026123111">
-<link rel="stylesheet" href="css/61-mapa3.css?v=2026123111">
-<link rel="stylesheet" href="css/62-vila3.css?v=2026123111" data-css="arcade" disabled>
-<link rel="stylesheet" href="css/63-qualidade.css?v=2026123111">
-<link rel="stylesheet" href="css/64-design-system.css?v=2026123111">
-<link rel="stylesheet" href="css/65-dock-grupo.css?v=2026123111">
-<link rel="stylesheet" href="css/66-trabalho.css?v=2026123111">
-<link rel="stylesheet" href="css/67-cockpit.css?v=2026123111">
-<link rel="stylesheet" href="css/68-prontuario.css?v=2026123111">
-<link rel="stylesheet" href="css/69-acesso.css?v=2026123111">
-<link rel="stylesheet" href="css/70-sobreposicoes.css?v=2026123111">
-<link rel="stylesheet" href="css/70-nucleo.css?v=2026123111">
-<link rel="stylesheet" href="css/71-portal-central.css?v=2026123111">
-<link rel="stylesheet" href="css/74-documentos.css?v=2026123111" data-css="docs" disabled>
+<link rel="stylesheet" href="css/07-visual-etapas-5-24.css?v=2026123112">
+<link rel="stylesheet" href="css/08-esteticas.css?v=2026123112">
+<link rel="stylesheet" href="css/09-visual-etapas-26-39.css?v=2026123112">
+<link rel="stylesheet" href="css/09b-arcade-base.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/10-app-shell.css?v=2026123112">
+<link rel="stylesheet" href="css/12-docs.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/13-arcade-mapa.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/75-arcade-kit.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/14-polish.css?v=2026123112">
+<link rel="stylesheet" href="css/15-ficha-regras.css?v=2026123112">
+<link rel="stylesheet" href="css/16-combate-cac.css?v=2026123112">
+<link rel="stylesheet" href="css/17-tiroteio.css?v=2026123112">
+<link rel="stylesheet" href="css/18-itens-caidos.css?v=2026123112">
+<link rel="stylesheet" href="css/19-manual-regras.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/19b-fora-das-telas.css?v=2026123112">
+<link rel="stylesheet" href="css/20-sync-status.css?v=2026123112">
+<link rel="stylesheet" href="css/21-mapa-guia.css?v=2026123112">
+<link rel="stylesheet" href="css/22-polish-pro.css?v=2026123112">
+<link rel="stylesheet" href="css/23-vertentes-acoes.css?v=2026123112">
+<link rel="stylesheet" href="css/24-manual-reconciliar.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/25-bancada.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/26-quadro.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/27-guia-mestre.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/28-grimorio.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/29-cropper-npc.css?v=2026123112">
+<link rel="stylesheet" href="css/30-ajuda.css?v=2026123112">
+<link rel="stylesheet" href="css/31-intervalo.css?v=2026123112">
+<link rel="stylesheet" href="css/32-audio-musica.css?v=2026123112">
+<link rel="stylesheet" href="css/33-mao-alerta.css?v=2026123112">
+<link rel="stylesheet" href="css/34-defesa-aprimoramentos.css?v=2026123112">
+<link rel="stylesheet" href="css/35-palco-mesa.css?v=2026123112">
+<link rel="stylesheet" href="css/36-mapa-grupo.css?v=2026123112">
+<link rel="stylesheet" href="css/37-arcade-onda6.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/38-perseus-social.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/39-arcade-lote7.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/40-arcade-lote8.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/41-arcade-lote9.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/42-arcade-lote10.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/43-vila.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/45-ficha-criatura.css?v=2026123112">
+<link rel="stylesheet" href="css/46-bancadas.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/47-casa-pvp.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/48-mesa-feedback.css?v=2026123112">
+<link rel="stylesheet" href="css/49-dialogos.css?v=2026123112">
+<link rel="stylesheet" href="css/50-paleta.css?v=2026123112">
+<link rel="stylesheet" href="css/51-efeitos.css?v=2026123112">
+<link rel="stylesheet" href="css/52-direcao-cena.css?v=2026123112">
+<link rel="stylesheet" href="css/53-mapa-tatico2.css?v=2026123112">
+<link rel="stylesheet" href="css/54-escudo-mestre.css?v=2026123112">
+<link rel="stylesheet" href="css/55-ficha-viva.css?v=2026123112">
+<link rel="stylesheet" href="css/56-leitura-quadro.css?v=2026123112" data-css="docs" disabled>
+<link rel="stylesheet" href="css/57-vitrine.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/58-fila-telas.css?v=2026123112">
+<link rel="stylesheet" href="css/59-arcade-extra.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/60-mecanicas.css?v=2026123112">
+<link rel="stylesheet" href="css/61-mapa3.css?v=2026123112">
+<link rel="stylesheet" href="css/62-vila3.css?v=2026123112" data-css="arcade" disabled>
+<link rel="stylesheet" href="css/63-qualidade.css?v=2026123112">
+<link rel="stylesheet" href="css/64-design-system.css?v=2026123112">
+<link rel="stylesheet" href="css/65-dock-grupo.css?v=2026123112">
+<link rel="stylesheet" href="css/66-trabalho.css?v=2026123112">
+<link rel="stylesheet" href="css/67-cockpit.css?v=2026123112">
+<link rel="stylesheet" href="css/68-prontuario.css?v=2026123112">
+<link rel="stylesheet" href="css/69-acesso.css?v=2026123112">
+<link rel="stylesheet" href="css/70-sobreposicoes.css?v=2026123112">
+<link rel="stylesheet" href="css/70-nucleo.css?v=2026123112">
+<link rel="stylesheet" href="css/71-portal-central.css?v=2026123112">
+<link rel="stylesheet" href="css/73-mesa.css?v=2026123112">
+<link rel="stylesheet" href="css/72-ficha.css?v=2026123112">
+<link rel="stylesheet" href="css/74-documentos.css?v=2026123112" data-css="docs" disabled>
 <!-- 09–61: partes consecutivas do antigo script único (era um IIFE). Escopo agora é global compartilhado. NÃO reordenar nem pular arquivos. -->
-<script src="js/09-catalogos-manual.js?v=2026123111"></script>
-<script src="js/09b-catalogo-vertentes.js?v=2026123111"></script>
-<script src="js/09c-forma.js?v=2026123111"></script>
-<script src="js/10-motor-regras.js?v=2026123111"></script>
-<script src="js/11-ficha-nucleo.js?v=2026123111"></script>
-<script src="js/12-ficha-abas.js?v=2026123111"></script>
-<script src="js/13-combate-habilidades.js?v=2026123111"></script>
-<script src="js/14-perseus-conhecimento.js?v=2026123111"></script>
-<script src="js/15-assets-perseus-img.js?v=2026123111"></script>
-<script src="js/16-perseus-motor.js?v=2026123111"></script>
-<script src="js/17-regras-etapa4.js?v=2026123111"></script>
-<script src="js/18-perseus-ia.js?v=2026123111"></script>
-<script src="js/19-som-foto-narrador.js?v=2026123111"></script>
-<script src="js/20-visao-mesa.js?v=2026123111"></script>
-<script src="js/21-mapa-tatico-base.js?v=2026123111"></script>
-<script src="js/22-call-voz-chat.js?v=2026123111"></script>
-<script src="js/23-mapa-motor-tatico.js?v=2026123111"></script>
-<script src="js/24-notas-guia.js?v=2026123111"></script>
-<script src="js/25-minigames-intervalo.js?v=2026123111"></script>
-<script src="js/26-minigames-jogos-mao.js?v=2026123111"></script>
-<script src="js/27-combate-no-mapa.js?v=2026123111"></script>
-<script src="js/28-arcade-base.js?v=2026123111"></script>
+<script src="js/09-catalogos-manual.js?v=2026123112"></script>
+<script src="js/09b-catalogo-vertentes.js?v=2026123112"></script>
+<script src="js/09c-forma.js?v=2026123112"></script>
+<script src="js/10-motor-regras.js?v=2026123112"></script>
+<script src="js/11-ficha-nucleo.js?v=2026123112"></script>
+<script src="js/12-ficha-abas.js?v=2026123112"></script>
+<script src="js/13-combate-habilidades.js?v=2026123112"></script>
+<script src="js/14-perseus-conhecimento.js?v=2026123112"></script>
+<script src="js/15-assets-perseus-img.js?v=2026123112"></script>
+<script src="js/16-perseus-motor.js?v=2026123112"></script>
+<script src="js/17-regras-etapa4.js?v=2026123112"></script>
+<script src="js/18-perseus-ia.js?v=2026123112"></script>
+<script src="js/19-som-foto-narrador.js?v=2026123112"></script>
+<script src="js/20-visao-mesa.js?v=2026123112"></script>
+<script src="js/21-mapa-tatico-base.js?v=2026123112"></script>
+<script src="js/22-call-voz-chat.js?v=2026123112"></script>
+<script src="js/23-mapa-motor-tatico.js?v=2026123112"></script>
+<script src="js/24-notas-guia.js?v=2026123112"></script>
+<script src="js/25-minigames-intervalo.js?v=2026123112"></script>
+<script src="js/26-minigames-jogos-mao.js?v=2026123112"></script>
+<script src="js/27-combate-no-mapa.js?v=2026123112"></script>
+<script src="js/28-arcade-base.js?v=2026123112"></script>
 <!-- Sob demanda pelo js/60d-arcade-loader.js: núcleo do Arcade (60f, 29-31, 34, 50, 60zh-60zj, 60zo), um módulo por jogo (51-60, 60q-60t) e a Vila (60zp, 60zs, 60zq) -->
-<script src="js/32-mapa-hud-selecao.js?v=2026123111"></script>
-<script src="js/33-perseus-visita-loja.js?v=2026123111"></script>
-<script src="js/35-mestre-visoes-ia-inimigos.js?v=2026123111"></script>
-<script src="js/37-perseus-animator.js?v=2026123111"></script>
-<script src="js/38-esteticas.js?v=2026123111"></script>
-<script src="js/39-menu-despertar-transmissao.js?v=2026123111"></script>
-<script src="js/40-alteracoes-sistema.js?v=2026123111"></script>
-<script src="js/41-obolos.js?v=2026123111"></script>
-<script src="js/42-manual-texto-base.js?v=2026123111"></script>
-<script src="js/43-manual-vivo.js?v=2026123111"></script>
-<script src="js/44-manual-tabelas.js?v=2026123111"></script>
-<script src="js/45-assets-simbolos-rituais.js?v=2026123111"></script>
-<script src="js/46-simbolos-rituais.js?v=2026123111"></script>
-<script src="js/47-assets-rituais-sub.js?v=2026123111"></script>
-<script src="js/48-ciclo-elemental.js?v=2026123111"></script>
-<script src="js/49-expansao-subelementos.js?v=2026123111"></script>
-<script src="js/60b-app-shell.js?v=2026123111"></script>
-<script src="js/60c-fichas.js?v=2026123111"></script>
-<script src="js/60d-arcade-loader.js?v=2026123111"></script>
-<script src="js/60g-ficha-regras.js?v=2026123111"></script>
-<script src="js/60h-combate-cac.js?v=2026123111"></script>
-<script src="js/60i-tiroteio.js?v=2026123111"></script>
-<script src="js/60j-itens-caidos.js?v=2026123111"></script>
-<script src="js/60k-manual-regras.js?v=2026123111"></script>
-<script src="js/60l-sync-status.js?v=2026123111"></script>
-<script src="js/60m-mapa-base.js?v=2026123111"></script>
-<script src="js/60n-vertentes-acoes.js?v=2026123111"></script>
-<script src="js/60o-barricadas.js?v=2026123111"></script>
-<script src="js/60p-manual-reconciliar.js?v=2026123111"></script>
-<script src="js/60q-manual-pdf.js?v=2026123111"></script>
-<script src="js/60r-bancada-investigacao.js?v=2026123111"></script>
-<script src="js/60s-quadro-investigacao.js?v=2026123111"></script>
-<script src="js/60t-guia-mestre.js?v=2026123111"></script>
-<script src="js/60zt-bancadas.js?v=2026123111"></script>
-<script src="js/60u-manual-grimorio.js?v=2026123111"></script>
-<script src="js/60v-image-cropper.js?v=2026123111"></script>
-<script src="js/60w-npc-tokens.js?v=2026123111"></script>
-<script src="js/60x-musica-ambiente.js?v=2026123111"></script>
-<script src="js/60y-visao-config.js?v=2026123111"></script>
-<script src="js/60z-ajuda.js?v=2026123111"></script>
-<script src="js/60za-intervalo.js?v=2026123111"></script>
-<script src="js/60zb-audio-aba.js?v=2026123111"></script>
-<script src="js/60zc-musica-arquivos.js?v=2026123111"></script>
-<script src="js/60zd-mao-alerta.js?v=2026123111"></script>
-<script src="js/60ze-palco-mesa.js?v=2026123111"></script>
-<script src="js/60zf-mesa-hud.js?v=2026123111"></script>
-<script src="js/60zg-bestiario-token.js?v=2026123111"></script>
-<script src="js/60zk-perseus-quarto.js?v=2026123111"></script>
-<script src="js/60zl-colecionaveis.js?v=2026123111"></script>
-<script src="js/60zm-perseus-social.js?v=2026123111"></script>
-<script src="js/60zn-login-missoes.js?v=2026123111"></script>
-<script src="js/60zr-perseus-lugares.js?v=2026123111"></script>
-<script src="js/60zt-token-condicoes.js?v=2026123111"></script>
-<script src="js/60zu-ficha-criatura.js?v=2026123111"></script>
-<script src="js/60zv-ficha-historico.js?v=2026123111"></script>
-<script src="js/60zw-despertar-elemental.js?v=2026123111"></script>
-<script src="js/60zza-nuvem-pessoal.js?v=2026123111"></script>
-<script src="js/60zzb-mesa-feedback.js?v=2026123111"></script>
-<script src="js/60zzc-dialogos.js?v=2026123111"></script>
-<script src="js/60zzd-paleta.js?v=2026123111"></script>
-<script src="js/60zze-efeitos.js?v=2026123111"></script>
-<script src="js/60zzf-direcao-cena.js?v=2026123111"></script>
-<script src="js/60zzg-mapa-tatico2.js?v=2026123111"></script>
-<script src="js/60zzh-escudo-mestre.js?v=2026123111"></script>
-<script src="js/60zzi-ficha-viva.js?v=2026123111"></script>
-<script src="js/60zzj-leitura-imersiva.js?v=2026123111"></script>
-<script src="js/60zzk-vila-vitrine.js?v=2026123111"></script>
-<script src="js/60zzl-fila-nuvem.js?v=2026123111"></script>
-<script src="js/60zzn-mecanicas.js?v=2026123111"></script>
-<script src="js/60zzo-mapa-tatico3.js?v=2026123111"></script>
-<script src="js/60zzq-qualidade.js?v=2026123111"></script>
-<script src="js/60zzr-repaginacao.js?v=2026123111"></script>
-<script src="js/60zzs-party.js?v=2026123111"></script>
-<script src="js/60zzt-trabalho.js?v=2026123111"></script>
-<script src="js/60zzu-gaveta-ficha.js?v=2026123111"></script>
-<script src="js/60zzv-cockpit.js?v=2026123111"></script>
-<script src="js/60zzw-prontuario.js?v=2026123111"></script>
-<script src="js/60zzx-trocas.js?v=2026123111"></script>
-<script src="js/60zzy-acesso.js?v=2026123111"></script>
-<script src="js/60zzz-som.js?v=2026123111"></script>
-<script src="js/60zzz-central.js?v=2026123111"></script>
-<script src="js/61-init.js?v=2026123111"></script>
+<script src="js/32-mapa-hud-selecao.js?v=2026123112"></script>
+<script src="js/33-perseus-visita-loja.js?v=2026123112"></script>
+<script src="js/35-mestre-visoes-ia-inimigos.js?v=2026123112"></script>
+<script src="js/37-perseus-animator.js?v=2026123112"></script>
+<script src="js/38-esteticas.js?v=2026123112"></script>
+<script src="js/39-menu-despertar-transmissao.js?v=2026123112"></script>
+<script src="js/40-alteracoes-sistema.js?v=2026123112"></script>
+<script src="js/41-obolos.js?v=2026123112"></script>
+<script src="js/42-manual-texto-base.js?v=2026123112"></script>
+<script src="js/43-manual-vivo.js?v=2026123112"></script>
+<script src="js/44-manual-tabelas.js?v=2026123112"></script>
+<script src="js/45-assets-simbolos-rituais.js?v=2026123112"></script>
+<script src="js/46-simbolos-rituais.js?v=2026123112"></script>
+<script src="js/47-assets-rituais-sub.js?v=2026123112"></script>
+<script src="js/48-ciclo-elemental.js?v=2026123112"></script>
+<script src="js/49-expansao-subelementos.js?v=2026123112"></script>
+<script src="js/60b-app-shell.js?v=2026123112"></script>
+<script src="js/60c-fichas.js?v=2026123112"></script>
+<script src="js/60d-arcade-loader.js?v=2026123112"></script>
+<script src="js/60g-ficha-regras.js?v=2026123112"></script>
+<script src="js/60h-combate-cac.js?v=2026123112"></script>
+<script src="js/60i-tiroteio.js?v=2026123112"></script>
+<script src="js/60j-itens-caidos.js?v=2026123112"></script>
+<script src="js/60k-manual-regras.js?v=2026123112"></script>
+<script src="js/60l-sync-status.js?v=2026123112"></script>
+<script src="js/60m-mapa-base.js?v=2026123112"></script>
+<script src="js/60n-vertentes-acoes.js?v=2026123112"></script>
+<script src="js/60o-barricadas.js?v=2026123112"></script>
+<script src="js/60p-manual-reconciliar.js?v=2026123112"></script>
+<script src="js/60q-manual-pdf.js?v=2026123112"></script>
+<script src="js/60r-bancada-investigacao.js?v=2026123112"></script>
+<script src="js/60s-quadro-investigacao.js?v=2026123112"></script>
+<script src="js/60t-guia-mestre.js?v=2026123112"></script>
+<script src="js/60zt-bancadas.js?v=2026123112"></script>
+<script src="js/60u-manual-grimorio.js?v=2026123112"></script>
+<script src="js/60v-image-cropper.js?v=2026123112"></script>
+<script src="js/60w-npc-tokens.js?v=2026123112"></script>
+<script src="js/60x-musica-ambiente.js?v=2026123112"></script>
+<script src="js/60y-visao-config.js?v=2026123112"></script>
+<script src="js/60z-ajuda.js?v=2026123112"></script>
+<script src="js/60za-intervalo.js?v=2026123112"></script>
+<script src="js/60zb-audio-aba.js?v=2026123112"></script>
+<script src="js/60zc-musica-arquivos.js?v=2026123112"></script>
+<script src="js/60zd-mao-alerta.js?v=2026123112"></script>
+<script src="js/60ze-palco-mesa.js?v=2026123112"></script>
+<script src="js/60zf-mesa-hud.js?v=2026123112"></script>
+<script src="js/60zg-bestiario-token.js?v=2026123112"></script>
+<script src="js/60zk-perseus-quarto.js?v=2026123112"></script>
+<script src="js/60zl-colecionaveis.js?v=2026123112"></script>
+<script src="js/60zm-perseus-social.js?v=2026123112"></script>
+<script src="js/60zn-login-missoes.js?v=2026123112"></script>
+<script src="js/60zr-perseus-lugares.js?v=2026123112"></script>
+<script src="js/60zt-token-condicoes.js?v=2026123112"></script>
+<script src="js/60zu-ficha-criatura.js?v=2026123112"></script>
+<script src="js/60zv-ficha-historico.js?v=2026123112"></script>
+<script src="js/60zw-despertar-elemental.js?v=2026123112"></script>
+<script src="js/60zza-nuvem-pessoal.js?v=2026123112"></script>
+<script src="js/60zzb-mesa-feedback.js?v=2026123112"></script>
+<script src="js/60zzc-dialogos.js?v=2026123112"></script>
+<script src="js/60zzd-paleta.js?v=2026123112"></script>
+<script src="js/60zze-efeitos.js?v=2026123112"></script>
+<script src="js/60zzf-direcao-cena.js?v=2026123112"></script>
+<script src="js/60zzg-mapa-tatico2.js?v=2026123112"></script>
+<script src="js/60zzh-escudo-mestre.js?v=2026123112"></script>
+<script src="js/60zzi-ficha-viva.js?v=2026123112"></script>
+<script src="js/60zzj-leitura-imersiva.js?v=2026123112"></script>
+<script src="js/60zzk-vila-vitrine.js?v=2026123112"></script>
+<script src="js/60zzl-fila-nuvem.js?v=2026123112"></script>
+<script src="js/60zzn-mecanicas.js?v=2026123112"></script>
+<script src="js/60zzo-mapa-tatico3.js?v=2026123112"></script>
+<script src="js/60zzq-qualidade.js?v=2026123112"></script>
+<script src="js/60zzr-repaginacao.js?v=2026123112"></script>
+<script src="js/60zzs-party.js?v=2026123112"></script>
+<script src="js/60zzt-trabalho.js?v=2026123112"></script>
+<script src="js/60zzu-gaveta-ficha.js?v=2026123112"></script>
+<script src="js/60zzv-cockpit.js?v=2026123112"></script>
+<script src="js/60zzw-prontuario.js?v=2026123112"></script>
+<script src="js/60zzx-trocas.js?v=2026123112"></script>
+<script src="js/60zzy-acesso.js?v=2026123112"></script>
+<script src="js/60zzz-som.js?v=2026123112"></script>
+<script src="js/60zzz-central.js?v=2026123112"></script>
+<script src="js/60zzz-ficha.js?v=2026123112"></script>
+<script src="js/61-init.js?v=2026123112"></script>
 </body></html>

@@ -370,7 +370,7 @@ def jogador(br, url, w, h, mob):
     # ficha editável
     c.js("loadCharacter('ch-1')"); c.espera("viewKey().startsWith('sheet')", 'ficha durante o Intervalo')
     c.quadros(150)
-    d = c.js("""(()=>{const i=document.getElementById('charName');i.scrollIntoView({block:'center'});const r=i.getBoundingClientRect(),e=document.elementFromPoint(r.left+20,r.top+r.height/2);i.focus();i.value='Helena Intervalo';i.dispatchEvent(new Event('input',{bubbles:true}));
+    d = c.js("""(()=>{document.getElementById('ovMais').open=true;const i=document.getElementById('charName');i.scrollIntoView({block:'center'});const r=i.getBoundingClientRect(),e=document.elementFromPoint(r.left+20,r.top+r.height/2);i.focus();i.value='Helena Intervalo';i.dispatchEvent(new Event('input',{bubbles:true}));
       return {livre:e===i,foco:document.activeElement===i,nome:data.name,aviso:!!document.getElementById('ivDock').getClientRects().length,tela:!!document.getElementById('mesaPause').getClientRects().length}})()""")
     c.ok(d['livre'] and d['foco'] and d['nome'] == 'Helena Intervalo' and d['aviso'] and not d['tela'], 'ficha liberada e editável no Intervalo', str(d))
     c.js("scrollTo(0,0)")
