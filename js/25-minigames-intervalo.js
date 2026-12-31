@@ -457,7 +457,7 @@ function mgFinish(room,res){
 function mgShowOver(res){
   MG.over=res;const e=$('mgOver');if(!e)return;const r=MG.room,host=r&&r.host===uid3();
   const mine=res.rows.find(q=>q.u===uid3());fx5(mine&&mine.w?'mgWin':res.rows.some(q=>q.w)?'mgLose':'confirm');
-  e.innerHTML=`<div class="mg-ocard"><h3>${esc(res.title||'Fim de jogo')}</h3><ol class="mg-rank">${res.rows.map(q=>`<li class="${q.w?'win':''}${q.u===uid3()?' eu':''}"><span class="mg-dot" style="background:${mgCol(q.c)}"></span><b>${esc(q.n)}</b>${q.st!=null?`<span>${esc(String(q.st))}</span>`:q.s!=null?`<span>${q.s} ${res.unit||GAMES12[r?.g||'voo']?.unit||'pts'}</span>`:''}${q.w?'<span class="mg-crown">🏆</span>':''}</li>`).join('')}</ol>
+  e.innerHTML=`<div class="mg-ocard"><h3>${esc(res.title||'Fim de jogo')}</h3><ol class="mg-rank">${res.rows.map(q=>`<li class="${q.w?'win':''}${q.u===uid3()?' eu':''}"><span class="mg-dot" style="background:${mgCol(q.c)}"></span><b>${esc(q.n)}</b>${q.st!=null?`<span>${esc(String(q.st))}</span>`:q.s!=null?`<span>${q.s} ${(u=>q.s===1&&u!=='pts'?u.replace(/s$/,''):u)(res.unit||GAMES12[r?.g||'voo']?.unit||'pts')}</span>`:''}${q.w?'<span class="mg-crown">🏆</span>':''}</li>`).join('')}</ol>
     <div class="mg-lbtn">${!r||r.mode!=='multi'||host?'<button type="button" class="btn primary" id="mgAgain">↻ Jogar de novo</button>':'<span class="sub">Aguardando o anfitrião…</span>'}<button type="button" class="btn small" id="mgToHub">🏘 Voltar à Vila</button></div></div>`;
   e.hidden=false;
   /* fim(res,minhaLinha): conquistas e recordes de cada pessoa, no aparelho dela, uma vez por partida */

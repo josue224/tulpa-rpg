@@ -56,3 +56,6 @@ html body #mgRoot #mgOver .mg-ocard .btn:disabled{opacity:.6}
   #mgRoot .mg-ocard .mg-lbtn .btn{width:100%;padding-inline:var(--sp-2)}
   #mgRoot .mg-ocard .mg-lbtn :is(.btn.primary,.sub){grid-column:1/-1}
 }
+
+/* a sala é sempre escura: os títulos e textos não herdam a tinta da estética (css/07) */
+html body.t3-pal #mgRoot .mg-lobby :is(h1,h2,h3,h4,p,.s38-h){color:#f4ead6!important}

@@ -156,6 +156,13 @@ def dama(br, url):
     pg.frames(260)
     t = pg.eval("MG.g.state().turn")
     ok(t == 0 and pg.eval("MG.g.state().b.some((v,i)=>v===3&&i>16)||true"), '[dama] a IA respondeu e a vez voltou', t)
+    # Esc cancela a peça escolhida antes de sair; desfazer volta a jogada
+    pg.eval("(()=>{const D=T3.damaVeu,S=MG.g.state(),i=D.moves(S.b,0)[0].path[0];MG.g.ptr('down',20+(i&7)*55+27,108+(i>>3)*55+27)})()")
+    ok(pg.eval("MG.g.state().pre.length===1"), '[dama] peça escolhida')
+    pg.key('Escape', 'Escape', 27)
+    ok(pg.eval("MG.view==='game'&&!!MG.g&&MG.g.state().pre.length===0"), '[dama] Esc cancela a escolha sem sair do jogo')
+    pg.eval("MG.g.key('KeyZ',true)")
+    ok(pg.eval("MG.g.state().b.join('')===T3.damaVeu.init().join('')"), '[dama] desfazer volta ao começo')
     base.fecha(br, pg, 'dama')
 
 

@@ -28,26 +28,56 @@ function skGen46(seed,clues,diag){
   const order=[...Array(81).keys()];for(let i=80;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
   for(const i of order){if(left<=clues)break;const v=puz[i];puz[i]=0;if(skSolve46(puz,diag,2).n!==1)puz[i]=v;else left--}
   return{sol,puz}}
-T3.sk46={gen:skGen46,solve:skSolve46,groups:skGroups46};
+/* Lógica de gente: o próximo número que dá para provar olhando o tabuleiro, e a técnica que prova.
+   a = números certos (0 = vazia). nivel 1: casa ou lugar único · 2: precisou de trava, par ou trio antes. null: só com técnica além dessas. */
+function skLogic46(a,G,of){
+  const M=Array(81).fill(0),log=[],bits=m=>{let k=0;while(m){m&=m-1;k++}return k},ds=m=>[1,2,3,4,5,6,7,8,9].filter(d=>m&(1<<d));
+  for(let i=0;i<81;i++)if(!a[i]){let u=0;for(const gi of of[i])for(const k of G[gi].ids)u|=a[k]?1<<a[k]:0;M[i]=~u&0x3FE}
+  const tira=(ids,m,info)=>{const rem=ids.filter(k=>!a[k]&&(M[k]&m));if(!rem.length)return false;rem.forEach(k=>M[k]&=~m);log.push({...info,rem,m});return true};
+  for(let volta=0;volta<120;volta++){
+    for(let i=0;i<81;i++)if(!a[i]&&bits(M[i])===1){const via=log.filter(l=>l.rem.includes(i)).pop()||null;return{i,v:ds(M[i])[0],kind:'naked',gi:of[i][2],via,nivel:via?2:1}}
+    for(let gi=0;gi<G.length;gi++)for(let d=1;d<=9;d++){const b=1<<d;let n=0,q=-1,tem=false;for(const k of G[gi].ids){if(a[k]===d)tem=true;if(!a[k]&&(M[k]&b)){n++;q=k}}
+      if(!tem&&n===1){const via=log.filter(l=>(l.m&b)&&l.rem.some(k=>G[gi].ids.includes(k))).pop()||null;return{i:q,v:d,kind:'hidden',gi,via,nivel:via?2:1}}}
+    let foi=false;
+    /* trava: o número só cabe, dentro de um grupo, em casas que também são de outro */
+    for(let gi=0;gi<G.length&&!foi;gi++)for(let d=1;d<=9&&!foi;d++){const c=G[gi].ids.filter(k=>!a[k]&&(M[k]&(1<<d)));if(c.length<2||c.length>3)continue;
+      for(const gj of of[c[0]]){if(gj===gi||!c.every(k=>of[k].includes(gj)))continue;if(tira(G[gj].ids.filter(k=>!c.includes(k)),1<<d,{t:'trava',cells:c,gi,gj,d})){foi=true;break}}}
+    /* par e trio: 2 casas que só aceitam os mesmos 2 números (ou 3 com 3) */
+    for(let n=2;n<=3&&!foi;n++)for(let gi=0;gi<G.length&&!foi;gi++){const L=G[gi].ids.filter(k=>!a[k]&&bits(M[k])<=n);if(L.length<n)continue;
+      const usa=c=>{const m=c.reduce((q,k)=>q|M[k],0);if(bits(m)===n&&tira(G[gi].ids.filter(k=>!c.includes(k)),m,{t:n===2?'par':'trio',cells:c,gi}))foi=true};
+      for(let p=0;p<L.length&&!foi;p++)for(let q=p+1;q<L.length&&!foi;q++){if(n===2)usa([L[p],L[q]]);else for(let r=q+1;r<L.length&&!foi;r++)usa([L[p],L[q],L[r]])}}
+    /* par escondido: 2 números que só cabem nas mesmas 2 casas */
+    for(let gi=0;gi<G.length&&!foi;gi++){const pos={};for(let d=1;d<=9;d++){const c=G[gi].ids.filter(k=>!a[k]&&(M[k]&(1<<d)));if(c.length===2)(pos[c.join()]=pos[c.join()]||[]).push(d)}
+      for(const k in pos)if(pos[k].length===2&&!foi){const c=k.split(',').map(Number),m=(1<<pos[k][0])|(1<<pos[k][1]);if(tira(c,0x3FE&~m,{t:'escondido',cells:c,gi,ds:pos[k]}))foi=true}}
+    if(!foi)return null}
+  return null}
+/* 1 = resolve só com casas e lugares únicos · 2 = pede trava, par ou trio · 0 = além disso */
+function skNivel46(puz,G,of){const a=puz.slice();let n=1;for(let k=0;k<81;k++){if(!a.includes(0))return n;const h=skLogic46(a,G,of);if(!h)return 0;n=Math.max(n,h.nivel);a[h.i]=h.v}return a.includes(0)?0:n}
+/* sorteia até achar um tabuleiro com a lógica que a dificuldade promete */
+function skBom46(seed,clues,diag,quer){const {G,of}=skGroups46(diag),t0=performance.now();let ult=null;
+  for(let n=0;n<40;n++){const s=(seed+n*7919)>>>0,p=skGen46(s,clues,diag),nv=skNivel46(p.puz,G,of);p.seed=s;p.nivel=nv;if(nv===quer)return p;if(!ult||(nv&&!ult.nivel))ult=p;if(performance.now()-t0>700)break}return ult}
+T3.sk46={gen:skGen46,solve:skSolve46,groups:skGroups46,logic:skLogic46,nivel:skNivel46,bom:skBom46};
+const skSav46=()=>{const s=prog38().sk?.sav;return s&&Array.isArray(s.v)&&s.v.length===81?s:null};
+const skModo46={c:'Clássico',d:'Diagonal',s:'Série'};
 const SKSER46=[['c',42,'Despertar'],['c',38,'Primeiros Passos'],['c',34,'Ritmo'],['d',38,'O Primeiro X'],['c',30,'Concentração'],['f',34,'Relâmpago I'],['c',28,'Vigília'],['d',32,'Cruz da Verdade'],['c',26,'Abismo',1],['f',30,'Relâmpago II',1],['d',28,'Espelho Duplo',1],['d',26,'O Último Selo',1]];
 function skProg46(){const p=prog38().sk||{};return{ser:p.ser||{},best:p.best||{}}}
 const skOpen46=i=>i===0||!!skProg46().ser[i-1];
 const skSetup46={
   intro:()=>'Clássico usa a dificuldade do jogo. Na Série, cada fase vencida abre a próxima.',
-  def:()=>({m:'c',ph:'0'}),
-  fields:o=>{const p=skProg46(),F=[{k:'m',l:'Modo',opts:[{v:'c',n:'Clássico',ico:'🔢',d:'9×9 de Fácil a Pesadelo.'},{v:'d',n:'Diagonal (X-Sudoku)',ico:'✖',d:'As duas diagonais também têm 1 a 9.'},{v:'f',n:'Relâmpago',ico:'⚡',d:'Contra o relógio: cada acerto dá +4 s.'},{v:'s',n:'Série de Fases',ico:'📜',d:'12 fases que ficam mais difíceis.'}]}];
+  def:()=>({m:'c',ph:'0',cont:skSav46()?'1':'0'}),
+  fields:o=>{const p=skProg46(),sv=skSav46(),F=sv?[{k:'cont',l:'Partida guardada',opts:[{v:'1',n:'Continuar',ico:'📖',d:`${skModo46[sv.m]}${sv.m==='s'?', fase '+(+sv.ph+1):', '+DIFF12[sv.gd].n.toLowerCase()} · ${mmss21(sv.t)} · faltam ${sv.v.filter(q=>!q).length}`},{v:'0',n:'Começar outra',ico:'✒',d:'A guardada é trocada quando você colocar o primeiro número.'}]}]:[];if(sv&&o.cont==='1')return F;F.push({k:'m',l:'Modo',opts:[{v:'c',n:'Clássico',ico:'🔢',d:'9×9 de Fácil a Pesadelo.'},{v:'d',n:'Diagonal (X-Sudoku)',ico:'✖',d:'As duas diagonais também têm 1 a 9.'},{v:'f',n:'Relâmpago',ico:'⚡',d:'Contra o relógio: cada acerto dá +4 s.'},{v:'s',n:'Série de Fases',ico:'📜',d:'12 fases que ficam mais difíceis.'}]});
     if(o.m==='s')F.push({k:'ph',l:'Fase',wide:1,opts:SKSER46.map((s,i)=>{const lock=!skOpen46(i),r=p.ser[i];return{v:String(i),n:`${i+1}. ${s[2]}`,ico:s[0]==='d'?'✖':s[0]==='f'?'⚡':'🔢',d:lock?'Vença a fase anterior.':`${s[0]==='d'?'Diagonal':s[0]==='f'?'Relâmpago':'Clássico'} · ${s[1]} pistas${s[3]?' · 🧠 Lucidez (3 erros)':''}`,lock,badge:r?`✓ ${mmss21(r)}`:''}})});
     return F},
-  fix:o=>{if(!['c','d','f','s'].includes(o.m))o.m='c';let i=Math.max(0,Math.min(11,+o.ph||0));while(i>0&&!skOpen46(i))i--;o.ph=String(i)},
-  sum:()=>'Clique numa casa e num número. N liga o lápis, A anota tudo, H pede a Dica Inteligente (aperte de novo para aplicar), Z desfaz e Y refaz.'
+  fix:o=>{if(!skSav46())o.cont='0';if(!['c','d','f','s'].includes(o.m))o.m='c';let i=Math.max(0,Math.min(11,+o.ph||0));while(i>0&&!skOpen46(i))i--;o.ph=String(i)},
+  sum:()=>'Toque numa casa e num número, ou segure um número para levá-lo na mão e tocar em várias casas. A Dica mostra onde olhar, depois explica o porquê e só então preenche. A partida fica guardada se você sair.'
 };
 
 /* ---------- 🎨 arte do Sudoku Teosófico (GFX60) · SOMENTE VISUAL ----------
    Direção: grimório aberto sobre a escrivaninha do copista. Legibilidade
    primeiro: casas claras de pergaminho, pistas em serifa escura, números do
    jogador em tinta violeta e erro marcado também por um X. Não usa a semente. */
-function skArt46(){
-  const G=window.GFX60,W=480,H=720,TAU=Math.PI*2;
+function skArt46(H,alto){
+  const G=window.GFX60,W=480,TAU=Math.PI*2;
   const path=(g,X,Y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,r);else g.rect(X,Y,w,h)};
   const box=(g,X,Y,w,h,c,r=0)=>{g.fillStyle=c;path(g,X,Y,w,h,r);g.fill()};
   const rim=(g,X,Y,w,h,r,c,lw=1)=>{g.strokeStyle=c;g.lineWidth=lw;path(g,X,Y,w,h,r);g.stroke()};
@@ -56,7 +86,7 @@ function skArt46(){
   const line=(g,pts,c,lw=2)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
   const vg=(g,y0,y1,...s)=>{const q=g.createLinearGradient(0,y0,0,y1);s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q};
   const gold=(g,y0,y1)=>vg(g,y0,y1,'#fbe3a0','#b8862e','#6e4a14','#d8ac50');
-  const desk=()=>G.bake('sk:desk',W,H,(g,w,h)=>{
+  const desk=()=>G.bake('sk:desk:'+H,W,H,(g,w,h)=>{
     G.fillTile(g,G.tile('madeira',{size:96,a:'#3a2218',b:'#150b07',seed:11}),0,0,w,h);box(g,0,0,w,h,'rgba(10,4,14,.5)');
     G.glow(g,w/2,230,340,'#a070d0',.16,{add:false});G.glow(g,w/2,640,260,'#d89a40',.18,{add:false});
     ring(g,w/2,640,150,'rgba(214,169,74,.14)',2);ring(g,w/2,640,132,'rgba(214,169,74,.1)',1,[4,8]);
@@ -64,7 +94,7 @@ function skArt46(){
     box(g,2,2,476,472,'rgba(0,0,0,.45)',16);box(g,3,1,474,470,vg(g,0,470,'#4a1c34','#24091a'),15);rim(g,6.5,4.5,467,463,12,'rgba(214,169,74,.7)',1.5);
     [[3,1,1,1],[477,1,-1,1],[3,471,1,-1],[477,471,-1,-1]].forEach(([X,Y,i,j])=>{G.poly(g,[[X,Y],[X+i*24,Y],[X,Y+j*24]],'#d8ac50');disc(g,X+i*6,Y+j*6,2.2,'#6e4a14')});
     /* bandejas dos teclados */
-    box(g,8,476,464,68,'rgba(8,4,12,.6)',14);rim(g,8.5,476.5,463,67,14,'rgba(214,169,74,.35)',1);box(g,8,547,464,60,'rgba(8,4,12,.6)',14);rim(g,8.5,547.5,463,59,14,'rgba(214,169,74,.35)',1);
+    (alto?[[474,144],[620,66]]:[[476,68],[547,60]]).forEach(([Y,h2])=>{box(g,8,Y,464,h2,'rgba(8,4,12,.6)',14);rim(g,8.5,Y+.5,463,h2-1,14,'rgba(214,169,74,.35)',1)});
   });
   /* tabuleiro 450×450 com 4 de moldura */
   const board=diag=>G.bake(`sk:board:${diag?1:0}`,466,466,(g,w,h,r)=>{
@@ -88,19 +118,27 @@ function skArt46(){
     g.restore();
   }
   function cross(g,cx,cy,r,c,lw=2){line(g,[[cx-r,cy-r],[cx+r,cy+r]],c,lw);line(g,[[cx+r,cy-r],[cx-r,cy+r]],c,lw)}
-  const note=()=>G.bake('sk:note',456,66,(g,w,h)=>{box(g,0,0,456,66,'#e8d9b4',10);G.fillTile(g,G.tile('pergaminho',{size:96,seed:2}),2,2,452,62,{alpha:.5});rim(g,1,1,454,64,10,'#8a6a2a',1.5);rim(g,4.5,4.5,447,57,7,'rgba(138,106,42,.4)',1)},{s:2});
+  const note=()=>{const h=alto?118:98;return G.bake('sk:note:'+h,456,h,g=>{box(g,0,0,456,h,'#e8d9b4',10);G.fillTile(g,G.tile('pergaminho',{size:96,seed:2}),2,2,452,h-4,{alpha:.5});rim(g,1,1,454,h-2,10,'#8a6a2a',1.5);rim(g,4.5,4.5,447,h-9,7,'rgba(138,106,42,.4)',1)},{s:2})};
   return{desk,board,key,tool,cross,note,amb:G.ambient('poeira',{W,H,n:14,col:'#ffd98a',seed:46})};
 }
 function sudoku46(C){
-  const W=480,H=720,X0=15,Y0=15,CS=50,o=C.room.opt||{},li=GD12[C.gd]??1;
-  let mode=o.m||'c',clues=gdPick(C.gd,[40,32,26,23]),life=li>=2,phase=-1,title=['Fácil','Médio','Difícil','Pesadelo'][li];
+  const W=480,X0=15,Y0=15,CS=50,o={...(C.room.opt||{})},sv0=o.cont==='1'?skSav46():null;
+  if(sv0){o.m=sv0.m;o.ph=sv0.ph}
+  const gd=sv0?sv0.gd:C.gd,li=GD12[gd]??1,GX=window.GFX60;
+  let mode=o.m||'c',clues=gdPick(gd,[40,32,26,23]),life=li>=2,phase=-1,title=['Fácil','Médio','Difícil','Pesadelo'][li];
   if(mode==='s'){phase=Math.max(0,Math.min(11,+o.ph||0));const s=SKSER46[phase];mode=s[0];clues=s[1];life=!!s[3];title=`Fase ${phase+1} · ${s[2]}`}
-  else if(mode==='d'){clues=gdPick(C.gd,[38,32,28,26]);title='Diagonal '+title}else if(mode==='f'){title='Relâmpago '+title}
+  else if(mode==='d'){clues=gdPick(gd,[38,32,28,26]);title='Diagonal '+title}else if(mode==='f'){title='Relâmpago '+title}
   const diag=mode==='d',flash=mode==='f',{G,of}=skGroups46(diag);
-  const {sol,puz}=skGen46(phase>=0?9001+phase*7919:C.seed,clues,diag);
-  const S={v:puz.slice(),given:puz.map(v=>!!v),notes:Array.from({length:81},()=>new Set()),sel:puz.findIndex(v=>!v),pen:false,err:0,hints:[4,3,2,1][li],used:0,t:0,done:false,hist:[],redo:[],wrong:new Set(),lines:new Set(),pulse:{},streak:0,best:0,pts:0,hint:null,clock:flash?[480,360,300,240][li]:0,lost:false};
-  const me=me21(C),PADY=482,ACTY=552,ACTW=70,ACTG=6;
-  const ACT=[['pen','✏ Lápis'],['auto','✎ Anotar'],['hint','💡 Dica'],['del','⌫'],['undo','↶'],['redo','↷']];
+  /* fácil e médio saem só com lógica de casa e lugar único; difícil e pesadelo pedem travas, pares e trios */
+  const P=sv0?skGen46(sv0.seed,clues,diag):phase>=0?skGen46(9001+phase*7919,clues,diag):skBom46(C.seed,clues,diag,li<2?1:2),sol=P.sol,puz=P.puz,semente=sv0?sv0.seed:phase>=0?9001+phase*7919:P.seed;
+  const S={v:puz.slice(),given:puz.map(v=>!!v),notes:Array.from({length:81},()=>new Set()),sel:puz.findIndex(v=>!v),pen:false,err:0,hints:[4,3,2,1][li],used:0,t:0,done:false,hist:[],redo:[],wrong:new Set(),lines:new Set(),pulse:{},streak:0,best:0,pts:0,hint:null,clock:flash?[480,360,300,240][li]:0,lost:false,pago:new Set(),mao:0,nivel:P.nivel??0};
+  if(sv0){S.v=sv0.v.slice();S.given=S.v.map((v,i)=>!!v&&(!!puz[i]||(sv0.d||[]).includes(i)));S.notes=sv0.n.map(q=>new Set(q));S.t=sv0.t;S.err=sv0.err;S.used=sv0.used;S.hints=sv0.hints;S.pts=sv0.pts;S.streak=sv0.streak||0;S.best=sv0.best||0;S.pago=new Set(sv0.pago);S.wrong=new Set(S.v.map((v,i)=>v&&v!==sol[i]?i:-1).filter(i=>i>=0));S.sel=S.v.findIndex(v=>!v)}
+  G.forEach(g=>{if(g.ids.every(k=>S.v[k]===sol[k]))S.lines.add(g.n)});
+  const me=me21(C),L=GX.palco({retrato:[480,820],paisagem:[480,720]}),alto=()=>L.id==='retrato';
+  /* em pé: números em duas fileiras, com o apagar no lugar do décimo */
+  const TEC=()=>{const T=[];if(alto()){for(let v=1;v<=9;v++){const k=v-1;T.push({n:v,x:X0+(k%5)*90+2,y:481+(k/5|0)*68,w:86,h:62})}T.push({a:'del',x:X0+4*90+2,y:481+68,w:86,h:62});['pen','auto','hint','undo','redo'].forEach((a,i)=>T.push({a,x:X0+i*90+2,y:624,w:86,h:58}))}
+    else{for(let v=1;v<=9;v++)T.push({n:v,x:X0+(v-1)*CS+3,y:482,w:CS-6,h:56});['pen','auto','hint','del','undo','redo'].forEach((a,i)=>T.push({a,x:X0+i*76,y:552,w:70,h:50}))}return T};
+  let KT=TEC();L.muda=()=>{KT=TEC();art=skArt46(L.H,alto())};
   const peers=i=>{const s=new Set();of[i].forEach(gi=>G[gi].ids.forEach(k=>s.add(k)));s.delete(i);return s};
   const cellXY=i=>[X0+(i%9)*CS,Y0+(i/9|0)*CS];
   const ok=i=>S.v[i]&&S.v[i]===sol[i];
@@ -111,55 +149,72 @@ function sudoku46(C){
   function restore(h){S.v=h.v;S.notes=h.n.map(a=>new Set(a));S.wrong=new Set(h.w);S.given=h.g}
   function cands(i){if(S.v[i]&&!S.wrong.has(i))return new Set();let u=new Set();peers(i).forEach(k=>{if(ok(k))u.add(S.v[k])});return new Set([1,2,3,4,5,6,7,8,9].filter(v=>!u.has(v)))}
   function groupsDone(i){let n=0;of[i].forEach(gi=>{const g=G[gi],key=g.n;if(!S.lines.has(key)&&g.ids.every(ok)){S.lines.add(key);n++;g.ids.forEach((k,j)=>{S.pulse[k]=performance.now()+j*35;const [cx,cy]=cellXY(k);setTimeout(()=>C.fx?.burst(cx+CS/2,cy+CS/2,{n:5,col:['#ffd36b','#b48cff','#7fe3ff'],kind:'star',sp:120,life:.6,size:3,grav:80}),j*35)})}});return n}
-  function place(v){
+  function guarda(){if(flash||S.done)return;progPut38(p=>{p.sk=p.sk||{};p.sk.sav={m:o.m||'c',ph:o.ph||'0',gd,seed:semente,v:S.v,n:S.notes.map(q=>[...q]),d:S.given.map((g,i)=>g&&!puz[i]?i:-1).filter(i=>i>=0),t:Math.round(S.t),err:S.err,used:S.used,hints:S.hints,pts:S.pts,streak:S.streak,best:S.best,pago:[...S.pago]}})}
+  const solta=()=>progPut38(p=>{if(p.sk)delete p.sk.sav});
+  function place(v,dica){
     if(S.done||S.sel<0||S.given[S.sel])return;const i=S.sel;
-    if(S.pen){if(S.v[i]&&!S.wrong.has(i))return;push();const s=S.notes[i];if(s.has(v))s.delete(v);else s.add(v);fx5('click');return}
+    if(S.pen){if(S.v[i]&&!S.wrong.has(i))return;push();const s=S.notes[i];if(S.wrong.has(i)){S.v[i]=0;S.wrong.delete(i)}if(s.has(v))s.delete(v);else s.add(v);GX.som('jg_risco','click');guarda();return}
     if(S.v[i]===v&&!S.wrong.has(i))return;
     push();S.v[i]=v;S.notes[i].clear();const [cx,cy]=cellXY(i);
     if(S.hint&&S.hint.i===i)S.hint=null;
-    if(v!==sol[i]){S.wrong.add(i);S.err++;S.streak=0;fx5('error');C.fx?.shake(4,.2);C.fx?.float(cx+CS/2,cy+6,'✗',{col:'#ff6b6b',size:22});
-      if(life&&S.err>=3){lose('🧠 A Lucidez acabou: 3 erros.');}return}
+    if(v!==sol[i]){S.wrong.add(i);S.err++;S.streak=0;GX.som('ui_erro','error');GX.vibra(30);C.fx?.shake(4,.2);
+      if(life&&S.err>=3){lose('A Lucidez acabou: 3 erros');return}guarda();return}
     S.wrong.delete(i);peers(i).forEach(k=>S.notes[k].delete(v));
-    S.streak++;S.best=Math.max(S.best,S.streak);const gain=Math.round(10*mult());S.pts+=gain;if(flash)S.clock+=4;
-    fx5('mgCoin');C.fx?.burst(cx+CS/2,cy+CS/2,{n:8,col:['#ffd36b','#fff'],sp:110,life:.45,size:2.4,grav:0});if(S.streak%5===0)C.fx?.float(cx+CS/2,cy-6,`x${mult().toFixed(1)}`,{col:'#ffd36b',size:16});
-    const g=groupsDone(i);if(g){S.pts+=g*30;fx5('bb'+Math.min(7,2+g*2));C.fx?.float(W/2,Y0+CS*4.5,g>1?`${g} GRUPOS!`:'COMPLETO!',{col:'#ffd36b',size:30,life:1.1});C.fx?.shake(2+g,.2)}
-    if(S.v.every((q,k)=>q===sol[k]))win();
+    /* cada casa rende uma vez só: desfazer e refazer não multiplica ponto nem segundo */
+    const novo=!S.pago.has(i)&&!dica;S.pago.add(i);
+    if(novo){S.streak++;S.best=Math.max(S.best,S.streak);S.pts+=Math.round(10*mult());if(flash){S.clock+=4;GX.pop(cx+CS/2,cy,'+4 s',{size:18})}
+      GX.som('jg_bom','mgCoin');if(S.streak%5===0)C.fx?.float(cx+CS/2,cy-6,`x${mult().toFixed(1)}`,{col:'#ffd36b',size:16})}
+    C.fx?.burst(cx+CS/2,cy+CS/2,{n:8,col:['#ffd36b','#fff'],sp:110,life:.45,size:2.4,grav:0});
+    const g=groupsDone(i);if(g){if(novo)S.pts+=g*30;GX.som('jg_fase','bb'+Math.min(7,2+g*2));C.fx?.float(W/2,Y0+CS*4.5,g>1?`${g} grupos completos`:'Completo',{col:'#ffd36b',size:28,life:1.1});C.fx?.shake(2+g,.2)}
+    if(S.mao&&count(S.mao)>=9)S.mao=0;
+    if(S.v.every((q,k)=>q===sol[k]))win();else guarda();
   }
-  function erase(){if(S.done||S.sel<0||S.given[S.sel])return;const i=S.sel;if(!S.v[i]&&!S.notes[i].size)return;push();S.v[i]=0;S.notes[i].clear();S.wrong.delete(i);fx5('click')}
-  function autoNotes(){if(S.done)return;push();for(let i=0;i<81;i++)if(!S.v[i]||S.wrong.has(i)){if(S.v[i])continue;S.notes[i]=cands(i)}fx5('activate')}
-  /* Dica Inteligente: casa única ou único lugar no grupo, com explicação */
+  function erase(){if(S.done||S.sel<0||S.given[S.sel])return;const i=S.sel;if(!S.v[i]&&!S.notes[i].size)return;push();S.v[i]=0;S.notes[i].clear();S.wrong.delete(i);GX.som('jg_tecla','click');guarda()}
+  function autoNotes(){if(S.done)return;push();for(let i=0;i<81;i++)if(!S.v[i]||S.wrong.has(i)){if(S.v[i])continue;S.notes[i]=cands(i)}GX.som('jg_risco','activate');guarda()}
+  /* Dica em três passos: onde olhar, por quê, preencher */
+  const nG=gi=>G[gi].n,art1=gi=>G[gi].k==='b'?'o':'a',no=gi=>(art1(gi)==='o'?'No ':'Na ')+nG(gi),lista=c=>c.map(k=>`linha ${(k/9|0)+1}, coluna ${k%9+1}`).join(' e ');
+  function porque(v){
+    if(v.t==='trava')return`${no(v.gi)}, o ${v.d} só cabe em casas que também são d${art1(v.gj)} ${nG(v.gj)}. Então ele sai do resto d${art1(v.gj)} ${nG(v.gj)}.`;
+    const d=[1,2,3,4,5,6,7,8,9].filter(k=>v.m&(1<<k));
+    if(v.t==='escondido')return`${no(v.gi)}, o ${v.ds[0]} e o ${v.ds[1]} só cabem nas mesmas duas casas. Elas ficam reservadas para os dois.`;
+    return`${no(v.gi)}, ${v.t==='par'?'duas':'três'} casas só aceitam ${d.slice(0,-1).join(', ')} e ${d[d.length-1]}. Esses números saem das outras casas dali.`}
   function findHint(){
-    const empty=[...Array(81).keys()].filter(i=>!ok(i));
-    for(const i of empty){const c=cands(i);if(c.size===1){const v=[...c][0];if(v===sol[i])return{i,v,kind:'naked',gi:of[i][2],txt:`Na linha ${(i/9|0)+1}, coluna ${i%9+1}, só cabe o ${v}: a linha, a coluna${diag&&of[i].length>3?', a diagonal':''} e o bloco já têm todos os outros números.`}}}
-    for(let gi=0;gi<G.length;gi++){const g=G[gi];for(let v=1;v<=9;v++){if(g.ids.some(k=>ok(k)&&S.v[k]===v))continue;const spots=g.ids.filter(k=>!ok(k)&&cands(k).has(v));if(spots.length===1&&sol[spots[0]]===v)return{i:spots[0],v,kind:'hidden',gi,txt:`Na ${g.n}, o ${v} só pode ficar nesta casa: todas as outras casas vazias já veem um ${v}.`}}}
-    const i=empty.find(k=>!S.given[k]);return i==null?null:{i,v:sol[i],kind:'reveal',gi:of[i][2],txt:`Este ponto pede técnicas avançadas. A Verdade revela: aqui vai o ${sol[i]}.`}}
+    const a=S.v.map((v,i)=>ok(i)?v:0),h=skLogic46(a,G,of);
+    if(!h||sol[h.i]!==h.v){const e=[...Array(81).keys()].filter(i=>!ok(i)&&!S.given[i]);if(!e.length)return null;const i=e.sort((p,q)=>cands(p).size-cands(q).size)[0];return{i,v:sol[i],kind:'reveal',gi:of[i][2],marca:[],passo:2,txt:`Daqui em diante só com técnicas avançadas. Esta casa fica com o ${sol[i]}, e ela abre outras.`}}
+    const {i,v,gi,via}=h,marca=[];
+    if(h.kind==='naked'){for(let d=1;d<=9;d++)if(d!==v){const k=[...peers(i)].find(q=>ok(q)&&S.v[q]===d);if(k!=null)marca.push(k)}
+      return{...h,marca:via?via.cells:marca,foco:via?via.gi:gi,passo:1,onde:via?porque(via):`Olhe ${art1(gi)} ${nG(gi)}: há uma casa que só aceita um número.`,txt:via?`${porque(via)} Nesta casa sobra só o ${v}.`:`Nesta casa só cabe o ${v}: os outros oito números já aparecem na linha, na coluna${diag&&of[i].length>3?', na diagonal':''} ou no bloco dela.`}}
+    G[gi].ids.forEach(q=>{if(q!==i&&!ok(q)){const k=[...peers(q)].find(p=>ok(p)&&S.v[p]===v);if(k!=null&&!marca.includes(k))marca.push(k)}});
+    return{...h,marca:via?via.cells:marca,foco:gi,passo:1,onde:`${no(gi)}, procure onde cabe o ${v}.`,txt:via?`${porque(via)} Assim, n${art1(gi)} ${nG(gi)} o ${v} só cabe aqui.`:`${no(gi)}, o ${v} só cabe aqui: nas outras casas vazias ele já está na mesma linha, coluna ou bloco.`}}
   function hint(){
     if(S.done)return;
-    if(S.hint){const h=S.hint;S.sel=h.i;const p=S.pen;S.pen=false;place(h.v);S.pen=p;S.given[h.i]=true;S.hint=null;fx5('activate');return}
-    if(S.hints<=0){C.say('Sem dicas. A Verdade agora é com você.',false);return}
-    const h=findHint();if(!h)return;S.hints--;S.used++;S.hint=h;S.sel=h.i;fx5('confirm');
+    if(S.hint){const h=S.hint;S.sel=h.i;if(h.passo===1){h.passo=2;GX.som('papel_folha','click');return}
+      const p=S.pen;S.pen=false;place(h.v,true);S.pen=p;S.given[h.i]=true;S.hint=null;guarda();return}
+    if(S.wrong.size){S.sel=[...S.wrong][0];S.nota='Esta casa está com o número errado. Apague ou troque antes de pedir uma dica.';S.notaT=performance.now();GX.som('ui_erro','error');return}
+    if(S.hints<=0){S.nota='As dicas acabaram. Anotar tudo ajuda a ver casas com um número só.';S.notaT=performance.now();return}
+    const h=findHint();if(!h)return;S.hints--;S.used++;S.hint=h;S.mao=0;if(h.passo===2)S.sel=h.i;GX.som('papel_folha','confirm');guarda();
   }
-  function undo(){if(S.done||!S.hist.length)return;S.redo.push(snap());restore(S.hist.pop());fx5('click')}
-  function redo(){if(S.done||!S.redo.length)return;S.hist.push(snap());restore(S.redo.pop());fx5('click')}
-  function score(){const base=gdPick(C.gd,[700,1100,1700,2300])*(diag?1.2:1)*(phase>=0?1+phase*.1:1);return Math.max(50,Math.round(base+S.pts-(flash?0:S.t)-S.err*40-S.used*120+(flash?S.clock*3:0)))}
-  function save(){let first=false,rec=false;progPut38(p=>{p.sk=p.sk||{};p.sk.ser=p.sk.ser||{};p.sk.best=p.sk.best||{};if(phase>=0){first=!p.sk.ser[phase];if(!p.sk.ser[phase]||S.t<p.sk.ser[phase]){p.sk.ser[phase]=Math.round(S.t);rec=true}if(SKSER46.every((_,k)=>p.sk.ser[k]))C.achieve?.('sk_serie')}const key=(o.m||'c')+(phase>=0?phase:C.gd);if(!p.sk.best[key]||S.t<p.sk.best[key]){p.sk.best[key]=Math.round(S.t);rec=true}});return{first,rec}}
-  function html(){return`<ul class="r38-l"><li>⏱ Tempo: <b>${mmss21(S.t)}</b></li><li>✗ Erros: <b>${S.err}</b></li><li>💡 Dicas: <b>${S.used}</b></li><li>🔥 Maior sequência: <b>${S.best}</b> (x${(1+Math.min(2,S.best*.08)).toFixed(1)})</li>${flash?`<li>⚡ Tempo sobrando: <b>${mmss21(Math.max(0,S.clock))}</b></li>`:''}</ul>`}
+  function undo(){if(S.done||!S.hist.length)return;S.redo.push(snap());restore(S.hist.pop());S.hint=null;GX.som('jg_tecla','click');guarda()}
+  function redo(){if(S.done||!S.redo.length)return;S.hist.push(snap());restore(S.redo.pop());S.hint=null;GX.som('jg_tecla','click');guarda()}
+  function score(){const base=gdPick(gd,[700,1100,1700,2300])*(diag?1.2:1)*(phase>=0?1+phase*.1:1);return Math.max(50,Math.round(base+S.pts-(flash?0:S.t)-S.err*40-S.used*120+(flash?S.clock*3:0)))}
+  function save(){let first=false,rec=false;progPut38(p=>{p.sk=p.sk||{};p.sk.ser=p.sk.ser||{};p.sk.best=p.sk.best||{};if(phase>=0){first=!p.sk.ser[phase];if(!p.sk.ser[phase]||S.t<p.sk.ser[phase]){p.sk.ser[phase]=Math.round(S.t);rec=true}if(SKSER46.every((_,k)=>p.sk.ser[k]))C.achieve?.('sk_serie')}const key=(o.m||'c')+(phase>=0?phase:gd);if(!p.sk.best[key]||S.t<p.sk.best[key]){p.sk.best[key]=Math.round(S.t);rec=true}});return{first,rec}}
+  function html(){const nv=phase<0&&S.nivel?`<p>${S.nivel===1?'Este tabuleiro se resolvia só com casas e lugares únicos.':'Este tabuleiro pedia travas, pares ou trios: use o Lápis para enxergá-los.'}</p>`:'';return`${nv}<ul class="r38-l"><li>⏱ Tempo: <b>${mmss21(S.t)}</b></li><li>✗ Erros: <b>${S.err}</b></li><li>💡 Dicas: <b>${S.used}</b></li><li>🔥 Maior sequência: <b>${S.best}</b> (x${(1+Math.min(2,S.best*.08)).toFixed(1)})</li>${flash?`<li>⚡ Tempo sobrando: <b>${mmss21(Math.max(0,S.clock))}</b></li>`:''}</ul>`}
   function win(){
-    S.done=true;const sc=score(),sv=save();
-    fx5('mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,80+Math.random()*360,{n:18,col:['#ffd36b','#b48cff','#7fe3ff','#ff8fb1'],kind:'star',sp:220,life:1,size:4}),k*140);
-    if(C.gd==='dificil'||C.gd==='pesadelo'||(phase>=8))C.achieve?.('sudoku');if(diag)C.achieve?.('sk_diag');if(flash)C.achieve?.('sk_raio');if(!S.err&&!S.used&&(li>=2||phase>=8))C.achieve?.('sk_limpo');
-    const mul=gdMul38(C.gd);S.rw={ob:Math.round((8+[0,4,10,16][li]+(diag?4:0)+(flash?4:0)+(phase>=0?phase*1.5:0))*mul+(sv.first?15:0)),why:[title,sv.first?'fase nova':'',sv.rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
-    setTimeout(()=>C.finish({title:`Sudoku ${title} resolvido em ${mmss21(S.t)}${S.err?` · ${S.err} erro${S.err>1?'s':''}`:' · sem erros!'}`,rows:[{u:C.me,n:me.n,c:me.c,s:sc,w:true}],unit:'pts',html:html()+(sv.first&&phase>=0&&phase<11?`<p class="r38-hi">📜 Fase ${phase+2}: ${esc(SKSER46[phase+1][2])} foi aberta.</p>`:'')}),window.__skFast?0:1100);
+    S.done=true;const sc=score(),sv=save();solta();
+    GX.som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,80+Math.random()*360,{n:18,col:['#ffd36b','#b48cff','#7fe3ff','#ff8fb1'],kind:'star',sp:220,life:1,size:4}),k*140);
+    if(li>=2||(phase>=8))C.achieve?.('sudoku');if(diag)C.achieve?.('sk_diag');if(flash)C.achieve?.('sk_raio');if(!S.err&&!S.used&&(li>=2||phase>=8))C.achieve?.('sk_limpo');
+    const mul=gdMul38(gd);S.rw={ob:Math.round((8+[0,4,10,16][li]+(diag?4:0)+(flash?4:0)+(phase>=0?phase*1.5:0))*mul+(sv.first?15:0)),why:[title,sv.first?'fase nova':'',sv.rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
+    setTimeout(()=>C.finish({title:`Sudoku ${title} resolvido em ${mmss21(S.t)}${S.err?` · ${S.err} erro${S.err>1?'s':''}`:' · sem erros'}`,rows:[{u:C.me,n:me.n,c:me.c,s:sc,w:true}],unit:'pts',html:html()+(sv.first&&phase>=0&&phase<11?`<p class="r38-hi">📜 Fase ${phase+2}: ${esc(SKSER46[phase+1][2])} foi aberta.</p>`:'')}),window.__skFast?0:1100);
   }
-  function lose(why){if(S.done)return;S.done=true;S.lost=true;fx5('mgLose');C.fx?.flash('#3a0a2e',.4);S.rw={ob:2,xp:1,why:'tentativa'};
+  function lose(why){if(S.done)return;S.done=true;S.lost=true;solta();GX.som('jg_derrota','mgLose');C.fx?.flash('#3a0a2e',.4);S.rw={ob:2,xp:1,why:'tentativa'};
     setTimeout(()=>C.finish({title:`${why} · ${title}`,rows:[{u:C.me,n:me.n,c:me.c,s:Math.round(S.pts),w:false}],unit:'pts',html:html()}),window.__skFast?0:900)}
   function move(dx,dy){if(S.sel<0)S.sel=0;const r=clamp12((S.sel/9|0)+dy,0,8),c=clamp12(S.sel%9+dx,0,8);S.sel=r*9+c}
-  function hitBtn(px,py){
-    if(py>=PADY&&py<=PADY+56){const k=Math.floor((px-X0)/CS);if(k>=0&&k<9)return['n',k+1]}
-    if(py>=ACTY&&py<=ACTY+50){const k=Math.floor((px-X0)/(ACTW+ACTG));if(k>=0&&k<6&&px-X0-k*(ACTW+ACTG)<=ACTW)return['a',ACT[k][0]]}
-    return null}
-  const GX=window.GFX60,art=skArt46(),V={v:S.v.slice(),pop:[],err:0,lines:0,done:false,hurt:-1e9,last:-1};
+  const hitBtn=(px,py)=>KT.find(b=>px>=b.x-3&&px<=b.x+b.w+3&&py>=b.y-3&&py<=b.y+b.h+3)||null;
+  let art=skArt46(L.H,alto());const V={v:S.v.slice(),pop:[],err:S.err,lines:S.lines.size,done:false,hurt:-1e9,last:-1};
   GX.skin({acc:'#c9a8ff'});
+  /* número na mão: tocar nas casas escreve direto. Segurar um número (ou tocá-lo sem casa vazia escolhida) o pega */
+  let seg=null;const pega=v=>{S.mao=S.mao===v?0:v;S.hint=null;GX.som('jg_tecla','click')};
+  function numero(v){if(S.mao){pega(v);return}const vazia=S.sel>=0&&!S.given[S.sel]&&!ok(S.sel);if(vazia)place(v);else pega(v)}
   function wrapLines(x,str,maxW,size){x.font=`600 ${size}px ${UI21}`;const out=[];let line='';String(str).split(' ').forEach(w=>{const n=line?line+' '+w:w;if(x.measureText(n).width>maxW&&line){out.push(line);line=w}else line=n});if(line)out.push(line);return out}
   /* efeitos só de imagem, disparados quando o estado muda */
   function fxEvents(){
@@ -178,26 +233,27 @@ function sudoku46(C){
     key(code,down){if(!down||Date.now()<C.t0)return;
       const m=code.match(/^(?:Digit|Numpad)([0-9])$/);if(m){const v=+m[1];if(v)place(v);else erase();return}
       if(code==='ArrowLeft')move(-1,0);else if(code==='ArrowRight')move(1,0);else if(code==='ArrowUp')move(0,-1);else if(code==='ArrowDown')move(0,1);
-      else if(code==='Backspace'||code==='Delete')erase();else if(code==='KeyN'||code==='KeyP'){S.pen=!S.pen;fx5('click')}else if(code==='KeyH')hint();else if(code==='KeyZ'||code==='KeyU')undo();else if(code==='KeyY')redo();else if(code==='KeyA')autoNotes()},
-    ptr(t,px,py){if(t!=='down'||Date.now()<C.t0)return;
-      if(px>=X0&&px<X0+9*CS&&py>=Y0&&py<Y0+9*CS){S.sel=Math.floor((py-Y0)/CS)*9+Math.floor((px-X0)/CS);fx5('click');return}
-      const b=hitBtn(px,py);if(!b)return;if(b[0]==='n')place(b[1]);else({pen:()=>{S.pen=!S.pen;fx5('click')},del:erase,hint,undo,redo,auto:autoNotes})[b[1]]()},
-    step(dt){if(Date.now()<C.t0||S.done)return;S.t+=dt;if(flash){S.clock-=dt;if(S.clock<=0){S.clock=0;lose('⚡ O tempo acabou')}}
-      C.hud(GX.chips([{icon:'olho',value:title},{icon:flash?'raio':'relogio',value:mmss21(flash?Math.max(0,S.clock):S.t),tone:flash&&S.clock<30?'warn':null},{icon:'caveira',label:'erros',value:S.err,tone:S.err?(life?'bad':'warn'):null},
-        life?{icon:'coracao',label:'lucidez',value:Math.max(0,3-S.err),tone:S.err>=2?'bad':null}:null,{icon:'estrela',label:'dicas',value:S.hints},{icon:'chama',value:'x'+mult().toFixed(1)},S.pen?{icon:'nota',value:'lápis ligado',tone:'ok'}:null]))},
+      else if(code==='Backspace'||code==='Delete')erase();else if(code==='KeyN'||code==='KeyP'){S.pen=!S.pen;GX.som('jg_tecla','click')}else if(code==='KeyH')hint();else if(code==='KeyZ'||code==='KeyU')undo();else if(code==='KeyY')redo();else if(code==='KeyA')autoNotes()},
+    ptr(t,px,py){if(t==='up'){if(seg&&Date.now()>=C.t0)numero(seg.v);seg=null;return}if(t!=='down'||Date.now()<C.t0)return;
+      if(px>=X0&&px<X0+9*CS&&py>=Y0&&py<Y0+9*CS){S.sel=Math.floor((py-Y0)/CS)*9+Math.floor((px-X0)/CS);if(S.mao&&!S.given[S.sel]&&!ok(S.sel))place(S.mao);else GX.som('jg_tecla','click');return}
+      const b=hitBtn(px,py);if(!b)return;if(b.n){seg={v:b.n,at:performance.now()};return}({pen:()=>{S.pen=!S.pen;GX.som('jg_tecla','click')},del:erase,hint,undo,redo,auto:autoNotes})[b.a]()},
+    esc(){if(!S.mao&&!S.hint)return false;S.mao=0;S.hint=null;return true},end(){if(S.t>3&&S.hist.length)guarda()},
+    step(dt){if(seg&&performance.now()-seg.at>380){if(S.mao!==seg.v)pega(seg.v);GX.vibra(12);seg=null}if(Date.now()<C.t0||S.done)return;S.t+=dt;if(flash){S.clock-=dt;if(S.clock<=0){S.clock=0;lose('⚡ O tempo acabou')}}
+      C.hud(GX.chips([{icon:'olho',value:title},{icon:flash?'raio':'relogio',value:mmss21(flash?Math.max(0,S.clock):S.t),tone:flash&&S.clock<30?'warn':null},{icon:'caveira',label:'Erros',value:life?S.err+' de 3':S.err,tone:S.err?(life?'bad':'warn'):null},S.streak>=3?{icon:'chama',value:'x'+mult().toFixed(1)}:null]))},
     draw(x){
-      const now=performance.now(),t=now/1000,red=GX.reduced();
+      const now=performance.now(),t=now/1000,red=GX.reduced(),H=L.H;
       x.drawImage(art.desk(),0,0,W,H);
       art.amb.draw(x,t);
-      const sv=S.sel>=0?S.v[S.sel]:0,hg=S.hint?new Set(G[S.hint.gi].ids):null,selG=S.sel>=0?new Set(of[S.sel].flatMap(gi=>G[gi].ids)):new Set();
+      const p1=S.hint&&S.hint.passo===1,sv=S.mao||(S.sel>=0&&!S.hint?S.v[S.sel]:0),hg=S.hint?new Set(G[p1?S.hint.foco:S.hint.gi].ids):null,mk=S.hint&&(!p1||S.hint.via)?S.hint.marca:null,selG=S.sel>=0?new Set(of[S.sel].flatMap(gi=>G[gi].ids)):new Set();
       fxEvents();
       x.drawImage(art.board(diag),X0-8,Y0-8,466,466);
       for(let i=0;i<81;i++){const r=i/9|0,c=i%9,[cx,cy]=cellXY(i),dg=diag&&(r===c||r+c===8);
         let bg=null;
-        if(selG.has(i))bg=dg?'#d6c2f0':'#e2d3f5';
+        if(selG.has(i)&&!S.hint&&!S.mao)bg=dg?'#d6c2f0':'#e2d3f5';
         if(sv&&S.v[i]===sv&&!S.wrong.has(i))bg='#c9b0f2';
         if(hg&&hg.has(i))bg='#c9ecd9';
-        if(i===S.sel)bg=S.hint&&S.hint.i===i?'#7dffa8':'#ffd36b';
+        if(mk&&mk.includes(i))bg='#ffd9a0';
+        if(i===S.sel&&!p1)bg=S.hint&&S.hint.i===i?'#7dffa8':S.mao?bg||'#fff3d0':'#ffd36b';
         if(S.wrong.has(i))bg=i===S.sel?'#ffb9ae':'#ffd6d1';
         const pu=S.pulse[i];if(pu&&now>pu&&now<pu+450){const k=1-(now-pu)/450;bg=`rgba(255,211,107,${.4+k*.6})`}
         if(bg){x.fillStyle=bg;x.fillRect(cx,cy,CS,CS)}
@@ -206,39 +262,32 @@ function sudoku46(C){
           x.font=giv?`700 ${33*k}px Georgia,"Times New Roman",serif`:`600 ${30*k}px ${UI21}`;x.textAlign='center';x.textBaseline='middle';
           x.fillStyle=bad?'#930b1e':giv?'#1b1020':'#3f1488';x.fillText(String(v),cx+CS/2,cy+CS/2+(giv?0:1.5));
           if(bad)art.cross(x,cx+CS-10,cy+10,4,'#930b1e',2.4)}
-        else if(S.notes[i].size){x.textAlign='center';x.textBaseline='middle';S.notes[i].forEach(n=>{const nx=cx+((n-1)%3)*15+10,ny=cy+Math.floor((n-1)/3)*14+11,hot=n===sv;if(hot){x.fillStyle='#5b2fa8';x.beginPath();x.arc(nx,ny,7.5,0,TAU16);x.fill()}x.font=`700 13px ${UI21}`;x.fillStyle=hot?'#ffffff':'#4a3660';x.fillText(n,nx,ny+.5)})}
+        else if(S.notes[i].size){x.textAlign='center';x.textBaseline='middle';S.notes[i].forEach(n=>{const nx=cx+((n-1)%3)*15+10,ny=cy+Math.floor((n-1)/3)*15+10.5,hot=n===sv;if(hot){x.fillStyle='#5b2fa8';x.beginPath();x.arc(nx,ny,7.5,0,TAU16);x.fill()}x.font=`700 15px ${UI21}`;x.fillStyle=hot?'#ffffff':'#4a3660';x.fillText(n,nx,ny+.5)})}
       }
       x.strokeStyle='rgba(110,82,44,.55)';x.lineWidth=1;x.beginPath();for(let k=1;k<9;k++){if(k%3===0)continue;x.moveTo(X0+k*CS,Y0);x.lineTo(X0+k*CS,Y0+9*CS);x.moveTo(X0,Y0+k*CS);x.lineTo(X0+9*CS,Y0+k*CS)}x.stroke();
       x.strokeStyle='#2a1608';x.lineWidth=3.5;x.beginPath();for(let k=0;k<=9;k+=3){x.moveTo(X0+k*CS,Y0);x.lineTo(X0+k*CS,Y0+9*CS);x.moveTo(X0,Y0+k*CS);x.lineTo(X0+9*CS,Y0+k*CS)}x.stroke();
       if(diag){x.save();x.strokeStyle='rgba(91,47,168,.3)';x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(X0,Y0);x.lineTo(X0+9*CS,Y0+9*CS);x.moveTo(X0+9*CS,Y0);x.lineTo(X0,Y0+9*CS);x.stroke();x.restore()}
-      if(S.sel>=0){const [cx,cy]=cellXY(S.sel);if(!S.done)GX.glow(x,cx+CS/2,cy+CS/2,40,'#ffb020',.2+(red?0:.1*Math.sin(t*5)));x.strokeStyle='#6a3a00';x.lineWidth=3.5;rr21(x,cx+1.5,cy+1.5,CS-3,CS-3,6);x.stroke()}
-      /* teclado de números */
-      for(let v=1;v<=9;v++){const bx=X0+(v-1)*CS+3,full=count(v)>=9,w=CS-6,on=v===sv&&!full;
-        x.drawImage(art.key(w,56,full?'full':on?'sel':'base'),bx,PADY,w,56);if(on)GX.glow(x,bx+w/2,PADY+28,34,'#b48cff',.35);
-        t21(x,String(v),bx+w/2,PADY+22,{size:29,w:800,col:full?'#8a7ea0':'#ffffff'});
-        if(full){x.strokeStyle='#7dffa8';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(bx+w/2-7,PADY+43);x.lineTo(bx+w/2-2,PADY+47);x.lineTo(bx+w/2+7,PADY+38);x.stroke()}
-        else GX.hud.text(x,String(9-count(v)),bx+w/2,PADY+43,{size:13,al:'center',w:800,col:'#ffe0a0',min:10,stroke:0})}
-      ACT.forEach(([k],i)=>{const bx=X0+i*(ACTW+ACTG),on=(k==='pen'&&S.pen)||(k==='hint'&&!!S.hint),off=(k==='undo'&&!S.hist.length)||(k==='redo'&&!S.redo.length),col=on?'#241200':off?'#8d7fa6':'#fff2d8';
-        x.drawImage(art.key(ACTW,50,on?'on':off?'full':'base'),bx,ACTY,ACTW,50);
-        if(k==='hint'&&!S.hint&&S.hints>0&&!S.done)GX.glow(x,bx+ACTW/2,ACTY+17,26,'#ffd36b',.28);
-        art.tool(x,k,bx+ACTW/2,ACTY+17,k==='hint'&&!on&&S.hints>0?'#ffd96a':col);
-        const lbl={pen:S.pen?'Lápis: on':'Lápis',auto:'Anotar',hint:S.hint?'Aplicar':`Dica ${S.hints}`,del:'Apagar',undo:'Desfazer',redo:'Refazer'}[k];
-        GX.hud.text(x,lbl,bx+ACTW/2,ACTY+38,{size:12,al:'center',w:800,col,min:9,max:ACTW-6,stroke:0})});
-      /* bilhete da dica */
-      x.drawImage(art.note(),12,610,456,66);
-      {const msg=S.hint?S.hint.txt:S.pen?'Lápis ligado: os números viram anotações pequenas.':'Toque numa casa e depois num número.';
-        let size=S.hint?14:15,ls=wrapLines(x,msg,430,size);while(ls.length>3&&size>10){size--;ls=wrapLines(x,msg,430,size)}
-        const lh=Math.min(19,58/ls.length);ls.forEach((l,i)=>{x.font=`600 ${size}px ${UI21}`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=S.hint?'#0f3a24':'#33200c';x.fillText(l,W/2,643+(i-(ls.length-1)/2)*lh,440)})}
-      /* painel de situação */
-      {const y=H-24,low=flash&&S.clock<30;
-        GX.hud.chip(x,72,y,{icon:flash?'raio':'relogio',text:flash?mmss21(Math.max(0,S.clock)):mmss21(S.t),col:low?'#ff6b7a':'#ffd36b',size:15,al:'center'});
-        GX.hud.chip(x,186,y,{icon:'caveira',text:`${S.err} erro${S.err===1?'':'s'}`,col:S.err?'#ff8a8a':'#b9a6ff',size:14,al:'center'});
-        if(life){GX.hud.panel(x,252,y-15,86,30,{r:15,acc:'#c39bff',a:.9});GX.hud.pips(x,261,y,Math.max(0,3-S.err),3,{icon:'olho',size:18,col:'#d4b0ff',min:10})}
-        else GX.hud.chip(x,295,y,{icon:'estrela',text:`${Math.round(S.pts)} pts`,col:'#b9a6ff',size:14,al:'center'});
-        GX.hud.chip(x,406,y,{icon:'chama',text:`x${mult().toFixed(1)}`,col:S.streak>=5?'#ff9a3c':'#ffd36b',size:15,al:'center'});
-        if(S.streak>=5&&!S.done)GX.glow(x,406,y,40,'#ff8a1a',.2+(red?0:.1*Math.sin(t*6)),{sy:.6})}
+      if(S.sel>=0&&!p1&&!S.mao){const [cx,cy]=cellXY(S.sel);if(!S.done)GX.glow(x,cx+CS/2,cy+CS/2,40,'#ffb020',.2+(red?0:.1*Math.sin(t*5)));x.strokeStyle='#6a3a00';x.lineWidth=3.5;rr21(x,cx+1.5,cy+1.5,CS-3,CS-3,6);x.stroke()}
+      /* teclado */
+      KT.forEach(({n:v,a:k,x:bx,y:by,w,h})=>{const cx=bx+w/2;
+        if(v){const c=count(v),full=c>=9,mao=S.mao===v,on=v===sv&&!full;
+          x.drawImage(art.key(w,h,mao?'on':full?'full':on?'sel':'base'),bx,by,w,h);if(on||mao)GX.glow(x,cx,by+h/2,40,mao?'#ffd36b':'#b48cff',.35);
+          t21(x,String(v),alto()?cx-9:cx,alto()?by+h/2:by+22,{size:alto()?36:29,w:800,col:mao?'#241200':full?'#8a7ea0':'#ffffff'});
+          const qx=alto()?bx+w-19:cx,qy=alto()?by+h/2+1:by+43;
+          if(full){x.strokeStyle='#7dffa8';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(qx-7,qy);x.lineTo(qx-2,qy+4);x.lineTo(qx+7,qy-5);x.stroke()}
+          else GX.hud.text(x,String(9-c),qx,qy,{size:14,al:'center',w:800,col:mao?'#4a2c00':'#ffe0a0',min:11,stroke:0});return}
+        const on=(k==='pen'&&S.pen)||(k==='hint'&&!!S.hint),off=(k==='undo'&&!S.hist.length)||(k==='redo'&&!S.redo.length)||(k==='hint'&&!S.hint&&!S.hints),col=on?'#241200':off?'#a89bbd':'#fff2d8';
+        x.drawImage(art.key(w,h,on?'on':off?'full':'base'),bx,by,w,h);
+        if(k==='hint'&&!on&&S.hints>0&&!S.done)GX.glow(x,cx,by+h*.36,26,'#ffd36b',.28);
+        art.tool(x,k,cx,by+h*.35,k==='hint'&&!on&&S.hints>0?'#ffd96a':col);
+        const lbl={pen:'Lápis',auto:'Anotar',hint:S.hint?(p1?'Por quê?':'Preencher'):`Dica ${S.hints}`,del:'Apagar',undo:'Desfazer',redo:'Refazer'}[k];
+        GX.hud.text(x,lbl,cx,by+h*.76,{size:13,al:'center',w:800,col,min:11,max:w-6,stroke:0})});
+      /* bilhete */
+      {const Y=alto()?694:612,h=alto()?118:98;x.drawImage(art.note(),12,Y,456,h);
+        const nt=S.nota&&now-S.notaT<4200?S.nota:null,msg=S.hint?(p1?S.hint.onde:S.hint.txt):nt||(S.mao?`O ${S.mao} está na mão: toque nas casas onde ele vai. Toque nele de novo para soltar.`:S.pen?'Lápis ligado: os números viram anotações pequenas.':'Toque numa casa e num número. Segure um número para levá-lo na mão.');
+        const sz=GX.fs(16,13),n=wrapLines(x,msg,424,sz).length,s2=n*sz*1.35>h-14?sz*.88:sz;GX.linhas(x,msg,W/2,Y+h/2-wrapLines(x,msg,424,s2).length*s2*1.35/2,424,{size:s2,min:0,al:'center',peso:600,col:S.hint?'#0f3a24':'#33200c',max:6})}
       if(S.done){if(!S.lost){GX.rays(x,W/2,Y0+CS*4.5,{n:12,len:300,col:'#ffd36b',a:.14,t});GX.glow(x,W/2,Y0+CS*4.5,220,'#ffd36b',.18)}
-        if(Date.now()>=C.t0)GX.hud.banner(x,W,H,S.lost?(flash&&S.clock<=0?'Tempo esgotado':'Lucidez esgotada'):'Selo completo!',{acc:S.lost?'#ff8a8a':'#ffd36b',y:Y0+CS*2,sub:S.lost?'':`${mmss21(S.t)} · ${S.err} erro${S.err===1?'':'s'}`})}
+        if(Date.now()>=C.t0)GX.hud.banner(x,W,H,S.lost?(flash&&S.clock<=0?'Tempo esgotado':'Lucidez esgotada'):'Selo completo',{acc:S.lost?'#ff8a8a':'#ffd36b',y:Y0+CS*2,sub:S.lost?'':`${mmss21(S.t)} · ${S.err} erro${S.err===1?'':'s'}`})}
       if(now-V.hurt<420)GX.vignette(x,W,H,{a:.75*(1-(now-V.hurt)/420),col:'#a00c24'});
       GX.vignette(x,W,H,{a:.3});GX.hud.frame(x,W,H,{acc:'#d6a94a',a:.55});
     }
@@ -252,7 +301,7 @@ Object.assign(ACH,{
 });
 defineArcadeGame('sudoku',{...GAMES12.sudoku,make:sudoku46,setup:skSetup46,
   desc:'Clássico, Diagonal (X-Sudoku), Relâmpago e Série de 12 fases. Dica Inteligente que explica a lógica, desfazer/refazer, anotação automática e Lucidez.',
-  keys:'Clique numa casa e num número · setas · 1–9 · 0/⌫ apaga · N lápis · A anota tudo · H dica · Z desfaz · Y refaz',touch:'Toque numa casa e depois num número'});
+  keys:'Setas e 1 a 9 · 0 apaga · N lápis · A anota tudo · H dica · Z desfaz · Y refaz · segure um número com o mouse para levá-lo na mão',touch:'Toque numa casa e num número, ou segure um número para usá-lo em várias casas'});
 console.info('[Tulpa] Etapa 46 carregada (Sudoku Teosófico 2.0)');
 
 /* ===================================================================
@@ -353,12 +402,21 @@ function bbArt47(){
   return{bg,astro,board,block,sun,coin,gem,ice,lock,tray,beam,icon,motes:G.ambient('motes',{W,H,n:22,col:'#ffd98a',seed:5}),embers:G.ambient('brasas',{W,H,n:30,col:'#ff7ac8',seed:8})};
 }
 
+/* Dá para pôr as três peças, em alguma ordem, limpando as linhas que fecharem? Tabuleiro em dois inteiros de 32 bits.
+   true / false, ou null se a busca passar do limite (aí a mão é aceita). */
+function bbCabe47(g,trio){
+  const POS=trio.filter(Boolean).map(p=>{const l=[];for(let y=0;y<=8-p.h;y++)for(let x=0;x<=8-p.w;x++){let a=0,b=0;p.cells.forEach(([u,v])=>{const i=(y+v)*8+x+u;if(i<32)a|=1<<i;else b|=1<<(i-32)});l.push([a,b])}return l});
+  let a0=0,b0=0,nos=0;g.forEach((c,i)=>{if(c)i<32?a0|=1<<i:b0|=1<<(i-32)});
+  const limpa=(a,b)=>{let ma=0,mb=0;for(let y=0;y<4;y++){const m=255<<(y*8);if((a&m)===m)ma|=m;if((b&m)===m)mb|=m}for(let x=0;x<8;x++){const m=0x01010101<<x;if((a&m)===m&&(b&m)===m){ma|=m;mb|=m}}return[a&~ma,b&~mb]};
+  const rec=(a,b,falta)=>{if(!falta.length)return true;for(let k=0;k<falta.length;k++){const resto=falta.filter((_,j)=>j!==k);for(const[p,q]of POS[falta[k]]){if((a&p)||(b&q))continue;if(++nos>6000)return null;const[c,d]=limpa(a|p,b|q),r=rec(c,d,resto);if(r!==false)return r}}return false};
+  return rec(a0,b0,POS.map((_,i)=>i))}
+T3.bb47={cabe:bbCabe47};
 function blast47(C){
   const W=480,H=720,N=8,CS=52,X0=(W-N*CS)/2,Y0=112,TY=616,o=C.room.opt||{};
   const adv=o.m==='a',lv=adv?Math.max(0,Math.min(BBLV47.length-1,+o.lv||0)):-1,L=adv?BBLV47[lv]:null;
   const wts=BBW21[adv?1:(GD12[C.gd]??1)],tot=wts.reduce((a,b)=>a+b,0);
   const S={g:Array(N*N).fill(null),tray:[],hold:null,holdOk:true,k:0,score:0,combo:0,miss:0,best:0,drag:null,clr:[],over:false,overT:0,placed:0,perfect:0,lines:0,
-    gems:0,cry:0,suns:0,sunChain:0,mv:L?L.mv:0,won:false,fever:0,deals:0,ring:[]};
+    nv:1,sol:0,trocas:0,kb:false,gems:0,cry:0,suns:0,sunChain:0,mv:L?L.mv:0,won:false,fever:0,deals:0,ring:[]};
   const me=me21(C),rnd=mb32(((C.seed^0xB10C)+lv*131)>>>0||7);
   const now0=()=>performance.now();
   /* somente visual: arte GFX60, HUD vestido, feixes das linhas limpas e recorde na entrada */
@@ -375,21 +433,26 @@ function blast47(C){
     const sunP=force?1:L&&L.sun?.12:.05,cryP=L?.04:.08;
     if(rnd()<sunP)p.sp[Math.floor(rnd()*cells.length)]='sun';else if(rnd()<cryP)p.sp[Math.floor(rnd()*cells.length)]='cry';
     return p}
-  function deal(){S.deals++;const f=L&&L.sun?Math.floor(rnd()*3):-1;S.tray=[0,1,2].map(i=>newPiece(i===f));fx5('click')}
-  deal();
+  /* mão justa: as três peças sempre cabem em alguma ordem (no Pesadelo, só a garantia de que uma cabe) */
+  function deal(){S.deals++;let f=L&&L.sun?Math.floor(rnd()*3):-1;if(S.sol){S.sol=0;f=0}
+    for(let n=0;n<24;n++){S.tray=[0,1,2].map(i=>newPiece(i===f));if(C.gd==='pesadelo'&&!L?S.tray.some(anyFit):bbCabe47(S.g,S.tray)!==false)break;S.trocas++}G.som('peca_madeira','click')}
   const free=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&!S.g[y*N+x];
   const fits=(p,gx,gy)=>p.cells.every(([cx,cy])=>free(gx+cx,gy+cy));
   const anyFit=p=>{if(!p)return false;for(let y=0;y<=N-p.h;y++)for(let x=0;x<=N-p.w;x++)if(fits(p,x,y))return true;return false};
+  deal();
   const slotX=i=>170+i*120,HX=58,HW=88;
   const trayScale=(p,box=100)=>Math.min(1,box/(Math.max(p.w,p.h)*26));
   const mult=()=>(1+(S.combo-1)*.5)*(S.fever?1.5:1);
+  /* Clássico: cada nível fechado traz uma Bomba de Sol na próxima mão */
+  const meta47=n=>200*n*(n+1);
+  function nivel(){if(L)return;while(S.score>=meta47(S.nv)){S.nv++;S.sol=1;G.celebrate(W/2,Y0+CS*3.5,{col:'#ffd36b'});C.fx?.float(W/2,Y0+CS*1.3,`Nível ${S.nv}: vem uma Bomba de Sol`,{col:'#fff2c0',size:22,life:1.6})}}
   function burstAt(i,col,n=7){const x=X0+(i%N)*CS+CS/2,y=Y0+(i/N|0)*CS+CS/2;C.fx?.burst(x,y,{n,col:[col,'#fff'],sp:200,life:.65,size:3.2,grav:380})}
   /* remove uma casa; devolve true se saiu */
   function hit(i,hard,q){const c=S.g[i];if(!c)return;
     if(c.lock&&!hard)return;
     if(c.ice&&!hard&&c.ice>1){c.ice--;c.t=now0();burstAt(i,'#bff0ff',4);G.emit('estilhacos',...cell(i),{col:'#d8f4ff',amount:.5});return}
-    if(c.gem){S.gems++;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+1 gema',{size:18,col:c.gem});fx5('mgCoin');G.emit('brilho',...cell(i),{col:c.gem})}
-    if(c.cry){S.cry++;S.score+=25;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+25',{size:20,col:'#ffd36b'});fx5('mgCoin');G.emit('coleta',...cell(i),{col:'#ffd36b'})}
+    if(c.gem){S.gems++;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+1 gema',{size:18,col:c.gem});G.som('jg_pega','mgCoin');G.emit('brilho',...cell(i),{col:c.gem})}
+    if(c.cry){S.cry++;S.score+=25;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+25',{size:20,col:'#ffd36b'});G.som('moeda','mgCoin');G.emit('coleta',...cell(i),{col:'#ffd36b'})}
     if(c.lock){C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'aberta',{size:17,col:'#fff'});G.emit('estilhacos',...cell(i),{col:'#d8cce8'})}
     else if(c.ice)G.emit('estilhacos',...cell(i),{col:'#d8f4ff',amount:.5})
     S.clr.push({i,col:c.ice?'#bff0ff':c.col,t:now0()+q*18});S.g[i]=null;setTimeout(()=>burstAt(i,c.col),q*18);
@@ -397,7 +460,7 @@ function blast47(C){
   function place(p,gx,gy,fromHold){
     if(!fits(p,gx,gy))return false;
     const t=now0(),sp=p.sp||{};p.cells.forEach(([cx,cy],k)=>{const c={col:p.col,t};if(sp[k]==='sun')c.sun=1;if(sp[k]==='cry')c.cry=1;S.g[(gy+cy)*N+gx+cx]=c});
-    S.score+=p.cells.length;S.placed++;if(L)S.mv--;fx5('mgBall');
+    S.score+=p.cells.length;S.placed++;if(L)S.mv--;G.som('peca_madeira','mgBall');G.vibra(8);
     p.cells.forEach(([cx,cy])=>G.emit('poeira',X0+(gx+cx)*CS+CS/2,Y0+(gy+cy+1)*CS-8,{col:'#d8c8f0',amount:.25,size:.7}));
     const rows=[],cols=[];for(let y=0;y<N;y++)if([...Array(N).keys()].every(x=>S.g[y*N+x]))rows.push(y);for(let x=0;x<N;x++)if([...Array(N).keys()].every(y=>S.g[y*N+x]))cols.push(x);
     const Ln=rows.length+cols.length;
@@ -406,24 +469,24 @@ function blast47(C){
       const set=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)set.add(y*N+x)});cols.forEach(x=>{for(let y=0;y<N;y++)set.add(y*N+x)});
       set.forEach(i=>hit(i,false,(i%N)+(i/N|0)));
       let chain=0;while(S.sunQ.length){const s=S.sunQ.shift();chain++;S.suns++;const sx=s%N,sy=s/N|0;
-        C.fx?.flash('#fff1a8',.25);C.fx?.burst(X0+sx*CS+CS/2,Y0+sy*CS+CS/2,{n:30,col:['#ffd36b','#ff9b3d','#fff'],sp:320,life:.8,size:4,grav:0});fx5('bb7');
+        C.fx?.flash('#fff1a8',.25);C.fx?.burst(X0+sx*CS+CS/2,Y0+sy*CS+CS/2,{n:30,col:['#ffd36b','#ff9b3d','#fff'],sp:320,life:.8,size:4,grav:0});G.som('explosao','bb7');
         S.ring.push({x:X0+sx*CS+CS/2,y:Y0+sy*CS+CS/2,t:now0()});G.impact(...cell(s),{col:'#ffd36b',force:1.6});G.emit('explosao',...cell(s),{col:'#ffb81c'});
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=sx+dx,y=sy+dy;if(x<0||y<0||x>=N||y>=N)continue;const j=y*N+x;if(S.g[j]){S.score+=5;hit(j,true,chain*3+Math.abs(dx)+Math.abs(dy))}}}
       if(chain>=2)C.achieve?.('bb_sol');S.sunChain=Math.max(S.sunChain,chain);
       const gain=Math.round(Ln*(Ln+1)/2*50*mult());S.score+=gain;
-      if(S.combo>=5&&!S.fever){S.fever=1;C.fx?.flash('#ff7ac8',.35);C.say('🔥 FERVOR! Pontos x1,5 enquanto o combo durar.',false)}
-      fx5('bb'+Math.min(7,S.combo+Ln-1));C.fx?.shake(Math.min(16,3+Ln*2.5+S.combo),.3+Math.min(.3,S.combo*.03));
+      if(S.combo>=5&&!S.fever){S.fever=1;C.fx?.flash('#ff7ac8',.35);C.fx?.float(W/2,Y0+CS*2.2,'Fervor: pontos x1,5 até o combo cair',{col:'#ffb3dc',size:20,life:1.6})}
+      G.som('jg_bom','bb'+Math.min(7,S.combo+Ln-1));G.tone(S.combo+Ln-2);G.vibra(14+Ln*8);C.fx?.shake(Math.min(16,3+Ln*2.5+S.combo),.3+Math.min(.3,S.combo*.03));
       const cy=Y0+(rows.length?(rows.reduce((a,b)=>a+b,0)/rows.length):3.5)*CS;
       C.fx?.float(W/2,cy,`+${gain}`,{col:'#fff',size:26+Math.min(18,Ln*3)});
-      if(S.combo>=2)setTimeout(()=>C.fx?.float(W/2,cy-46,`x${mult().toFixed(1)} COMBO ${S.combo}`,{col:S.combo>=5?'#ff7ac8':'#ffd36b',size:28+Math.min(18,S.combo*2),life:1.1}),120);
+      if(S.combo>=2)setTimeout(()=>C.fx?.float(W/2,cy-46,`Combo ${S.combo}, x${mult().toFixed(1).replace('.',',')}`,{col:S.combo>=5?'#ff7ac8':'#ffd36b',size:28+Math.min(18,S.combo*2),life:1.1}),120);
       if(S.combo>=4)C.achieve?.('blast');if(S.combo>=8)C.achieve?.('bb_fervor');
       if(S.combo>=6){for(let k=0;k<4;k++)setTimeout(()=>C.fx?.burst(40+Math.random()*400,Y0+Math.random()*N*CS,{n:16,col:['#ff7ac8','#ffd36b','#7fe3ff'],kind:'star',sp:260,life:.9,size:4}),k*90)}
-      if(S.g.every(c=>!c)){S.score+=300;S.perfect++;setTimeout(()=>{fx5('mgWin');C.fx?.flash('#fff3c0',.45);C.fx?.float(W/2,Y0+CS*4,'PERFEITO! +300',{col:'#ffd36b',size:40,life:1.5});G.emit('confete',W/2,Y0+CS*3)},260)}
+      if(S.g.every(c=>!c)){S.score+=300;S.perfect++;setTimeout(()=>{G.som('jg_fase','mgWin');C.fx?.flash('#fff3c0',.45);C.fx?.float(W/2,Y0+CS*4,'Tabuleiro limpo +300',{col:'#ffd36b',size:40,life:1.5});G.emit('confete',W/2,Y0+CS*3)},260)}
     }else{S.miss++;if(S.miss>=3&&S.combo){S.combo=0;if(S.fever){S.fever=0;C.fx?.float(W/2,Y0-26,'fervor apagado',{col:'#ff9bd1',size:16})}else C.fx?.float(W/2,Y0-26,'combo perdido',{col:'#c9b995',size:16})}}
-    if(S.cry>=10)C.achieve?.('bb_cristal');
+    if(S.cry>=10)C.achieve?.('bb_cristal');nivel();
     if(fromHold)S.hold=null;else{S.tray=S.tray.map(q=>q===p?null:q);if(S.tray.every(q=>!q))deal()}
     check();return true}
-  function stash(i){const p=S.tray[i];if(!p||!S.holdOk||S.over)return false;S.tray[i]=S.hold;S.hold=p;S.holdOk=false;fx5('activate');
+  function stash(i){const p=S.tray[i];if(!p||!S.holdOk||S.over)return false;S.tray[i]=S.hold;S.hold=p;S.holdOk=false;G.som('jg_poder','activate');
     C.fx?.float(HX,TY-60,'guardada',{col:'#7fe3ff',size:14});if(S.tray.every(q=>!q))deal();check();return true}
   function canMove(){if(S.tray.some(anyFit)||anyFit(S.hold))return true;const n=S.tray.filter(Boolean).length;return S.holdOk&&!S.hold&&n===1}
   function check(){if(S.over)return;
@@ -433,8 +496,8 @@ function blast47(C){
   function save(st){let first=false,rec=false;progPut38(p=>{p.bb=p.bb||{};p.bb.lv=p.bb.lv||{};if(L){first=!p.bb.lv[lv];if(st>(p.bb.lv[lv]||0)){p.bb.lv[lv]=st;rec=true}if(BBLV47.every((_,k)=>p.bb.lv[k]))C.achieve?.('bb_aventura')}else if(S.score>(p.bb.best||0)){p.bb.best=S.score;rec=true}});return{first,rec}}
   function end(why){S.over=true;S.why=why;S.overT=why==='win'?1.4:1.2;
     if(why==='win')G.emit('confete',W/2,Y0+CS*2);else G.emit('fumaca',W/2,Y0+CS*N,{col:'#8a6ab0',size:2});
-    if(why==='win'){fx5('mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,Y0+Math.random()*400,{n:18,col:['#ffd36b','#b48cff','#7fe3ff'],kind:'star',sp:240,life:1,size:4}),k*120)}
-    else{fx5('mgLose');C.say(why==='moves'?'Acabaram as jogadas. Quase lá!':pick12(['Sem espaço. Nem a Inexistência cabe aí.','Fim da linha. Literalmente.','Tabuleiro cheio. Igual a minha tigela… nunca.']),false)}}
+    if(why==='win'){G.som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,Y0+Math.random()*400,{n:18,col:['#ffd36b','#b48cff','#7fe3ff'],kind:'star',sp:240,life:1,size:4}),k*120)}
+    else G.som('jg_derrota','mgLose')}
   function finish(){
     const mul=gdMul38(C.gd);let st=0,title,rw;
     if(L){if(S.won)st=S.mv>=Math.ceil(L.mv*.35)?3:S.mv>=Math.ceil(L.mv*.15)?2:1;const sv=save(st);
@@ -442,12 +505,15 @@ function blast47(C){
       rw={ob:S.won?Math.round(10+lv*1.6+st*3+(sv.first?15:0)+S.cry*2):2+S.cry*2,why:[`Fase ${lv+1}`,S.won?'★'.repeat(st):'',sv.first&&S.won?'fase nova':'',S.cry?`${S.cry} 🪙`:''].filter(Boolean).join(' · ')};
       title=S.won?`Fase ${lv+1} · ${L.n} vencida ${'★'.repeat(st)}${'☆'.repeat(3-st)} · ${S.mv} jogadas sobrando`:`Fase ${lv+1} · ${L.n}: ${S.why==='moves'?'acabaram as jogadas':'sem espaço'}`;
       S.sv=sv}
-    else{const sv=save(0);rw={ob:Math.min(150,Math.round(S.score/250*mul+S.cry*2+(sv.rec?5:0))),why:[sv.rec?'recorde':'',S.cry?`${S.cry} 🪙`:''].filter(Boolean).join(' · ')||`${S.score} pts`};
+    else{const sv=save(0);S.rec=sv.rec;rw={ob:Math.min(150,Math.round(S.score/250*mul+S.cry*2+(sv.rec?5:0))),why:[sv.rec?'recorde':'',S.cry?`${S.cry} 🪙`:''].filter(Boolean).join(' · ')||`${S.score} pts`};
       title=`Block Blast Astral · ${S.score} pontos · ${S.lines} linha${S.lines===1?'':'s'}${S.perfect?` · ${S.perfect} perfeito${S.perfect>1?'s':''}`:''}`}
     rw.xp=Math.round(rw.ob*.6);S.rw=rw;S.stars=st;
-    const html=`<ul class="r38-l"><li>🧱 Linhas: <b>${S.lines}</b></li><li>🔥 Maior combo: <b>${S.best}</b></li><li>☀ Bombas de Sol: <b>${S.suns}</b></li><li>🪙 Cristais: <b>${S.cry}</b></li>${L?`<li>💎 Gemas: <b>${S.gems}</b></li><li>🎯 ${esc(bbGoalTxt47(goal))}</li>`:''}</ul>`+(L&&S.won&&S.sv.first&&lv<BBLV47.length-1?`<p class="r38-hi">🗺 Fase ${lv+2}: ${esc(BBLV47[lv+1].n)} foi aberta.</p>`:'');
+    const falta=L&&!S.won?left():null,html=(falta?`<p>Faltou: ${[falta.gem&&`${falta.gem} gema${falta.gem>1?'s':''}`,goal.ice&&falta.ice&&`${falta.ice} gelo${falta.ice>1?'s':''}`,goal.lock&&falta.lock&&`${falta.lock} tranca${falta.lock>1?'s':''}, só a Bomba de Sol abre`,falta.pts&&`${falta.pts} pontos`].filter(Boolean).join(', ')}.</p>`:!L?`<p>Nível ${S.nv}. ${S.rec?'Esta é a sua melhor partida.':`Faltaram ${best0-S.score+1} pontos para o seu recorde.`}</p>`:'')+`<ul class="r38-l"><li>🧱 Linhas: <b>${S.lines}</b></li><li>🔥 Maior combo: <b>${S.best}</b></li><li>☀ Bombas de Sol: <b>${S.suns}</b></li><li>🪙 Cristais: <b>${S.cry}</b></li>${L?`<li>💎 Gemas: <b>${S.gems}</b></li><li>🎯 ${esc(bbGoalTxt47(goal))}</li>`:''}</ul>`+(L&&S.won&&S.sv.first&&lv<BBLV47.length-1?`<p class="r38-hi">🗺 Fase ${lv+2}: ${esc(BBLV47[lv+1].n)} foi aberta.</p>`:'');
     C.finish({title,rows:[{u:C.me,n:me.n,c:me.c,s:S.score,w:!!S.won}],unit:'pts',html})}
-  function dragAt(px,py){const d=S.drag;if(!d)return;d.x=px;d.y=py;const p=d.p,tlx=px-p.w*CS/2,tly=py-d.lift-p.h*CS/2;d.gx=Math.round((tlx-X0)/CS);d.gy=Math.round((tly-Y0)/CS);d.ok=fits(p,d.gx,d.gy);d.toHold=!d.fromHold&&px<HX+HW/2+6&&py>TY-80}
+  function dragAt(px,py){const d=S.drag;if(!d)return;d.x=px;d.y=py;const p=d.p,tlx=px-p.w*CS/2,tly=py-d.lift-p.h*CS/2;const fx=(tlx-X0)/CS,fy=(tly-Y0)/CS;d.gx=Math.round(fx);d.gy=Math.round(fy);d.ok=fits(p,d.gx,d.gy);
+    /* ímã: se ali não cabe, puxa para a casa vizinha mais próxima que serve */
+    if(!d.ok){let b=1.02;const cx=d.gx,cy=d.gy;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const q=Math.hypot(cx+x-fx,cy+y-fy);if(q<b&&fits(p,cx+x,cy+y)){b=q;d.gx=cx+x;d.gy=cy+y;d.ok=true}}}
+    d.dentro=fx>-.9&&fy>-.9&&fx<N-p.w+.9&&fy<N-p.h+.9;d.toHold=!d.fromHold&&px<HX+HW/2+6&&py>TY-80}
   function drawBlock(x,X,Y,s,col,a=1){const g=x.globalAlpha;x.globalAlpha=g*a;x.drawImage(art.block(col),X,Y,s,s);x.globalAlpha=g}
   function drawMark(x,X,Y,s,c,i=0){
     const red=G.reduced(),t=red?0:performance.now()/1000,cx=X+s/2,cy=Y+s/2;
@@ -465,25 +531,35 @@ function blast47(C){
     stash,
     reward:()=>S.rw||null,
     next(){if(!L||!S.won||lv>=BBLV47.length-1)return null;return{opt:{m:'a',lv:String(lv+1)},label:`Fase ${lv+2}: ${BBLV47[lv+1].n}`}},
-    key(code,down){},
+    /* teclado: 1 a 3 pegam a peça, 4 a Reserva, setas movem, Enter ou Espaço soltam, G guarda */
+    key(code,down){
+      if(!down||Date.now()<C.t0||S.over)return;const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(code);
+      if(n>=0){const p=n===3?S.hold:S.tray[n];if(!p)return;let gx=Math.floor((N-p.w)/2),gy=Math.floor((N-p.h)/2),b=1e9;for(let y=0;y<=N-p.h;y++)for(let x=0;x<=N-p.w;x++)if(fits(p,x,y)){const q=Math.hypot(x-(N-p.w)/2,y-(N-p.h)/2);if(q<b){b=q;gx=x;gy=y}}
+        S.drag={p,i:n,fromHold:n===3?1:0,kb:1,gx,gy,ok:fits(p,gx,gy),dentro:true};G.som('peca_madeira','click');return}
+      const d=S.drag;if(!d||!d.kb)return;
+      const sx=code==='ArrowRight'||code==='KeyD'?1:code==='ArrowLeft'||code==='KeyA'?-1:0,sy=code==='ArrowDown'||code==='KeyS'?1:code==='ArrowUp'||code==='KeyW'?-1:0;
+      if(sx||sy){d.gx=clamp12(d.gx+sx,0,N-d.p.w);d.gy=clamp12(d.gy+sy,0,N-d.p.h);d.ok=fits(d.p,d.gx,d.gy);return}
+      if(code==='KeyG'&&!d.fromHold){S.drag=null;if(!stash(d.i))G.som('ui_erro','error');return}
+      if(code==='Enter'||code==='NumpadEnter'||code==='Space'){if(!d.ok){G.som('ui_erro','error');return}S.drag=null;place(d.p,d.gx,d.gy,!!d.fromHold)}},
+    esc(){if(!S.drag)return false;S.drag=null;return true},
     ptr(t,px,py,e){
       if(Date.now()<C.t0||S.over)return;
       const lift=e&&e.pointerType==='mouse'?0:70;
       if(t==='down'){
-        if(S.hold&&Math.abs(px-HX)<HW/2+8&&Math.abs(py-TY)<64){S.drag={p:S.hold,fromHold:1,x:px,y:py,lift};dragAt(px,py);fx5('click');return}
-        for(let i=0;i<3;i++){const p=S.tray[i];if(!p)continue;const sc=trayScale(p)*26,w=p.w*sc,h=p.h*sc;if(Math.abs(px-slotX(i))<Math.max(56,w/2+12)&&Math.abs(py-TY)<Math.max(60,h/2+14)){S.drag={p,i,x:px,y:py,lift};dragAt(px,py);fx5('click');return}}}
-      else if(t==='move')dragAt(px,py);
-      else if(t==='up'&&S.drag){const d=S.drag;S.drag=null;
-        if(d.toHold){if(!stash(d.i)){fx5('error');C.fx?.float(HX,TY-60,'recarregue limpando',{col:'#ff9b9b',size:13})}return}
-        if(d.ok)place(d.p,d.gx,d.gy,!!d.fromHold);else fx5('error')}
+        if(S.hold&&Math.abs(px-HX)<HW/2+8&&Math.abs(py-TY)<64){S.drag={p:S.hold,fromHold:1,x:px,y:py,lift};dragAt(px,py);G.som('peca_madeira','click');G.vibra(6);return}
+        for(let i=0;i<3;i++){const p=S.tray[i];if(!p)continue;const sc=trayScale(p)*26,w=p.w*sc,h=p.h*sc;if(Math.abs(px-slotX(i))<Math.max(56,w/2+12)&&Math.abs(py-TY)<Math.max(60,h/2+14)){S.drag={p,i,x:px,y:py,lift};dragAt(px,py);G.som('peca_madeira','click');G.vibra(6);return}}}
+      else if(t==='move'){if(S.drag&&!S.drag.kb)dragAt(px,py)}
+      else if(t==='up'&&S.drag&&!S.drag.kb){const d=S.drag;S.drag=null;
+        if(d.toHold){if(!stash(d.i)){G.som('ui_erro','error');C.fx?.float(HX+40,TY-84,'limpe uma linha para guardar',{col:'#ff9b9b',size:13})}return}
+        if(d.ok)place(d.p,d.gx,d.gy,!!d.fromHold);else if(d.dentro)G.som('ui_erro','error')}
     },
     step(dt){
       if(Date.now()<C.t0)return;
       if(S.over&&!S.done){S.overT-=dt;if(S.overT<=0){S.done=true;finish()}}
       const l=left();
-      C.hud(G.chips([{icon:'estrela',value:`${S.score} pts`},L?null:{icon:'raio',label:'Linhas',value:S.lines},
+      C.hud(G.chips([L?{icon:'bandeira',value:L.n}:{icon:'estrela',label:'Nível',value:S.nv},
         L&&goal.gem?{icon:'estrela',label:'Gemas',value:l.gem,tone:l.gem?'':'ok'}:null,L&&goal.ice?{icon:'gota',label:'Gelo',value:l.ice,tone:l.ice?'':'ok'}:null,L&&goal.lock?{icon:'escudo',label:'Trancas',value:l.lock,tone:l.lock?'':'ok'}:null,L&&goal.pts?{icon:'alvo',label:'Faltam',value:l.pts,tone:l.pts?'':'ok'}:null,
-        L?{icon:'relogio',label:'Jogadas',value:S.mv,tone:S.mv<=3?'bad':''}:null,S.combo>=2?{icon:'chama',label:S.fever?'Fervor':'Combo',value:`x${mult().toFixed(1)}`,tone:'warn'}:null]));
+        L?{icon:'relogio',label:'Jogadas',value:S.mv,tone:S.mv<=3?'bad':''}:null,S.combo>=2?{icon:'chama',label:S.fever?'Fervor':'Combo',value:`x${mult().toFixed(1).replace('.',',')}`,tone:'warn'}:!L&&best0?{icon:'coroa',label:'Recorde',value:Math.max(best0,S.score)}:null]));
     },
     draw(x){
       const now=now0(),red=G.reduced(),t=red?0:now/1000,fev=!!S.fever,acc=fev?'#ff7ac8':'#ffd36b';
@@ -495,10 +571,10 @@ function blast47(C){
       /* cabeçalho */
       {const s=G.fs(34,22);G.hud.panel(x,152,6,176,56,{acc,a:.92});G.glow(x,W/2,34,66,acc,.18,{sy:.5});G.hud.text(x,String(S.score),W/2,35,{size:s,w:900,al:'center',max:160});
         const s1=G.fs(15),s2=G.fs(13);
-        G.hud.panel(x,8,6,138,56,{acc:'#c9a45a',a:.82});G.hud.text(x,L?`Fase ${lv+1} de ${BBLV47.length}`:'Clássico',77,22,{size:15,w:800,al:'center',col:'#ffe4a8',max:126});
-        G.hud.text(x,L?L.n:best0?`Recorde ${Math.max(best0,S.score)}`:'Sem fim',77,45,{size:13,w:600,al:'center',max:126});
+        G.hud.panel(x,8,6,138,56,{acc:'#c9a45a',a:.82});G.hud.text(x,L?`Fase ${lv+1} de ${BBLV47.length}`:`Nível ${S.nv}`,77,22,{size:15,w:800,al:'center',col:'#ffe4a8',max:126});
+        if(L)G.hud.text(x,L.n,77,45,{size:13,w:600,al:'center',max:126});else{const m0=meta47(S.nv-1);G.hud.bar(x,22,40,110,9,(S.score-m0)/(meta47(S.nv)-m0),{col:'#ffd36b'})}
         G.hud.panel(x,334,6,138,56,{acc,a:.82});
-        if(S.combo>=1){G.hud.text(x,S.combo>=2?`x${mult().toFixed(1)} combo`:'combo 1',403,22,{size:15,w:900,al:'center',col:acc,max:126});
+        if(S.combo>=1){G.hud.text(x,S.combo>=2?`Combo x${mult().toFixed(1).replace('.',',')}`:'Combo 1',403,22,{size:15,w:900,al:'center',col:acc,max:126});
           for(let k=0;k<3;k++){const on=k<3-S.miss,X=379+k*24;if(on)G.glow(x,X,45,12,acc,.6);G.icon(x,'chama',X,45,17,on?acc:'rgba(244,234,214,.22)')}}
         else{G.hud.text(x,'Combo',403,22,{size:15,w:700,al:'center',col:'#a99cc4'});G.hud.text(x,'limpe linhas',403,45,{size:12,w:600,al:'center',col:'#a99cc4',max:126})}}
       /* metas (Aventura) ou contadores (Clássico) */
@@ -532,23 +608,28 @@ function blast47(C){
       if(d&&d.ok&&!d.toHold){const rows=new Set(),cols=new Set(),tmp=S.g.slice();d.p.cells.forEach(([cx,cy])=>tmp[(d.gy+cy)*N+d.gx+cx]=1);
         for(let y=0;y<N;y++)if([...Array(N).keys()].every(q=>tmp[y*N+q]))rows.add(y);for(let q=0;q<N;q++)if([...Array(N).keys()].every(y=>tmp[y*N+q]))cols.add(q);
         const al=.55+(red?0:.2*Math.sin(now/110));x.save();x.globalCompositeOperation='lighter';x.globalAlpha=al*.55;rows.forEach(y=>x.drawImage(art.beam(false),X0-6,Y0+y*CS-3,N*CS+12,CS+6));cols.forEach(q=>x.drawImage(art.beam(true),X0+q*CS-3,Y0-6,CS+6,N*CS+12));x.restore();
-        d.p.cells.forEach(([cx,cy])=>{const X=X0+(d.gx+cx)*CS,Y=Y0+(d.gy+cy)*CS;drawBlock(x,X,Y,CS,d.p.col,.42);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;rr21(x,X+3,Y+3,CS-6,CS-6,8);x.stroke()})}
+        d.p.cells.forEach(([cx,cy])=>{const X=X0+(d.gx+cx)*CS,Y=Y0+(d.gy+cy)*CS;drawBlock(x,X,Y,CS,d.p.col,.42);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;rr21(x,X+3,Y+3,CS-6,CS-6,8);x.stroke()});
+        /* quanto rende soltar aqui */
+        const Ln=rows.size+cols.size;if(Ln){const k=(1+S.combo*.5)*(S.fever?1.5:1),g=Math.round(Ln*(Ln+1)/2*50*k)+d.p.cells.length,py=clamp12(Y0+d.gy*CS-24,Y0+16,Y0+N*CS-20);G.hud.chip(x,clamp12(X0+(d.gx+d.p.w/2)*CS,96,W-96),py,{icon:'estrela',text:`+${g}${S.combo?`, combo ${S.combo+1}`:''}`,col:acc,size:17,al:'center',min:13})}}
+      else if(d&&!d.toHold&&d.dentro){/* não cabe: mostra onde bate */d.p.cells.forEach(([cx,cy])=>{const u=d.gx+cx,v=d.gy+cy;if(u<0||v<0||u>=N||v>=N)return;const X=X0+u*CS,Y=Y0+v*CS,bate=!!S.g[v*N+u];x.fillStyle=bate?'rgba(255,70,80,.5)':'rgba(255,120,120,.16)';rr21(x,X+3,Y+3,CS-6,CS-6,8);x.fill();if(bate){x.strokeStyle='#fff';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(X+18,Y+18);x.lineTo(X+CS-18,Y+CS-18);x.moveTo(X+CS-18,Y+18);x.lineTo(X+18,Y+CS-18);x.stroke()}})}
       /* reserva e peças da mão */
       x.drawImage(art.tray(),0,TY-77,W,156);
       if(d&&d.toHold){G.glow(x,HX,TY,80,'#7fe3ff',.5);x.fillStyle='rgba(127,227,255,.2)';rr21(x,HX-HW/2,TY-74,HW,148,16);x.fill()}
       x.strokeStyle=S.holdOk?'#7fe3ff':'#5a5270';x.lineWidth=2;x.setLineDash(S.holdOk?[]:[5,5]);rr21(x,HX-HW/2+1,TY-73,HW-2,146,15);x.stroke();x.setLineDash([]);
       G.hud.text(x,'Reserva',HX,TY-57,{size:12,w:800,al:'center',col:S.holdOk?'#9fe9ff':'#948aac',max:HW-6});G.hud.text(x,S.holdOk?'pronta':'limpe 1 linha',HX,TY+58,{size:11,w:700,al:'center',col:S.holdOk?'#7dffa8':'#bcb2cc',max:HW-4});
       if(S.hold&&!(d&&d.fromHold)){const p=S.hold,sc=trayScale(p,72)*26;drawPiece(x,p,HX-p.w*sc/2,TY-p.h*sc/2,sc,!anyFit(p))}
-      S.tray.forEach((p,i)=>{if(!p||d&&d.p===p)return;const sc=trayScale(p)*26,bob=red?0:Math.sin(now/520+i*2)*2.5,fit=anyFit(p);if(fit)G.shadow(x,slotX(i),TY+57,p.w*sc+20,{alt:18-bob*3,alpha:.5});drawPiece(x,p,slotX(i)-p.w*sc/2,TY-p.h*sc/2+bob,sc,!fit)});
-      if(d&&!d.toHold){const tlx=d.x-d.p.w*CS/2,tly=d.y-d.lift-d.p.h*CS/2;G.glow(x,d.x,d.y-d.lift,Math.max(d.p.w,d.p.h)*CS*.8,d.p.col,.35);x.globalAlpha=.35;d.p.cells.forEach(([cx,cy])=>{x.fillStyle='#000';rr21(x,tlx+cx*CS+6,tly+cy*CS+10,CS-2,CS-2,9);x.fill()});x.globalAlpha=.96;drawPiece(x,d.p,tlx,tly,CS,false);x.globalAlpha=1}
+      const cabem=S.tray.filter(p=>p&&anyFit(p)).length+(S.hold&&anyFit(S.hold)?1:0),ultima=cabem===1&&S.g.filter(Boolean).length>24;
+      S.tray.forEach((p,i)=>{if(!p||d&&d.p===p&&!d.kb)return;const sc=trayScale(p)*26,bob=red?0:Math.sin(now/520+i*2)*2.5,fit=anyFit(p);if(fit&&ultima)G.glow(x,slotX(i),TY,64,'#ff9a5a',.45+(red?0:.2*Math.sin(now/200)));if(d&&d.kb&&d.p===p){x.strokeStyle='#ffd36b';x.lineWidth=3;rr21(x,slotX(i)-56,TY-66,112,132,14);x.stroke()}if(fit)G.shadow(x,slotX(i),TY+57,p.w*sc+20,{alt:18-bob*3,alpha:.5});drawPiece(x,p,slotX(i)-p.w*sc/2,TY-p.h*sc/2+bob,sc,!fit)});
+      if(d&&d.kb){}else if(d&&!d.toHold){const tlx=d.x-d.p.w*CS/2,tly=d.y-d.lift-d.p.h*CS/2;G.glow(x,d.x,d.y-d.lift,Math.max(d.p.w,d.p.h)*CS*.8,d.p.col,.35);x.globalAlpha=.35;d.p.cells.forEach(([cx,cy])=>{x.fillStyle='#000';rr21(x,tlx+cx*CS+6,tly+cy*CS+10,CS-2,CS-2,9);x.fill()});x.globalAlpha=.96;drawPiece(x,d.p,tlx,tly,CS,false);x.globalAlpha=1}
       else if(d){const sc=trayScale(d.p,72)*26;drawPiece(x,d.p,d.x-d.p.w*sc/2,d.y-d.p.h*sc/2,sc,false)}
       /* legenda com os próprios ícones */
-      {const s=G.fs(12),parts=[[art.sun(),'explode 3×3'],[art.coin(),'dá Óbolos'],[null,'guarde 1 na Reserva']];x.font=`600 ${s}px "IBM Plex Sans",system-ui,sans-serif`;
+      if(ultima&&!S.over)G.hud.text(x,'Só uma peça ainda cabe',W/2,H-14,{size:14,w:800,al:'center',col:'#ffb98a',min:12});
+      else{const s=G.fs(12),parts=[[art.sun(),'explode 3×3'],[art.coin(),'dá Óbolos'],[null,'guarde uma na Reserva']];x.font=`600 ${s}px "IBM Plex Sans",system-ui,sans-serif`;
         const w2=parts.map(([ic,tx])=>x.measureText(tx).width+(ic?s*1.7:0)),k=Math.min(1,(W-16)/(w2.reduce((a,b)=>a+b,0)+32));let X=(W-(w2.reduce((a,b)=>a+b,0)+32)*k)/2;
         parts.forEach(([ic,tx],i)=>{if(ic){x.drawImage(ic,X,H-15-s*.8*k,s*1.6*k,s*1.6*k);X+=s*1.7*k}const tw=(w2[i]-(ic?s*1.7:0))*k;G.hud.text(x,tx,X,H-14,{size:12,w:600,col:'#d4c8e8',max:Math.max(20,tw),stroke:3});X+=tw+16*k})}
       G.vignette(x,W,H,{a:.34});G.hud.frame(x,W,H,{acc,a:.5});
       if(S.over){const k=Math.min(1,(1.4-Math.max(0,S.overT))*3);x.fillStyle=`rgba(6,2,12,${(.5*k).toFixed(2)})`;x.fillRect(0,0,W,H);if(S.why==='win')G.rays(x,W/2,Y0+N*CS/2,{n:12,len:420,a:.2,t,col:'#ffe49a'});
-        G.hud.banner(x,W,H,S.why==='win'?'Fase vencida!':S.why==='moves'?'Sem jogadas!':'Sem espaço!',{sub:`${S.score} pontos · ${S.lines} linha${S.lines===1?'':'s'}`,k,acc:S.why==='win'?'#ffd36b':'#ff9bb4',y:Y0+N*CS/2})}
+        G.hud.banner(x,W,H,S.why==='win'?'Fase vencida':S.why==='moves'?'Sem jogadas':'Sem espaço',{sub:`${S.score} pontos · ${S.lines} linha${S.lines===1?'':'s'}`,k,acc:S.why==='win'?'#ffd36b':'#ff9bb4',y:Y0+N*CS/2})}
     }
   };
 }
@@ -561,6 +642,6 @@ Object.assign(ACH,{
 defineArcadeGame('blast',{...GAMES12.blast,make:blast47,setup:bbSetup47,
   desc:'Clássico Infinito e Aventura com 15 fases (gelo, trancas, gemas e metas). Reserva de peça, Bomba de Sol, Cristal de Óbolos e combo com Fervor.',
   rule:'Linhas e colunas cheias explodem. Jogadas seguidas que limpam sobem o multiplicador (x1,5, x2…); no combo 5 entra o Fervor (x1,5 a mais). Três jogadas sem limpar zeram. Tabuleiro vazio vale +300.',
-  keys:'Arraste as peças com o mouse · solte na Reserva para guardar',touch:'Arraste as peças com o dedo (a peça fica acima do dedo)'});
+  keys:'Arraste com o mouse, ou 1 a 3 pegam, setas movem, Enter solta, G guarda na Reserva',touch:'Arraste as peças com o dedo: a peça fica acima dele e encaixa sozinha na casa mais próxima'});
 console.info('[Tulpa] Etapa 47 carregada (Block Blast Astral 2.0)');
 
