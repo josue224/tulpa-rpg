@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2026123117';
+  var VER='2026123119';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -61,6 +61,7 @@
     'js/60zh-arcade-ost.js',
     'js/60zi-arcade-sala.js',
     'js/60zj-arcade-controles.js',
+    'js/60zzz-banda.js',
     'js/60q-arcade-lote7.js',
     /* depois do lote 7: usa a caixa cifrada dele */
     'js/60r-arcade-lote8.js',
@@ -90,6 +91,8 @@
   var f=function(p){for(var i=0;i<QUEUE.length;i++)if(QUEUE[i].indexOf('js/'+p+'-')===0)return QUEUE[i];throw new Error('módulo '+p)};
   /* jogo -> módulos além do núcleo, na ordem. Jogo que não está aqui já vem pronto no núcleo. */
   var GAME={
+    /* instrumentos e partituras dos jogos de ritmo */
+    rhythm:['js/60zzz-banda.js'],fuga:['js/60zzz-banda.js'],
     vazio:[f('51')],runner:[f('51')],
     corrida:[f('52')],uno:[f('52')],
     santuario:[f('53')],trono:[f('53')],
@@ -115,7 +118,7 @@
     sinal:['js/games/sinal.js'],
     arena:['js/games/arena.js'],
     vinteum:['js/games/vinteum.js'],
-    ritmo:['js/games/ritmo.js'],
+    ritmo:['js/60zzz-banda.js','js/games/ritmo.js'],
     frequencia:['js/games/frequencia.js'],
     torneio:['js/games/torneio.js']
   };

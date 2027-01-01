@@ -487,7 +487,10 @@
   ];
   function stage(){
     const c=actx();if(!c||!A5.out)return null;
-    if(!O.stage||O.stage.c!==c){const bus=makeBus(c,master(c).input,{cut:12000,bpm:118},1);O.stage={c,bus,api:stageApi(c,bus)}}
+    /* a banda de amostras (js/60zzz-banda.js) vem com os jogos de ritmo; sem ela, fica a síntese daqui */
+    const nova=T3.banda&&T3.banda.palcoJogo;
+    if(!O.stage||O.stage.c!==c||!O.stage.nova&&nova){if(nova){O.stage={c,nova:true,api:nova(c,master(c).input,{rec:(tag,k,t)=>{if(O.log)O.log.push([tag,k,t])},ouve:audible})};applyLevel();return O.stage.api}
+      const bus=makeBus(c,master(c).input,{cut:12000,bpm:118},1);O.stage={c,bus,api:stageApi(c,bus)}}
     applyLevel();return O.stage.api;
   }
   function stageApi(c,bus){
@@ -551,7 +554,7 @@
     return n;
   }
   /* idem para a música do Rhythm / Fuga */
-  function scheduleStage(c,dest,fn){const bus=makeBus(c,dest,{cut:12000,bpm:118},1);return fn(stageApi(c,bus))}
+  function scheduleStage(c,dest,fn){const nova=T3.banda&&T3.banda.palcoJogo;if(nova)return fn(nova(c,dest));const bus=makeBus(c,dest,{cut:12000,bpm:118},1);return fn(stageApi(c,bus))}
 
   /* ---------- quem toca o quê ---------- */
   const OWN={rhythm:1,fuga:1,ritmo:1};

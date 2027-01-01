@@ -149,6 +149,8 @@ function tempo38(T,bars,mul){
 }
 /* gráfico: chamada (2 compassos) e resposta (os mesmos padrões 2 compassos depois) */
 function chart38(T,bars,li,tm){
+  /* as frases vêm da melodia da faixa (js/60zzz-banda.js); o sorteio abaixo é a reserva */
+  if(T3.banda&&T3.banda.rhythm)return T3.banda.rhythm.grafico(T,bars,li,tm);
   const rng=mb32((9973*(T.w*3+T.t+1)+li*31+7)>>>0),ev=[];
   const intens=bar=>{const f=bar/bars;return f<.12?0:f<.4?1:f<.62?2:f<.72?.5:3};
   let prev=Math.floor(rng()*4);
@@ -201,13 +203,14 @@ T3.rh38={tempo:tempo38,chart:chart38,track:rhTrack38,weeks:RHW38,rank:rhRank38};
 
 const rhSetup38={
   intro:o=>o._m==='pvp'?'Escolha a faixa da batalha. Os dois tocam o mesmo gráfico, em frases alternadas.':'Campanha contra o Perseus. Termine as 3 faixas de uma semana para abrir a próxima. O BPM sobe de semana em semana.',
-  def:()=>{let w=0;while(w<4&&rhOpen38(w+1))w++;const p=rhProg38();let t=[0,1,2].find(i=>!p.tr[rhId38(w,i)]?.ok);return{mode:'one',wk:String(w),tr:String(t==null?0:t)}},
+  def:()=>{let w=0;while(w<4&&rhOpen38(w+1))w++;const p=rhProg38();let t=[0,1,2].find(i=>!p.tr[rhId38(w,i)]?.ok);return{cal:'0',mode:'one',wk:String(w),tr:String(t==null?0:t)}},
   fields:o=>{const pvp=o._m==='pvp',p=rhProg38(),F=[];
     if(!pvp)F.push({k:'mode',l:'Modo',opts:[{v:'one',n:'Faixa única',ico:'🎵',d:'Uma música, do começo ao fim.'},{v:'week',n:'Semana completa',ico:'📅',d:'As 3 faixas seguidas. A Lucidez passa de uma para a outra.'}]});
     F.push({k:'wk',l:'Semana',opts:RHW38.map((W,i)=>{const lock=!pvp&&!rhOpen38(i);return{v:String(i),n:W.n,ico:W.ico,d:lock?`Termine a ${RHW38[i-1].n} para abrir.`:`${W.tr[0][1]} a ${W.tr[2][2]} BPM`,lock,badge:p.wk[i]?'✓':''}})});
     if(pvp||o.mode!=='week'){const w=+o.wk||0;F.push({k:'tr',l:'Faixa',opts:RHW38[w].tr.map((T,i)=>{const r=p.tr[rhId38(w,i)];return{v:String(i),n:T[0],ico:['Ⅰ','Ⅱ','Ⅲ'][i],d:`${T[1]}${T[2]!==T[1]?' → '+T[2]:''} BPM · ${rhBars38(i,w)} compassos`,badge:r?.rank?`<b class="${rkCls38(r.rank)}">${r.rank}</b>`:''}})})}
+    if(!pvp){const v=T3.banda?.atraso?.medido?.()??(()=>{try{return localStorage.getItem('tulpa_ritmo_cal')}catch(e){return null}})();F.push({k:'cal',l:'Atraso do som',opts:[{v:'0',n:v==null?'Automático':`Usar ${v} ms`,ico:'⏱',d:v==null?'O navegador informa o atraso. Serve para caixa de som e fone com fio.':'O valor que você mediu neste aparelho.'},{v:'1',n:'Medir agora',ico:'🎧',d:'Dez toques antes da música. Faça isso se usa fone sem fio.'}]})}
     return F},
-  fix:o=>{if(o._m==='pvp')o.mode='one';if(!['one','week'].includes(o.mode))o.mode='one';let w=Math.max(0,Math.min(4,+o.wk||0));if(o._m!=='pvp')while(w>0&&!rhOpen38(w))w--;o.wk=String(w);const t=+o.tr;o.tr=String(t>=0&&t<3?t:0)},
+  fix:o=>{if(o.cal!=='1')o.cal='0';if(o._m==='pvp')o.mode='one';if(!['one','week'].includes(o.mode))o.mode='one';let w=Math.max(0,Math.min(4,+o.wk||0));if(o._m!=='pvp')while(w>0&&!rhOpen38(w))w--;o.wk=String(w);const t=+o.tr;o.tr=String(t>=0&&t<3?t:0)},
   sum:o=>{const W=RHW38[+o.wk||0];if(o.mode==='week')return`📅 ${W.n}: ${W.tr.map(t=>t[0]).join(' → ')}. Perdeu a Lucidez, a semana acaba.`;const T=W.tr[+o.tr||0];return`🎵 ${T[0]} · ${T[1]}${T[2]!==T[1]?'→'+T[2]:''} BPM. Setas ou WASD tocam. Espaço ativa o Despertar. 1, 2 e 3 lançam sabotagens (${SABCOST38} ⚗ cada).`}
 };
 
@@ -327,7 +330,7 @@ function rhythm38(C){
   const rng=mb32(((C.seed>>>0)^0x5EED)>>>0);
   const mk=()=>({ess:0,luc:100,combo:0,max:0,maxAll:0,hits:0,miss:0,perf:0,great:0,good:0,hOk:0,hDrop:0,xHit:0,xDodge:0,gold:0,dsp:0,dspOn:0,dspN:0,accW:0,accN:0,pose:-1,poseT:0,sabN:0,drain:0,ess0:0});
   const side=[mk(),mk()];
-  const S={ac:null,start:0,sched:0,timer:0,end:false,pops:[],held:[0,0,0,0],flash:[0,0,0,0],lastSync:0,collapsed:-1,yv:null,ti:0,inter:null,res:[],sab:{},sabCd:0,aiSabCd:0,aiDeb:0,ptr:{},banner:null,wait:0,gotFin:false,opRes:null,errs:[],har:0,lag:0,ajuste:0};
+  const S={ac:null,start:0,sched:0,timer:0,end:false,pops:[],held:[0,0,0,0],flash:[0,0,0,0],lastSync:0,collapsed:-1,yv:null,ti:0,inter:null,res:[],sab:{},sabCd:0,aiSabCd:0,aiDeb:0,ptr:{},banner:null,wait:0,gotFin:false,opRes:null,errs:[],har:0,lag:0,ajuste:0,pronto:false,med:null};
   let T=null,notes=[],tm=null,END=0;
   function load(i){
     T=list[i];S.ti=i;
@@ -335,16 +338,20 @@ function rhythm38(C){
     tm=tempo38(T,bars,[.92,1,1.06,1.12][li]);notes=chart38(T,bars,li,tm);
     END=tm.at(bars*4)+tm.spbAt(bars)*1.5;
     side.forEach(s=>{Object.assign(s,{combo:0,max:0,hits:0,miss:0,perf:0,great:0,good:0,hOk:0,hDrop:0,xHit:0,xDodge:0,gold:0,accW:0,accN:0,sabN:0,ess0:s.ess})});
+    S.pronto=!T3.banda;T3.banda?.rhythm.prepara(T,notes).then(()=>{S.pronto=true});
     S.sched=0;S.held=[0,0,0,0];S.errs=[];S.har=0;S.ajuste=0;
   }
   load(0);
+  /* medir o atraso antes da primeira nota (só contra o Perseus) */
+  if(!pvp&&o.cal==='1'&&T3.banda){const ac=actx();if(ac)S.med=T3.banda.atraso.medir(ac,A5.out)}
+  function medeFim(ok){const M=S.med;if(!M)return;const v=M.fim();S.med=null;o.cal='0';if(ok&&v){T3.banda.atraso.guarda(v.ms);progPut38(p=>{p.rh=p.rh||{tr:{},wk:{}};p.rh.lat=0});S.aviso={t0:pnow38(),txt:v.firme?`Atraso de ${v.ms} ms guardado`:`Guardei ${v.ms} ms, mas os toques variaram bastante`}}}
   const mul=si=>(side[si].dspOn>pnow38()?2:1);
   const gain=(si,e)=>Math.round(e*(1+Math.min(side[si].combo,50)/50)*mul(si));
   const accOf=sd=>sd.accN?100*sd.accW/sd.accN:100;
   function pop(si,txt,col){S.pops.push({si,txt,col,t0:pnow38()});if(S.pops.length>10)S.pops.shift()}
   /* tempo da música que o jogador está OUVINDO: desconta o atraso da saída de som e o ajuste pessoal (p.rh.lat, em segundos) */
   const songT=()=>S.ac?S.ac.currentTime-S.start-S.lag:-9;
-  function lagNow(){const ac=S.ac,a=Number(ac?.outputLatency)||Number(ac?.baseLatency)||0;S.lag=Math.max(0,Math.min(.35,a))+Math.max(-.15,Math.min(.25,Number(prog38().rh?.lat)||0))}
+  function lagNow(){const ac=S.ac||actx(),a=T3.banda?.atraso?T3.banda.atraso.ms(ac)/1000:Number(ac?.outputLatency)||0;S.lag=Math.max(-.25,Math.min(.4,a))+Math.max(-.15,Math.min(.25,Number(prog38().rh?.lat)||0))}
   const bias=()=>{const e=S.errs;if(e.length<8)return 0;const q=e.slice().sort((a,b)=>a-b);return q[q.length>>1]};
   const beatNow=()=>tm.beat(Math.max(0,songT()));
   const phase=()=>{const t=songT();return t<0?-1:Math.floor(tm.beat(t)/8)%2};
@@ -359,22 +366,23 @@ function rhythm38(C){
     if(!(sd.dspOn>pnow38()))sd.dsp=Math.min(100,sd.dsp+[2.2,1.6,.8][j]+(n.k==='g'?6:0));
     if(n.k==='h'){n.holding=1;sd.accN++}
     sd.pose=n.lane;sd.poseT=pnow38();if(si===ME)S.flash[n.lane]=pnow38();
-    if(si===ME)S.errs.push(dt);
+    if(si===ME){S.errs.push(dt);T3.ost?.stage()?.acerto?.(j,n.k==='g')}T3.ost?.stage()?.cala?.(si,false);
     pop(si,(n.k==='g'?'DOURADA!':JN[j])+(si===ME&&j>0?(dt<0?' · cedo':' · tarde'):''),n.k==='g'?'#ffe9a0':JC[j]);
     if(si===ME&&C.fx){const lx=LX[si][n.lane];if(j===0||n.k==='g')GX.emit('brilho',lx,RY,{col:n.k==='g'?'#ffd36b':LANE15[n.lane].c,amount:.35,size:.8});C.fx.burst(lx,RY,{n:j===0||n.k==='g'?14:6,kind:j===0||n.k==='g'?'star':'dot',col:n.k==='g'?['#ffd36b','#fff3c2','#fff']:[JC[j],LANE15[n.lane].c,'#fff'],sp:j===0?190:120,life:.5,size:3,grav:120});
       if(n.k==='g')try{const ac=actx(),t=ac.currentTime;o5('sine',1568,t,.25,{gain:.05,wet:.6});o5('sine',2093,t+.06,.3,{gain:.04,wet:.7})}catch(e){}
       if(sd.combo>0&&sd.combo%10===0){C.fx.float(W/2,EP?330:190,`${sd.combo} COMBO!`,{col:'#ffd36b',size:30+Math.min(16,sd.combo/5),life:1.1});C.fx.shake(3,.15);if(sd.combo%25===0)C.fx.flash('#ffd36b',.2)}}
   }
-  function miss(si,n){const sd=side[si],lost=sd.combo;n.j='miss';sd.combo=0;sd.miss++;sd.accN+=n.k==='h'?2:1;sd.luc=Math.max(0,sd.luc-lucMiss);pop(si,'ERRO','#ff6b5b');
+  function miss(si,n){const sd=side[si],lost=sd.combo;n.j='miss';sd.combo=0;sd.miss++;sd.accN+=n.k==='h'?2:1;sd.luc=Math.max(0,sd.luc-lucMiss);pop(si,'ERRO','#ff6b5b');T3.ost?.stage()?.cala?.(si,true);
     if(si===ME){try{o5('sawtooth',90,actx().currentTime,.18,{to:60,gain:.05,wet:.1})}catch(e){}C.fx?.shake(lost>=10?6:3,.18)}}
   function hitX(si,n){const sd=side[si];n.j='X';sd.combo=0;sd.xHit++;sd.miss++;sd.accN++;sd.luc=Math.max(0,sd.luc-lucX);pop(si,'CORROMPIDA!','#c56bff');
     if(si===ME){try{const t=actx().currentTime;n5(t,.25,{freq:300,type:'bandpass',q:4,gain:.2,wet:.2});o5('square',70,t,.3,{to:40,gain:.06})}catch(e){}C.fx?.shake(7,.25);C.fx?.flash('#3a0a5a',.35);C.fx?.burst(LX[si][n.lane],RY,{n:12,col:['#7b2cbf','#000','#c56bff'],sp:160,life:.5})}}
   function dodgeX(si,n){const sd=side[si];n.j='ok';sd.xDodge++;sd.ess+=40}
   function holdEnd(si,n,ok){if(!n.holding)return;n.holding=0;n.hd=ok?'ok':'drop';const sd=side[si];
     if(ok){sd.hOk++;sd.accW+=1;if(!(sd.dspOn>pnow38()))sd.dsp=Math.min(100,sd.dsp+3);pop(si,'SEGUROU!','#ffd36b')}
-    else{sd.hDrop++;sd.combo=0;sd.miss++;sd.luc=Math.max(0,sd.luc-3);pop(si,'SOLTOU','#ff9b6b')}
+    else{T3.ost?.stage()?.cala?.(si,true);sd.hDrop++;sd.combo=0;sd.miss++;sd.luc=Math.max(0,sd.luc-3);pop(si,'SOLTOU','#ff9b6b')}
     if(si===ME&&pvp)C.send('rhh',{i:n.i,ok:ok?1:0})}
   function press(lane){
+    if(S.med){if(S.med.toque())medeFim(true);return}
     const t=songT();if(t<-.2||S.end||S.inter)return;S.held[lane]=1;S.flash[lane]=pnow38();
     let best=null,bd=9;for(const n of notes)if(n.owner===ME&&n.lane===lane&&!n.j){const d=Math.abs(n.t-t);if(d<=WIN[2]&&d<bd){bd=d;best=n}}
     if(!best){coro(lane,t);return}
@@ -420,12 +428,13 @@ function rhythm38(C){
      A banda (bateria, baixo, acordes, gancho e a voz de cada nota) vem da trilha do Arcade (T3.ost, js/60zh).
      Aqui só se decide QUANDO: cada passo usa o mesmo mapa de tempo das notas (tm.at) no relógio do áudio. */
   function sched(){
-    const ac=S.ac;if(!ac||S.end||S.inter)return;const now=ac.currentTime,ahead=now+(document.hidden?1.3:.18),bars=tm.bars,band=T3.ost?.stage();
+    const ac=S.ac;if(!ac||S.end||S.inter||!pvp&&S.ctAt&&ac.currentTime-S.ctAt>.5)return;const now=ac.currentTime,ahead=now+(document.hidden?1.3:.18),bars=tm.bars,band=T3.ost?.stage();
     for(;;){const k=S.sched,beat=k/4,t=S.start+tm.at(beat);if(t>=ahead||beat>=bars*4+2)break;S.sched++;
       if(t<now-.02||beat>=bars*4)continue;
       band?.rhythm(T,tm,k,t,tm.spbAt(Math.floor(beat/4)))}
     for(const n of notes){if(n.played||n.k==='x')continue;const t=S.start+n.t;if(t<ahead&&t>=now-.05){n.played=true;
       band?.note(T,n,t,n.len?n.len:tm.spbAt(Math.floor(n.b/4))*.42,n.owner===ME)}}
+    if(notes.gh&&band?.fundo)for(const n of notes.gh){if(n.played)continue;const t=S.start+n.t;if(t>=ahead)break;n.played=true;if(t>=now-.05)band.fundo(n,t)}
   }
   /* ---------- fim de faixa / fim de jogo ---------- */
   function trackRes(si){const sd=side[si],acc=accOf(sd);return{n:T.n,id:T.id,rank:rhRank38(acc,sd.miss),acc:Math.round(acc*10)/10,ess:sd.ess-sd.ess0,max:sd.max,perf:sd.perf,great:sd.great,good:sd.good,miss:sd.miss,hOk:sd.hOk,hDrop:sd.hDrop,xHit:sd.xHit,xDodge:sd.xDodge,gold:sd.gold,dspN:sd.dspN,ok:S.collapsed<0}}
@@ -443,6 +452,7 @@ function rhythm38(C){
       if(RHW38.every((_,i)=>p.rh.wk[i]))C.achieve?.('rh_coral')});
     if(S.collapsed<0&&S.ti<list.length-1){
       side.forEach(s=>{s.luc=Math.min(100,s.luc+30);s.dspOn=0});S.inter={until:pnow38()+5200,r,op:trackRes(OP)};
+      {const px=list[S.ti+1],bs=Math.max(4,Math.round((Number(window.__rhBars)||px.bars)/4)*4);T3.banda?.rhythm.prepara(px,chart38(px,bs,li,tempo38(px,bs,[.92,1,1.06,1.12][li])))}
       try{if(side[ME].ess>=side[OP].ess)fx5('mgWin')}catch(e){}
       return}
     finish();
@@ -510,13 +520,17 @@ function rhythm38(C){
     },
     ptr(t,px,py,e){const id=e?.pointerId??0;
       if(t==='up'){const l=S.ptr[id];if(l!=null){release(l);delete S.ptr[id]}return}if(t!=='down')return;
+      if(S.med){press(0);return}
       if(py>H-(EP?44:60)&&px>W/2-150&&px<W/2+150&&(!EP||side[ME].dsp>=100)){awaken(ME);return}
       const xs=EP||px>=W/2?LX[1]:[0,1,2,3].map(i=>W*(i+.5)/4);let best=0,bd=1e9;xs.forEach((x0,i)=>{const d=Math.abs(px-x0);if(d<bd){bd=d;best=i}});S.ptr[id]=best;press(best)},
     step(dt){
       const now=Date.now(),pn=pnow38();
-      if(!S.ac&&now>=C.t0-1500){S.ac=actx();if(S.ac){lagNow();S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+tm.spbAt(0)*2;S.timer=setInterval(sched,25);musicDuck6(true)}}
+      if(S.med){S.med.passo();return}
+      if(!S.ac&&now>=C.t0-1500&&!S.med&&(S.pronto||pvp||now>C.t0+7000)){S.ac=actx();if(S.ac){lagNow();S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+tm.spbAt(0)*2;S.timer=setInterval(sched,25);musicDuck6(true)}}
       if(!S.ac||S.end){if(S.wait&&(Date.now()-S.wait>3000||S.gotFin)){S.wait=0;done()}return}
-      if(S.inter){if(pn>=S.inter.until){S.inter=null;load(S.ti+1);lagNow();S.start=S.ac.currentTime+tm.spbAt(0)*2}else{C.hud(GX.chips([{icon:'trofeu',value:T.wk.n},{icon:'bandeira',value:`faixa ${S.ti+1} de ${list.length} concluída`,tone:'ok'}]));return}}
+      if(S.inter){if(pn>=S.inter.until){S.inter=null;load(S.ti+1);S.ctAt=0;lagNow();S.start=S.ac.currentTime+tm.spbAt(0)*2}else{C.hud(GX.chips([{icon:'trofeu',value:T.wk.n},{icon:'bandeira',value:`faixa ${S.ti+1} de ${list.length} concluída`,tone:'ok'}]));return}}
+      /* pausa (ajuda aberta, aba escondida): a música espera por você e continua do mesmo ponto */
+      if(!pvp){const ct=S.ac.currentTime,v=S.ctAt?ct-S.ctAt:0;if(v>.8)S.start+=v-.03;S.ctAt=ct}
       const t=songT();
       side.forEach(sd=>{if(sd.dspOn&&pn>sd.dspOn){sd.dspOn=0;sd.dsp=0}else if(sd.dspOn)sd.dsp=Math.max(0,100*(sd.dspOn-pn)/8000)});
       if(!pvp)aiStep(t);
@@ -542,7 +556,8 @@ C.hud(GX.chips([{icon:'nota',value:T.n+(list.length>1?` · ${S.ti+1}/${list.leng
       if(p.t==='rhfin'&&C.host){const o=side[OP];o.ess=Number(p.ess)||o.ess;o.luc=Number(p.luc);if(p.col)S.collapsed=S.collapsed<0?OP:S.collapsed;S.gotFin=true}
     },
     left(u){if(u===oppU&&!S.end){side[OP].luc=0;collapse(OP)}},
-    end(){S.end=true;clearInterval(S.timer);musicDuck6(false)},
+    end(){S.end=true;clearInterval(S.timer);musicDuck6(false);if(S.med){S.med.fim();S.med=null}},
+    esc(){if(S.med){medeFim(false);return true}return false},
     reward(){
       const R=S.res.length?S.res:[trackRes(ME)],base={'S+':24,S:18,A:12,B:8,C:5,D:2};
       let ob=R.reduce((a,r)=>a+(r.ok||pvp?base[r.rank]||2:1),0)*gdMul38(C.gd)*(pvp?.7:1);
@@ -554,6 +569,7 @@ C.hud(GX.chips([{icon:'nota',value:T.n+(list.length>1?` · ${S.ti+1}/${list.leng
       if(t<2)return{opt:{tr:String(t+1)},label:`Próxima faixa: ${RHW38[w].tr[t+1][0]}`};
       if(w<4&&rhOpen38(w+1))return{opt:{wk:String(w+1),tr:'0'},label:`${RHW38[w+1].n}`};return null},
     draw(x){
+      if(S.med){T3.banda.atraso.tela(x,W,H,S.med,GX,touch12());return}
       if(EP){pista(x);return}
       const pn=pnow38(),t=songT(),beat=t>0?tm.beat(t):0,bk=t>0?beat%1:0,red=GX.reduced(),pulse=red?0:Math.pow(1-bk,3),ph=phase(),me=side[ME],clk=pn/1000;
       const E=EL12[T.el].c,live=t>=0&&!S.end&&!S.inter,dspOn=me.dspOn>pn,short=n=>String(n).split(' · ')[0];
@@ -610,7 +626,7 @@ C.hud(GX.chips([{icon:'nota',value:T.n+(list.length>1?` · ${S.ti+1}/${list.leng
       GX.hud.text(x,share>.55?'A batalha pende para você':share<.45?'A batalha pende para '+short(oppInfo.n):'Batalha equilibrada',W/2,by+23,{size:11,min:8,w:700,col:'#e9e1ff',max:300});
       /* vez de quem, contagem, combo */
       if(live){const mineT=ph===ME;GX.hud.chip(x,W/2,150,{icon:mineT?'estrela':'nota',text:mineT?'Sua vez':short(oppInfo.n)+' canta: toque junto',col:mineT?'#ffd36b':'#c9b8ff',size:14,min:9,al:'center'})}
-      else if(t<0&&!S.inter&&Date.now()>=C.t0)GX.hud.text(x,t<-tm.spbAt(0)*1.5?(list.length>1?`Faixa ${S.ti+1}: ${T.n}`:'Prepare-se'):String(Math.ceil(-t/tm.spbAt(0))),W/2,200,{size:t<-tm.spbAt(0)*1.5?30:44,w:900,al:'center',stroke:6,max:W-40});
+      else if(t<0&&!S.inter&&Date.now()>=C.t0)GX.hud.text(x,t<-tm.spbAt(0)*1.5?(list.length>1?`Faixa ${S.ti+1}: ${T.n}`:S.aviso?S.aviso.txt:!S.ac&&!S.pronto?'Afinando os instrumentos':'Prepare-se'):String(Math.ceil(-t/tm.spbAt(0))),W/2,200,{size:t<-tm.spbAt(0)*1.5?30:44,w:900,al:'center',stroke:6,max:W-40});
       if(me.combo>=5){const k=Math.max(0,1-(pn-me.poseT)/160),hot=me.combo>=25;GX.glow(x,LX[1][1]+30,200,54,hot?'#ff9b3d':'#ffd36b',.22);GX.hud.text(x,me.combo+' combo',LX[1][1]+30,200,{size:23+(red?0:k*5),w:900,al:'center',col:hot?'#ffb25a':'#ffd36b',stroke:5})}
       if(me.dsp>=100&&!dspOn&&t>=0&&!S.inter)GX.hud.chip(x,LX[1][1]+30,234,{icon:'raio',text:touch12()?'Toque no olho: Despertar':'Espaço: Despertar',col:red||Math.floor(pn/250)%2?'#ffe9a0':'#ffd36b',size:13,min:9,al:'center'});
       regua(x,LX[ME===1?1:0][1]+30,RY+92,150);
@@ -668,7 +684,7 @@ C.hud(GX.chips([{icon:'nota',value:T.n+(list.length>1?` · ${S.ti+1}/${list.leng
     GX.hud.bar(x,0,92,W,4,Math.max(0,Math.min(1,t/END)),{col:E});
     /* quem canta, julgamento e régua */
     if(live)GX.hud.chip(x,W/2,H-60,{icon:minha?'estrela':'nota',text:minha?'Sua vez':short(oppInfo.n)+' canta: toque junto',col:minha?'#ffd36b':'#c9b8ff',size:15,min:13,al:'center'});
-    else if(t<0&&!S.inter&&Date.now()>=C.t0)GX.hud.text(x,t<-tm.spbAt(0)*1.5?(list.length>1?`Faixa ${S.ti+1}: ${T.n}`:'Prepare-se'):String(Math.ceil(-t/tm.spbAt(0))),W/2,300,{size:t<-tm.spbAt(0)*1.5?30:54,w:900,al:'center',stroke:6,max:W-40});
+    else if(t<0&&!S.inter&&Date.now()>=C.t0)GX.hud.text(x,t<-tm.spbAt(0)*1.5?(list.length>1?`Faixa ${S.ti+1}: ${T.n}`:S.aviso?S.aviso.txt:!S.ac&&!S.pronto?'Afinando os instrumentos':'Prepare-se'):String(Math.ceil(-t/tm.spbAt(0))),W/2,300,{size:t<-tm.spbAt(0)*1.5?30:54,w:900,al:'center',stroke:6,max:W-40});
     regua(x,W/2,H-92,170);
     let j=0;for(let i=S.pops.length-1;i>=0;i--){const q=S.pops[i],k=(pn-q.t0)/650;if(k>=1){S.pops.splice(i,1);continue}if(q.si!==ME||j++)continue;x.globalAlpha=1-k*k;GX.hud.text(x,q.txt,W/2,230-(red?0:k*12),{size:24+(red?0:Math.max(0,1-k*5)*8),w:900,al:'center',col:q.col,stroke:6,max:W-30});x.globalAlpha=1}
     if(me.combo>=5)GX.hud.text(x,me.combo+' combo',W/2,262,{size:22,w:900,al:'center',col:me.combo>=25?'#ffb25a':'#ffd36b',stroke:5});
@@ -966,7 +982,7 @@ function fuga38(C){
   const G={acum:0,ini:0,novo:0,quedas:[],snaps:[],vw:510,px:0,trecho:null,S:fuSt038(),att:1,best:0,deaths:0,cps:[],deadT:0,press:false,hold:false,time:0,fin:false,started:false,gh:{},fins:{},sentAt:0,parts:[],attT:0,ac:null,mT:0,mK:0,mTimer:0,rw:null,res:null,limit:180,waitT:0};
   const me=me16(C);
   if(prac&&fuTrecho38&&fuTrecho38.si===si&&fuTrecho38.gd===C.gd){G.trecho=fuTrecho38;G.cps.push(fuClone38(fuTrecho38.S));G.S=fuClone38(fuTrecho38.S)}else if(!prac)fuTrecho38=null;
-  G.ini=saved.best||0;
+  G.ini=saved.best||0;G.pronto=!T3.banda;T3.banda?.fuga.prepara(si,stg.root).then(()=>{G.pronto=true});
   if(prac)setTimeout(()=>$$('#mgPad .fu38-pr').forEach(e=>e.classList.add('on')),60);
   /* música da fase */
   function mStop(){clearInterval(G.mTimer);G.mTimer=0}
@@ -1026,7 +1042,7 @@ function fuga38(C){
   const inp={press:false,hold:false};
   function feito(ev){
     const X=tx(P.PX),Y=ty(G.S.y);
-    if(ev==='jump'||ev==='flip'){GX.som('jg_pulo','mgJump');GX.emit('poeira',X-10,Y+(G.S.g===1?14:-14),{col:stg.a,amount:.6,size:.8})}
+    if(ev==='jump'||ev==='flip'){GX.som('jg_pulo','mgJump');T3.ost?.stage()?.pulo?.(G.np=(G.np||0)+1);GX.emit('poeira',X-10,Y+(G.S.g===1?14:-14),{col:stg.a,amount:.6,size:.8})}
     else if(ev==='orb'){fx5('activate');C.fx?.burst(X,Y,{n:10,col:['#ffd36b','#fff'],sp:140,life:.4,kind:'ring'})}
     else if(ev==='pad'){fx5('activate');C.fx?.burst(X,Y+12,{n:10,col:'#ffd36b',sp:160,life:.4,ang:-Math.PI/2,spread:1.2})}
     else if(ev==='portal'){GX.som('jg_fase','confirm');C.fx?.flash(stg.a,.15);GX.emit('brilho',X,Y,{col:stg.a});
@@ -1064,7 +1080,7 @@ function fuga38(C){
       G.parts.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt});G.parts=G.parts.filter(p=>p.t<1);
       if(Date.now()<C.t0)return;
       if(G.fin){if(mesa&&C.host&&!G.closed&&G.time>=G.limit){G.waitT+=dt;if(G.waitT>4){C.players.forEach(p=>{if(!G.fins[p.u])G.fins[p.u]={done:0,t:G.time,best:Number(G.gh[p.u]?.d||0)/L.len*100}});check()}}G.time+=dt;return}
-      if(!G.started){G.started=true;G.attT=pnow38();G.press=false;mStart(G.S.t)}
+      if(!G.started){if(!G.pronto&&!mesa&&Date.now()<C.t0+7000)return;G.started=true;G.attT=pnow38();G.press=false;mStart(G.S.t)}
       G.time+=dt;
       if(mesa&&G.time>=G.limit){giveUp();return}
       if(G.S.dead){G.deadT-=dt;if(G.pula&&G.deadT>.3)G.pula=0;if(G.deadT<=0||G.pula)respawn();G.pula=0;return}G.pula=0;
