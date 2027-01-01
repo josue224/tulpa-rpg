@@ -1031,19 +1031,19 @@
       L.active=1-L.active;
       /* trocar com o pulo apertado não faz o outro pular sozinho */
       const j=inputs()[L.active].j;S.sim.p[L.active].jh=!!j;
-      const p=S.sim.p[L.active];G.emit('brilho',...at(p.x+10,p.y+12),{col:CHC[L.active],amount:.6});fx5('click');paintBar();return true;
+      const p=S.sim.p[L.active];G.emit('brilho',...at(p.x+10,p.y+12),{col:CHC[L.active],amount:.6});GFX60.som('jg_poder','click');paintBar();return true;
     }
-    function setCtl(v){if(multi)return;L.ctl=v==='duo'?'duo':'alt';keys.off();say(L.ctl==='duo'?'WASD move a Chama · setas movem o Abismo':'Um de cada vez · Tab troca');paintBar();fx5('confirm')}
+    function setCtl(v){if(multi)return;L.ctl=v==='duo'?'duo':'alt';keys.off();say(L.ctl==='duo'?'WASD move a Chama · setas movem o Abismo':'Um de cada vez · Tab troca');paintBar();GFX60.som('ui_confirma','confirm')}
     function askRestart(){
       if(S.ph!=='play'||NOW()<C.t0)return;
       const t=performance.now();
-      if(t-L.confirm>2000){L.confirm=t;say('Aperte reiniciar de novo para voltar ao começo do templo');fx5('click');return}
+      if(t-L.confirm>2000){L.confirm=t;say('Aperte reiniciar de novo para voltar ao começo do templo');GFX60.som('ui_perigo','click');return}
       L.confirm=0;
       if(host||!multi)restart(true);else{L.rs=S.run;sendIn(true)}
     }
 
     /* ---------- câmera: o mapa inteiro ou de perto, seguindo o boneco ---------- */
-    function setZoom(v){L.zoom=!!v;L.cam.on=false;try{localStorage.setItem('tulpa_ed_zoom',L.zoom?'1':'0')}catch(e){}say(L.zoom?'Vista aproximada':'Mapa inteiro');fx5('click');paintBar();frame()}
+    function setZoom(v){L.zoom=!!v;L.cam.on=false;try{localStorage.setItem('tulpa_ed_zoom',L.zoom?'1':'0')}catch(e){}say(L.zoom?'Vista aproximada':'Mapa inteiro');GFX60.som('ui_toque','click');paintBar();frame()}
     function frame(){
       const st=document.getElementById('mgStage');let W=ED.W,H=ED.H;
       if(L.zoom&&st){const r=st.getBoundingClientRect();if(r.width>10&&r.height>10)[W,H]=r.width/r.height<1.1?[448,ED.H]:[576,384]}
@@ -1073,11 +1073,11 @@
     function events(sim){
       for(const e of sim.ev){
         const p=e.i!==undefined?sim.p[e.i]:null;
-        if(e.k==='jump'){if(!together()||e.i===myChar){fx5('mgJump');if(p)G.emit('poeira',...at(p.x+10,p.y+28),{col:art.th.edge,amount:.5})}}
-        else if(e.k==='gem'){const m=sim.L.gems[e.g];fx5('mgCoin');G.emit('coleta',...at(m.c*32+16,m.r*32+16),{col:CHC[m.o]})}
-        else if(e.k==='lever'||e.k==='latch')fx5('confirm');
-        else if(e.k==='gate')fx5('click');
-        else if(e.k==='die'){fx5('mgLose');if(p){G.impact(...at(p.x+10,p.y+14),{col:CHC[e.i],force:1.2});G.emit('fumaca',...at(p.x+10,p.y+14),{col:'#c9c0d8',amount:1.4})}}
+        if(e.k==='jump'){if(!together()||e.i===myChar){GFX60.som('jg_pulo','mgJump');if(p)G.emit('poeira',...at(p.x+10,p.y+28),{col:art.th.edge,amount:.5})}}
+        else if(e.k==='gem'){const m=sim.L.gems[e.g];GFX60.som('jg_pega','mgCoin');G.emit('coleta',...at(m.c*32+16,m.r*32+16),{col:CHC[m.o]})}
+        else if(e.k==='lever'||e.k==='latch')GFX60.som('interruptor','confirm');
+        else if(e.k==='gate')GFX60.som('jg_porta','click');
+        else if(e.k==='die'){GFX60.som('jg_morte','mgLose');if(p){G.impact(...at(p.x+10,p.y+14),{col:CHC[e.i],force:1.2});G.emit('fumaca',...at(p.x+10,p.y+14),{col:'#c9c0d8',amount:1.4})}}
       }
       sim.ev.length=0;
     }
@@ -1095,7 +1095,7 @@
           S.deaths++;S.ph='dead';S.wait=1.5;
           if(!multi)progress('ed',q=>q.deaths=num(q.deaths)+1);
           pub(true);
-        }else if(S.sim.win){S.ph='win';S.wait=1.1;fx5('activate');pub(true)}
+        }else if(S.sim.win){S.ph='win';S.wait=1.1;GFX60.som('jg_fase','activate');pub(true)}
         else if(S.time>=LIMIT)finish(false,'tempo');
       }else if(S.ph==='dead'){
         S.time+=DT;S.wait-=DT;
@@ -1491,15 +1491,15 @@
     const mid=(x,y)=>[IBO+x*ICECELL+24,IBO+y*ICECELL+24];
     function events(sim){
       for(const e of sim.ev){
-        if(e.k==='ice'){L.born.set(IB.idx(e.x,e.y),performance.now());if(performance.now()-L.ice>40){fx5('click');L.ice=performance.now()}G.emit('brilho',...mid(e.x,e.y),{col:'#bff0ff',amount:.35,size:.8})}
-        else if(e.k==='crack'){L.born.delete(IB.idx(e.x,e.y));if(performance.now()-L.crack>40){fx5('bb4');L.crack=performance.now()}G.emit('estilhacos',...mid(e.x,e.y),{col:'#9fe4ff',amount:.8})}
-        else if(e.k==='fruit'){S.fruits++;S.score+=10;fx5('mgCoin');G.emit('coleta',...mid(e.x,e.y),{col:'#ffd36b'})}
-        else if(e.k==='wave'&&e.n>0){fx5('activate');say(`Onda ${e.n+1} de ${sim.waves}`)}
-        else if(e.k==='die'){S.died++;fx5('mgLose');const p=sim.p[e.i];G.impact(...mid(...IB.pos(p)),{col:IBPC[e.i][0],force:1.2})}
-        else if(e.k==='respawn'){fx5('confirm');G.emit('brilho',...mid(sim.p[e.i].sx,sim.p[e.i].sy),{col:'#ffffff',amount:1})}
+        if(e.k==='ice'){L.born.set(IB.idx(e.x,e.y),performance.now());if(performance.now()-L.ice>40){GFX60.som('gelo','click');L.ice=performance.now()}G.emit('brilho',...mid(e.x,e.y),{col:'#bff0ff',amount:.35,size:.8})}
+        else if(e.k==='crack'){L.born.delete(IB.idx(e.x,e.y));if(performance.now()-L.crack>40){GFX60.som('gelo','bb4');L.crack=performance.now()}G.emit('estilhacos',...mid(e.x,e.y),{col:'#9fe4ff',amount:.8})}
+        else if(e.k==='fruit'){S.fruits++;S.score+=10;GFX60.som('jg_pega','mgCoin');G.emit('coleta',...mid(e.x,e.y),{col:'#ffd36b'})}
+        else if(e.k==='wave'&&e.n>0){GFX60.som('jg_fase','activate');say(`Onda ${e.n+1} de ${sim.waves}`)}
+        else if(e.k==='die'){S.died++;GFX60.som('jg_morte','mgLose');const p=sim.p[e.i];G.impact(...mid(...IB.pos(p)),{col:IBPC[e.i][0],force:1.2})}
+        else if(e.k==='respawn'){GFX60.som('cura','confirm');G.emit('brilho',...mid(sim.p[e.i].sx,sim.p[e.i].sy),{col:'#ffffff',amount:1})}
         else if(e.k==='breakEnd'){if(e.i>=0&&e.n>=3){G.hitstop(40);say(`Estilhaço de ${e.n}!`)}}
-        else if(e.k==='cage'){say('Inimigo cercado!');fx5('confirm')}
-        else if(e.k==='bump'){if(local2||e.i===myP)fx5('error')}
+        else if(e.k==='cage'){say('Inimigo cercado!');GFX60.som('jg_linha','confirm')}
+        else if(e.k==='bump'){if(local2||e.i===myP)GFX60.som('jg_aviso','error')}
       }
       sim.ev.length=0;
     }
@@ -1535,7 +1535,7 @@
           S.cleared++;const bonus=100+Math.max(0,Math.round(sim.limit-sim.t))*2;S.score+=bonus;fx5('mgWin');G.emit('confete',IBW/2,IBH*.4,{amount:1.1});
           if(mode==='inf'&&S.n<IB_MAXINF){S.ph='next';S.wait=2.2;say(`Fase ${S.n} vencida · +${bonus}`)}else{S.ph='win';S.wait=1.4}
           pub(true);
-        }else if(sim.over==='lose'){S.ph='lose';S.wait=1.5;fx5('mgLose');pub(true)}
+        }else if(sim.over==='lose'){S.ph='lose';S.wait=1.5;GFX60.som('jg_morte','mgLose');pub(true)}
       }else{
         S.wait-=DT;
         if(S.wait<=0){if(S.ph==='next')nextLevel();else finish(S.ph==='win')}
@@ -1567,8 +1567,8 @@
       /* o que mudou na grade vira som e estilhaço */
       if(!fresh)for(let i=0;i<IB.N;i++){const a=sim.g[i],b=v.g[i];if(a===b)continue;const x=i%IB.GW,y=(i/IB.GW)|0;if(b==='i')sim.ev.push({k:'ice',x,y});else if(a==='i')sim.ev.push({k:'crack',x,y})}
       sim.g=v.g.split('');
-      if(!fresh){const got=v.f.filter(f=>f[3]).length,was=sim.fr.filter(f=>f.got).length;if(v.wv===sim.wave&&got>was){fx5('mgCoin');v.f.forEach((f,i)=>{if(f[3]&&sim.fr[i]&&!sim.fr[i].got)G.emit('coleta',...mid(f[0],f[1]),{col:'#ffd36b'})})}else if(v.wv>sim.wave){fx5('activate');say(`Onda ${v.wv+1} de ${v.ws}`)}
-        if(v.li<sim.lives){fx5('mgLose');G.hitstop(90)}}
+      if(!fresh){const got=v.f.filter(f=>f[3]).length,was=sim.fr.filter(f=>f.got).length;if(v.wv===sim.wave&&got>was){GFX60.som('jg_pega','mgCoin');v.f.forEach((f,i)=>{if(f[3]&&sim.fr[i]&&!sim.fr[i].got)G.emit('coleta',...mid(f[0],f[1]),{col:'#ffd36b'})})}else if(v.wv>sim.wave){GFX60.som('jg_fase','activate');say(`Onda ${v.wv+1} de ${v.ws}`)}
+        if(v.li<sim.lives){GFX60.som('jg_morte','mgLose');G.hitstop(90)}}
       sim.fr=v.f.map(f=>({x:f[0],y:f[1],k:clamp(num(f[2]),0,IB.FRUIT.length-1),got:!!f[3]}));
       sim.wave=num(v.wv);sim.waves=num(v.ws);sim.lives=num(v.li);sim.t=v.tm;sim.limit=num(v.lim);sim.why=String(v.why||'');sim.d={n:String(v.nm||'').slice(0,40)};
       S.fruits=num(v.fz);S.died=num(v.dd);

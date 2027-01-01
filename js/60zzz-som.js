@@ -1,6 +1,6 @@
 /* TULPA · Motor de som por arquivos (folhas em assets/som). Publica T3.som.
-   - Efeitos gravados e sintetizados fora do navegador, em seis folhas (nucleo, mesa, armas, cena,
-     arcade, vila), e quinze laços de música. O mapa e as folhas só são baixados no primeiro som depois
+   - Efeitos gravados e sintetizados fora do navegador, em oito folhas (nucleo, mesa, ritual,
+     armas, cena, arcade, casa, vila), e quinze laços de música. O mapa e as folhas só são baixados no primeiro som depois
      de entrar numa campanha: a abertura do portal não busca nada.
    - fx5 (js/19) continua sendo a porta de entrada. Som sem arquivo, folha ainda baixando, aparelho sem
      rede ou formato recusado: toca a síntese antiga (S5), como sempre.
@@ -8,7 +8,7 @@
      pelo montador e o nome em GERAL (ou em troca, por jogo, no mapa). Detalhes no ARQUITETURA.md. */
 (function(){
   'use strict';
-  const MAPA='mapa.f8b05802.json';
+  const MAPA='mapa.9216531f.json';
   const BASE=new URL('../assets/som/',document.currentScript&&document.currentScript.src||location.href).href;
   const COFRE='tulpa-som-1',leve=(navigator.deviceMemory||8)<=2,pequeno=matchMedia('(max-width:860px)').matches;
   const VOZES=pequeno?12:20,SEGURA=['nucleo'],OCIO=180000;
@@ -18,7 +18,7 @@
   const GERAL={ui:'ui_toque',click:'ui_toque',perigo:'ui_perigo',confirm:'ui_confirma',error:'ui_erro',success:'ui_confirma',dice:'dado_mesa',crit:'dado_critico',fumble:'dado_falha',
     violent:'acerto_violento',dodge:'sopro_esquiva',block:'lamina_bloqueio',heal:'cura',turn:'turno_seu',round:'rodada',start:'combate_inicio',activate:'ficha_talento',learn:'aprende',
     dying:'morrendo',dead:'morte',collapse:'colapso',whisper:'sussurro',lucidez:'lucidez_cai',despertar:'despertar',obolos:'obolos',burn:'garrafa_fogo',granada:'explosao',
-    meow:'gato_mia',purr:['gato_ronrona',{dur:1.8}],chomp:'gato_come',yawn:'vl_boceja',splash:'vl_agua',bubble:['vl_agua',{vol:.7,alt:1.25}],lamp:'interruptor',coin20:'moeda',buy20:'vl_loja',
+    meow:'gato_mia',purr:['gato_ronrona',{dur:1.8}],chomp:'gato_come',yawn:'vl_boceja',splash:'vl_agua',bubble:'jg_bolha',lamp:'interruptor',coin20:'moeda',buy20:'vl_loja',
     pageTurn:'papel_folha',doorOpen:['porta_madeira',{n:0}],doorClose:['porta_madeira',{n:1}],doorLocked:'porta_trancada',switchClick:'interruptor',torchClick:['interruptor',{alt:1.2}],power:'energia',
     hand:'mao',handBell:'mao',mping:'ping',achieve:'conquista',zonaAlerta:'alerta_inimigo',rlTick:'jg_relogio',rlFull:'sino_cena',k7Click:'fita_k7',
     sfx_porta:['porta_madeira',{n:1}],sfx_trovao:'trovao',sfx_radio:'estatica',sfx_coracao:'coracao',sfx_choque:'energia',sfx_emf:'jg_radar',sfx_sino:'sino_cena',
@@ -31,7 +31,9 @@
   const ESPERA={jg_vitoria:1500,jg_derrota:1500,intervalo_abre:3000,intervalo_fecha:3000,combate_inicio:1500,conquista:700,despertar:4000,obolos:900,jg_supremo:350,sussurro:1500,vl_boceja:900,gato_ronrona:1200,jg_risco:160,passo_madeira:140};
   const PAR={Sol:['Fé','Natureza'],Desrealização:['Natureza','Inexistência'],Pofenia:['Inexistência','Ilusão'],Confabulação:['Ilusão','Verdade'],Metáfora:['Verdade','Fé']};
   const RITO={Fé:'ritual_fe',Natureza:'ritual_natureza',Inexistência:'ritual_inexistencia',Ilusão:'ritual_ilusao',Verdade:'ritual_verdade'};
-  const CASA={chip:'ficha',tick:'jg_relogio',up:'jg_sobe',win:'moeda',big:'jg_vitoria',lose:'ui_erro',boom:'jg_estoura',spin:'jg_gira',flip:'carta',click:'ui_toque',error:'ui_erro'};
+  const CASA={chip:'ficha',tick:'cs_tique',up:'jg_sobe',win:'cs_premio',big:'cs_grande',lose:'cs_perde',boom:'jg_estoura',spin:'jg_gira',flip:'carta',click:'ui_toque',error:'ui_erro'};
+  /* o mesmo pedido muda de som conforme o jogo da Casa */
+  const CASAJ={roulette:{spin:'cs_giro'},dice:{spin:'dado_mesa'},keno:{flip:'jg_bom',tick:'jg_tecla'},mines:{up:'jg_bom'}};
 
   const muda=()=>!!(window.tulpaAbaMuda&&window.tulpaAbaMuda());
   const dentro=()=>{try{return !!camp3()}catch(e){return false}};
@@ -105,7 +107,10 @@
   const VIVAS=[],ULT={},ALT={},FILA={};
   function fonte(id,s,n,c){
     const f=F[s.f];if(!f||!f.buf||f.buf.length<2){pede(s.f);return null}
-    f.uso=Date.now();const [i,d]=s.t[n],q=c.createBufferSource();q.buffer=f.buf;return{q,i:Math.max(0,i+f.off),d};
+    f.uso=Date.now();const [i,d,l]=s.t[n],q=c.createBufferSource();q.buffer=f.buf;
+    /* som largo: o lado (L−R) vem gravado logo depois do meio e entra somado num canal e subtraído no outro */
+    let w=null;if(l&&!leve){w=c.createBufferSource();w.buffer=f.buf}
+    return{q,w,i:Math.max(0,i+f.off),l:l?Math.max(0,l+f.off):0,d};
   }
   function play(id,o={}){
     if(!vol5()||muda())return null;
@@ -123,14 +128,15 @@
     const meus=VIVAS.filter(v=>v.id===id);if(meus.length>=(o.max||3))meus[0].stop(.03);
     if(VIVAS.length>=VOZES)VIVAS[0].stop(.03);
     const b=bus(c),g=c.createGain(),t=c.currentTime+.005+(o.quando||0),alt=(o.alt||1)*(1+(Math.random()*2-1)*s.a);
-    g.gain.value=s.g*vol5()*(o.vol==null?1:o.vol)*Math.pow(10,-Math.random()*s.q/20);
+    g.gain.value=(s.g.length?s.g[n]:s.g)*vol5()*(o.vol==null?1:o.vol)*Math.pow(10,-Math.random()*s.q/20);
     r.q.playbackRate.value=alt;r.q.connect(g);
+    if(r.w){const m=c.createChannelMerger(2),x=c.createGain();x.gain.value=-1;r.w.playbackRate.value=alt;r.w.connect(m,0,0);r.w.connect(x);x.connect(m,0,1);m.connect(g)}
     let sai=g;if(o.pan&&c.createStereoPanner){sai=c.createStereoPanner();sai.pan.value=Math.max(-1,Math.min(1,o.pan));g.connect(sai)}
     if(s.b==='mundo')lugar(ondeEstou());
     sai.connect(o.dest||b[s.b]||b.jogo);
-    const d=Math.min(r.d,o.dur||1e9);r.q.start(t,r.i,d);
+    const d=Math.min(r.d,o.dur||1e9);r.q.start(t,r.i,d);if(r.w)r.w.start(t,r.l,d);
     if(d<r.d){const f=t+d/alt;g.gain.setValueAtTime(g.gain.value,Math.max(t,f-.35));g.gain.linearRampToValueAtTime(0,f)}
-    const v={id,fim:t+d/alt,stop(fd=.08){const x=c.currentTime;try{g.gain.cancelScheduledValues(x);g.gain.setTargetAtTime(0,x,fd/3);r.q.stop(x+fd+.02)}catch(e){}const k=VIVAS.indexOf(v);if(k>=0)VIVAS.splice(k,1)}};
+    const v={id,fim:t+d/alt,stop(fd=.08){const x=c.currentTime;try{g.gain.cancelScheduledValues(x);g.gain.setTargetAtTime(0,x,fd/3);r.q.stop(x+fd+.02);if(r.w)r.w.stop(x+fd+.02)}catch(e){}const k=VIVAS.indexOf(v);if(k>=0)VIVAS.splice(k,1)}};
     r.q.onended=()=>{try{g.disconnect();if(sai!==g)sai.disconnect()}catch(e){}const k=VIVAS.indexOf(v);if(k>=0)VIVAS.splice(k,1)};
     VIVAS.push(v);TOTAL.n++;TOTAL.ult=id;return v;
   }
@@ -139,7 +145,7 @@
   function laco(id,o={}){
     if(!vol5()||muda())return null;if(!M){pre('nucleo');return null}
     const s=M.sons[id],c=s&&actx();if(!c)return null;const r=fonte(id,s,0,c);if(!r)return null;
-    const g=c.createGain(),q=r.q,base=s.g*vol5(),t=c.currentTime;q.loop=true;q.loopStart=r.i;q.loopEnd=r.i+r.d;
+    const g=c.createGain(),q=r.q,base=(s.g.length?s.g[0]:s.g)*vol5(),t=c.currentTime;q.loop=true;q.loopStart=r.i;q.loopEnd=r.i+r.d;
     g.gain.value=0;g.gain.setTargetAtTime(base*(o.vol==null?1:o.vol),t,(o.fade||.2)/3);q.playbackRate.value=o.alt||1;q.connect(g);g.connect(o.dest||bus(c)[s.b]);q.start(t,r.i);
     const f=F[s.f];
     return{vol(v){f.uso=Date.now();g.gain.setTargetAtTime(base*v,c.currentTime,.05)},alt(v){q.playbackRate.setTargetAtTime(v,c.currentTime,.06)},stop(fd=.2){const x=c.currentTime;try{g.gain.cancelScheduledValues(x);g.gain.setTargetAtTime(0,x,fd/3);q.stop(x+fd+.05)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},fd*1000+200)}};
@@ -190,6 +196,7 @@
       if(p[1])play(RITO[p[1]],{quando:.12,vol:.63});return true;
     }
     if(lutando()&&!F.armas)pre('mesa','armas');
+    if(kind==='activate'&&!emJogo()&&!F.ritual)pre('ritual');   /* quem usa talento costuma conjurar logo depois */
     /* fim de partida ou só um bom momento? o jogo decide logo depois de pedir o som */
     if((kind==='mgWin'||kind==='mgLose')){
       const w=kind==='mgWin';if(!F.arcade||!F.arcade.buf){pede('arcade');return false}
@@ -207,6 +214,8 @@
     if(kind==='pageTurn'&&v!==MUDO)degrau=0;
     return true;
   }
+  /* a folha dos rituais é grande: vem quando alguém abre os rituais, não antes */
+  document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-cast],[data-learn],[data-tab="ritual"],[data-tab="rituals"]'))pre('ritual')},{passive:true,capture:true});
   const _fx=fx5;
   fx5=function(kind='click',element=''){
     try{if(dentro()&&vol5()&&!muda()&&troca(kind,element))return}catch(e){console.warn('[som]',kind,e)}
@@ -275,7 +284,7 @@
   T3.somTem=id=>{if(!vol5()||muda()||!dentro())return false;if(!M){pre('nucleo');return false}const s=M.sons[id];if(!s)return false;if(F[s.f]&&F[s.f].buf)return true;pede(s.f);return false};
   T3.som={play,laco,pre,lugar,solta,trilha,trilhaPronta,clima,mapa,
     /* Casa de Apostas (js/60zq): devolve true se tocou */
-    casa(k,m){const id=CASA[k];if(!id||!dentro())return false;if(!M){pre('nucleo','arcade');return false}return !!play(id,k==='up'?{alt:Math.min(2.4,.85+(Number(m)||1)*.09)}:undefined)},
+    casa(k,m,j){const id=CASAJ[j]&&CASAJ[j][k]||CASA[k];if(!id||!dentro())return false;if(!M||!F.casa){pre('nucleo','casa','arcade');return false}return !!play(id,k==='up'&&id==='jg_sobe'?{alt:Math.min(2.4,.85+(Number(m)||1)*.09)}:undefined)},
     estado:()=>({mapa:!!M,ext:EXT,folhas:Object.keys(F).filter(n=>F[n].buf),off:Object.fromEntries(Object.keys(F).map(n=>[n,F[n].off])),trilhas:[...TR.keys()],vozes:VIVAS.length,tocados:TOTAL.n,ultimo:TOTAL.ult,espera:!!W,lugar:ondeE}),
     ids:()=>M?Object.keys(M.sons):[],resolve:k=>M?resolve(k):null};
 })();

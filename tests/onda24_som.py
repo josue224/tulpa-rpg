@@ -61,7 +61,7 @@ def carga(br, url):
     pg.eval("fx5('confirm')")
     espera(pg, "T3.som.estado().folhas.includes('nucleo')", '[carga] o primeiro som na campanha traz mapa e núcleo')
     r = pg.eval(REQ)
-    ok(not any(x.startswith(('arcade', 'vila', 'armas', 'cena', 'l-')) for x in r), '[carga] só o mapa, o núcleo e no máximo a folha da mesa', r)
+    ok(not any(x.startswith(('arcade', 'vila', 'armas', 'cena', 'ritual', 'casa', 'l-')) for x in r), '[carga] só o mapa, o núcleo e no máximo a folha da mesa', r)
     pg.eval("prefs.sound='off'")
     n = pg.eval("T3.som.estado().tocados"); pg.eval("fx5('confirm');fx5('error')")
     ok(pg.eval("T3.som.estado().tocados") == n, '[carga] som desligado não toca nem baixa')
@@ -73,8 +73,8 @@ def banco(br, url):
     for n in list(m['folhas'].values()) + [l[0] for l in m['lacos'].values()]:
         for x in ('.webm', '.m4a'):
             ok(os.path.exists(os.path.join(SOM, n + x)), '[banco] arquivo existe', n + x)
-    ok(len(m['sons']) >= 111 and len(m['lacos']) == 15, '[banco] 111 sons e 15 laços', (len(m['sons']), len(m['lacos'])))
-    usados = set(re.findall(r"'((?:ui|jg|vl|ritual|dado|tiro|sfx)_[a-z_]+)'", js)) | {v for t in m['troca'].values() for v in t.values()}
+    ok(len(m['sons']) == 122 and len(m['lacos']) == 15, '[banco] 122 sons e 15 laços', (len(m['sons']), len(m['lacos'])))
+    usados = set(re.findall(r"'((?:ui|jg|vl|cs|ritual|dado|tiro|sfx)_[a-z_]+)'", js)) | {v for t in m['troca'].values() for v in t.values()}
     ok(not [u for u in usados if u not in m['sons'] and not u.startswith('sfx_')], '[banco] todo nome usado existe', [u for u in usados if u not in m['sons']])
     pg = nova(br, url); pg.eval(AN)
     pg.eval("fx5('confirm')"); espera(pg, "T3.som.estado().mapa", '[banco] mapa')
@@ -94,7 +94,7 @@ def banco(br, url):
 def fx(br, url):
     pg = nova(br, url); pg.eval(AN)
     pg.eval("fx5('confirm')"); espera(pg, "T3.som.estado().mapa", '[fx] mapa')
-    folhas(pg, 'nucleo', 'mesa', 'armas', 'cena', 'arcade', 'vila')
+    folhas(pg, 'nucleo', 'mesa', 'armas', 'cena', 'arcade', 'vila', 'ritual', 'casa')
     for nome, quer in (('dice', 'dado_mesa'), ('crit', 'dado_critico'), ('error', 'ui_erro'), ('perigo', 'ui_perigo'), ('dead', 'morte'), ('doorOpen', 'porta_madeira'), ('granada', 'explosao'), ('burn', 'garrafa_fogo'), ('success', 'ui_confirma'), ('jg_pulo', 'jg_pulo'), ('sfx_trovao', 'trovao')):
         pg.pause(60); pg.eval("fx5(%s)" % json.dumps(nome))
         ok(pg.eval("T3.som.estado().ultimo") == quer, '[fx] %s toca %s' % (nome, quer), pg.eval("T3.som.estado().ultimo"))
@@ -109,6 +109,13 @@ def fx(br, url):
     ok(all(.01 < v < 1 for v in nv.values()) and nv['tiro_fuzil'] > nv['ui_toque'] * 2, '[fx] sons soam na hierarquia certa', nv)
     ok(pg.eval("(()=>{for(let i=0;i<60;i++)T3.som.ids().forEach((id,k)=>{if(k%60===i)T3.som.play(id)});return T3.som.estado().vozes})()") <= 20, '[fx] nunca mais de 20 vozes')
     ok(pg.eval("T3.somTem('jg_pulo')&&!T3.somTem('nao_existe')"), '[fx] T3.somTem')
+    # os sons largos tocam meio e lado: os dois canais saem diferentes e a soma continua inteira
+    r = pg.eval("""(async()=>{const s=A5.ctx.createChannelSplitter(2),a=A5.ctx.createAnalyser(),b=A5.ctx.createAnalyser();a.fftSize=b.fftSize=2048;A5.out.connect(s);s.connect(a,0);s.connect(b,1);await new Promise(r=>setTimeout(r,4500));T3.som.play('jg_vitoria');let d=0,m=0;
+      for(let i=0;i<25;i++){await new Promise(r=>setTimeout(r,60));const x=new Float32Array(2048),y=new Float32Array(2048);a.getFloatTimeDomainData(x);b.getFloatTimeDomainData(y);for(let k=0;k<2048;k++){d=Math.max(d,Math.abs(x[k]-y[k]));m=Math.max(m,Math.abs(x[k]+y[k]))}}return[d,m]})()""")
+    ok(r[0] > .02 and r[1] > r[0], '[fx] som largo sai em estéreo', r)
+    # Casa de Apostas: o mesmo pedido muda conforme o jogo
+    pg.eval("T3.som.casa('spin',0,'roulette')"); ok(pg.eval("T3.som.estado().ultimo") == 'cs_giro', '[fx] roleta tem a bola correndo')
+    pg.eval("T3.som.casa('win')"); ok(pg.eval("T3.som.estado().ultimo") == 'cs_premio', '[fx] prêmio da Casa')
     # som de arma pela linha do ataque; dano de Lucidez
     pg.pause(300)
     pg.eval("processRow({id:'x1',created_at:new Date().toISOString(),roller_id:'z',detail:{cmb:'atk',aid:'a1',weapon:{name:'Espingarda',cat:'À distância',skill:'Armas de Disparo'},targets:[]}},true)")
@@ -175,7 +182,7 @@ def reserva(br, url):
     pg.call('Page.addScriptToEvaluateOnNewDocument', {'source': "(()=>{const f=window.fetch;window.fetch=function(u){if(/assets\\/som/.test(String(u&&u.url||u)))return Promise.reject(new TypeError('Failed to fetch'));return f.apply(this,arguments)}})()"})
     abrir_app(pg, url); pg.eval(AN)
     pg.eval("fx5('confirm')"); pg.pause(600)
-    p = pg.eval("(async()=>{const p=__pico(500);fx5('error');return p})()")
+    p = pg.eval("(async()=>{const p=__pico(1000);fx5('error');return p})()")
     ok(p > .01, '[reserva] sem os arquivos, a síntese antiga toca', p)
     ok(not pg.eval("T3.som.estado().mapa"), '[reserva] mapa ausente não quebra')
     ok(pg.eval("T3.somTem('jg_pulo')") is False, '[reserva] somTem é falso')

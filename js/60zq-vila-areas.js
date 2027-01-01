@@ -845,7 +845,7 @@
     click:t=>S5.click(t),
     error:t=>S5.error(t)
   };
-  function casaSfx(k,m){try{if(!vol5())return;const c=actx();if(!c||!CSFX[k])return;CSFX[k](c.currentTime+.01,m)}catch(e){}}
+  function casaSfx(k,m){try{if(!vol5()||T3.som?.casa(k,m,([...CASA.tk].pop()||CASA.log[0]||{}).game))return;const c=actx();if(!c||!CSFX[k])return;CSFX[k](c.currentTime+.01,m)}catch(e){}}
   /* vitórias seguidas sobem o tom; prêmio de 2x faz chover Óbolos e de 5x treme o painel */
   function casaJuice(n,total){
     if(total<=n){if(total<n)CASA.streak=0;return}
@@ -929,7 +929,7 @@
   let casaBusy=false;
   async function openCasa(opt){
     if(!V||casaBusy||V.panel)return;casaBusy=true;opt=opt&&typeof opt==='object'&&!opt.target?opt:{};
-    const C=T3.carga;C.show({t:'Casa de Apostas',s:'Preparando as mesas',p:.4});
+    T3.som?.pre('casa','arcade');const C=T3.carga;C.show({t:'Casa de Apostas',s:'Preparando as mesas',p:.4});
     /* a tela de carregamento fecha uma vez só; na retomada, antes de a contagem 3-2-1 começar */
     let tapada=true;const destapa=min=>{if(tapada){tapada=false;C.hide(min)}};
     try{

@@ -650,14 +650,14 @@
     function events(){
       for(const e of S.ev){
         const X=num(e.x)*T+T/2,Y=num(e.y)*T+T/2;
-        if(e.k==='orb'){if(!(S.left%3))fx5('click')}
-        else if(e.k==='seal'){fx5('activate');G.emit('brilho',X,Y,{col:'#ffd36b',amount:1.2})}
-        else if(e.k==='ghost'){fx5('mgCoin');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:.7});L.fx.push({x:e.x,y:e.y,txt:String(e.n),col:'#9fe8ff',at:performance.now()})}
-        else if(e.k==='relicOn')fx5('confirm');
-        else if(e.k==='relic'){fx5('mgCoin');G.emit('coleta',X,Y,{col:'#ffd36b'});L.fx.push({x:e.x,y:e.y,txt:'+'+e.n,col:'#ffd36b',at:performance.now()})}
-        else if(e.k==='die'){fx5('mgLose');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:1.3});say(`${PM.GHOSTS[e.i].n} te alcançou`)}
-        else if(e.k==='life'){fx5('mgWin');say('Vida extra aos 10.000 pontos')}
-        else if(e.k==='clear'){fx5('mgWin');G.emit('confete',PMW/2,PMH*.4,{amount:1});progress('pm',q=>{q.done=q.done||{};q.done[PM.MAZES[e.m].id]=1})}
+        if(e.k==='orb'){if(!(S.left%3))GFX60.som('jg_tecla','click')}
+        else if(e.k==='seal'){GFX60.som('jg_poder','activate');G.emit('brilho',X,Y,{col:'#ffd36b',amount:1.2})}
+        else if(e.k==='ghost'){GFX60.som('jg_estoura','mgCoin');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:.7});L.fx.push({x:e.x,y:e.y,txt:String(e.n),col:'#9fe8ff',at:performance.now()})}
+        else if(e.k==='relicOn')GFX60.som('jg_aviso','confirm');
+        else if(e.k==='relic'){GFX60.som('jg_linha','mgCoin');G.emit('coleta',X,Y,{col:'#ffd36b'});L.fx.push({x:e.x,y:e.y,txt:'+'+e.n,col:'#ffd36b',at:performance.now()})}
+        else if(e.k==='die'){GFX60.som('jg_morte','mgLose');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:1.3});say(`${PM.GHOSTS[e.i].n} te alcançou`)}
+        else if(e.k==='life'){GFX60.som('cura','mgWin');say('Vida extra aos 10.000 pontos')}
+        else if(e.k==='clear'){GFX60.som('jg_fase','mgWin');G.emit('confete',PMW/2,PMH*.4,{amount:1});progress('pm',q=>{q.done=q.done||{};q.done[PM.MAZES[e.m].id]=1})}
       }
       S.ev.length=0;
     }
@@ -916,10 +916,10 @@
       game.append(shop,bar);
       bar.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||MG.g!==inst)return;
         if(b.dataset.act==='clear')command({op:'clear'});else command({op:'cancel',q:+b.dataset.q});
-        fx5('click');if(e.detail>0)document.activeElement?.blur?.()});
+        GFX60.som('ui_toque','click');if(e.detail>0)document.activeElement?.blur?.()});
       shop.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||MG.g!==inst||!host&&multi)return;
         if(b.dataset.act==='open'){if(DN.start(S))after()}else if(DN.buy(S,b.dataset.k)){if(keep)progress('dn',q=>{q.wallet=S.wallet;q.up={...S.up}});fx5('buy20');after()}
-        else fx5('error')});
+        else GFX60.som('ui_erro','error')});
     }
     function after(){events();paint();pub(true)}
 
@@ -971,18 +971,18 @@
       for(const e of S.ev){
         if(e.id<=L.seen)continue;L.seen=e.id;
         const mine=e.w<0||e.w===myW,pop=(txt,col)=>L.fx.push({x:e.x,y:e.y,txt,col,at:performance.now()});
-        if(e.k==='door')fx5('click');
-        else if(e.k==='seat'){if(mine)fx5('confirm');G.emit('poeira',e.x,e.y+20,{col:'#e8d0a8',amount:.6})}
-        else if(e.k==='order'){fx5('confirm');pop(e.txt,'#fff')}
-        else if(e.k==='bell')fx5('mgCoin');
-        else if(e.k==='pick'){if(mine)fx5('click')}
-        else if(e.k==='deliver'){fx5('activate');pop(e.txt,'#ffd36b');G.emit('brilho',e.x,e.y,{col:'#ffd36b',amount:.9})}
-        else if(e.k==='coin'){fx5('coin20');pop(e.txt,'#ffd36b');G.emit('coleta',e.x,e.y,{col:'#ffd36b'})}
-        else if(e.k==='angry'){fx5('mgLose');pop(e.txt,'#ff8fb1');G.emit('fumaca',e.x,e.y,{col:'#c9c0d8',amount:1})}
-        else if(e.k==='no'||e.k==='full'){if(mine){fx5('error');pop(e.txt,'#ffb3a8')}}
+        if(e.k==='door')GFX60.som('sino_cena','click');
+        else if(e.k==='seat'){if(mine)GFX60.som('peca_madeira','confirm');G.emit('poeira',e.x,e.y+20,{col:'#e8d0a8',amount:.6})}
+        else if(e.k==='order'){GFX60.som('papel_folha','confirm');pop(e.txt,'#fff')}
+        else if(e.k==='bell')GFX60.som('mao','mgCoin');
+        else if(e.k==='pick'){if(mine)GFX60.som('louca','click')}
+        else if(e.k==='deliver'){GFX60.som('louca','activate');pop(e.txt,'#ffd36b');G.emit('brilho',e.x,e.y,{col:'#ffd36b',amount:.9})}
+        else if(e.k==='coin'){GFX60.som('moeda','coin20');pop(e.txt,'#ffd36b');G.emit('coleta',e.x,e.y,{col:'#ffd36b'})}
+        else if(e.k==='angry'){GFX60.som('jg_quebra','mgLose');pop(e.txt,'#ff8fb1');G.emit('fumaca',e.x,e.y,{col:'#c9c0d8',amount:1})}
+        else if(e.k==='no'||e.k==='full'){if(mine){GFX60.som('ui_erro','error');pop(e.txt,'#ffb3a8')}}
         else if(e.k==='win'){fx5('mgWin');G.emit('confete',DN.W/2,DN.H*.35,{amount:1.2})}
         else if(e.k==='lose')fx5('mgLose');
-        else if(e.k==='buy'||e.k==='open')fx5('confirm');
+        else if(e.k==='buy'||e.k==='open')GFX60.som('ui_confirma','confirm');
       }
     }
 
@@ -1026,15 +1026,15 @@
     function seat(cid,t){if(command({op:'seat',c:cid,t})){L.sel=null;return true}return false}
     function tap(h){
       if(!h)return;
-      if(h.k==='q'){L.sel=L.sel===h.c?null:h.c;fx5('click');if(L.sel!==null)hint('Agora toque numa mesa livre');return}
-      if(h.k==='d'){command({op:'go',k:'d',i:h.d});fx5('click');return}
+      if(h.k==='q'){L.sel=L.sel===h.c?null:h.c;GFX60.som('ui_toque','click');if(L.sel!==null)hint('Agora toque numa mesa livre');return}
+      if(h.k==='d'){command({op:'go',k:'d',i:h.d});GFX60.som('ui_toque','click');return}
       const T_=S.tables[h.i];
       if(T_.st==='free'){
         const c=L.sel??(S.queue.length===1?S.queue[0].id:null);
         if(c!==null){seat(c,h.i);return}
         hint(S.queue.length?'Escolha um cliente na porta':'Ninguém esperando na porta');return;
       }
-      command({op:'go',k:'t',i:h.i});fx5('click');
+      command({op:'go',k:'t',i:h.i});GFX60.som('ui_toque','click');
     }
     function ptr(type,px,py){
       if(S.ph!=='open'||MG.over||NOW()<C.t0){L.drag=null;return}

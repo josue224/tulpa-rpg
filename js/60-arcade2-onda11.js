@@ -103,12 +103,12 @@ function eco58(C){
   function answer(ok){
     if(ok)GX.emit('coleta',CX,CY,{col:'#ffd36b',size:2.4,amount:1.6});else if(!solo||!S.end){GX.impact(CX,CY,{col:'#ff5b6b',force:1.5});GX.emit('estilhacos',CX,CY,{col:['#ff8a9a','#e8e0ff']})}
     if(solo){if(S.end)return;S.ph='sent';
-      if(ok){const n=S.seq.filter(v=>v<10).length;S.best[C.me]=S.r;S.score+=n*10;S.msg='✓ Certo!';fx5('mgCoin');C.fx?.float(CX,CY,`+${n*10}`,{col:'#ffd36b',size:26});
+      if(ok){const n=S.seq.filter(v=>v<10).length;S.best[C.me]=S.r;S.score+=n*10;S.msg='✓ Certo!';GFX60.som('jg_bom','mgCoin');C.fx?.float(CX,CY,`+${n*10}`,{col:'#ffd36b',size:26});
         if(S.r%5===0&&S.hints<3){S.hints++;C.fx?.float(CX,CY+40,'+1 Revelação',{col:'#c9b0ff',size:18})}
         if(!jor&&S.r>=15)C.achieve?.('eco_15');
         if(jor&&S.r>=CH.goal){setTimeout(()=>finish(true),700);return}
         setTimeout(()=>{if(!S.end)hostRound()},1100)}
-      else{S.lives--;S.lost++;C.fx?.shake(8,.35);C.fx?.flash('#e0233b',.2);fx5('fumble');
+      else{S.lives--;S.lost++;C.fx?.shake(8,.35);C.fx?.flash('#e0233b',.2);GFX60.som('jg_quebra','fumble');
         if(S.lives>0){S.msg=`✕ Eco perdido. Restam ${S.lives}. De novo!`;setTimeout(()=>{if(!S.end)replay(300)},1200)}
         else{S.msg='✕ Errou a sequência.';setTimeout(()=>finish(false),900)}}
       return}
@@ -136,7 +136,7 @@ function eco58(C){
     if(exp()[S.idx]!==i){C.send('eprog',{r:S.r,i:S.idx,x:1});answer(false);return}
     if(now-S.lastTap<650){S.fast++;S.score+=5;C.fx?.float(posOf(i)[0],posOf(i)[1]-60,'⚡+5',{col:'#ffd36b',size:16,life:.5})}S.lastTap=now;
     S.idx++;C.send('eprog',{r:S.r,i:S.idx});if(S.idx>=exp().length)answer(true)}
-  function hint(){if(!solo||S.ph!=='input'||S.hints<=0)return;S.hints--;S.usedHint=true;fx5('activate');replay(250);S.msg='👁 Revelação: observe de novo'}
+  function hint(){if(!solo||S.ph!=='input'||S.hints<=0)return;S.hints--;S.usedHint=true;GFX60.som('jg_aviso','activate');replay(250);S.msg='👁 Revelação: observe de novo'}
   const slotEl=j=>((j-Math.round(S.cur))%5+5)%5;
   return{
     g60intro:{title:jor?CH.n:'Eco da Memória',sub:jor?CH.d:'Observe a sequência e repita',acc:art.T.acc},
@@ -151,7 +151,7 @@ function eco58(C){
       const now=Date.now();
       if(S.ph==='wait'&&now>=C.t0&&(C.host||solo)&&!S.r){S.ph='x';hostRound()}
       if(S.ph==='show'){const k=Math.floor((now-S.at)/S.dur);if(now>=S.at&&k<S.seq.length&&k!==S.shown){S.shown=k;light(S.seq[k])}
-        if(now>=S.at+S.seq.length*S.dur){if(S.rot){S.ph='spin';S.spinAt=now;S.msg='🌀 Os Elementos giram…';fx5('bb3')}else toInput(now)}}
+        if(now>=S.at+S.seq.length*S.dur){if(S.rot){S.ph='spin';S.spinAt=now;S.msg='🌀 Os Elementos giram…';GFX60.som('jg_gira','bb3')}else toInput(now)}}
       if(S.ph==='spin'){const k=Math.min(1,(now-S.spinAt)/750),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;S.cur=S.rot*e;if(k>=1){S.cur=S.rot;toInput(now)}}
       if(S.ph==='input'&&now>S.deadline){S.msg='⏱ Tempo esgotado.';answer(false)}
       if(!solo&&C.host&&S.r&&S.judged!==S.r&&S.ph!=='show'&&S.ph!=='spin'&&now>S.at+S.seq.length*S.dur+3500+S.seq.length*900+2700)hostCheck(true);
@@ -327,8 +327,8 @@ function velha59(C){
   if(C.host){if(ai)newMatch(C.me,'~ai');else{const us=C.players.map(p=>p.u);S.q=us.slice(2);newMatch(us[0],us[1])}}
   function apply(i,u){
     if(S.st!=='play'||u!==S.turn||!veMoves59(V,S.g).includes(i))return false;
-    S.g=vePlay59(V,S.g,i);S.last=i;S.kb=-1;fx5('click');
-    if(V==='ult'){const bb=Math.floor(i/9);if(S.g.lb[bb]&&S.g.lb[bb]!==3){fx5('mgCoin');C.fx?.float(UX+((bb%3)+.5)*UC*3,UY+(Math.floor(bb/3)+.5)*UC*3,'Tabuleiro conquistado!',{col:'#ffd36b',size:16})}}
+    S.g=vePlay59(V,S.g,i);S.last=i;S.kb=-1;GFX60.som('jg_risco','click');
+    if(V==='ult'){const bb=Math.floor(i/9);if(S.g.lb[bb]&&S.g.lb[bb]!==3){GFX60.som('jg_linha','mgCoin');C.fx?.float(UX+((bb%3)+.5)*UC*3,UY+(Math.floor(bb/3)+.5)*UC*3,'Tabuleiro conquistado!',{col:'#ffd36b',size:16})}}
     const R=veWin59(V,S.g);
     if(R.w===1||R.w===2){const wu=uidOf(R.w);S.line=R.line;S.st='end';S.win=wu;S.games++;S.wins[wu]=(S.wins[wu]||0)+1;if(ai&&wu==='~ai')S.lostAny=true;
       boardPush([{g:'velha',n:info(wu).n,w:true}]);fx5(wu===C.me?'mgWin':'fumble');
@@ -356,8 +356,8 @@ function velha59(C){
     S.html=`<ul class="r38-l"><li>${VEV59[V][1]} ${VEV59[V][0]} · melhor de ${MD}</li><li>Partidas: <b>${S.games}</b> · Empates: <b>${S.draws}</b></li><li>${rows.map(r=>`${esc(r.n)}: <b>${r.s}</b>`).join(' · ')}</li></ul>`;
     C.finish({title:wu?(wu===C.me?`❌ Série vencida! ${mine} vitória${mine>1?'s':''}`:`❌ ${info(wu).n} venceu a série`):'❌ Série empatada',rows,unit:'vitórias',html:S.html})}
   const ultCell=(px,py)=>{const gc=Math.floor((px-UX)/UC),gr=Math.floor((py-UY)/UC);if(gc<0||gc>8||gr<0||gr>8)return -1;return(Math.floor(gr/3)*3+Math.floor(gc/3))*9+(gr%3)*3+gc%3};
-  function tryMove(i){if(i<0||S.turn!==C.me||S.st!=='play')return;if(!veMoves59(V,S.g).includes(i)){fx5('error');return}
-    if(C.host)apply(i,C.me);else{C.send('tmove',{i});S.turn=null;fx5('click')}}
+  function tryMove(i){if(i<0||S.turn!==C.me||S.st!=='play')return;if(!veMoves59(V,S.g).includes(i)){GFX60.som('ui_erro','error');return}
+    if(C.host)apply(i,C.me);else{C.send('tmove',{i});S.turn=null;GFX60.som('jg_risco','click')}}
   const cellXY=i=>V==='ult'?[UX+((Math.floor(i/9)%3)*3+i%9%3+.5)*UC,UY+(Math.floor(Math.floor(i/9)/3)*3+Math.floor(i%9/3)+.5)*UC]:[OX+(i%3+.5)*CS,OY+(Math.floor(i/3)+.5)*CS];
   /* efeitos nascem comparando o tabuleiro com o do quadro anterior (anfitrião e convidado) */
   function watch(){
@@ -377,7 +377,7 @@ function velha59(C){
     next(){if(C.net)return null;return{opt:{},label:'Nova série'}},
     key(code,down){if(!down)return;if(code==='Escape'){S.kb=-1;return}const m=/^(?:Digit|Numpad)([1-9])$/.exec(code);if(!m)return;const d=+m[1]-1;
       if(V!=='ult'){tryMove(d);return}const g=S.g,forced=g.nb>=0&&!g.lb[g.nb];
-      if(forced){tryMove(g.nb*9+d);return}if(S.kb<0){if(!g.lb[d]){S.kb=d;fx5('click')}else fx5('error');return}tryMove(S.kb*9+d)},
+      if(forced){tryMove(g.nb*9+d);return}if(S.kb<0){if(!g.lb[d]){S.kb=d;GFX60.som('ui_toque','click')}else GFX60.som('ui_erro','error');return}tryMove(S.kb*9+d)},
     ptr(t,px,py){if(t!=='down')return;if(V==='ult'){tryMove(ultCell(px,py));return}const cx=Math.floor((px-OX)/CS),cy=Math.floor((py-OY)/CS);if(cx<0||cx>2||cy<0||cy>2)return;tryMove(cy*3+cx)},
     tap(i){tryMove(i)},
     step(){const a=info(S.x),b=info(S.o);C.hud(GX.chips([{icon:'brilho',value:VEV59[V][0]},{icon:'alvo',label:'✕ '+a.n,value:S.wins[S.x]||0,tone:S.turn===S.x?'ok':null},{icon:'moeda',label:'◯ '+b.n,value:S.wins[S.o]||0,tone:S.turn===S.o?'ok':null},

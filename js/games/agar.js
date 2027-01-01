@@ -41,11 +41,11 @@
     setup();
     if(S.mine)S.mine.sk=mySkin();
     const startPlay=()=>{if(S.ph!=='pick')return;S.ph='play';S.end=Date.now()+(net?3:4)*60000};
-    function pickEl(i){const q=S.mine;if(!q||S.ph!=='pick')return;q.el=i;try{localStorage.setItem('tulpa_ag_el',String(i))}catch(e){}fx5('confirm');
+    function pickEl(i){const q=S.mine;if(!q||S.ph!=='pick')return;q.el=i;try{localStorage.setItem('tulpa_ag_el',String(i))}catch(e){}GFX60.som('ui_confirma','confirm');
       if(host){q.pick=true;if(!net||C.players.every(p=>S.pl.get('p'+p.u).pick))startPlay()}else C.send('in',{k:'el',el:i})}
     const total=q=>q.cells.reduce((a,c)=>a+c.m,0);
     const center=q=>{let sx=0,sy=0,sm=0;q.cells.forEach(c=>{sx+=c.x*c.m;sy+=c.y*c.m;sm+=c.m});return[sx/sm,sy/sm]};
-    function split(q){if(q.cells.length>=12)return;const out=[];q.cells.forEach(c=>{if(c.m<36||q.cells.length+out.length>=12){return}const h=c.m/2;c.m=h;const[dx,dy]=q.dir,n=Math.hypot(dx,dy)||1;const nc={x:c.x+dx/n*rad(h),y:c.y+dy/n*rad(h),m:h,vx:dx/n*640,vy:dy/n*640,cd:11};c.cd=11;out.push(nc)});q.cells.push(...out)}
+    function split(q){if(q.cells.length>=12)return;if(q.u===me)GFX60.som('jg_bolha');const out=[];q.cells.forEach(c=>{if(c.m<36||q.cells.length+out.length>=12){return}const h=c.m/2;c.m=h;const[dx,dy]=q.dir,n=Math.hypot(dx,dy)||1;const nc={x:c.x+dx/n*rad(h),y:c.y+dy/n*rad(h),m:h,vx:dx/n*640,vy:dy/n*640,cd:11};c.cd=11;out.push(nc)});q.cells.push(...out)}
     function eject(q){q.cells.forEach(c=>{if(c.m<30)return;c.m-=12;const[dx,dy]=q.dir,n=Math.hypot(dx,dy)||1;S.ej.push({x:c.x+dx/n*rad(c.m),y:c.y+dy/n*rad(c.m),vx:dx/n*620,vy:dy/n*620,m:10,c:q.el,t:0})})}
     function kill(q,by){if(!q.alive)return;q.alive=false;
       /* eliminar adversários em sequência rende Essência extra */
@@ -72,8 +72,8 @@
       q.cells.forEach(c=>{const r=rad(c.m);
         for(let i=S.pel.length-1;i>=0;i--){const p=S.pel[i];if((p.x-c.x)**2+(p.y-c.y)**2<r*r){c.m+=1;S.pel[i]=ref(p)}}
         for(let i=S.ej.length-1;i>=0;i--){const p=S.ej[i];if(p.t>.4&&(p.x-c.x)**2+(p.y-c.y)**2<r*r){c.m+=p.m*.85;S.ej.splice(i,1)}}
-        for(let i=S.vir.length-1;i>=0;i--){const v=S.vir[i],vr=rad(v.m);if(r>vr*1.1&&Math.hypot(v.x-c.x,v.y-c.y)<r-vr*.2){S.vir.splice(i,1);burst(q,c);if(q.u===me){S.popped=true;fx5('fumble')}spawnVir()}}
-        S.pl.forEach(o=>{if(o===q||!o.alive)return;for(let k=o.cells.length-1;k>=0;k--){const e=o.cells[k];if(c.m>e.m*1.25&&Math.hypot(c.x-e.x,c.y-e.y)<r-rad(e.m)*.4){c.m+=e.m;o.cells.splice(k,1);q.eats=(q.eats||0)+1;if(q.u===me){S.eat++;tally(t=>{t.eat=Math.max(t.eat||0,S.eat)});if(S.eat>=5)C.achieve?.('ag_cacada');fx5('mgCoin')}}}
+        for(let i=S.vir.length-1;i>=0;i--){const v=S.vir[i],vr=rad(v.m);if(r>vr*1.1&&Math.hypot(v.x-c.x,v.y-c.y)<r-vr*.2){S.vir.splice(i,1);burst(q,c);if(q.u===me){S.popped=true;GFX60.som('jg_estoura','fumble')}spawnVir()}}
+        S.pl.forEach(o=>{if(o===q||!o.alive)return;for(let k=o.cells.length-1;k>=0;k--){const e=o.cells[k];if(c.m>e.m*1.25&&Math.hypot(c.x-e.x,c.y-e.y)<r-rad(e.m)*.4){c.m+=e.m;o.cells.splice(k,1);q.eats=(q.eats||0)+1;if(q.u===me){S.eat++;tally(t=>{t.eat=Math.max(t.eat||0,S.eat)});if(S.eat>=5)C.achieve?.('ag_cacada');GFX60.som('jg_bolha','mgCoin')}}}
           if(!o.cells.length)kill(o,q)})});
     }
     const ref=p=>({x:rr(30,AR-30),y:rr(30,AR-30),c:Math.floor(R()*5)});

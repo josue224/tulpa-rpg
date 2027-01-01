@@ -56,7 +56,7 @@
     if(S.mine)S.mine.sk=mySkin();
     const startPlay=()=>{if(S.ph!=='pick')return;S.ph='play';S.end=Date.now()+(net?3*60000:4*60000);S.t0p=Date.now();if(host)S.sn.forEach(s=>{if(s.bot)s.el=Math.floor(R()*5)})};
     function pickEl(i){const s=S.mine;if(!s||S.ph!=='pick')return;s.el=i;s._el=EL[i];try{localStorage.setItem('tulpa_sl_el',String(i))}catch(e){}
-      if(host){s._pick=true;if(!net||C.players.every(p=>S.sn.get('p'+p.u)._pick))startPlay()}else C.send('in',{k:'el',el:i});fx5('confirm')}
+      if(host){s._pick=true;if(!net||C.players.every(p=>S.sn.get('p'+p.u)._pick))startPlay()}else C.send('in',{k:'el',el:i});GFX60.som('ui_confirma','confirm')}
     /* ---------- grade espacial para colisão e orbes ---------- */
     let grid=null;const CELL=90,GW=Math.ceil(AR/CELL);
     function build(){grid=new Map();S.sn.forEach(s=>{if(!s.alive)return;for(let i=2;i<s.pts.length;i+=1){const p=s.pts[i],k=((p[0]/CELL)|0)+((p[1]/CELL)|0)*GW;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(s,p)}})}
@@ -69,7 +69,7 @@
         /* abates em sequência rendem massa extra */
         by.chain=S.t-(by.lastKill??-99)<7?(by.chain||1)+1:1;by.lastKill=S.t;if(by.chain>1)by.mass+=Math.min(32,(by.chain-1)*8);
         if(by.u===me){S.kills++;tally(q=>{q.kills=Math.max(q.kills||0,S.kills)});if(S.kills>=3)C.achieve?.('sl_cacada')}}
-      if(s.u===me){S.deadAt=Date.now();fx5('mgLose')}
+      if(s.u===me){S.deadAt=Date.now();GFX60.som('jg_morte','mgLose')}
       for(let i=0;i<14;i++)S.parts.push({x:s.x,y:s.y,vx:rr(-120,120),vy:rr(-120,120),t:.8,c:s._el.c})}
     /* ---------- passo do mundo (só o anfitrião ou o solo) ---------- */
     function aiSteer(s,dt){
@@ -103,9 +103,9 @@
         if(mag&&d2<mag*mag&&!o.t){o.x-=dx*.18;o.y-=dy*.18}
         if(d2<rad*rad){S.orbs.splice(i,1);
           if(o.t){const k=o.sub;if(k==='sol')s.magnet=5;else if(k==='des')s.free=3;else if(k==='ver')s.rev=8;else if(k==='nat')s.mass+=25;
-            if(s.u===me){C.say?.(SUB[k].n+': '+SUB[k].d,false);fx5('mgCoin');if(k==='sol'||k==='nat'){S.seen[k]=1;if(S.seen.sol&&S.seen.nat){tally(q=>{q.sol=1});C.achieve?.('sl_sol')}}}
+            if(s.u===me){C.say?.(SUB[k].n+': '+SUB[k].d,false);GFX60.som('jg_poder','mgCoin');if(k==='sol'||k==='nat'){S.seen[k]=1;if(S.seen.sol&&S.seen.nat){tally(q=>{q.sol=1});C.achieve?.('sl_sol')}}}
             if(host&&R()<.9)spawnSub()}
-          else{s.mass+=o.v*.9;if(s.u===me&&R()<.3)fx5('click')}}}}
+          else{s.mass+=o.v*.9;if(s.u===me&&R()<.3)GFX60.som('jg_bolha','click')}}}}
     function world(dt){
       S.t+=dt;if(!grid||S.t-(S.gt||0)>.04){build();S.gt=S.t}
       S.sn.forEach(s=>{if(!s.alive)return;if(s.u&&s.u!==me&&!s.rem){/* convidados: s.ta/s.boost vêm da rede */}stepSnake(s,dt);if(s.alive)eat(s)});
@@ -137,7 +137,7 @@
       S.orbs=[];const o=p.o||[];for(let i=0;i+3<o.length;i+=4){const t=o[i+2]>=9;S.orbs.push({x:o[i],y:o[i+1],v:t?0:o[i+2],t:t?1:0,sub:t&&o[i+2]>=10?SUBK[o[i+2]-10]:null,c:o[i+3]})}
       S.mine=[...S.sn.values()].find(s=>s.u===me)||S.mine;
       if(S.mine){S.kills=S.mine.kills;if(!FX.skSent&&mySkin()){FX.skSent=true;C.send('in',{k:'sk',sk:mySkin()})}}
-      if(S.mine&&!S.mine.alive&&!S.deadAt){S.deadAt=Date.now();fx5('mgLose')}}
+      if(S.mine&&!S.mine.alive&&!S.deadAt){S.deadAt=Date.now();GFX60.som('jg_morte','mgLose')}}
     /* ---------- entrada ---------- */
     function aim(){const m=S.mine;if(!m)return;
       const k=(S.keyR-S.keyL);if(k){m.ta=(m.ta||m.a)+k*.12;}
@@ -148,13 +148,13 @@
       state:()=>S,reward:()=>S.rw,
       next(){return net?null:{opt:{},label:'Nova travessia'}},
       key(code,down){
-        if(code==='Space'||code==='ShiftLeft'||code==='KeyW'||code==='ArrowUp'){S.boost=down;return}
+        if(code==='Space'||code==='ShiftLeft'||code==='KeyW'||code==='ArrowUp'){if(down&&!S.boost&&S.ph==='play')GFX60.som('jg_impulso');S.boost=down;return}
         if(code==='ArrowLeft'||code==='KeyA')S.keyL=down?1:0;if(code==='ArrowRight'||code==='KeyD')S.keyR=down?1:0;
         if(down&&/^Digit[1-5]$/.test(code))pickEl(+code.slice(5)-1)},
       ptr(t,x,y,e){
         S.ptr.x=x;S.ptr.y=y;
         if(S.ph==='pick'&&t==='down'){for(let i=0;i<5;i++){const bx=60+i*140,by=170;if(x>=bx&&x<=bx+120&&y>=by&&y<=by+150)pickEl(i)}return}
-        if(t==='down'){S.ptr.on=true;S.ptr.mouse=e&&e.pointerType==='mouse';if(S.ptr.mouse)S.boost=true}
+        if(t==='down'){S.ptr.on=true;S.ptr.mouse=e&&e.pointerType==='mouse';if(S.ptr.mouse){if(!S.boost&&S.ph==='play')GFX60.som('jg_impulso');S.boost=true}}
         if(t==='up'){if(S.ptr.mouse)S.boost=false;S.ptr.on=S.ptr.mouse}
         if(t==='move'&&e&&e.pointerType==='mouse')S.ptr.on=true},
       step(dt){
