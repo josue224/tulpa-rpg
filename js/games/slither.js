@@ -93,7 +93,8 @@
       const bo=s.boost&&(s.mass>12||s.free>0);const v=(bo?280:155)*(1-Math.min(.25,s.mass/4000));
       if(bo){if(s.free<=0){s.mass-=7*dt;s.bt+=dt;if(s.bt>.22){s.bt=0;const q=s.pts[s.pts.length-1];spawnOrb(q[0],q[1],1)}}}
       s.x+=Math.cos(s.a)*v*dt;s.y+=Math.sin(s.a)*v*dt;
-      const h=s.pts[0];if(Math.hypot(s.x-h[0],s.y-h[1])>=SPC){s.pts.unshift([s.x,s.y])}else h[0]=s.x,h[1]=s.y;
+      /* pts[0] segue a cabeça; o passo é medido no ponto seguinte, que fica parado */
+      const h=s.pts[1]||s.pts[0];if(Math.hypot(s.x-h[0],s.y-h[1])>=SPC){s.pts.unshift([s.x,s.y])}else s.pts[0][0]=s.x,s.pts[0][1]=s.y;
       const L=lenPts(s);while(s.pts.length>L)s.pts.pop();
       s.peak=Math.max(s.peak,s.mass);s.magnet=Math.max(0,s.magnet-dt);s.free=Math.max(0,s.free-dt);s.rev=Math.max(0,s.rev-dt);
       if(s.x<10||s.y<10||s.x>AR-10||s.y>AR-10){die(s,null);return}
@@ -132,7 +133,8 @@
         if(!s){s=mkSnake({id,u:a[1]||null,bot:!!a[2],n:String(a[3]).slice(0,32),el:a[4]|0,x:a[10],y:a[11],a:a[12]});S.sn.set(id,s)}
         s.el=Math.max(0,Math.min(4,a[4]|0));s._el=EL[s.el];s.mass=+a[5]||14;s.alive=!!a[6];s.magnet=a[7]?1:0;s.boost=!!a[8];s.rev=a[9]?1:0;s.x=a[10];s.y=a[11];s.nx=a[10];s.ny=a[11];s.a=a[12];s.peak=+a[13]||s.mass;
         s.kills=a[15]|0;s.sk=skinOf(a[16])?a[16]:'';
-        const f=a[14]||[];s.pts=[];for(let i=0;i+1<f.length;i+=1){if(i%2===0)s.pts.push([f[i],f[i+1]])}s.snT=performance.now()});
+        /* o retrato traz 1 ponto a cada 3: os do meio são refeitos aqui */
+        const f=a[14]||[];s.pts=[];for(let i=0;i+1<f.length;i+=2){if(i){const px=f[i-2],py=f[i-1];for(let k=1;k<3;k++)s.pts.push([px+(f[i]-px)*k/3,py+(f[i+1]-py)*k/3])}s.pts.push([f[i],f[i+1]])}s.snT=performance.now()});
       for(const id of [...S.sn.keys()])if(!seen.has(id))S.sn.delete(id);
       S.orbs=[];const o=p.o||[];for(let i=0;i+3<o.length;i+=4){const t=o[i+2]>=9;S.orbs.push({x:o[i],y:o[i+1],v:t?0:o[i+2],t:t?1:0,sub:t&&o[i+2]>=10?SUBK[o[i+2]-10]:null,c:o[i+3]})}
       S.mine=[...S.sn.values()].find(s=>s.u===me)||S.mine;

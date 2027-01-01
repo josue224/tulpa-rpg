@@ -316,6 +316,9 @@ def mesa(br, url):
         n_h = h.eval("(()=>{const S=MG.g.state();const c=S.tk||S.sn||S.pl;return c?(c.length!=null?c.length:c.size):0})()")
         ok(g.eval("!!MG.g.state()") and n_h > 0, '[%s mesa] a arena tem jogadores no anfitrião' % gm, n_h)
         ok(any('"t":"snap"' in x for x in g.eval("window.__rx")) , '[%s mesa] a convidada recebe retratos' % gm)
+        if gm == 'slither':
+            vao = g.eval("(()=>{let m=0;MG.g.state().sn.forEach(s=>{if(!s.alive)return;for(let i=1;i<s.pts.length;i++)m=Math.max(m,Math.hypot(s.pts[i][0]-s.pts[i-1][0],s.pts[i][1]-s.pts[i-1][1]))});return m})()")
+            ok(0 < vao < 14, '[slither mesa] a convidada vê o corpo contínuo', vao)
         ok(not h.errors and not g.errors, '[%s mesa] sem erros' % gm, (h.errors + g.errors)[:3])
         h.errors.clear(); g.errors.clear()
         s.fim()
@@ -358,6 +361,10 @@ def arenas(br, url):
                 pg.frames(20)
             ok(pg.eval("MG.g.state().ph==='play'"), '[%s] entra na arena depois de escolher' % g, pg.eval("MG.g.state().ph"))
         pg.eval("(()=>{const S=MG.g.state();for(let i=0;i<1;i++);})()")
+        if g == 'slither':
+            pg.frames(60)
+            vao = pg.eval("(()=>{let m=0;MG.g.state().sn.forEach(s=>{if(!s.alive)return;let a=[s.x,s.y];for(const p of s.pts){m=Math.max(m,Math.hypot(p[0]-a[0],p[1]-a[1]));a=p}});return m})()")
+            ok(vao < 14, '[slither] o corpo acompanha a cabeça sem buraco', vao)
         pg.frames(240)
         ok(not pg.errors, '[%s] 4 s de partida sem erros' % g, pg.errors[:3])
         pg.eval("MG.g.state().end=Date.now()-1")
