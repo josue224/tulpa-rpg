@@ -486,7 +486,7 @@
   /* ===================================================================
      peças comuns dos dois jogos
      =================================================================== */
-  const NOW=()=>Date.now();
+  const NOW=()=>mgNow();
   const GI=gd=>GD12[gd]??1;
   const progress=(group,fn)=>progPut38(o=>{o[group]=o[group]||{};fn(o[group])});
   const pg=group=>prog38()[group]||{};
@@ -511,7 +511,7 @@
   function keepAlive(inst,clock,tick){
     const iv=setInterval(()=>{
       if(MG.g!==inst){clearInterval(iv);return}
-      if(!MG.over&&clock.idle()>600)try{clock.run(1.2);tick()}catch(e){console.warn('[T12] jogo (2º plano)',e)}
+      if(!MG.over&&!MG.holdAt&&clock.idle()>600)try{clock.run(1.2);tick()}catch(e){console.warn('[T12] jogo (2º plano)',e)}
     },250);
     return{stop(){clearInterval(iv)}};
   }

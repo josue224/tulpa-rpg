@@ -348,7 +348,7 @@ function runner40(C){
     reward:()=>fin?.rw||null,
     step(dt){
       S.parts=S.parts.filter(p=>(p.t+=dt)<p.life);
-      const now=Date.now();if(now<C.t0){S.runT+=dt;return}
+      const now=mgNow();if(now<C.t0){S.runT+=dt;return}
       if(S.dead){S.cam=S.d;for(const u in S.gh){const g=S.gh[u];if(!g.dead&&g.d!=null)g.d+=L.vAt(g.d)*dt}return}
       S.runT+=dt;
       for(const u in S.gh){const g=S.gh[u];if(!g.dead&&g.d!=null)g.d+=L.vAt(g.d)*dt}
@@ -775,7 +775,7 @@ function vazio41(C){
     next(){if(mesa||list.length>1||!G.res.length)return null;const l=list[0];if(l<ch.lv.length-1)return{opt:{lv:String(l+1)},label:`Próxima fase: ${ch.lv[l+1].n}`};if(c<4&&svOpenCap41(c+1))return{opt:{cap:String(c+1),lv:'all'},label:`Capítulo ${c+2}: ${SVCH41[c+1].n}`};return null},
     step(dt){
       G.parts=G.parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1200*dt;return p.t<.7});G.flash=Math.max(0,G.flash-dt);
-      if(Date.now()<C.t0||G.fin){if(G.fin&&mesa&&C.host&&!G.closed&&G.t>=G.limit){G.wt=(G.wt||0)+dt;if(G.wt>4){C.players.forEach(p=>{G.fins[p.u]=G.fins[p.u]||{n:Number(G.gh[p.u]?.i||0),t:G.t,s:Number(G.gh[p.u]?.i||0)*1000-G.t*10}});check()}}if(G.fin)G.t+=dt;return}
+      if(mgNow()<C.t0||G.fin){if(G.fin&&mesa&&C.host&&!G.closed&&G.t>=G.limit){G.wt=(G.wt||0)+dt;if(G.wt>4){C.players.forEach(p=>{G.fins[p.u]=G.fins[p.u]||{n:Number(G.gh[p.u]?.i||0),t:G.t,s:Number(G.gh[p.u]?.i||0)*1000-G.t*10}});check()}}if(G.fin)G.t+=dt;return}
       G.t+=dt;
       if(mesa&&G.t>=G.limit){finishRun(false);return}
       /* passo fixo: o mesmo pulo em qualquer aparelho */
@@ -787,7 +787,7 @@ function vazio41(C){
       if(G.S.dead){die();return}
       if(G.S.done){levelDone();return}
       G.recT+=dt;if(G.recT>=.05){G.recT-=.05;G.rec.push([Math.round(G.S.x),Math.round(G.S.y)])}
-      if(mesa&&Date.now()-G.sentAt>100){G.sentAt=Date.now();C.send('pos',{x:Math.round(G.S.x),y:Math.round(G.S.y),lv:G.i,i:G.i})}
+      if(mesa&&mgNow()-G.sentAt>100){G.sentAt=mgNow();C.send('pos',{x:Math.round(G.S.x),y:Math.round(G.S.y),lv:G.i,i:G.i})}
       const L=G.L;
       C.hud(GX.chips([{icon:'bandeira',label:`fase ${G.i+1}/${list.length}`,value:L.n},{icon:'caveira',label:'quedas',value:G.dl},L.nk?{icon:'chave',value:`${countBits(G.S.keys)}/${L.nk}`}:null,L.dash&&G.S.can?{icon:'raio',value:'Dash pronto',tone:'ok'}:null,mesa?{icon:'relogio',label:'resta',value:Math.max(0,Math.ceil(G.limit-G.t))+' s'}:null]));
     },
@@ -826,7 +826,7 @@ function vazio41(C){
       GX.hud.panel(x,W-pw-8,6,pw,fs*3.15,{acc:art.acc,r:8,a:.9});
       GX.hud.text(x,`${G.lt.toFixed(2)} s`,W-40,8+fs*.95,{size:14,min:11,w:900,al:'right',col:m?SVMED41[m]:'#c9b8ff'});if(m)art.medal(x,m,W-23,6+fs*1.1,fs*.46);
       ['ouro','prata','bronze'].forEach((k,i)=>{const X=W-pw+8+i*(pw-14)/3,Y=6+fs*2.4;art.medal(x,k,X,Y,fs*.34);GX.hud.text(x,L.medals[i].toFixed(1),X+fs*.65,Y+1,{size:10,min:8,w:700,col:'#e9e1ff'})});
-      const sh=pn-G.shown;if(sh<1500&&Date.now()>=C.t0)GX.hud.banner(x,W,H,`${G.i+1}. ${L.n}`,{sub:G.best?'O fantasma é o seu recorde':ch.n,k:Math.min(1,(1500-sh)/400),acc:art.acc,y:Math.max(96,fs*3.15+GX.fs(30,18)+26)});
+      const sh=pn-G.shown;if(sh<1500&&mgNow()>=C.t0)GX.hud.banner(x,W,H,`${G.i+1}. ${L.n}`,{sub:G.best?'O fantasma é o seu recorde':ch.n,k:Math.min(1,(1500-sh)/400),acc:art.acc,y:Math.max(96,fs*3.15+GX.fs(30,18)+26)});
       if(G.fin&&mesa&&!MG.over&&!MG.spec)GX.hud.banner(x,W,H,'Aguardando os outros…',{acc:art.acc,y:H/2});
       GX.hud.frame(x,W,H,{acc:art.acc,a:.6});
     }
@@ -845,7 +845,7 @@ function vazio41(C){
     const e=G.saida;if(e){x.fillStyle=art.acc;x.fillRect(mx+e[0]*k-3,my+e[1]*k-4,6,8)}x.fillStyle='#fff';x.beginPath();x.arc(mx+S.x*k,my+S.y*k,3,0,7);x.fill();
     if(mesa)GX.hud.text(x,`${Math.max(0,Math.ceil(G.limit-G.t))} s`,262,26,{size:14,min:12,al:'right',stroke:0});
     if(e){const X=vx(e[0]),Y=Math.max(CY+30,Math.min(460,vy(e[1])));if(X>404||X<-4){const s=X>404?1:-1,bx=s>0?382:18;x.fillStyle=art.acc;x.beginPath();x.moveTo(bx+s*10,Y);x.lineTo(bx-s*6,Y-10);x.lineTo(bx-s*6,Y+10);x.fill();GX.hud.text(x,'saída',bx-s*10,Y,{size:13,min:12,w:700,al:s>0?'right':'left'})}}
-    const sh=pn-G.shown;if(sh<1500&&Date.now()>=C.t0)GX.hud.banner(x,400,490,`${G.i+1}. ${L.n}`,{sub:G.best?'O fantasma é o seu recorde':ch.d,k:Math.min(1,(1500-sh)/400),acc:art.acc,y:170});
+    const sh=pn-G.shown;if(sh<1500&&mgNow()>=C.t0)GX.hud.banner(x,400,490,`${G.i+1}. ${L.n}`,{sub:G.best?'O fantasma é o seu recorde':ch.d,k:Math.min(1,(1500-sh)/400),acc:art.acc,y:170});
     if(G.fin&&mesa&&!MG.over&&!MG.spec)GX.hud.banner(x,400,490,'Aguardando os outros…',{acc:art.acc,y:260});
   }
 }

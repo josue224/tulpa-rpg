@@ -146,7 +146,7 @@
         if(t==='up'&&dedo){const d=dedo;dedo=null;if(performance.now()-d.t>420){S.fora[d.i]=!S.fora[d.i];GX.som('jg_risco','fqKey')}else poe(d.i);return}
         if(t!=='down')return;const b=BTN.find(q=>GX.dentro(q,x,y));if(!b)return;if(b.id.startsWith('s:'))dedo={i:+b.id.slice(2),t:performance.now()};else press(b.id)},
       step(dt){
-        if(!S.over&&Date.now()>=C.t0){
+        if(!S.over&&mgNow()>=C.t0){
           S.rest-=dt;if(S.msgT>0)S.msgT-=dt;
           if(S.rest<=0){S.rest=0;end(false)}
         }

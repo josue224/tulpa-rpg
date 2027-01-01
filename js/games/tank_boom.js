@@ -40,7 +40,7 @@
     function mkTank(i,u,n,bot){const sp=SPAWN[i%SPAWN.length];return{id:u?'p'+u:'b'+i,u,n,bot,x:sp[0]*CS+CS/2,y:OY+sp[1]*CS+CS/2,a:0,ta:0,hp:3,shield:false,w:null,wn:0,hold:null,speedT:0,fcd:0,kills:0,dead:0,idx:i,ai:{t:0,mx:0,my:0,tgt:null,fire:0},mv:[0,0],fire:false,use:false,inv:0}}
     function setup(){if(!host)return;let i=0;C.players.forEach(p=>S.tk.push(mkTank(i++,p.u,p.n,false)));
       const nb=waves?0:Math.max(2,[2,3,4,5][gdi]-(net?C.players.length-1:0));for(let k=0;k<nb;k++)S.tk.push(mkTank(i++,null,BOTN[k%6]+' 🤖',true));
-      S.mine=S.tk.find(t=>t.u===me);S.end=Date.now()+(waves?36e5:3*60000)}
+      S.mine=S.tk.find(t=>t.u===me);S.end=mgNow()+(waves?36e5:3*60000)}
     setup();
     if(host)S.end=Math.max(S.end,C.t0+3*60000);
     const say=(t,ms=2200)=>{S.notice=t;S.noticeT=performance.now()+ms};
@@ -125,7 +125,7 @@
       S.beams=S.beams.filter(b=>(b.t-=dt)>0);
       S.itT-=dt;if(S.itT<=0){S.itT=5.5;if(S.items.length<3)spawnItem()}
       if(waves&&!S.over)waveStep(dt);
-      if(Date.now()>S.end&&host)endGame()}
+      if(mgNow()>S.end&&host)endGame()}
     function endGame(){if(S.over||!host)return;S.over=true;
       if(waves){const k=S.mine?S.mine.kills:0,done=Math.max(0,S.wave-1);
         S.rw={ob:Math.round(Math.min(90,k*3+done*4)*gdMul38(C.gd)),why:`${done} ondas`};
@@ -194,14 +194,14 @@
         else if(t==='move'){['L','R'].forEach(k=>{const d=S.stk[k];if(d&&d.id===id){d.x=x;d.y=y;const dx=d.x-d.ox,dy=d.y-d.oy,m=Math.hypot(dx,dy);if(m>60){d.ox=d.x-dx/m*60;d.oy=d.y-dy/m*60}}})}
         else if(t==='up'){['L','R'].forEach(k=>{if(S.stk[k]&&S.stk[k].id===id)S.stk[k]=null})}},
       step(dt){
-        if(Date.now()<C.t0)return;input();
+        if(mgNow()<C.t0)return;input();
         if(host)world(Math.min(dt,.05));
         else{if(performance.now()-S.inT>70){S.inT=performance.now();const t=S.mine;if(t){C.send('in',{k:'d',mx:+t.mv[0].toFixed(2),my:+t.mv[1].toFixed(2),ta:+t.ta.toFixed(2),f:t.fire?1:0,u:t.use?1:0});t.use=false}}
           S.beams=S.beams.filter(b=>(b.t-=dt)>0);S.parts.forEach(q=>{});}
         if(host&&net&&performance.now()-S.snapT>85){S.snapT=performance.now();sendSnap()}
         S.parts=S.parts.filter(q=>(q.t-=dt)>0);S.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt});
         watch(dt);
-        const m=S.mine,left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
+        const m=S.mine,left=Math.max(0,Math.ceil((S.end-mgNow())/1000));
         C.hud(GX.chips([{icon:'caveira',label:'Abates',value:m?m.kills:0,tone:'ok'},{icon:'coracao',label:'Vida',value:m?(m.dead>0?'reparando':m.hp+'/3'):0,tone:m&&m.hp<=1?'bad':null},waves?{icon:'bandeira',label:'Onda',value:S.wave}:{icon:'alvo',label:'Meta',value:S.goal},waves?{icon:'coracao',label:'Tanques',value:S.lives,tone:S.lives<=1?'bad':null}:{icon:'relogio',label:'Tempo',value:Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},
           m&&(m.w||m.hold||m.shield||m.speedT>0)?{icon:'brilho',label:'Poder',value:(m.w==='sol'?'☀ Laser':m.w==='ver'?'👁 Triplo ×'+m.wn:m.hold==='des'?'◌ Mina (E)':m.shield?'✶ Escudo':'🌀 Passo'),tone:'ok'}:null].filter(Boolean)))},
       msg(p){

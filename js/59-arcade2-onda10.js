@@ -146,7 +146,7 @@ function salto56(C){
   /* somente visual: arte GFX60, HUD vestido, último quique e recorde na entrada */
   const GX=window.GFX60,TH=esc?tw:5,art=saArt56(TH),hop={k:-9,t:-1e9},best0=saProg56().best;
   GX.skin({acc:SAART56[TH].acc});
-  const tsec=()=>Math.max(0,(Date.now()-C.t0)/1000);
+  const tsec=()=>Math.max(0,(mgNow()-C.t0)/1000);
   const MAXH=JV*JV/(2*G),SAFE=MAXH*.75;
   const GP=gdPick(C.gd,[{sp:[58,12],b:.04,m:.08,s:.08,trap:.03,tk:14,mv:50,ms:1.2,en:.05},{sp:[66,18],b:.1,m:.15,s:.06,trap:.08,tk:10,mv:70,ms:1.6,en:.08},{sp:[74,26],b:.16,m:.25,s:.05,trap:.13,tk:8,mv:85,ms:1.9,en:.11},{sp:[82,34],b:.22,m:.34,s:.04,trap:.19,tk:6,mv:100,ms:2.3,en:.14}]);
   const reachX=dy=>{const disc=JV*JV-2*G*dy;if(disc<0)return 0;return HS*((JV+Math.sqrt(disc))/G)*(ICE||WIND?.65:.8)};
@@ -176,7 +176,7 @@ function salto56(C){
   function kFrom(y){let k=0;while(row(k+8).y<y)k+=8;while(k>0&&row(k).y>y)k--;while(row(k+1).y<y)k++;return k}
   const score=()=>Math.floor(S.maxY/10)+S.orbs*50+S.kills*100;
   const sy0=y=>H-(y-S.cam)-30;
-  function shoot(){if(S.dead||S.cool>0||Date.now()<C.t0)return;S.cool=.35;S.shots.push({x:S.x,y:S.y+30,vy:900});GFX60.som('jg_laser','fumble')}
+  function shoot(){if(S.dead||S.cool>0||mgNow()<C.t0)return;S.cool=.35;S.shots.push({x:S.x,y:S.y+30,vy:900});GFX60.som('jg_laser','fumble')}
   function die(why){if(S.sh){S.sh=0;GFX60.som('jg_quebra','activate');C.fx?.flash('#8fe8ff',.3);C.fx?.float(S.x,sy0(S.y)-50,'Salvo!',{col:'#8fe8ff',size:22});GX.impact(S.x,sy0(S.y)-R,{col:'#8fe8ff'});S.inv=1;return false}
     C.fx?.shake(10,.4);GX.impact(S.x,sy0(S.y)-R,{col:'#d89aff',force:2});GX.emit('explosao',S.x,sy0(S.y)-R,{col:'#c77dff'});if(why)C.say(why,false);finish(false);return true}
   function finish(win){if(S.dead)return;if(win)GX.emit('confete',W/2,H*.3);else GX.emit('fumaca',S.x,H-24,{col:'#8a6ab0',size:1.6});S.won=win;const alt=Math.floor(S.maxY/10);let st=0,first=false,rec=false;
@@ -195,7 +195,7 @@ function salto56(C){
     key(code,down){const v=down?1:0;if(code==='KeyA'||code==='ArrowLeft')S.inl=v;else if(code==='KeyD'||code==='ArrowRight')S.inr=v;else if(down&&(code==='Space'||code==='KeyK'||code==='ArrowUp'||code==='KeyW'))shoot()},
     ptr(t,px){if(t==='up'){S.tx=null;return}if(t==='down'||t==='move'&&S.tx!=null)S.tx=px},
     step(dt){
-      const now=Date.now();if(now<C.t0)return;if(S.dead)return;S.t+=dt;S.cool=Math.max(0,S.cool-dt);S.inv=Math.max(0,(S.inv||0)-dt);
+      const now=mgNow();if(now<C.t0)return;if(S.dead)return;S.t+=dt;S.cool=Math.max(0,S.cool-dt);S.inv=Math.max(0,(S.inv||0)-dt);
       S.mg=Math.max(0,S.mg-dt);S.wing=Math.max(0,S.wing-dt);if(S.jt>0){S.jt=Math.max(0,S.jt-dt);S.vy=Math.max(S.vy,1100);if(Math.random()<.6)C.fx?.burst(S.x,sy0(S.y)+20,{n:2,col:['#ffd36b','#ff7a3a'],sp:120,life:.4,size:3,grav:300,ang:Math.PI/2,spread:.7})}
       if(WIND){S.windT-=dt;if(S.windT<=0){S.windT=3+Math.random()*3;S.windTo=(Math.random()-.5)*(esc?180:Math.min(180,S.maxY/40))}S.wind+=((S.windTo||0)-S.wind)*dt}
       let want=(S.inr-S.inl)*HS;if(S.tx!=null){const d=S.tx-S.x;want=Math.abs(d)<8?0:Math.sign(d)*HS}
@@ -534,7 +534,7 @@ function coleta57(C){
     key(code,down){const v=down?1:0;if(code==='KeyA'||code==='ArrowLeft'){S.kl=v;if(down)S.dir=-1}else if(code==='KeyD'||code==='ArrowRight'){S.kr=v;if(down)S.dir=1}else if(down&&(code==='ShiftLeft'||code==='ShiftRight'||code==='KeyS'||code==='ArrowDown'||code==='Space'))dash()},
     ptr(t,px,py,e){if(t==='up'){S.drag=false;return}if(t==='down')S.drag=true;if(t==='down'||S.drag||(e&&e.pointerType==='mouse')){if(me&&!me.out&&!(C.host?me.frz>S.t:me.frzOn)){if(Math.abs(px-me.x)>2)S.dir=Math.sign(px-me.x);me.x=clamp12(px,20,W-20)}}},
     step(dt){
-      const now=Date.now();if(now<C.t0)return;
+      const now=mgNow();if(now<C.t0)return;
       S.dashCd=Math.max(0,S.dashCd-dt);
       if(me&&!me.out&&!(C.host?me.frz>S.t:me.frzOn)){let v=(S.kr-S.kl)*440;
         if(!S.kl&&!S.kr&&!S.drag){const gy=T3.giro?.value();if(gy!=null){v=gy*440;if(Math.abs(gy)>.08)S.dir=Math.sign(gy)}}
@@ -599,7 +599,7 @@ function coleta57(C){
       /* HUD no canvas: chefe, Onda/Receita e legenda */
       if(bo){const hp=Math.max(0,bo[1]);GX.hud.panel(x,W/2-136,6,272,GX.fs(13)+30,{acc:'#c56bff'});GX.hud.text(x,'Colosso do Vazio',W/2,8+GX.fs(13)*.75,{size:13,al:'center',col:'#ecd4ff',max:250});
         GX.hud.bar(x,W/2-120,GX.fs(13)+20,240,9,hp/bo[2],{col:'#c56bff'})}
-      else{const lab=rec?RC.n:`Onda ${S.wave}`,s=GX.fs(13),a=Math.min(1,Math.max(0,(14-(Date.now()-C.t0)/1000)/2));
+      else{const lab=rec?RC.n:`Onda ${S.wave}`,s=GX.fs(13),a=Math.min(1,Math.max(0,(14-(mgNow()-C.t0)/1000)/2));
         GX.hud.chip(x,W-10,12+s*.9,{icon:rec?'gota':'ondas',text:lab,col:'#9affc0',size:13,al:'right'});
         if(a>0){x.save();x.globalAlpha=a;const lh=Math.max(24,s*1.65),pw=Math.min(262,s*17);GX.hud.panel(x,8,8,pw,lh*3+8,{acc:'#9affc0',a:.82});
           const y=i=>12+lh*(i+.5);
@@ -616,7 +616,7 @@ function coleta57(C){
         GX.icon(x,'raio',24,H-14.5,17,ready?'#ffd36b':'#8a7a66');if(ready)GX.glow(x,24,H-14.5,15,'#ffd36b',.45);
         GX.hud.bar(x,38,H-18,74,7,1-S.dashCd/1.1,{col:ready?'#ffd36b':'#b89a60'})}
       GX.hud.frame(x,W,H,{acc:'#9affc0',a:.5});
-      if(C.net&&me&&me.out&&!MG.over&&!MG.spec&&Date.now()>=C.t0)GX.hud.banner(x,W,H,'Você caiu',{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.46})
+      if(C.net&&me&&me.out&&!MG.over&&!MG.spec&&mgNow()>=C.t0)GX.hud.banner(x,W,H,'Você caiu',{sub:'Assistindo os outros…',acc:'#ff9b8a',y:H*.46})
     }
   };
 }

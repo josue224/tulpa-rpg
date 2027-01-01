@@ -27,7 +27,7 @@
 
   /* ===================== peças comuns ===================== */
   const FAST=()=>!!window.__l8Fast;
-  const NOW=()=>Date.now();
+  const NOW=()=>mgNow();
   const GI=gd=>GD12[gd]??1;
   const rndInt=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rndInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -61,7 +61,7 @@
     let last=NOW();
     const iv=setInterval(()=>{
       if(MG.g!==inst){clearInterval(iv);return}
-      if(!MG.over&&NOW()-last>700)try{tick()}catch(e){console.warn('[T12] jogo (2º plano)',e)}
+      if(!MG.over&&!MG.holdAt&&NOW()-last>700)try{tick()}catch(e){console.warn('[T12] jogo (2º plano)',e)}
     },500);
     return{beat(){last=NOW()},stop(){clearInterval(iv)}};
   }

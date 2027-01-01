@@ -204,10 +204,10 @@ function sudoku46(C){
     GX.som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,80+Math.random()*360,{n:18,col:['#ffd36b','#b48cff','#7fe3ff','#ff8fb1'],kind:'star',sp:220,life:1,size:4}),k*140);
     if(li>=2||(phase>=8))C.achieve?.('sudoku');if(diag)C.achieve?.('sk_diag');if(flash)C.achieve?.('sk_raio');if(!S.err&&!S.used&&(li>=2||phase>=8))C.achieve?.('sk_limpo');
     const mul=gdMul38(gd);S.rw={ob:Math.round((8+[0,4,10,16][li]+(diag?4:0)+(flash?4:0)+(phase>=0?phase*1.5:0))*mul+(sv.first?15:0)),why:[title,sv.first?'fase nova':'',sv.rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
-    setTimeout(()=>C.finish({title:`Sudoku ${title} resolvido em ${mmss21(S.t)}${S.err?` · ${S.err} erro${S.err>1?'s':''}`:' · sem erros'}`,rows:[{u:C.me,n:me.n,c:me.c,s:sc,w:true}],unit:'pts',html:html()+(sv.first&&phase>=0&&phase<11?`<p class="r38-hi">📜 Fase ${phase+2}: ${esc(SKSER46[phase+1][2])} foi aberta.</p>`:'')}),window.__skFast?0:1100);
+    mgLater(()=>C.finish({title:`Sudoku ${title} resolvido em ${mmss21(S.t)}${S.err?` · ${S.err} erro${S.err>1?'s':''}`:' · sem erros'}`,rows:[{u:C.me,n:me.n,c:me.c,s:sc,w:true}],unit:'pts',html:html()+(sv.first&&phase>=0&&phase<11?`<p class="r38-hi">📜 Fase ${phase+2}: ${esc(SKSER46[phase+1][2])} foi aberta.</p>`:'')}),window.__skFast?0:1100);
   }
   function lose(why){if(S.done)return;S.done=true;S.lost=true;solta();GX.som('jg_derrota','mgLose');C.fx?.flash('#3a0a2e',.4);S.rw={ob:2,xp:1,why:'tentativa'};
-    setTimeout(()=>C.finish({title:`${why} · ${title}`,rows:[{u:C.me,n:me.n,c:me.c,s:Math.round(S.pts),w:false}],unit:'pts',html:html()}),window.__skFast?0:900)}
+    mgLater(()=>C.finish({title:`${why} · ${title}`,rows:[{u:C.me,n:me.n,c:me.c,s:Math.round(S.pts),w:false}],unit:'pts',html:html()}),window.__skFast?0:900)}
   function move(dx,dy){if(S.sel<0)S.sel=0;const r=clamp12((S.sel/9|0)+dy,0,8),c=clamp12(S.sel%9+dx,0,8);S.sel=r*9+c}
   const hitBtn=(px,py)=>KT.find(b=>px>=b.x-3&&px<=b.x+b.w+3&&py>=b.y-3&&py<=b.y+b.h+3)||null;
   let art=skArt46(L.H,alto());const V={v:S.v.slice(),pop:[],err:S.err,lines:S.lines.size,done:false,hurt:-1e9,last:-1};
@@ -230,15 +230,15 @@ function sudoku46(C){
     st:()=>S,sol:()=>sol,hint,undo,redo,autoNotes,findHint,
     reward:()=>S.rw||null,
     next(){if(phase<0||!S.done||S.lost||phase>=11)return null;return{opt:{m:'s',ph:String(phase+1)},label:`Fase ${phase+2}: ${SKSER46[phase+1][2]}`}},
-    key(code,down){if(!down||Date.now()<C.t0)return;
+    key(code,down){if(!down||mgNow()<C.t0)return;
       const m=code.match(/^(?:Digit|Numpad)([0-9])$/);if(m){const v=+m[1];if(v)place(v);else erase();return}
       if(code==='ArrowLeft')move(-1,0);else if(code==='ArrowRight')move(1,0);else if(code==='ArrowUp')move(0,-1);else if(code==='ArrowDown')move(0,1);
       else if(code==='Backspace'||code==='Delete')erase();else if(code==='KeyN'||code==='KeyP'){S.pen=!S.pen;GX.som('jg_tecla','click')}else if(code==='KeyH')hint();else if(code==='KeyZ'||code==='KeyU')undo();else if(code==='KeyY')redo();else if(code==='KeyA')autoNotes()},
-    ptr(t,px,py){if(t==='up'){if(seg&&Date.now()>=C.t0)numero(seg.v);seg=null;return}if(t!=='down'||Date.now()<C.t0)return;
+    ptr(t,px,py){if(t==='up'){if(seg&&mgNow()>=C.t0)numero(seg.v);seg=null;return}if(t!=='down'||mgNow()<C.t0)return;
       if(px>=X0&&px<X0+9*CS&&py>=Y0&&py<Y0+9*CS){S.sel=Math.floor((py-Y0)/CS)*9+Math.floor((px-X0)/CS);if(S.mao&&!S.given[S.sel]&&!ok(S.sel))place(S.mao);else GX.som('jg_tecla','click');return}
       const b=hitBtn(px,py);if(!b)return;if(b.n){seg={v:b.n,at:performance.now()};return}({pen:()=>{S.pen=!S.pen;GX.som('jg_tecla','click')},del:erase,hint,undo,redo,auto:autoNotes})[b.a]()},
     esc(){if(!S.mao&&!S.hint)return false;S.mao=0;S.hint=null;return true},end(){if(S.t>3&&S.hist.length)guarda()},
-    step(dt){if(seg&&performance.now()-seg.at>380){if(S.mao!==seg.v)pega(seg.v);GX.vibra(12);seg=null}if(Date.now()<C.t0||S.done)return;S.t+=dt;if(flash){S.clock-=dt;if(S.clock<=0){S.clock=0;lose('⚡ O tempo acabou')}}
+    step(dt){if(seg&&performance.now()-seg.at>380){if(S.mao!==seg.v)pega(seg.v);GX.vibra(12);seg=null}if(mgNow()<C.t0||S.done)return;S.t+=dt;if(flash){S.clock-=dt;if(S.clock<=0){S.clock=0;lose('⚡ O tempo acabou')}}
       C.hud(GX.chips([{icon:'olho',value:title},{icon:flash?'raio':'relogio',value:mmss21(flash?Math.max(0,S.clock):S.t),tone:flash&&S.clock<30?'warn':null},{icon:'caveira',label:'Erros',value:life?S.err+' de 3':S.err,tone:S.err?(life?'bad':'warn'):null},S.streak>=3?{icon:'chama',value:'x'+mult().toFixed(1)}:null]))},
     draw(x){
       const now=performance.now(),t=now/1000,red=GX.reduced(),H=L.H;
@@ -287,7 +287,7 @@ function sudoku46(C){
         const nt=S.nota&&now-S.notaT<4200?S.nota:null,msg=S.hint?(p1?S.hint.onde:S.hint.txt):nt||(S.mao?`O ${S.mao} está na mão: toque nas casas onde ele vai. Toque nele de novo para soltar.`:S.pen?'Lápis ligado: os números viram anotações pequenas.':'Toque numa casa e num número. Segure um número para levá-lo na mão.');
         const sz=GX.fs(16,13),n=wrapLines(x,msg,424,sz).length,s2=n*sz*1.35>h-14?sz*.88:sz;GX.linhas(x,msg,W/2,Y+h/2-wrapLines(x,msg,424,s2).length*s2*1.35/2,424,{size:s2,min:0,al:'center',peso:600,col:S.hint?'#0f3a24':'#33200c',max:6})}
       if(S.done){if(!S.lost){GX.rays(x,W/2,Y0+CS*4.5,{n:12,len:300,col:'#ffd36b',a:.14,t});GX.glow(x,W/2,Y0+CS*4.5,220,'#ffd36b',.18)}
-        if(Date.now()>=C.t0)GX.hud.banner(x,W,H,S.lost?(flash&&S.clock<=0?'Tempo esgotado':'Lucidez esgotada'):'Selo completo',{acc:S.lost?'#ff8a8a':'#ffd36b',y:Y0+CS*2,sub:S.lost?'':`${mmss21(S.t)} · ${S.err} erro${S.err===1?'':'s'}`})}
+        if(mgNow()>=C.t0)GX.hud.banner(x,W,H,S.lost?(flash&&S.clock<=0?'Tempo esgotado':'Lucidez esgotada'):'Selo completo',{acc:S.lost?'#ff8a8a':'#ffd36b',y:Y0+CS*2,sub:S.lost?'':`${mmss21(S.t)} · ${S.err} erro${S.err===1?'':'s'}`})}
       if(now-V.hurt<420)GX.vignette(x,W,H,{a:.75*(1-(now-V.hurt)/420),col:'#a00c24'});
       GX.vignette(x,W,H,{a:.3});GX.hud.frame(x,W,H,{acc:'#d6a94a',a:.55});
     }
@@ -533,7 +533,7 @@ function blast47(C){
     next(){if(!L||!S.won||lv>=BBLV47.length-1)return null;return{opt:{m:'a',lv:String(lv+1)},label:`Fase ${lv+2}: ${BBLV47[lv+1].n}`}},
     /* teclado: 1 a 3 pegam a peça, 4 a Reserva, setas movem, Enter ou Espaço soltam, G guarda */
     key(code,down){
-      if(!down||Date.now()<C.t0||S.over)return;const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(code);
+      if(!down||mgNow()<C.t0||S.over)return;const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(code);
       if(n>=0){const p=n===3?S.hold:S.tray[n];if(!p)return;let gx=Math.floor((N-p.w)/2),gy=Math.floor((N-p.h)/2),b=1e9;for(let y=0;y<=N-p.h;y++)for(let x=0;x<=N-p.w;x++)if(fits(p,x,y)){const q=Math.hypot(x-(N-p.w)/2,y-(N-p.h)/2);if(q<b){b=q;gx=x;gy=y}}
         S.drag={p,i:n,fromHold:n===3?1:0,kb:1,gx,gy,ok:fits(p,gx,gy),dentro:true};G.som('peca_madeira','click');return}
       const d=S.drag;if(!d||!d.kb)return;
@@ -543,7 +543,7 @@ function blast47(C){
       if(code==='Enter'||code==='NumpadEnter'||code==='Space'){if(!d.ok){G.som('ui_erro','error');return}S.drag=null;place(d.p,d.gx,d.gy,!!d.fromHold)}},
     esc(){if(!S.drag)return false;S.drag=null;return true},
     ptr(t,px,py,e){
-      if(Date.now()<C.t0||S.over)return;
+      if(mgNow()<C.t0||S.over)return;
       const lift=e&&e.pointerType==='mouse'?0:70;
       if(t==='down'){
         if(S.hold&&Math.abs(px-HX)<HW/2+8&&Math.abs(py-TY)<64){S.drag={p:S.hold,fromHold:1,x:px,y:py,lift};dragAt(px,py);G.som('peca_madeira','click');G.vibra(6);return}
@@ -554,7 +554,7 @@ function blast47(C){
         if(d.ok)place(d.p,d.gx,d.gy,!!d.fromHold);else if(d.dentro)G.som('ui_erro','error')}
     },
     step(dt){
-      if(Date.now()<C.t0)return;
+      if(mgNow()<C.t0)return;
       if(S.over&&!S.done){S.overT-=dt;if(S.overT<=0){S.done=true;finish()}}
       const l=left();
       C.hud(G.chips([L?{icon:'bandeira',value:L.n}:{icon:'estrela',label:'Nível',value:S.nv},

@@ -248,7 +248,7 @@ function rhythm(C){
     if(S.collapsed<0&&me.miss===0&&me.hits>0)C.achieve?.('mente');
     if(S.collapsed!==ME)C.achieve?.('ritual1');
     if(pvp&&!C.host){C.send('rhfin',{ess:me.ess,luc:me.luc,miss:me.miss,max:me.max,col:S.collapsed===ME});return}
-    if(pvp&&C.host){S.wait=Date.now();return}   /* espera o placar final do convidado (até 3 s) */
+    if(pvp&&C.host){S.wait=mgNow();return}   /* espera o placar final do convidado (até 3 s) */
     done();
   }
   function done(){
@@ -274,9 +274,9 @@ function rhythm(C){
       /* toque: as quatro faixas do seu lado (ou a tela toda dividida em 4) */
       const xs=px>=W/2?LX[1]:[0,1,2,3].map(i=>W*(i+.5)/4);let best=0,bd=1e9;xs.forEach((x,i)=>{const d=Math.abs(px-x);if(d<bd){bd=d;best=i}});press(best)},
     step(dt){
-      const now=Date.now();
+      const now=mgNow();
       if(!S.ac&&now>=C.t0-1500){S.ac=actx();if(S.ac){S.start=S.ac.currentTime+Math.max(0,(C.t0-now)/1000)+spb*2;S.timer=setInterval(sched,25);musicDuck6(true)}}
-      if(!S.ac||S.end){if(S.wait&&(Date.now()-S.wait>3000||S.gotFin)){S.wait=0;done()}return}
+      if(!S.ac||S.end){if(S.wait&&(mgNow()-S.wait>3000||S.gotFin)){S.wait=0;done()}return}
       const t=songT();
       if(!pvp)aiStep(t);
       notes.forEach(n=>{if(n.owner===ME&&!n.j&&t-n.t>.135)judge(ME,n,1)});
@@ -436,7 +436,7 @@ function sanctuary(C){
       if(S.place){build(S.place,c,r);return}
       S.sel=null;
     },
-    step(dt){if(Date.now()<C.t0||S.over)return;const n=S.fast;for(let i=0;i<n;i++)sim(dt);
+    step(dt){if(mgNow()<C.t0||S.over)return;const n=S.fast;for(let i=0;i<n;i++)sim(dt);
       C.hud(`❤ Vital <b>${S.vital}</b> · ⚗ <b>${S.ess}</b> Essência · Onda <b>${S.wave}</b>/${WAVES}${S.wave===0?' · coloque totens e aperte ▶':''}`)},
     draw(x){
       const now=performance.now();

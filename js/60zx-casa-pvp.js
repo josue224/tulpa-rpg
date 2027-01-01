@@ -260,7 +260,7 @@
   };
   P.snapshot=()=>{
     const r=MG.room;
-    if(MG.open&&MG.view==='game'&&r&&r.g)return{g:r.g,mode:isCasa(r)?'pvp':r.mode,casa:isCasa(r),bet:isCasa(r)?r.bet:0,max:r.max||0,diff:r.diff||'',gd:r.gd||''};
+    if((MG.open||MG.frozen)&&MG.view==='game'&&r&&r.g)return{g:r.g,mode:isCasa(r)?'pvp':r.mode,casa:isCasa(r),bet:isCasa(r)?r.bet:0,max:r.max||0,diff:r.diff||'',gd:r.gd||''};
     if(MG.open&&r&&r.g)return{g:r.g,mode:isCasa(r)?'pvp':r.mode,casa:isCasa(r),bet:isCasa(r)?r.bet:0,max:r.max||0,lobby:true};
     return null;
   };

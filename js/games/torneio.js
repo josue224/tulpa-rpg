@@ -131,16 +131,16 @@
     function toca(sym){
       if(S.over||lado(me)<0)return;
       segue();/* a prova pode ter chegado entre dois quadros: o cronômetro começa antes de contar a resposta */
-      if(P.fase==='alvo'&&(sym>=prova().op.length||performance.now()-S.vistoEm<M().pre))return;
+      if(P.fase==='alvo'&&(sym>=prova().op.length||mgPerf()-S.vistoEm<M().pre))return;
       if(P.fase!=='alvo'&&P.fase!=='espera')return;
       if(S.meu&&S.meu.n===(P.fase==='alvo'?P.n:P.n+1))return;
-      const cedo=P.fase==='espera',ms=cedo?0:performance.now()-S.vistoEm;
+      const cedo=P.fase==='espera',ms=cedo?0:mgPerf()-S.vistoEm;
       S.meu={n:cedo?P.n+1:P.n,sym,cedo};
       if(cedo){S.queimou=true;GX.som('ui_erro','trErro');GX.vibra(40);S.meu.n=P.n+1}else GX.som('ui_toque','click');
       if(host)responde(me,sym,ms);else C.send('tmove',{k:'press',n:P.n,cedo:cedo?1:0,sym,ms:Math.round(ms)});
     }
     function step(dt){
-      if(S.over||Date.now()<C.t0)return;
+      if(S.over||mgNow()<C.t0)return;
       if(!host)return;
       S.t-=dt;
       if(P.fase==='intro'){if(S.t<=0)abreRodada()}
@@ -157,9 +157,9 @@
     }
     /* sons e cronômetro local seguem o estado, venha ele daqui ou do anfitrião */
     function segue(){
-      if(P.fase==='alvo'&&S.visto!==P.n){S.visto=P.n;S.vistoEm=performance.now();if(P.k===2)S.nota=-1;GX.som('jg_contagem','trGo')}
-      if(P.fase!==S.fv){S.fv=P.fase;if(P.fase==='espera'){S.esp0=performance.now();S.queimou=false}else if(P.fase==='ponto'||P.fase==='intro')S.queimou=false;if(P.fase==='intro'&&lado(me)>=0)GX.som('jg_vez','')}
-      if(P.fase==='alvo'&&P.k===2){const k=Math.floor((performance.now()-S.vistoEm)/330);if(k!==S.nota&&k<5){S.nota=k;GX.tone([0,2,4,6][prova().s[k]],{base:330,gain:.05})}}
+      if(P.fase==='alvo'&&S.visto!==P.n){S.visto=P.n;S.vistoEm=mgPerf();if(P.k===2)S.nota=-1;GX.som('jg_contagem','trGo')}
+      if(P.fase!==S.fv){S.fv=P.fase;if(P.fase==='espera'){S.esp0=mgPerf();S.queimou=false}else if(P.fase==='ponto'||P.fase==='intro')S.queimou=false;if(P.fase==='intro'&&lado(me)>=0)GX.som('jg_vez','')}
+      if(P.fase==='alvo'&&P.k===2){const k=Math.floor((mgPerf()-S.vistoEm)/330);if(k!==S.nota&&k<5){S.nota=k;GX.tone([0,2,4,6][prova().s[k]],{base:330,gain:.05})}}
       const tag=P.fase+':'+P.m+':'+P.sc.join('-');
       if(P.fase==='ponto'&&S.soou!==tag){S.soou=tag;const l=lado(me);if(l>=0){const meu=P.res&&P.res.w===l;GX.som(meu?'jg_bom':'jg_dano',meu?'trPonto':'trErro');if(meu){const[cx,pe]=lay().lut[l];GX.emit('brilho',cx,pe-50,{col:'#ffd36b'})}if(!meu&&P.res&&P.res.w>=0)S.perdi++}}
     }
@@ -184,7 +184,7 @@
       const mx=X+w/2;GX.icon(x,'trofeu',mx,Y+40,38,P.fase==='fim'?'#ffd36b':'#a896cc');GX.hud.text(x,P.fase==='fim'?'Fim':FASE[P.m],mx,Y+76,{size:15,al:'center',stroke:0});
     }
     function draw(x){
-      segue();BTN.length=0;const W=L.W,H=L.H,l=lay(),ret=L.id==='retrato',now=performance.now(),[a,b]=pair(),eu=lado(me);
+      segue();BTN.length=0;const W=L.W,H=L.H,l=lay(),ret=L.id==='retrato',now=mgPerf(),[a,b]=pair(),eu=lado(me);
       x.drawImage(GX.bake(`tr:bg:${W}x${H}`,W,H,(g,w,h,r)=>{g.fillStyle='#1b1530';g.fillRect(0,0,w,h);const[tx,ty,tw,th]=lay().tel;const q=g.createRadialGradient(w/2,ty+th/2,20,w/2,ty+th/2,w*.62);q.addColorStop(0,'#4a3a7a');q.addColorStop(1,'rgba(27,21,48,0)');g.fillStyle=q;g.fillRect(0,0,w,h);
         for(let j=0;j<3;j++)for(let i=0;i<w/22;i++){g.fillStyle=['#2a2148','#241c3e','#1f1836'][j];const X=i*22+(j%2)*11,Y=h-14-j*(L.id==='retrato'?12:24);g.beginPath();g.arc(X,Y,10,0,6.3);g.fill();g.beginPath();g.moveTo(X-9,Y-4);g.lineTo(X-7,Y-15);g.lineTo(X-1,Y-8);g.moveTo(X+9,Y-4);g.lineTo(X+7,Y-15);g.lineTo(X+1,Y-8);g.fill()}
         g.fillStyle='#120e20';rr21(g,tx-5,ty-5,tw+10,th+10,14);g.fill();g.fillStyle='#ecdfc2';rr21(g,tx,ty,tw,th,10);g.fill()},{s:1.5}),0,0,W,H);
@@ -217,7 +217,7 @@
     manda();S.t=2.4;
     return{
       g60intro:{title:'Torneio Relâmpago',sub:'Provas curtas, três pontos por duelo',acc:'#f4c95d'},
-      state:()=>({...P,seats}),certa:()=>P.fase==='alvo'?certa():-1,pronta:()=>P.fase==='alvo'&&S.visto===P.n&&performance.now()-S.vistoEm>=M().pre,reward:()=>{premia();return S.rw},
+      state:()=>({...P,seats}),certa:()=>P.fase==='alvo'?certa():-1,pronta:()=>P.fase==='alvo'&&S.visto===P.n&&mgPerf()-S.vistoEm>=M().pre,reward:()=>{premia();return S.rw},
       key(code,down){if(!down)return;if((code==='Space'||code==='Enter')&&adianta())return;const n=/^(?:Digit|Numpad)([1-5])$/.exec(code);if(n)toca(+n[1]-1)},
       ptr(t,x,y){if(t!=='down')return;if(adianta())return;const b=BTN.find(q=>GX.dentro(q,x,y));if(b)toca(b.i)},
       step(dt){step(dt);segue();if(P.fase==='fim')premia();

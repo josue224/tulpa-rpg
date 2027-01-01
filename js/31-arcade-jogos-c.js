@@ -30,7 +30,7 @@ function doom(C){
     for(let i=0;i<n&&i<far.length;i++){const boss=S.wave%5===0&&i===0;S.en.push({x:far[i][0],y:far[i][1],hp:boss?12:2+Math.floor(S.wave/3),max:boss?12:2+Math.floor(S.wave/3),cool:1+rnd()*2,boss,hitT:0})}
     S.msg=S.wave%5===0?`Horda ${S.wave} · um Perseus Colossal se aproxima`:`Horda ${S.wave}`;S.msgT=performance.now();fx5('activate');if(S.wave>=5)C.achieve?.('doom')}
   function move(dx,dy){const r=.22;if(!solid(S.x+dx+Math.sign(dx)*r,S.y))S.x+=dx;if(!solid(S.x,S.y+dy+Math.sign(dy)*r))S.y+=dy}
-  function shoot(){if(S.dead||S.cool>0||Date.now()<C.t0)return;S.cool=.32;S.fire=.12;fx5('fumble');
+  function shoot(){if(S.dead||S.cool>0||mgNow()<C.t0)return;S.cool=.32;S.fire=.12;fx5('fumble');
     let best=null,bd=1e9;S.en.forEach(e=>{const dx=e.x-S.x,dy=e.y-S.y,d=Math.hypot(dx,dy);let da=Math.atan2(dy,dx)-S.a;while(da>Math.PI)da-=TAU16;while(da<-Math.PI)da+=TAU16;if(Math.abs(da)<Math.atan2(e.boss?.5:.3,d)&&d<bd&&los(S.x,S.y,e.x,e.y)){bd=d;best=e}});
     if(best){best.hp--;best.hitT=performance.now();if(best.hp<=0){S.kills++;fx5('mgCoin');if(rnd()<.35)S.pick.push({x:best.x,y:best.y});S.en=S.en.filter(e=>e!==best)}}}
   function die(){if(S.dead)return;S.dead=true;solo16(C,S.kills*100+S.wave*250,`O colapso te alcançou na horda ${S.wave} · ${S.kills} Perseus exorcizados`,S.wave>=5)}
@@ -39,7 +39,7 @@ function doom(C){
     key(code,down){S.keys[code]=down;if(down&&(code==='Space'||code==='Enter'||code==='KeyF'))shoot()},
     ptr(t,px,py,e){if(t==='down'){S.drag={x:px,moved:0};if(e&&e.pointerType==='mouse')shoot()}else if(t==='move'&&S.drag){const d=px-S.drag.x;S.a+=d*.006;S.drag.moved+=Math.abs(d);S.drag.x=px}else if(t==='up'){if(S.drag&&S.drag.moved<8&&!(e&&e.pointerType==='mouse'))shoot();S.drag=null}},
     step(dt){
-      if(Date.now()<C.t0||S.dead)return;const k=S.keys;S.cool=Math.max(0,S.cool-dt);S.fire=Math.max(0,S.fire-dt);S.hurt=Math.max(0,S.hurt-dt);
+      if(mgNow()<C.t0||S.dead)return;const k=S.keys;S.cool=Math.max(0,S.cool-dt);S.fire=Math.max(0,S.fire-dt);S.hurt=Math.max(0,S.hurt-dt);
       const turn=((k.ArrowRight||k.KeyD||k.KeyE)?1:0)-((k.ArrowLeft||k.KeyA||k.KeyQ)?1:0);S.a+=turn*2.6*dt;
       const fw=((k.KeyW||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0);if(fw)move(Math.cos(S.a)*fw*3.2*dt,Math.sin(S.a)*fw*3.2*dt);
       S.en.forEach(e=>{const dx=S.x-e.x,dy=S.y-e.y,d=Math.hypot(dx,dy),see=d<10&&los(e.x,e.y,S.x,S.y);
@@ -309,7 +309,7 @@ function vazio(C){
     left(u){if(C.host){S.fin[u]=S.fin[u]??0;C.players=C.players.filter(p=>p.u!==u);check()}},
     step(dt){
       S.parts=S.parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1200*dt;return p.t<.7});S.flash=Math.max(0,S.flash-dt);
-      if(Date.now()<C.t0||S.done)return;S.t+=dt;S.lvT+=dt;const k=S.keys;
+      if(mgNow()<C.t0||S.done)return;S.t+=dt;S.lvT+=dt;const k=S.keys;
       const dir=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
       S.lock=Math.max(0,S.lock-dt);S.buf=Math.max(0,S.buf-dt);S.coyote=S.ground?.09:Math.max(0,S.coyote-dt);
       if(S.lock<=0)S.vx+=(dir*SPD-S.vx)*Math.min(1,dt*(S.ground?18:9));
@@ -320,7 +320,7 @@ function vazio(C){
       if(!S.ground&&hitBox(S.x,S.y+1))S.ground=true;
       for(const oy of[-PH/2+3,PH/2-3])for(const ox of[-PW/2+3,PW/2-3]){const c=tile(Math.floor((S.x+ox)/T),Math.floor((S.y+oy)/T));if(c==='^'){die();return}if(c==='E'){S.lv++;fx5('mgWin');if(S.lv>=NL){finishAll();return}load(S.lv);return}}
       if(S.y>H+40){die();return}
-      if(C.net&&Date.now()-S.sentAt>100){S.sentAt=Date.now();C.send('pos',{x:Math.round(S.x),y:Math.round(S.y),lv:S.lv})}
+      if(C.net&&mgNow()-S.sentAt>100){S.sentAt=mgNow();C.send('pos',{x:Math.round(S.x),y:Math.round(S.y),lv:S.lv})}
       C.hud(`🧱 Fase <b>${S.lv+1}</b>/${NL} · ⏱ ${S.t.toFixed(1)} s · ☠ ${S.deaths} · encoste na parede e pule para o wall-jump`);
     },
     draw(x){
@@ -414,8 +414,8 @@ function abismo(C){
     },
     left(u){if(!C.host)return;const p=S.ps.find(q=>q.u===u);if(p){p.dead=true;if(S.ps.every(q=>q.dead))end(false)}},
     step(dt){
-      if(Date.now()<C.t0)return;if(S.aim)push();
-      if(C.host||!coop){sim(dt);if(coop&&Date.now()-S.sendAt>70){S.sendAt=Date.now();C.send('as',{st:snap()})}}
+      if(mgNow()<C.t0)return;if(S.aim)push();
+      if(C.host||!coop){sim(dt);if(coop&&mgNow()-S.sendAt>70){S.sendAt=mgNow();C.send('as',{st:snap()})}}
       const p=myP();C.hud(`🗝 ${'❤'.repeat(Math.floor(p.hp/2))}${p.hp%2?'♡':''}${'·'.repeat(Math.max(0,Math.floor((p.max-p.hp)/2)))} · salas <b>${S.seen}</b>/${list.length} · ☠ ${S.kills}${p.mut.length?' · '+p.mut.join(''):''}`);
     },
     draw(x){

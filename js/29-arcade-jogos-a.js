@@ -88,7 +88,7 @@ function fuga(C){
   const GX=window.GFX60,art=fuArt38(6);GX.skin({acc:art.acc});
   const near=()=>{const k=Math.floor(S.d/CH);return[k-1,k,k+1,k+2].filter(i=>i>=0).flatMap(i=>chunk(i).obs)};
   S.near=near;S.tapF=()=>tap();
-  function tap(){if(S.dead||Date.now()<C.t0)return;S.buf=.12}
+  function tap(){if(S.dead||mgNow()<C.t0)return;S.buf=.12}
   function die(){if(S.dead)return;S.dead=true;GX.hitstop(110);C.fx?.shake(7,.3);GX.emit('explosao',PX,S.y,{col:art.acc});for(let i=0;i<14;i++)S.parts.push({x:PX,y:S.y,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,t:0});
     const m=Math.floor(S.d/40);if(m>=400)C.achieve?.('geometria');R.die(m)}
   return{st:()=>S,
@@ -98,7 +98,7 @@ function fuga(C){
     msg:R.msg,left:R.left,
     step(dt){
       S.parts.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt});
-      if(Date.now()<C.t0||S.dead)return;
+      if(mgNow()<C.t0||S.dead)return;
       S.t+=dt;S.d+=SPD*dt;
       const bt=Math.floor(S.t/spb);if(bt!==S.beat){S.beat=bt;try{const c=actx();if(c){const t=c.currentTime+.01;o5('sine',120,t,.12,{to:45,gain:.12,attack:.002,wet:.03});if(bt%2)n5(t,.08,{freq:2000,gain:.06,wet:.2})}}catch(e){}}
       const wx=S.d+PX;
@@ -173,7 +173,7 @@ function julgamento(C){
     ptr(t,px,py){if(t==='down'||t==='move'){if(t==='down'||S.drag){S.drag=t!=='up';S.tx=px;S.ty=py}}if(t==='up'){S.drag=false;S.tx=null}},
     msg:R.msg,left:R.left,
     step(dt){
-      if(Date.now()<C.t0||S.done)return;S.t+=dt;S.inv=Math.max(0,S.inv-dt);
+      if(mgNow()<C.t0||S.done)return;S.t+=dt;S.inv=Math.max(0,S.inv-dt);
       const k=Math.floor(S.t/DUR);if(k!==S.k){if(k>=TOTAL){end(true);return}S.k=k;spawn(k);C.say(FLAV[k%6],false)}
       emit(dt);
       let dx=(S.keys.KeyD||S.keys.ArrowRight?1:0)-(S.keys.KeyA||S.keys.ArrowLeft?1:0),dy=(S.keys.KeyS||S.keys.ArrowDown?1:0)-(S.keys.KeyW||S.keys.ArrowUp?1:0);
@@ -223,7 +223,7 @@ function poco(C){
   const idx=pegs.map((_,i)=>i).sort(()=>rnd()-.5);idx.slice(0,NOR).forEach(i=>pegs[i].k='o');idx.slice(NOR,NOR+6).forEach(i=>pegs[i].k='b');idx.slice(NOR+6,NOR+10).forEach(i=>pegs[i].k='r');
   const S={ang:Math.PI/2,ball:null,balls:BALLS,score:0,luc:0,vit:0,bucket:W/2,bdir:1,stuck:0,done:false,pops:[],trail:[]},R=ghostRace(C,S);
   const left=()=>pegs.filter(p=>p.k==='o'&&!p.gone).length;
-  function shoot(){if(S.ball||S.done||Date.now()<C.t0||S.balls<=0)return;S.balls--;const v=560;S.ball={x:LX,y:LY,vx:Math.cos(S.ang)*v,vy:Math.sin(S.ang)*v,hits:0};S.trail=[];fx5('mgJump')}
+  function shoot(){if(S.ball||S.done||mgNow()<C.t0||S.balls<=0)return;S.balls--;const v=560;S.ball={x:LX,y:LY,vx:Math.cos(S.ang)*v,vy:Math.sin(S.ang)*v,hits:0};S.trail=[];fx5('mgJump')}
   function aimAt(px,py){S.ang=clamp12(Math.atan2(py-LY,px-LX),.12,Math.PI-.12)}
   function clearLit(){let n=0;pegs.forEach(p=>{if(p.lit&&!p.gone){p.gone=true;n++}});return n}
   function finish(win){if(S.done)return;S.done=true;if(win){S.score+=S.balls*500;C.achieve?.('poco')}
@@ -327,8 +327,8 @@ function trono(C){
   }
   next();
   return{st:()=>S,
-    key(code,down){if(!down||Date.now()<C.t0)return;if(code==='ArrowLeft'||code==='KeyA')choose(-1);if(code==='ArrowRight'||code==='KeyD')choose(1)},
-    ptr(t,px){if(Date.now()<C.t0)return;if(t==='down'){S.drag=true;S.sx=px}else if(t==='move'&&S.drag){S.dx=px-S.sx}else if(t==='up'){S.drag=false;if(Math.abs(S.dx)>90)choose(Math.sign(S.dx));else if(Math.abs(S.dx)<6){choose(px<W/2?-1:1)}S.dx=0}},
+    key(code,down){if(!down||mgNow()<C.t0)return;if(code==='ArrowLeft'||code==='KeyA')choose(-1);if(code==='ArrowRight'||code==='KeyD')choose(1)},
+    ptr(t,px){if(mgNow()<C.t0)return;if(t==='down'){S.drag=true;S.sx=px}else if(t==='move'&&S.drag){S.dx=px-S.sx}else if(t==='up'){S.drag=false;if(Math.abs(S.dx)>90)choose(Math.sign(S.dx));else if(Math.abs(S.dx)<6){choose(px<W/2?-1:1)}S.dx=0}},
     step(dt){S.anim=Math.max(0,S.anim-dt*4);if(!S.drag)S.dx*=.8;C.hud(`👑 Sessão <b>${S.n+1}</b> · arraste a carta (ou ← →) · nenhuma barra pode zerar nem lotar`)},
     draw(x){
       x.fillStyle='#1a1410';x.fillRect(0,0,W,H);

@@ -210,7 +210,7 @@ function corrida42(C){
   function load(ri){
     S.ri=ri;S.K=ktTrack42(list[ri]);S.t=0;S.traps=[];S.orbs=[];S.bolts=[];S.final=false;S.gh={};S.fin={};S.closed=false;S.wait=0;
     S.racers=mesa?C.players.map((p,k)=>ktCar42(S.K,p.u,p.n,p.c,k,false)):[ktCar42(S.K,C.me,meI.n,meI.c,0,false),...[1,2,3].map(k=>ktCar42(S.K,'~k'+k,names[k-1],-1,k,true))];
-    S.me=S.racers.find(r=>r.u===C.me)||S.racers[0];S.cam=[S.me.x,S.me.y];S.raceT0=Date.now();
+    S.me=S.racers.find(r=>r.u===C.me)||S.racers[0];S.cam=[S.me.x,S.me.y];S.raceT0=mgNow();
     S.volt=[];S.voltT=0;S.rec=[];S.recT=0;S.larg=0;S.vac=S.vacT=S.vacCd=0;S.acel=0;
     {const q=prog38().kt||{},g=q.gh?.[list[ri]];S.gho=!mesa&&LAPS===3&&Array.isArray(g)&&g.length>10?g:null;S.spl=q.sp?.[list[ri]]||null;S.antes=q.best?.[list[ri]]||null}
     if(!S.offC[list[ri]])S.offC[list[ri]]=paintTrack(S.K);
@@ -312,10 +312,10 @@ function corrida42(C){
   return{
     g60intro:{title:list.length>1?CUPS42[+o.cup||0].n:S.K.T.n,sub:auto?'O kart acelera sozinho: vire e segure o drift nas curvas':'Acelere quando sair o 1 para largar com turbo',acc:S.K.T.c},
     st:()=>S,
-    key(code,down){if(down&&K_UP.includes(code)&&!S.keys[code])S.upAt=Date.now();S.keys[code]=down;if(down&&K_IT.includes(code))S.itemQ=true},
+    key(code,down){if(down&&K_UP.includes(code)&&!S.keys[code])S.upAt=mgNow();S.keys[code]=down;if(down&&K_IT.includes(code))S.itemQ=true},
     end(){motor(0,true)},
     msg(p){
-      if(p.t==='pos'&&p.from!==C.me&&p.ri===S.ri){const a=S.gh[p.from]||{},ag=Date.now();S.gh[p.from]={...a,...p,x0:a.rx??p.x,y0:a.ry??p.y,rx:a.rx??p.x,ry:a.ry??p.y,at:ag,dur:a.at?Math.min(260,Math.max(60,ag-a.at)):100}}
+      if(p.t==='pos'&&p.from!==C.me&&p.ri===S.ri){const a=S.gh[p.from]||{},ag=mgNow();S.gh[p.from]={...a,...p,x0:a.rx??p.x,y0:a.ry??p.y,rx:a.rx??p.x,ry:a.ry??p.y,at:ag,dur:a.at?Math.min(260,Math.max(60,ag-a.at)):100}}
       if(p.t==='kit'&&p.from!==C.me){if(p.k==='roots')S.traps.push({x:p.x,y:p.y,o:p.from,life:25});if(p.k==='smoke'&&total(S.me)>p.p)hit(S.me,'smoke')}
       if(p.t==='khit'&&p.to===C.me)hit(S.me,p.k);
       if(p.t==='kfin'&&p.ri===S.ri){S.gh[p.from]={...(S.gh[p.from]||{}),done:true,t:Number(p.tm)||0};if(C.host){S.fin[p.from]=Number(p.tm)||999;checkMesa()}}
@@ -324,7 +324,7 @@ function corrida42(C){
     left(u){if(C.host&&mesa){S.fin[u]=S.fin[u]??null;C.players=C.players.filter(p=>p.u!==u);checkMesa()}},
     reward:()=>S.rw,
     step(dt){
-      if(Date.now()<C.t0)return;
+      if(mgNow()<C.t0)return;
       if(S.finAll)return;
       if(S.inter){if(pnow38()>=S.inter.until){S.inter=null;load(S.ri+1)}return}
       /* largada: quem acelera junto com o sinal sai com turbo (no celular, um toque em Acelerar) */
@@ -357,7 +357,7 @@ function corrida42(C){
       S.orbs.forEach(q=>{q.t-=dt;const tr=S.racers.find(r=>r.u===q.tg&&(!mesa||r===S.me))||S.gh[q.tg];if(!tr){q.t=0;return}const a=Math.atan2(tr.y-q.y,tr.x-q.x);q.x+=Math.cos(a)*560*dt;q.y+=Math.sin(a)*560*dt;
         if(Math.hypot(tr.x-q.x,tr.y-q.y)<22){q.t=0;if(S.racers.includes(tr))hit(tr,'orb');else if(mesa)C.send('khit',{to:q.tg,k:'orb'})}});S.orbs=S.orbs.filter(q=>q.t>0);
       S.bolts.forEach(b=>b.t-=dt);S.bolts=S.bolts.filter(b=>b.t>0);
-      if(mesa&&Date.now()-S.sendAt>100){S.sendAt=Date.now();C.send('pos',{ri:S.ri,x:Math.round(me.x),y:Math.round(me.y),a:+me.a.toFixed(2),p:total(me),dr:me.lvl})}
+      if(mesa&&mgNow()-S.sendAt>100){S.sendAt=mgNow();C.send('pos',{ri:S.ri,x:Math.round(me.x),y:Math.round(me.y),a:+me.a.toFixed(2),p:total(me),dr:me.lvl})}
       if(mesa){if(C.host)checkMesa()}
       else if(me.done){const bots=S.racers.filter(r=>r.bot);if(bots.every(b=>b.done)||S.t-me.ft>12){if(!S.closed){S.closed=true;raceOver(finishRace())}}}
       {/* a câmera olha para onde o kart vai e abre com a velocidade */
@@ -365,7 +365,7 @@ function corrida42(C){
         S.cam[0]+=(me.x+me.vx*q-S.cam[0])*m;S.cam[1]+=(me.y+me.vy*q-S.cam[1])*m;
         const b=EP?.9:1.12;ZV=GX.reduced()?(EP?.82:1):b-Math.min(1,sp/440)*(EP?.14:.2);Z+=(ZV-Z)*Math.min(1,dt*2.2);
         /* a chegada mais recente dos outros anda até a posição nova em vez de saltar */
-        for(const u in S.gh){const g=S.gh[u];if(g.x==null||g.x0==null)continue;const kk=Math.min(1.25,(Date.now()-g.at)/g.dur);g.rx=g.x0+(g.x-g.x0)*kk;g.ry=g.y0+(g.y-g.y0)*kk}}
+        for(const u in S.gh){const g=S.gh[u];if(g.x==null||g.x0==null)continue;const kk=Math.min(1.25,(mgNow()-g.at)/g.dur);g.rx=g.x0+(g.x-g.x0)*kk;g.ry=g.y0+(g.y-g.y0)*kk}}
       const pos=posOf(C.me),n=standing().length;
       C.hud(GX.chips([{icon:'bandeira',value:S.K.T.n+(list.length>1?` · ${S.ri+1}/${list.length}`:'')},{icon:'alvo',label:'volta',value:`${Math.min(LAPS,me.lap+1)}/${LAPS}`},{icon:'trofeu',value:`${pos}º de ${n}`,tone:pos===1?'warn':null},{icon:'relogio',value:S.t.toFixed(1)+' s'},S.antes?{icon:'alvo',label:'recorde',value:S.antes.toFixed(1)+' s'}:null]));
     },
@@ -412,8 +412,8 @@ function corrida42(C){
       GX.hud.text(x,lap,22,H-10-GX.fs(14,10)*.85,{size:14,min:10,w:800});
       if(pos===1)GX.icon(x,'coroa',pw-12,H-ph+4,20,'#ffd36b');
       if(me.dr){const lv=me.lvl,col=['#dddddd','#5aa7ff','#ff9b3d','#c56bff'][lv];GX.hud.bar(x,W/2-70,H-24,140,11,Math.min(1,me.ch/1.5),{col,segs:3});if(lv)GX.glow(x,W/2,H-18,60+lv*14,col,.4,{sy:.3});GX.hud.text(x,['drift','azul','laranja','roxo: solte'][lv],W/2,H-26-GX.fs(11,9)*.6,{size:11,min:9,w:900,al:'center',col})}
-      const age=pn-S.msgT;if(S.msg&&age<1800&&Date.now()>=C.t0&&EP)GX.hud.chip(x,W/2,150,{icon:'estrela',text:S.msg.replace(/^[^0-9A-Za-zÀ-ÿ]+/,''),col:'#ffd36b',size:18,min:14,al:'center'});
-      else if(S.msg&&age<1800&&Date.now()>=C.t0)GX.hud.banner(x,W,H,S.msg.replace(/^[^0-9A-Za-zÀ-ÿ]+/,''),{acc:'#ffd36b',k:Math.min(1,(1800-age)/300),y:EP?150:76});
+      const age=pn-S.msgT;if(S.msg&&age<1800&&mgNow()>=C.t0&&EP)GX.hud.chip(x,W/2,150,{icon:'estrela',text:S.msg.replace(/^[^0-9A-Za-zÀ-ÿ]+/,''),col:'#ffd36b',size:18,min:14,al:'center'});
+      else if(S.msg&&age<1800&&mgNow()>=C.t0)GX.hud.banner(x,W,H,S.msg.replace(/^[^0-9A-Za-zÀ-ÿ]+/,''),{acc:'#ffd36b',k:Math.min(1,(1800-age)/300),y:EP?150:76});
       if(S.dif!=null&&pn-S.difT<2600)GX.hud.chip(x,W/2,EP?196:122,{icon:'relogio',text:`${S.dif<=0?'−':'+'}${Math.abs(S.dif).toFixed(2)} s do seu recorde`,col:S.dif<=0?'#7dffa8':'#ff9b8a',size:15,min:12,al:'center'});
       if(S.vac>.15)GX.hud.bar(x,W/2-40,H/2+54,80,6,Math.min(1,S.vac/.8),{col:'#bfe8ff'});
       /* minimapa */
@@ -607,7 +607,7 @@ function uno43(C){
     for(let i=d.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
   function draw1(s){if(!S.deck.length)S.deck=newDeck();s.hand.push(S.deck.pop());s.said=false}
   function nextIdx(from,steps=1){let i=from;for(let k=0;k<steps;k++)i=(i+S.dir+S.seats.length)%S.seats.length;return i}
-  function setTurn(i){S.turn=i;S.drew=false;S.deadline=Date.now()+TURN;S.turnN++;S.v++;pub();const s=S.seats[i];if(s.bot)S.botAt=Date.now()+(fast()?0:700+Math.random()*700)}
+  function setTurn(i){S.turn=i;S.drew=false;S.deadline=mgNow()+TURN;S.turnN++;S.v++;pub();const s=S.seats[i];if(s.bot)S.botAt=mgNow()+(fast()?0:700+Math.random()*700)}
   function say(t){S.log=t;S.hist.unshift(t);if(S.hist.length>4)S.hist.pop()}
   /* ---------- só o anfitrião (ou solo) ---------- */
   function deal(){
@@ -631,7 +631,7 @@ function uno43(C){
   function damage(v,n){if(v.imm>0){v.imm=0;say(`🌿 ${v.n} anulou a compra com a Cura`);return false}
     for(let k=0;k<n;k++)draw1(v);v.luc-=n;let t=`${v.n} compra ${n} e perde ${n} de Lucidez`;
     if(v.luc<=0){for(let k=0;k<3;k++)draw1(v);v.luc=10;t+=` · 💥 COLAPSO! compra mais 3 e a Lucidez volta cheia`}say(t);return true}
-  function oneCard(s){if(s.hand.length===1){s.oneAt=Date.now();if(s.bot&&rnd()<[.6,.8,.95,1][di])s.said=true}}
+  function oneCard(s){if(s.hand.length===1){s.oneAt=mgNow();if(s.bot&&rnd()<[.6,.8,.95,1][di])s.said=true}}
   function play(si,hi,col,tg){
     if(S.rover||S.over||si!==S.turn)return;const s=S.seats[si],c=s.hand[hi];if(!c||!canPlay(c))return;
     s.hand.splice(hi,1);S.top=c;S.col=c.e<0?(col>=0&&col<5?col:0):c.e;S.anim=1;oneCard(s);
@@ -657,10 +657,10 @@ function uno43(C){
   function drawTurn(si){if(S.rover||S.over||si!==S.turn||S.drew)return;const s=S.seats[si];
     if(S.stack){const st=S.stack;S.stack=null;damage(s,st.n);setTurn(nextIdx(si));return}
     draw1(s);S.drew=true;say(`${s.n} comprou uma carta`);S.v++;pub();
-    if(!canPlay(s.hand[s.hand.length-1])&&!s.bot)setTimeout(()=>{if(S.turn===si&&S.drew&&!S.rover)pass(si)},fast()?0:900)}
+    if(!canPlay(s.hand[s.hand.length-1])&&!s.bot)mgLater(()=>{if(S.turn===si&&S.drew&&!S.rover)pass(si)},fast()?0:900)}
   function pass(si){if(S.rover||S.over||si!==S.turn)return;setTurn(nextIdx(si))}
   function tulpa(si){const s=S.seats[si];if(!s||s.hand.length>2)return;s.said=true;say(`📣 ${s.n}: TULPA!`);S.v++;pub()}
-  const catchable=s=>s.hand.length===1&&!s.said&&Date.now()-s.oneAt>1200&&!S.rover;
+  const catchable=s=>s.hand.length===1&&!s.said&&mgNow()-s.oneAt>1200&&!S.rover;
   function catchIt(si,tj){const t=S.seats[tj],s=S.seats[si];if(!t||!s||tj===si||!catchable(t))return;for(let k=0;k<2;k++)draw1(t);t.said=false;say(`🚨 ${s.n} delatou ${t.n}: esqueceu o TULPA, compra 2`);if(s.u===C.me){S.stats.caught++;C.achieve?.('uno_delator')}S.v++;pub()}
   function roundWin(w){
     S.rover=true;w.wins=(w.wins||0)+1;const pts=S.seats.filter(q=>q!==w).reduce((a,q)=>a+q.hand.reduce((b,c)=>b+unoVal43(c),0),0);w.score=(w.score||0)+pts;
@@ -669,8 +669,8 @@ function uno43(C){
     say(`🏁 ${w.n} esvaziou a mão${mode==='pts'?` e soma ${pts} pontos`:''}!`);
     const done=mode==='one'||(mode==='bo3'&&w.wins>=2)||(mode==='pts'&&w.score>=GOAL);
     S.v++;pub();
-    if(done){S.over=true;S.v++;pub();setTimeout(()=>finishMatch(w),fast()?0:1300);return}
-    S.next=Date.now()+(fast()?0:3500);
+    if(done){S.over=true;S.v++;pub();mgLater(()=>finishMatch(w),fast()?0:1300);return}
+    S.next=mgNow()+(fast()?0:3500);
   }
   function finishMatch(w){
     const rows=S.seats.map(s=>({u:s.u,n:s.n,c:s.c<0?0:s.c,s:mode==='pts'?s.score:mode==='bo3'?s.wins:(s===w?100:Math.max(0,50-s.hand.length*3)+s.luc),st:mode==='bo3'?`${s.wins} rodada${s.wins===1?'':'s'}`:mode==='pts'?`${s.score} pts`:undefined,w:s===w})).sort((a,b)=>b.s-a.s);
@@ -684,7 +684,7 @@ function uno43(C){
     if(S.stack){const same=s.hand.findIndex(c=>c.v===S.stack.type),esc4=s.hand.findIndex(c=>c.v==='P'&&c.e===4);
       if(same>=0&&(di>0||rnd()<.6)){play(si,same,mostCol(s));return}if(esc4>=0&&S.stack.n>=4){play(si,esc4,-1);return}drawTurn(si);return}
     const ok=s.hand.map((c,i)=>[c,i]).filter(([c])=>canPlay(c));
-    if(!ok.length){if(!S.drew){drawTurn(si);S.botAt=Date.now()+(fast()?0:600);return}pass(si);return}
+    if(!ok.length){if(!S.drew){drawTurn(si);S.botAt=mgNow()+(fast()?0:600);return}pass(si);return}
     const nxt=S.seats[nextIdx(si)],fewest=S.seats.map((q,i)=>[q,i]).filter(([q,i])=>i!==si).sort((a,b)=>a[0].hand.length-b[0].hand.length)[0];
     const sc=c=>{if(c.v==='P'){if(c.e===0)return s.luc<=5?9:2;if(c.e===4)return 1;if(c.e===2)return fewest[0].hand.length+2<=s.hand.length?9:3;if(c.e===1)return nxt.hand.length<=3?8:4;return 4}
       return(c.v==='+2'?(nxt.hand.length<=3?8:5):c.v==='⊘'||c.v==='⇄'?4:c.e<0?(c.v==='+4'?2:1):3)+(di===0?rnd()*6:0)};
@@ -692,26 +692,26 @@ function uno43(C){
     let tg=-1;if(c.v==='P'&&c.e===3)tg=fewest[1];if(c.v==='P'&&c.e===2)tg=fewest[0].hand.length+2<=s.hand.length?fewest[1]:-2;
     play(si,i,mostCol(s),tg)}
   const mostCol=s=>{const cnt=[0,0,0,0,0];s.hand.forEach(c=>{if(c.e>=0)cnt[c.e]++});return cnt.indexOf(Math.max(...cnt))};
-  function botCatch(){if(S.rover)return;S.seats.forEach((t,tj)=>{if(!catchable(t))return;const wait=[3.5,2.5,1.8,1.2][di]*1000;if(Date.now()-t.oneAt<wait)return;const b=S.seats.findIndex((q,i)=>q.bot&&i!==tj);if(b>=0&&rnd()<.5)catchIt(b,tj)})}
+  function botCatch(){if(S.rover)return;S.seats.forEach((t,tj)=>{if(!catchable(t))return;const wait=[3.5,2.5,1.8,1.2][di]*1000;if(mgNow()-t.oneAt<wait)return;const b=S.seats.findIndex((q,i)=>q.bot&&i!==tj);if(b>=0&&rnd()<.5)catchIt(b,tj)})}
 /* o canal da sala é ouvido por todos: as mãos viajam só como quantidade, e cada pessoa recebe a sua fechada.
      Quem usou Revelar recebe também a do alvo. Aparelho sem cifra (fora de https) recebe a própria em claro. */
   const chaves={};let fila=Promise.resolve();
   function pub(){
     if(!C.net||!C.host)return;
-    const st={seats:S.seats.map(s=>({u:s.u,n:s.n,c:s.c,bot:s.bot,luc:s.luc,q:s.hand.length,said:s.said,oneAt:s.oneAt?Date.now()-s.oneAt:0,imm:s.imm,sh:s.sh,wins:s.wins,score:s.score})),top:S.top,col:S.col,turn:S.turn,dir:S.dir,drew:S.drew,rover:S.rover,over:S.over,left:S.deadline-Date.now(),log:S.log,hist:S.hist.slice(),stack:S.stack,reveal:S.reveal,turnN:S.turnN,round:S.round,myLog:S.myLog.slice(),v:S.v};
+    const st={seats:S.seats.map(s=>({u:s.u,n:s.n,c:s.c,bot:s.bot,luc:s.luc,q:s.hand.length,said:s.said,oneAt:s.oneAt?mgNow()-s.oneAt:0,imm:s.imm,sh:s.sh,wins:s.wins,score:s.score})),top:S.top,col:S.col,turn:S.turn,dir:S.dir,drew:S.drew,rover:S.rover,over:S.over,left:S.deadline-mgNow(),log:S.log,hist:S.hist.slice(),stack:S.stack,reveal:S.reveal,turnN:S.turnN,round:S.round,myLog:S.myLog.slice(),v:S.v};
     const mao=[];S.seats.forEach((s,k)=>{const ch=chaves[s.u];if(s.bot||s.u===C.me||!ch)return;const rv=S.reveal&&S.reveal.by===k&&S.turnN<S.reveal.until&&S.seats[S.reveal.to];mao.push([s.u,ch,{m:s.hand.slice(),r:rv?rv.hand.slice():null}])});
     fila=fila.then(async()=>{const cx={};for(const[u,ch,o]of mao)try{cx[u]=ch===1?o:await UNOBOX43.fecha(ch,o)}catch(e){console.warn('[uno] caixa',e)}C.send('us',{st:{...st,cx}})}).catch(()=>{})}
   /* convidado: manda a chave ao entrar e repete até a primeira mão chegar */
   let par=null,rec=Promise.resolve(),pedi=0,temMao=false;
   if(C.net&&!C.host)(UNOBOX43.ok()?UNOBOX43.par():Promise.resolve(null)).then(k=>{par=k;pede()}).catch(()=>{par=null;pede()});
-  function pede(){pedi=Date.now();C.send('uk',par?{pub:par.pub}:{claro:1})}
+  function pede(){pedi=mgNow();C.send('uk',par?{pub:par.pub}:{claro:1})}
   async function recebe(st){
     const q=st.cx?.[C.me];let m=null;if(q)try{m=q.m?q:par?await UNOBOX43.abre(par.priv,q):null}catch(e){console.warn('[uno] mão',e)}
     if(st.v<S.v&&st.round<=S.round)return;
     if(st.seats.length!==S.seats.length)S.pick=null;const ant=S.seats.find(s=>s.u===C.me);if(m)temMao=true;
     const vira=(k,s)=>{const n=Math.max(0,Math.min(120,s.q|0));if(m&&s.u===C.me)return m.m;if(m&&m.r&&st.reveal&&st.reveal.to===k)return m.r;if(!m&&s.u===C.me&&ant&&ant.hand.length===n)return ant.hand;return Array.from({length:n},()=>({e:-1,v:'?'}))};
-    S.seats=st.seats.map((s,k)=>({...s,hand:Array.isArray(s.hand)?s.hand:vira(k,s),oneAt:s.oneAt?Date.now()-s.oneAt:0}));S.top=st.top;S.col=st.col;if(S.turn!==st.turn)S.anim=1;
-    Object.assign(S,{turn:st.turn,dir:st.dir,drew:st.drew,rover:st.rover,over:st.over,log:st.log,hist:st.hist||[],stack:st.stack,reveal:st.reveal,turnN:st.turnN,round:st.round,myLog:(st.myLog||[]).map(r=>({...r,me:r.w===me16(C).n})),v:st.v});S.deadline=Date.now()+st.left}
+    S.seats=st.seats.map((s,k)=>({...s,hand:Array.isArray(s.hand)?s.hand:vira(k,s),oneAt:s.oneAt?mgNow()-s.oneAt:0}));S.top=st.top;S.col=st.col;if(S.turn!==st.turn)S.anim=1;
+    Object.assign(S,{turn:st.turn,dir:st.dir,drew:st.drew,rover:st.rover,over:st.over,log:st.log,hist:st.hist||[],stack:st.stack,reveal:st.reveal,turnN:st.turnN,round:st.round,myLog:(st.myLog||[]).map(r=>({...r,me:r.w===me16(C).n})),v:st.v});S.deadline=mgNow()+st.left}
   /* ---------- entrada local ---------- */
   function act(kind,a,b,c){const si=meIdx();if(si<0)return;
     if(C.host){if(kind==='play')play(si,a,b,c);if(kind==='draw')drawTurn(si);if(kind==='pass')pass(si);if(kind==='tulpa')tulpa(si);if(kind==='catch')catchIt(si,a);return}
@@ -778,11 +778,11 @@ function uno43(C){
     },
     left(u){if(!C.host)return;const s=S.seats.find(q=>q.u===u);if(!s)return;
       if(noBots()){if(!S.over)dropSeat(S.seats.indexOf(s));return}
-      s.bot=true;s.n+=' (Perseus)';if(S.seats[S.turn]===s)S.botAt=Date.now()+500},
+      s.bot=true;s.n+=' (Perseus)';if(S.seats[S.turn]===s)S.botAt=mgNow()+500},
     reward(){const si=meIdx(),s=S.seats[si];if(!s)return null;const won=S.over&&S.seats.reduce((a,q)=>!a||(mode==='pts'?q.score>a.score:q.wins>a.wins)?q:a,null)===s;
       const ob=Math.round(((s.wins||0)*8+(won?20:0)+S.stats.caught*2+S.stats.escudo*2)*gdMul38(C.diff));return{ob,xp:Math.round(ob*.6),why:[`${s.wins||0} rodada${s.wins===1?'':'s'} vencida${s.wins===1?'':'s'}`,S.stats.caught?`${S.stats.caught} delação`:'',won?'partida vencida':''].filter(Boolean).join(' · ')}},
     /* teclado: setas escolhem a carta, Enter joga, 1 a 5 escolhem o Elemento ou o rival, Esc desiste */
-    key(code,down){if(!down||S.over||Date.now()<C.t0)return;const si=meIdx(),n=/^(Digit|Numpad)([1-9])$/.exec(code);
+    key(code,down){if(!down||S.over||mgNow()<C.t0)return;const si=meIdx(),n=/^(Digit|Numpad)([1-9])$/.exec(code);
       if(S.pick){if(!n)return;const pk=S.pick,k=+n[2]-1;if(pk.k==='col'){if(k<5){S.pick=null;joga(pk.i,k,-1)}}else{const b=tgB()[k];if(b){S.pick=null;joga(pk.i,-1,b.i)}else if(pk.inv&&k===tgB().length){S.pick=null;joga(pk.i,-1,-2)}}return}
       if(code==='Space'){act(S.drew?'pass':'draw');return}if(code==='KeyT'){act('tulpa');return}
       if(si<0||S.turn!==si||S.rover)return;const rs=handRects(),k=rs.findIndex(q=>q.i===S.sel);
@@ -792,7 +792,7 @@ function uno43(C){
     ptr(t,px,py,e){
       const dedo=e?.pointerType==='touch';
       if(t==='move'){S.hover=-1;if(!dedo)handRects().forEach(r=>{if(inB16(r,px,py))S.hover=r.i});return}
-      if(t!=='down'||S.over||Date.now()<C.t0||!S.seats.length)return;const si=meIdx();if(si<0)return;
+      if(t!=='down'||S.over||mgNow()<C.t0||!S.seats.length)return;const si=meIdx();if(si<0)return;
       if(inB16(TULB,px,py)&&S.seats[si].hand.length<=2&&!S.seats[si].said){act('tulpa');fx5('activate');return}
       for(const p of panels())if(inB16(p.cb,px,py)&&catchable(p.s)){act('catch',p.i);fx5('activate');return}
       if(S.turn!==si||S.rover)return;
@@ -807,12 +807,12 @@ function uno43(C){
       S.sel=-1;
     },
     step(dt){
-      S.anim=Math.max(0,S.anim-dt*3.4);if(C.net&&!C.host&&!temMao&&pedi&&Date.now()-pedi>2500)pede();if(!S.seats.length)return;
-      if(C.host&&!S.over&&Date.now()>=C.t0){
-        if(S.rover){if(Date.now()>=S.next){S.round++;deal()}}
-        else{const s=S.seats[S.turn];if(s.bot&&Date.now()>=S.botAt)botMove(S.turn);else if(!s.bot&&!semTempo()&&Date.now()>S.deadline){if(!S.drew)drawTurn(S.turn);if(S.turn===S.seats.indexOf(s))pass(S.turn)}botCatch()}}
+      S.anim=Math.max(0,S.anim-dt*3.4);if(C.net&&!C.host&&!temMao&&pedi&&mgNow()-pedi>2500)pede();if(!S.seats.length)return;
+      if(C.host&&!S.over&&mgNow()>=C.t0){
+        if(S.rover){if(mgNow()>=S.next){S.round++;deal()}}
+        else{const s=S.seats[S.turn];if(s.bot&&mgNow()>=S.botAt)botMove(S.turn);else if(!s.bot&&!semTempo()&&mgNow()>S.deadline){if(!S.drew)drawTurn(S.turn);if(S.turn===S.seats.indexOf(s))pass(S.turn)}botCatch()}}
       const si=meIdx(),mine=si>=0&&S.turn===si,me=S.seats[si];
-      const left=Math.max(0,Math.ceil((S.deadline-Date.now())/1000));
+      const left=Math.max(0,Math.ceil((S.deadline-mgNow())/1000));
       C.hud(GX.chips(S.over?[{icon:'trofeu',value:'Fim da partida'}]:S.rover?[{icon:'trofeu',value:GX.clean(S.log),tone:'ok'}]:[
         {icon:'alvo',value:mine?'Sua vez':'Vez de '+(S.seats[S.turn]?.n||'?'),tone:mine?'ok':null},
         mine&&S.stack?{icon:'raio',label:'pilha +'+S.stack.n,value:S.stack.type+' ou Escudo',tone:'bad'}:{icon:'estrela',label:'Elemento',value:UNO_EL[S.col].n},
@@ -820,7 +820,7 @@ function uno43(C){
         semTempo()?null:{icon:'relogio',value:left+' s',tone:left<=5?'warn':null}]));
     },
     draw(x){
-      const t=performance.now()/1000,now=Date.now(),red=GX.reduced(),sc=GX.cssScale();
+      const t=performance.now()/1000,now=mgNow(),red=GX.reduced(),sc=GX.cssScale();
       if(EP){const k=1.5;x.fillStyle='#140c08';x.fillRect(0,0,W,H);x.drawImage(art.table(),DX-400*k,DY-182*k,800*k,450*k);x.fillStyle='rgba(20,10,6,.66)';x.fillRect(0,408,W,H);x.fillStyle='#d6a94a';x.fillRect(0,408,W,2)}
       else{x.drawImage(art.table(),0,0,W,H);art.motes.draw(x,t);x.drawImage(art.candle(),16,150,34,60);art.flame(x,33,162,t,1);x.drawImage(art.candle(),W-50,150,34,60);art.flame(x,W-33,162,t,4)}
       if(!S.seats.length){GX.hud.text(x,'Embaralhando…',W/2,H/2,{size:20,al:'center'});GX.vignette(x,W,H,{a:.45});return}

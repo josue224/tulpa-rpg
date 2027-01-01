@@ -196,7 +196,7 @@ function poco52(C){
   pickPurple();
   function placeMoving(){pegs.forEach(p=>{const m=p.m;if(!m||p.gone)return;if(m.t==='rot'){const a=m.a0+S.T*m.w;p.x=m.cx+Math.cos(a)*m.r;p.y=m.cy+Math.sin(a)*m.r}else if(m.t==='osc'){p.x=p.x0+Math.sin(S.T*m.w+m.ph)*m.dx;p.y=p.y0}});objs.forEach(q=>{if(q.t==='bar')q.a=S.T*q.w})}
   const bucketW=()=>S.pw.k==='nat'&&S.pw.shots>0?184:92;
-  function canShoot(){return!S.done&&!S.ballsIn.length&&S.balls[S.turn]>0&&Date.now()>=C.t0}
+  function canShoot(){return!S.done&&!S.ballsIn.length&&S.balls[S.turn]>0&&mgNow()>=C.t0}
   function shoot(){if(!canShoot())return;if(pvp&&S.turn!==myI)return;if(pvp&&!C.host){C.send('pos',{a:S.ang});return}doShoot(S.ang)}
   function doShoot(a){if(!canShoot())return;S.balls[S.turn]--;const v=580;S.ballsIn=[{x:LX,y:LY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,lastHit:null,sol:S.pw.k==='sol'&&S.pw.shots>0,solT:3}];
     S.shot={pts:0,hits:0,pi:S.turn,long:false};S.trail=[];GFX60.som('jg_laser','mgJump')}
@@ -243,7 +243,7 @@ function poco52(C){
     if(pvp&&C.host)C.send('pss',{st:snap()});
     if(pvp&&!C.host)return;
     const rows=ps.map((p,i)=>({u:p.u,n:p.n,c:p.c,s:S.score[i],w:pvp?S.score[i]===Math.max(...S.score):win}));
-    setTimeout(()=>C.finish({title:pvp?`🔵 ${rows.find(r=>r.w)?.n||'?'} venceu o Poço · ${Math.max(...S.score)} ⚗`:win?`🔵 ${lv>=0?POLV52[lv]:'Poço'} limpo! ${'★'.repeat(st)}${'☆'.repeat(3-st)}`:`🔵 As esferas acabaram · faltaram ${leftO()} laranja`,rows,unit:'⚗',
+    mgLater(()=>C.finish({title:pvp?`🔵 ${rows.find(r=>r.w)?.n||'?'} venceu o Poço · ${Math.max(...S.score)} ⚗`:win?`🔵 ${lv>=0?POLV52[lv]:'Poço'} limpo! ${'★'.repeat(st)}${'☆'.repeat(3-st)}`:`🔵 As esferas acabaram · faltaram ${leftO()} laranja`,rows,unit:'⚗',
       html:`<ul class="r38-l"><li>⚗ Pontos: <b>${S.score[myI]}</b></li><li>🎯 Tiros Longos: <b>${S.stats.long}</b></li><li>💥 Maior quique: <b>${S.stats.multi}</b> pinos</li><li>🎁 Rebotes Livres: <b>${S.stats.free}</b></li>${S.wonBucket?`<li>🌈 Balde do Êxtase: <b>+${S.wonBucket}</b></li>`:''}</ul>${!pvp&&win&&lv>=0&&lv<14&&first?`<p class="r38-hi">Tabuleiro ${lv+2}: ${esc(POLV52[lv+1])} foi aberto.</p>`:''}`}),window.__poFast?0:1300)}
   const FB=[10000,50000,100000,50000,10000];
   function stepBalls(dt){
@@ -256,7 +256,7 @@ function poco52(C){
     const t=S.ballsIn[0];if(t){S.trail.push([t.x,t.y]);if(S.trail.length>18)S.trail.shift()}
     S.ballsIn=S.ballsIn.filter(b=>b.y<=H+20);if(S.shot&&!S.ballsIn.length)endShot()}
   const snap=()=>({T:+S.T.toFixed(3),b:S.ballsIn.map(b=>[Math.round(b.x),Math.round(b.y)]),g:pegs.map(p=>p.gone?2:p.lit?1:0).join(''),k:pegs.map(p=>p.k).join(''),hp:pegs.map(p=>p.hp).join(''),sc:S.score,bl:S.balls,turn:S.turn,ang:S.ang,fever:S.fever,bucket:Math.round(S.bucket),done:S.done,pw:S.pw});
-  function aimAt(px,py){S.ang=clamp12(Math.atan2(py-LY,px-LX),.1,Math.PI-.1);if(pvp&&!C.host&&S.turn===myI){const n=Date.now();if(n-(S.aimSent||0)>80){S.aimSent=n;C.send('pam',{a:S.ang})}}}
+  function aimAt(px,py){S.ang=clamp12(Math.atan2(py-LY,px-LX),.1,Math.PI-.1);if(pvp&&!C.host&&S.turn===myI){const n=mgNow();if(n-(S.aimSent||0)>80){S.aimSent=n;C.send('pam',{a:S.ang})}}}
   function guide(x){const full=S.pw.k==='ver'&&S.pw.shots>0;let b={x:LX,y:LY,vx:Math.cos(S.ang)*580,vy:Math.sin(S.ang)*580,sim:1,lastHit:null},n=full?150:24;
     const save=pegs.map(p=>[p.lit,p.hp]);const lp=lightPeg;let bounces=0;
     for(let i=0;i<n;i++){const h=.02;b.vy+=G*h;b.x+=b.vx*h;b.y+=b.vy*h;if(full){const vx=b.vx,vy=b.vy;for(const p of pegs){if(p.gone||p.br)continue;const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d<PR+BR&&d>0){const nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.72*vn*nx;b.vy-=1.72*vn*ny}b.x=p.x+nx*(PR+BR+.5);b.y=p.y+ny*(PR+BR+.5);bounces++}}}
@@ -270,11 +270,11 @@ function poco52(C){
       else if(p.t==='pss'&&p.from===C.room.host&&p.st){const st=p.st;S.T=st.T;placeMoving();S.ballsV=st.b;[...st.g].forEach((c,i)=>{const q=pegs[i];if(!q)return;q.gone=c==='2';q.lit=c==='1';q.k=st.k[i];q.hp=+st.hp[i];q.crack=q.hp<2&&q.crack});S.score=st.sc;S.balls=st.bl;if(st.turn!==myI||S.turn!==myI)S.ang=st.ang;S.turn=st.turn;S.fever=st.fever;S.bucket=st.bucket;S.pw=st.pw;
         if(st.done&&!S.done){S.done=true;const rows=ps.map((q,i)=>({u:q.u,n:q.n,c:q.c,s:S.score[i],w:S.score[i]===Math.max(...S.score)}));S.rw={ob:S.score[myI]>=Math.max(...S.score)?12:4,xp:4,why:'duelo no Poço'}}}},
     left(u){if(!C.host||S.done)return;const i=ps.findIndex(q=>q.u===u);if(i>=0){S.balls[i]=0;if(S.turn===i&&!S.ballsIn.length)S.turn=1-i}},
-    step(dt){if(Date.now()<C.t0)return;
+    step(dt){if(mgNow()<C.t0)return;
       if(!pvp||C.host){S.slowT=Math.max(0,S.slowT-dt);const ts=S.slowT>0?.25:1;const d2=dt*ts;S.T+=d2;placeMoving();
         if(!S.fever){S.bucket+=S.bdir*110*d2;const bw=bucketW();if(S.bucket<bw/2+4||S.bucket>W-bw/2-4){S.bdir*=-1;S.bucket=clamp12(S.bucket,bw/2+4,W-bw/2-4)}}
         if(!S.done)stepBalls(d2);
-        if(pvp&&Date.now()-S.sendAt>70){S.sendAt=Date.now();C.send('pss',{st:snap()})}}
+        if(pvp&&mgNow()-S.sendAt>70){S.sendAt=mgNow();C.send('pss',{st:snap()})}}
       S.pops=S.pops.filter(p=>(p.t+=dt)<1.1);
       {const bl=S.balls[pvp?myI:0];C.hud(GX.chips([{icon:'alvo',label:lv>=0?POLV52[lv]:'Livre'},{icon:'gota',label:'esferas',value:bl,tone:bl<=2?'bad':null},{icon:'chama',label:'laranja',value:`${leftO()}/${NOR}`},{icon:'raio',value:'×'+mult()},{icon:'estrela',value:S.score[myI]},
         {icon:PICO[S.pw.k],label:POM52[S.pw.k].n,value:S.pw.shots>0?S.pw.shots:null},pvp?{icon:'relogio',label:'vez de',value:ps[S.turn]?.n||'?'}:null,...(pvp?ps.map((q,i)=>({label:q.n,value:S.score[i]})):[])]))}},
@@ -527,7 +527,7 @@ function clicker53(C){
   function gain(v){d.e+=v;d.tot+=v;d.all+=v;if(d.all>=1e6)C.achieve?.('clicker')}
   function say(m){S.msg=m;S.msgT=performance.now()}
   const orbEvery=()=>(tr('orb1')||has('orbA')?.5:1)*(tr('orb1')&&has('orbA')?.75:1);
-  function schedule(){const now=Date.now();S.orbAt=now+(60000+Math.random()*60000)*orbEvery();S.riftAt=now+(180000+Math.random()*120000)*(tr('orb1')?.5:1)}
+  function schedule(){const now=mgNow();S.orbAt=now+(60000+Math.random()*60000)*orbEvery();S.riftAt=now+(180000+Math.random()*120000)*(tr('orb1')?.5:1)}
   schedule();
   function clickOrb(){S.orb=null;d.orbs++;if(d.orbs>=10)C.achieve?.('ck_orbe');const r=Math.random();GFX60.som('jg_linha','mgWin');
     if(r<.5){S.frenzy=30*(has('orbC')?2:1);say('✨ Frenesi! Produção ×7');C.fx?.flash('#ffd36b',.3)}
@@ -538,7 +538,7 @@ function clicker53(C){
     if(r<.08&&d.asc>=1){d.frag++;say('💎 Um Fragmento Celestial caiu da Fenda!')}
     else if(r<.7||tr('orb2')){const v=Math.min(d.e*.25,baseRate()*3600)+100;gain(v);say(`🕳 Colheita do Vazio! +${fmt53(v)}`);C.achieve?.('ck_fenda')}
     else{S.colapse=60;say('🌑 Colapso Breve: produção ×0,5 por 60 s')}
-    S.riftAt=Date.now()+(180000+Math.random()*120000)*(tr('orb1')?.5:1);save()}
+    S.riftAt=mgNow()+(180000+Math.random()*120000)*(tr('orb1')?.5:1);save()}
   function buyGen(i){const n=d.buyN==='max'?maxBuy(i):d.buyN;if(n<1){GFX60.som('ui_erro','error');return false}const c=cost(i,n);if(d.e<c){GFX60.som('ui_erro','error');return false}d.e-=c;d.g[i]+=n;GFX60.som('moeda','mgCoin');if(i===10)C.achieve?.('ck_motor');save();return true}
   const avail=()=>CKU53.filter(u=>!has(u.id)&&u.req(d)).sort((a,b)=>a.c-b.c);
   function buyUp(u){if(has(u.id)||!u.req(d))return false;if(d.e<u.c){GFX60.som('ui_erro','error');say(`Faltam ${fmt53(u.c-d.e)} de Essência`);return false}d.e-=u.c;d.up[u.id]=1;GFX60.som('jg_poder','activate');save();return true}
@@ -577,13 +577,13 @@ function clicker53(C){
     spawnOrb(){S.orb={x:40+Math.random()*220,y:90+Math.random()*260,t:0}},spawnRift(){S.rift={x:40+Math.random()*220,y:90+Math.random()*260,t:0}},
     reward:()=>S.rw||null,
     key(code,down){if(!down)return;if(code==='Space')click(TOME.x,TOME.y)},
-    ptr(t,px,py){if(t==='down'&&Date.now()>=C.t0)click(px,py)},
+    ptr(t,px,py){if(t==='down'&&mgNow()>=C.t0)click(px,py)},
     end(){save()},
     step(dt){
-      if(Date.now()<C.t0)return;gain(rate()*dt);
+      if(mgNow()<C.t0)return;gain(rate()*dt);
       S.frenzy=Math.max(0,S.frenzy-dt);S.storm=Math.max(0,S.storm-dt);S.colapse=Math.max(0,S.colapse-dt);S.ascConf=Math.max(0,S.ascConf-dt);
       S.bump=Math.max(0,S.bump-dt*6);S.pops=S.pops.filter(p=>(p.t+=dt)<1);S.rain.forEach(r=>r.y+=r.v*dt);S.rain=S.rain.filter(r=>r.y<H+20);
-      const now=Date.now();if(!S.orb&&now>S.orbAt)S.orb={x:40+Math.random()*220,y:90+Math.random()*260,t:0};
+      const now=mgNow();if(!S.orb&&now>S.orbAt)S.orb={x:40+Math.random()*220,y:90+Math.random()*260,t:0};
       if(S.orb&&(S.orb.t+=dt)>13*(has('orbB')?2:1)){S.orb=null;schedule()}
       if(!S.rift&&now>S.riftAt)S.rift={x:40+Math.random()*220,y:90+Math.random()*260,t:0};
       if(S.rift&&(S.rift.t+=dt)>10){S.rift=null;S.riftAt=now+(180000+Math.random()*120000)*(tr('orb1')?.5:1)}

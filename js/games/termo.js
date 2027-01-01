@@ -98,7 +98,7 @@
       S.flip={r:S.rows.length-1,t:performance.now()+5*130+250};
       for(let i=0;i<5;i++){const c=k[i],cur=S.kb[c];if(cur===undefined||r[i]<cur)S.kb[c]=r[i]}
       fx5('click');
-      if(k===S.key){S.won=true;S.over=true;S.solvedAt=Date.now()-C.t0;fx5('mgWin');
+      if(k===S.key){S.won=true;S.over=true;S.solvedAt=mgNow()-C.t0;fx5('mgWin');
         tally(q=>{q.wins=(q.wins||0)+1;if(S.rows.length<=2)q.te_verdade=1;if(S.mode==='inf'){S.streak++;q.best=Math.max(q.best||0,S.streak)}});
         if(S.rows.length<=2)C.achieve?.('te_verdade');if(S.mode==='inf'&&S.streak>=5)C.achieve?.('te_ilusao');
         if((pg().wins||0)>=10)C.achieve?.('te_fe');
@@ -110,7 +110,7 @@
     function endCheck(){
       if(duel){if(C.host){const all=C.players.every(p=>S.P[p.u]&&S.P[p.u].done);const win=Object.values(S.P).some(r=>r.ok);if(all||win)setTimeout(()=>finishDuel(all?'todos terminaram':'primeiro acerto'),900)}return}
       if(S.mode==='inf'&&S.won){S.t=performance.now()+1500;S.advance=true;return}
-      setTimeout(()=>{if(S.done)return;S.done=true;
+      mgLater(()=>{if(S.done)return;S.done=true;
         const solved=S.won,sc=S.mode==='inf'?S.streak:(solved?(7-S.rows.length)*100:0);
         S.rw={ob:S.mode==='dia'?(diaVale?(solved?30+(7-S.rows.length)*5:5):0):Math.round((solved?8+(7-S.rows.length)*3:2)*gdMul38(C.gd)*(S.mode==='inf'?1+S.streak*.2:1)),why:S.mode==='inf'?`sequência de ${S.streak}`:S.mode==='dia'?'Desafio do Dia':S.mode==='tema'?'Termo do Tulpa':'Termo do Véu'};
         if(solved&&GX&&GX.celebrate)GX.celebrate(W/2,200,{col:'#8bf0a8'});
@@ -135,10 +135,10 @@
         if(S.advance&&performance.now()>S.t){S.advance=false;setWord(nextIndex());report()}
         if(duel){
           if(C.host){S.sync=(S.sync||0)+dt;if(S.sync>2&&!S.done){S.sync=0;bcast()}
-            if(!S.done&&Date.now()>S.tEnd&&Date.now()>C.t0)finishDuel('tempo esgotado')}
+            if(!S.done&&mgNow()>S.tEnd&&mgNow()>C.t0)finishDuel('tempo esgotado')}
           else if(S.wait&&!S.ask){S.ask=1}
         }
-        const left=duel?Math.max(0,Math.ceil((S.tEnd-Date.now())/1000)):0;
+        const left=duel?Math.max(0,Math.ceil((S.tEnd-mgNow())/1000)):0;
         const chips=[{icon:'brilho',label:'Modo',value:duel?'Duelo':{inf:'Sequência',tema:'Tulpa',dia:'Do Dia'}[S.mode]||'Clássico'},
           {icon:'olho',label:'Tentativa',value:`${Math.min(ROWS,S.rows.length+(S.over?0:1))}/${ROWS}`}];
         if(S.mode==='inf')chips.push({icon:'chama',label:'Seguidas',value:S.streak});

@@ -581,8 +581,8 @@
   }
   if(typeof mgOverlay==='function'){const _ov=mgOverlay;mgOverlay=function(x){
     const C=MG.C,it=MG.g&&MG.g.g60intro;
-    if(!it||!C||Date.now()>=C.t0)return _ov.apply(this,arguments);
-    try{drawIntro(x,MG.W,MG.H,it,(C.t0-Date.now())/1000)}catch(e){console.warn('[GFX60]',e);return _ov.apply(this,arguments)}
+    if(!it||!C||mgNow()>=C.t0)return _ov.apply(this,arguments);
+    try{drawIntro(x,MG.W,MG.H,it,(C.t0-mgNow())/1000)}catch(e){console.warn('[GFX60]',e);return _ov.apply(this,arguments)}
     MG.C=null;try{return _ov.apply(this,arguments)}finally{MG.C=C}
   }}
 

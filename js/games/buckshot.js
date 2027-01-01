@@ -57,40 +57,40 @@
     const mySide=Math.max(0,ids.indexOf(me));
     const inf=!pvp&&(C.room.opt||{}).fm==='inf';
     /* estado público (vai a todos) e privado (só o anfitrião) */
-    const P={ph:'intro',round:0,wins:[0,0],usados:[],pl:ids.map(u=>({u,n:info(u).n,hp:2,max:2,lu:3,items:[],cuff:false,saw:false})),turn:0,real:0,fake:0,left:0,ev:{id:0,t:'',k:''},t:Date.now(),over:false,peek:null,inf:inf?1:0};
+    const P={ph:'intro',round:0,wins:[0,0],usados:[],pl:ids.map(u=>({u,n:info(u).n,hp:2,max:2,lu:3,items:[],cuff:false,saw:false})),turn:0,real:0,fake:0,left:0,ev:{id:0,t:'',k:''},t:mgNow(),over:false,peek:null,inf:inf?1:0};
     const G={shells:[],idx:0};
     const S={sel:-1,peekMine:null,key:null,pk:0,lupas:0,rw:null,passos:0,saiu:false,esp:null,msgT:0,msg:''};
     const rnd=()=>Math.random();
     const pick=a=>a[Math.floor(rnd()*a.length)];
     function ev(t,k,who,mais){P.ev={id:P.ev.id+1,t,k:k||'',who:who==null?-1:who,...mais}}
     /* espera do anfitrião; numa partida solo, um toque adianta as que não têm decisão */
-    const depois=(fn,ms)=>{clearTimeout(S.esp?.id);const e=S.esp={fn,t:Date.now()};e.id=setTimeout(()=>{if(S.esp===e)S.esp=null;fn()},ms)};
-    const adianta=()=>{const e=S.esp;if(net||!e||Date.now()-e.t<450||!['intro','load','roundEnd'].includes(P.ph))return false;clearTimeout(e.id);S.esp=null;e.fn();return true};
-    function pub(){return{ph:P.ph,round:P.round,wins:P.wins,pl:P.pl,turn:P.turn,real:P.real,fake:P.fake,left:P.left,ev:P.ev,over:P.over,peek:P.peek,usados:P.usados,t:Date.now(),tt:P.tt||0}}
+    const depois=(fn,ms)=>{clearTimeout(S.esp?.id?.id);const e=S.esp={fn,t:mgNow()};e.id=mgLater(()=>{if(S.esp===e)S.esp=null;fn()},ms)};
+    const adianta=()=>{const e=S.esp;if(net||!e||mgNow()-e.t<450||!['intro','load','roundEnd'].includes(P.ph))return false;clearTimeout(e.id?.id);S.esp=null;e.fn();return true};
+    function pub(){return{ph:P.ph,round:P.round,wins:P.wins,pl:P.pl,turn:P.turn,real:P.real,fake:P.fake,left:P.left,ev:P.ev,over:P.over,peek:P.peek,usados:P.usados,t:mgNow(),tt:P.tt||0}}
     function bcast(){if(net&&C.host)C.send('tstate',{k:'st',s:pub()})}
     /* ---------- fluxo (só o anfitrião) ---------- */
     function startRound(){P.round++;const hp=HP[Math.min(2,P.round-1)];
       /* Sobrevivência: o seu VT atravessa as rodadas (+2); o Dealer volta cada vez mais forte */
       const hps=inf?[P.round===1?4:Math.min(5,P.pl[0].hp+2),Math.min(8,2+Math.floor(P.round/2))]:[hp,hp];
-      P.pl.forEach((p,i)=>{p.hp=hps[i];p.max=inf&&i===0?5:hps[i];p.lu=3;p.items=[];p.cuff=false;p.saw=false;p.vest=false});P.turn=Math.floor(rnd()*2);P.ph='intro';P.t=Date.now();ev(inf?`Rodada ${P.round}: o Dealer tem ${hps[1]} VT.`:`Fase ${P.round}: ${hp} VT cada.`,'intro');
+      P.pl.forEach((p,i)=>{p.hp=hps[i];p.max=inf&&i===0?5:hps[i];p.lu=3;p.items=[];p.cuff=false;p.saw=false;p.vest=false});P.turn=Math.floor(rnd()*2);P.ph='intro';P.t=mgNow();ev(inf?`Rodada ${P.round}: o Dealer tem ${hps[1]} VT.`:`Fase ${P.round}: ${hp} VT cada.`,'intro');
       depois(()=>reload(true),2300);bcast()}
     function reload(first){
       const n=2+Math.floor(rnd()*6),real=1+Math.floor(rnd()*Math.min(n-1,4));G.shells=Array.from({length:n},(_,i)=>i<real?'R':'F');
       for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[G.shells[i],G.shells[j]]=[G.shells[j],G.shells[i]]}G.idx=0;
-      P.real=real;P.fake=n-real;P.left=n;P.ph='load';P.t=Date.now();P.peek=null;P.usados=[];G.esp=-1;
+      P.real=real;P.fake=n-real;P.left=n;P.ph='load';P.t=mgNow();P.peek=null;P.usados=[];G.esp=-1;
       const k=inf?Math.min(4,1+Math.ceil(P.round/3)):ITN[Math.min(2,P.round-1)];if(!first)P.pl.forEach(p=>{p.lu=Math.min(3,p.lu+1)});
       P.pl.forEach(p=>{for(let i=0;i<k&&p.items.length<MAXIT;i++)p.items.push(pick(inf?IKX:IK))});
       ev(`Câmara recarregada: ${real} ${real>1?'reais':'real'} e ${n-real} ${n-real>1?'festins':'festim'}.`,'load');
-      depois(()=>{P.ph='turn';P.t=Date.now();bcast();aiPlan()},2600);bcast()}
+      depois(()=>{P.ph='turn';P.t=mgNow();bcast();aiPlan()},2600);bcast()}
     function cur(){return G.shells[G.idx]}
     /* o cartucho gasto fica na mesa: s = o que saiu, o = o que tinha entrado (o Espelho muda um no outro) */
     function advance(){const q=G.shells[G.idx];P.usados.push({s:q,o:G.esp>=0?(q==='R'?'F':'R'):q});G.esp=-1;G.idx++;P.left=G.shells.length-G.idx}
-    function endRound(win){P.wins[win]++;P.ph='roundEnd';P.t=Date.now();const w=P.pl[win];ev(`${w.n} vence a ${inf?'rodada':'fase'}`,'win',win);
+    function endRound(win){P.wins[win]++;P.ph='roundEnd';P.t=mgNow();const w=P.pl[win];ev(`${w.n} vence a ${inf?'rodada':'fase'}`,'win',win);
       const done=pvp?(P.wins[0]>=2||P.wins[1]>=2):inf?win!==mySide:(win===1||P.wins[0]>=3);
       if(inf&&win===mySide){tally(q=>{q.inf=Math.max(q.inf||0,P.wins[mySide])});if(P.wins[mySide]>=10)C.achieve?.('bk_infinito')}
       bcast();
       depois(()=>{if(done)finish(win);
-        else if(inf&&P.wins[mySide]%3===0){P.ph='pausa';P.t=Date.now()}
+        else if(inf&&P.wins[mySide]%3===0){P.ph='pausa';P.t=mgNow()}
         else startRound()},2400)}
     /* Sobrevivência: a cada 3 rodadas dá para sair com o prêmio ou seguir por mais */
     const premio=(n,passos,saiu)=>Math.round(Math.min(90,4+n*6)*(saiu?1+.25*passos:passos?.6:1));
@@ -104,7 +104,7 @@
       C.finish({title:`${w.n} venceu a Roleta`,rows,unit:'fases',html:`<p>Fases vencidas: ${P.wins.join(' a ')}.</p>`,por})}
     function afterShot(){
       if(P.pl[0].hp<=0)return endRound(1);if(P.pl[1].hp<=0)return endRound(0);
-      if(G.idx>=G.shells.length){P.ph='shot';bcast();setTimeout(()=>reload(false),900);return}
+      if(G.idx>=G.shells.length){P.ph='shot';bcast();mgLater(()=>reload(false),900);return}
       bcast();aiPlan()}
     function shoot(side,at){ /* at: 'rival'|'self' */
       const s=cur(),t=at==='self'?side:1-side,p=P.pl[side],resta=G.shells.slice(G.idx),ch=resta.filter(q=>q==='R').length/resta.length,esp=G.esp;
@@ -121,8 +121,8 @@
       const shot={at,s,t,dmg,vest,esp,pausa:Math.round(420+520*(1-Math.abs(2*ch-1))),preso:preso?o:-1};
       ev(`${nm} atira ${at==='self'?'em si':'em '+P.pl[t].n}: ${s==='R'?(vest?'real, o colete segurou.':`real, −${dmg} VT.`):'festim.'}`,s==='R'?'real':'fake',side,{shot});
       P.shotId=(P.shotId||0)+1;
-      P.ph='shot';P.t=Date.now();bcast();
-      setTimeout(()=>{if(P.over)return;if(P.ph==='shot'&&P.pl.every(q=>q.hp>0)&&G.idx<G.shells.length){P.ph='turn';P.t=Date.now()}afterShot()},duraTiro(shot));return true}
+      P.ph='shot';P.t=mgNow();bcast();
+      mgLater(()=>{if(P.over)return;if(P.ph==='shot'&&P.pl.every(q=>q.hp>0)&&G.idx<G.shells.length){P.ph='turn';P.t=mgNow()}afterShot()},duraTiro(shot));return true}
     function useItem(side,i){const p=P.pl[side],k=p.items[i];if(!k)return false;const o=P.pl[1-side];
       if(k==='colete'&&p.vest)return false;if(k==='cafe'&&p.lu>=3)return false;if(k==='algema'&&o.cuff)return false;if(k==='tonico'&&p.hp>=p.max)return false;if(k==='serra'&&p.saw)return false;
       p.items.splice(i,1);
@@ -132,7 +132,7 @@
       else if(k==='algema'){o.cuff=true;ev(`${p.n} aplica o Selo de Inexistência: ${o.n} perde a próxima vez.`,'item',side,{it:k})}
       else if(k==='serra'){p.saw=true;ev(`${p.n} serra o cano: o próximo tiro real dói em dobro.`,'item',side,{it:k})}
       else if(k==='ejetor'){const s=cur();advance();P.peek=null;ev(`${p.n} ejeta o cartucho: era ${s==='R'?'real':'festim'}.`,'item',side,{it:k,s});P.ejected=s;
-        if(G.idx>=G.shells.length){P.ph='shot';P.t=Date.now();bcast();setTimeout(()=>reload(false),1300);return true}}
+        if(G.idx>=G.shells.length){P.ph='shot';P.t=mgNow();bcast();mgLater(()=>reload(false),1300);return true}}
       else if(k==='tonico'){p.hp=Math.min(p.max,p.hp+1);ev(`${p.n} bebe o Tônico da Natureza: +1 VT.`,'item',side,{it:k})}
       else if(k==='espelho'){const was=cur();G.shells[G.idx]=was==='R'?'F':'R';G.esp=G.esp>=0?-1:side;ev(`${p.n} usa o Espelho de Ilusão: o cartucho foi invertido.`,'item',side,{it:k})}
       bcast();return true}
@@ -144,7 +144,7 @@
       else if(!Box.ok())C.send('tstate',{k:'pk',to:u,plain:msg,n:P.pk})}
     /* ---------- o Dealer ---------- */
     const K={known:null,at:-1};
-    function aiPlan(){if(pvp||!host||P.over||P.ph!=='turn'||P.turn!==1)return;clearTimeout(S.aiT);S.aiT=setTimeout(aiAct,900+rnd()*700)}
+    function aiPlan(){if(pvp||!host||P.over||P.ph!=='turn'||P.turn!==1)return;clearTimeout(S.aiT?.id);S.aiT=mgLater(aiAct,900+rnd()*700)}
     function aiAct(){
       if(P.ph!=='turn'||P.turn!==1||P.over)return;const me2=P.pl[1],foe=P.pl[0];
       const known=(K.at===G.idx)?K.known:null,skill=[.45,.7,.9,1][gdi]||.7;
@@ -174,7 +174,7 @@
     const note=t=>{S.msg=t;S.msgT=performance.now()+1800};
     /* ---------- rede ---------- */
     if(!host&&Box.ok())Box.pair().then(k=>{S.key=k;C.send('tmove',{k:'key',pub:k.pub})}).catch(()=>{});
-    if(host){S.keys={};setTimeout(startRound,Math.max(0,C.t0-Date.now())+400)}
+    if(host){S.keys={};mgLater(startRound,Math.max(0,C.t0-mgNow())+400)}
     /* ---------- encenação (só na tela deste aparelho) ----------
        A regra já resolveu o tiro; V é o que a mesa mostra, e só alcança P quando a cena chega lá. */
     const calm=()=>!!GX.reduced(),fila=GX.fila();
@@ -314,7 +314,7 @@
         if(P.ph!=='intro'){GX.shadow(x,l.gx,l.gy+22,ret?230:240,{alpha:.35});GX.draw(x,armaImg(serr),ax,ay,{rot,w:270*es*l.gs,h:63*es*l.gs})}
         /* cartuchos: os que restam (sem dizer qual) e os gastos, na cor do que saiu */
         const n=P.real+P.fake,cx=l.caixa[0],cy=l.caixa[1];
-        if(P.ph==='load'){const age=(Date.now()-P.t)/1000;[[P.real,true],[P.fake,false]].forEach(([k,re],j)=>{const xc=cx+(j?1:-1)*(ret?104:120);
+        if(P.ph==='load'){const age=(mgNow()-P.t)/1000;[[P.real,true],[P.fake,false]].forEach(([k,re],j)=>{const xc=cx+(j?1:-1)*(ret?104:120);
             for(let i=0;i<k;i++){const a=calm()?1:GX.mola((age-.15-i*.12-j*.25)/.35);if(a<=0)continue;x.globalAlpha=Math.min(1,a);capsula(x,xc+(i-(k-1)/2)*25,cy-(1-a)*40,re,0,1.05)}x.globalAlpha=1;
             GX.hud.text(x,k+' '+(re?(k===1?'real':'reais'):(k===1?'festim':'festins')),xc,cy+34,{size:17,al:'center',col:re?'#ffb0a6':'#b5d8ff'})})}
         else if(P.ph!=='intro'&&P.ph!=='roundEnd'&&P.ph!=='pausa'){

@@ -96,7 +96,7 @@
     function setView(i){if(S.over||i===S.view)return;S.view=i;S.obs=0;fx5('siStatic')}
 
     function step(dt){
-      if(S.over||Date.now()<C.t0)return;
+      if(S.over||mgNow()<C.t0)return;
       S.t+=dt;S.rt+=dt;if(S.msgT>0)S.msgT-=dt;if(S.flash>0)S.flash-=dt;
       const tool=TOOL.find(q=>q.k===S.tool),here=S.view===S.room;
       /* bateria e estática reagem ao que está ligado */

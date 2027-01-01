@@ -144,7 +144,7 @@
       else{C.send('tmove',{k:'act',a,i:i|0});S.sel=-1}
     }
     /* uma partida restaurada pelo Guarda-Memória não é redistribuída */
-    if(host){setTimeout(()=>{if(!P.over&&!S.restored&&MG.g===api)round()},Math.max(0,C.t0-Date.now())+300)}
+    if(host){mgLater(()=>{if(!P.over&&!S.restored&&MG.g===api)round()},Math.max(0,C.t0-mgNow())+300)}
     else if(Box.ok())Box.pair().then(k=>{S.key=k;C.send('tmove',{k:'key',pub:k.pub})}).catch(()=>{});
 
     /* ---------- encenação e desenho: bancada de rádio, com uma tela para cada lado ---------- */

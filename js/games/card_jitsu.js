@@ -87,7 +87,7 @@
       for(let s=0;s<2;s++){const f=S.fx[s];if(f.conf){const d=1-s,h=S.h[d];const order=h.map((c,i)=>i).sort((a,b)=>h[b].p-h[a].p);
           for(const i of order){const e=h[i].e;if(h.some(c=>c.e!==e)){S.block[d]=e;break}}}
         if(f.met||exame?.k==='aberto'){const d=1-s;S.peek[s]=Math.floor(Math.random()*S.h[d].length)}}
-      S.tEnd=Date.now()+(exame?.k==='curto'?12000:25000);if(!pvp&&S.h[1].length)aiPick();bcast()}
+      S.tEnd=mgNow()+(exame?.k==='curto'?12000:25000);if(!pvp&&S.h[1].length)aiPick();bcast()}
     function aiPick(){const h=S.h[1],ok=h.map((c,i)=>i).filter(i=>S.block[1]!==h[i].e||h.every(c=>c.e===S.block[1]));if(!ok.length)return;
       let pick;
       if(diffN===1)pick=ok[Math.floor(Math.random()*ok.length)];
@@ -124,7 +124,7 @@
       bcast();C.finish({title:win<0?'Empate no Dojo':`${info(ids[win]).n} venceu`,rows,unit:'vitórias',html,por})}
     /* ---------- rede ---------- */
     function bcast(){if(!(net&&host))return;
-      C.send('tstate',{k:'st',h:S.h[1].map(ser),n0:S.h[0].length,won:S.won,rd:S.rd,ch:[S.ch[0]>=0?1:0,S.ch[1]>=0?1:0],ph:S.ph,left:Math.max(0,Math.round((S.tEnd-Date.now())/1000)),
+      C.send('tstate',{k:'st',h:S.h[1].map(ser),n0:S.h[0].length,won:S.won,rd:S.rd,ch:[S.ch[0]>=0?1:0,S.ch[1]>=0?1:0],ph:S.ph,left:Math.max(0,Math.round((S.tEnd-mgNow())/1000)),
         block:S.block,fx:S.fx,peek:S.peek[1]>=0?ser(S.h[0][S.peek[1]]||[0,0,-1]):null,
         res:S.ph==='reveal'||S.ph==='over'?S.res:null,over:S.over,end:S.end||null})}
     const mine=()=>S.h[mySide],preso=(h,i)=>S.block[mySide]===h[i].e&&!h.every(c=>c.e===S.block[mySide]);
@@ -204,11 +204,11 @@
       ptr(t,x,y){if(t!=='down')return;if(pular())return;const i=cardAt(x,y);if(i>=0){if(S.sel===i)choose(i);else{S.sel=i;GX.som('ui_toque','click')}}else if(S.ph==='pick')S.sel=-1},
       step(){
         if(host&&net&&performance.now()>(S.bt||0)){S.bt=performance.now()+2000;bcast()}
-        if(host){if(S.ph==='pick'&&!S.over){if(Date.now()>S.tEnd){for(let s=0;s<2;s++)if(S.ch[s]<0&&(s===0||pvp)){const h=S.h[s];const ok=h.map((c,i)=>i).filter(i=>S.block[s]!==h[i].e||h.every(c=>c.e===S.block[s]));S.ch[s]=ok[Math.floor(Math.random()*ok.length)]}
+        if(host){if(S.ph==='pick'&&!S.over){if(mgNow()>S.tEnd){for(let s=0;s<2;s++)if(S.ch[s]<0&&(s===0||pvp)){const h=S.h[s];const ok=h.map((c,i)=>i).filter(i=>S.block[s]!==h[i].e||h.every(c=>c.e===S.block[s]));S.ch[s]=ok[Math.floor(Math.random()*ok.length)]}
               if(!pvp&&S.ch[1]<0)aiPick();play()}}
           else if(S.ph==='reveal'&&performance.now()>S.revT)afterReveal()}
         fila.tick();confronto();
-        const left=S.ph==='pick'?Math.max(0,Math.ceil(host?(S.tEnd-Date.now())/1000:S.left||0)):0;
+        const left=S.ph==='pick'?Math.max(0,Math.ceil(host?(S.tEnd-mgNow())/1000:S.left||0)):0;
         if(!host&&S.ph==='pick'&&performance.now()>(S.lastTick||0)+1000){S.lastTick=performance.now();if(S.left>0)S.left--}
         C.hud(GX.chips([{icon:'bandeira',label:'Rodada',value:Math.min(16,S.ph==='reveal'?S.rd-1:S.rd)},S.ph==='pick'?{icon:'relogio',label:'Tempo',value:left+' s',tone:left<=5?'bad':''}:null]))},
       msg(p){

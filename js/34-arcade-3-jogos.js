@@ -95,14 +95,14 @@ function sudoku(C){
   }
   return{
     st:()=>S,sol:()=>sol,
-    key(code,down){if(!down||Date.now()<C.t0)return;
+    key(code,down){if(!down||mgNow()<C.t0)return;
       const m=code.match(/^(?:Digit|Numpad)([0-9])$/);if(m){const v=+m[1];if(v)place(v);else erase();return}
       if(code==='ArrowLeft'||code==='KeyA')move(-1,0);else if(code==='ArrowRight'||code==='KeyD')move(1,0);else if(code==='ArrowUp'||code==='KeyW')move(0,-1);else if(code==='ArrowDown'||code==='KeyS')move(0,1);
       else if(code==='Backspace'||code==='Delete')erase();else if(code==='KeyN'||code==='KeyP'){S.pen=!S.pen;fx5('click')}else if(code==='KeyH')hint();else if(code==='KeyZ'||code==='KeyU')undo()},
-    ptr(t,px,py){if(t!=='down'||Date.now()<C.t0)return;
+    ptr(t,px,py){if(t!=='down'||mgNow()<C.t0)return;
       if(px>=X0&&px<X0+9*CS&&py>=Y0&&py<Y0+9*CS){S.sel=Math.floor((py-Y0)/CS)*9+Math.floor((px-X0)/CS);fx5('click');return}
       const b=hitBtn(px,py);if(!b)return;if(b[0]==='n')place(b[1]);else if(b[1]==='pen'){S.pen=!S.pen;fx5('click')}else if(b[1]==='del')erase();else if(b[1]==='hint')hint();else undo()},
-    step(dt){if(Date.now()<C.t0||S.done)return;S.t+=dt;C.hud(`🔢 <b>${LV}</b> · ⏱ <b>${mmss21(S.t)}</b> · ✗ ${S.err} erro${S.err===1?'':'s'} · 💡 ${S.hints}${S.pen?' · ✏ lápis ligado':''}`)},
+    step(dt){if(mgNow()<C.t0||S.done)return;S.t+=dt;C.hud(`🔢 <b>${LV}</b> · ⏱ <b>${mmss21(S.t)}</b> · ✗ ${S.err} erro${S.err===1?'':'s'} · 💡 ${S.hints}${S.pen?' · ✏ lápis ligado':''}`)},
     draw(x){
       const now=performance.now();x.fillStyle='#14101c';x.fillRect(0,0,W,H);
       const sv=S.sel>=0?S.v[S.sel]:0,sr=S.sel>=0?S.sel/9|0:-1,sc=S.sel%9,sq=S.sel>=0?(sr/3|0)*3+(sc/3|0):-1;
@@ -157,7 +157,7 @@ function runner(C){
   }
   const day=m=>{const p=(m%1000)/1000;const tr=x=>clamp12(x,0,1);return p<.45?0:p<.5?tr((p-.45)/.05):p<.95?1:1-tr((p-.95)/.05)};
   const mix=(a,b,k)=>{const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));return'#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*k).toString(16).padStart(2,'0')).join('')};
-  const jump=()=>{if(S.dead||Date.now()<C.t0)return;if(S.y>=-1){S.vy=JV;fx5('mgJump');C.fx?.burst(CX,GY,{n:6,col:'#b8a88a',sp:90,life:.35,size:2,grav:200,ang:-Math.PI/2,spread:1.4})}};
+  const jump=()=>{if(S.dead||mgNow()<C.t0)return;if(S.y>=-1){S.vy=JV;fx5('mgJump');C.fx?.burst(CX,GY,{n:6,col:'#b8a88a',sp:90,life:.35,size:2,grav:200,ang:-Math.PI/2,spread:1.4})}};
   const hitbox=()=>S.dk?{x:CX-26,y:GY+S.y-28,w:52,h:28}:{x:CX-18,y:GY+S.y-50,w:36,h:50};
   const meters=()=>Math.floor(S.d/40);
   const score=()=>meters()+S.orbs*10;
@@ -169,7 +169,7 @@ function runner(C){
     key(code,down){if(code==='Space'||code==='ArrowUp'||code==='KeyW'){if(down)jump()}else if(code==='ArrowDown'||code==='KeyS')S.duck=!!down},
     ptr(t,px,py){if(t==='down'){if(py>H*.62)S.duck=true;else jump()}if(t==='up')S.duck=false},
     step(dt){
-      const now=Date.now();if(now<C.t0){S.runT+=dt;return}
+      const now=mgNow();if(now<C.t0){S.runT+=dt;return}
       if(S.dead){S.cam=S.d;for(const u in S.gh){const g=S.gh[u];if(!g.dead&&g.d!=null)g.d+=vAt(g.d)*dt}return}
       S.t+=dt;S.runT+=dt;S.slow=Math.max(0,S.slow-dt);S.inv=Math.max(0,S.inv-dt);
       const v=vAt(S.d)*(S.slow>0?.6:1);S.d+=v*dt;
@@ -273,13 +273,13 @@ function blast(C){
     st:()=>S,fits,place:(i,gx,gy)=>{const p=S.tray[i];if(p&&fits(p,gx,gy))place(p,gx,gy)},
     key(code,down){},
     ptr(t,px,py,e){
-      if(Date.now()<C.t0||S.over)return;
+      if(mgNow()<C.t0||S.over)return;
       if(t==='down'){for(let i=0;i<3;i++){const p=S.tray[i];if(!p)continue;const sc=trayScale(p)*26,w=p.w*sc,h=p.h*sc;if(Math.abs(px-slotX(i))<Math.max(60,w/2+14)&&Math.abs(py-TY)<Math.max(60,h/2+14)){S.drag={p,i,x:px,y:py,lift:e&&e.pointerType==='mouse'?0:LIFT};dragAt(px,py);fx5('click');return}}}
       else if(t==='move'){dragAt(px,py)}
       else if(t==='up'&&S.drag){const d=S.drag;S.drag=null;if(d.ok)place(d.p,d.gx,d.gy);else fx5('error')}
     },
     step(dt){
-      if(Date.now()<C.t0)return;
+      if(mgNow()<C.t0)return;
       if(S.over&&!S.done){S.overT-=dt;if(S.overT<=0){S.done=true;C.finish({title:`Block Blast Astral · ${S.score} pontos · ${S.lines} linhas${S.perfect?` · ${S.perfect} perfeito${S.perfect>1?'s':''}`:''}`,rows:[{u:C.me,n:me.n,c:me.c,s:S.score,w:false}]})}}
       C.hud(`🧱 <b>${S.score}</b> pts · ${S.lines} linhas${S.combo>=2?` · <b style="color:#ffd36b">x${S.combo} combo</b>`:''}`);
     },

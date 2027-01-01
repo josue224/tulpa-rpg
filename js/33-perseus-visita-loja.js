@@ -60,8 +60,9 @@ mgLoop=function(now){
   const dt=Math.min(.05,Math.max(0,(now-MG.last)/1000));MG.last=now;
   const g=MG.g,x=MG.x;if(!g||!x)return;
   MG.drawn={};
+  if(MG.thawAt&&Date.now()>=MG.thawAt)mgUnhold();
   try{
-    if(!MG.over)g.step(dt);fxStep20(dt);
+    if(!MG.over&&!MG.thawAt)g.step(dt);fxStep20(dt);
     const [ox,oy]=fxOff20();x.setTransform(MG.sc,0,0,MG.sc,ox*MG.sc,oy*MG.sc);
     if(ox||oy){x.fillStyle='#000';x.fillRect(-30,-30,MG.W+60,MG.H+60)}
     g.draw(x);fxDraw20(x,MG.W,MG.H);x.setTransform(MG.sc,0,0,MG.sc,0,0);mgOverlay(x);

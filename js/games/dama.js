@@ -96,13 +96,13 @@
       bcast();
       const ultimo=()=>C.finish({title:win==null?'Empate':`${info(ids[win]).n} venceu`,rows,unit:'vitória',html:`<p>${esc(typeof why==='function'?why(-1):why)}</p>`,por});
       /* a última captura aparece antes do resultado */
-      const falta=Math.min(1400,fila.resta());if(falta>30)setTimeout(ultimo,falta+120);else ultimo()}
+      const falta=Math.min(1400,fila.resta());if(falta>30)mgLater(ultimo,falta+120);else ultimo()}
     function afterMove(){
       S.turn=1-S.turn;S.pre=[];S.cands=[];S.dica=null;
       const ms=legal();
       if(!ms.length){const p=S.turn;finish(1-p,i=>i===p?'Você ficou sem jogadas.':i<0?`${info(ids[p]).n} ficou sem jogadas.`:'O adversário ficou sem jogadas.');return}
       if(S.noCap>=40){finish(null,'40 jogadas sem captura nem avanço de peça comum.');return}
-      bcast();if(!pvp&&S.turn===1){clearTimeout(S.aiT);S.aiT=setTimeout(aiMove,fila.resta()+420+Math.min(800,ms.length*55)+Math.random()*220)}}
+      bcast();if(!pvp&&S.turn===1){clearTimeout(S.aiT?.id);S.aiT=mgLater(aiMove,fila.resta()+420+Math.min(800,ms.length*55)+Math.random()*220)}}
     /* contas de cada aparelho: valem para o anfitrião e para o convidado */
     function conta(m,side,antes,depois){S.n++;
       if(side===mySide){S.cap+=m.caps.length;S.bestChain=Math.max(S.bestChain,m.caps.length);if(m.caps.length>=3){tally(q=>{q.cadeia=1});C.achieve?.('dm_cadeia')}

@@ -371,7 +371,7 @@ function sanctuary44(C){
       if(S.place){if(dedo){S.drag=S.ghost===c+','+r?'de novo':'mapa';return}build(S.place,c,r);return}
       S.sel=null;
     },
-    step(dt){if(emPe()!==vert)gira(!vert);if(Date.now()<C.t0||S.over)return;for(let i=0;i<S.fast;i++)sim(dt);
+    step(dt){if(emPe()!==vert)gira(!vert);if(mgNow()<C.t0||S.over)return;for(let i=0;i<S.fast;i++)sim(dt);
       C.hud(GX.chips([vert?null:{icon:'bandeira',value:M.n},{icon:'coracao',label:'Vital',value:S.vital,tone:S.vital<=S.vital0*.3?'bad':null},{icon:'gota',label:'Essência',value:Math.floor(S.ess)},{icon:'raio',label:'Onda',value:S.wave+(inf?' · infinito':'/'+WAVES)},
         S.links?.length?{icon:'estrela',value:[...new Set(S.links.map(l=>l[2]))].map(k=>SYN44[k].g).join(' '),tone:'ok'}:null,S.wave===0&&!vert?{icon:'alvo',value:'erga totens ao lado da trilha e chame a onda'}:null]))},
     draw(x){
@@ -442,7 +442,7 @@ function sanctuary44(C){
       (S.links||[]).forEach(([a,b,k])=>synBadge(x,(a.x+b.x)/2,(a.y+b.y)/2+4,k));
       GX.vignette(x,W,TB,{a:.34});
       /* próxima onda: quem vem, quantos e o que resolve. Some quando há um totem na mão perto do topo */
-      if(parado()&&!S.over&&S.wave<WAVES&&Date.now()>=C.t0){const q=previa(S.wave+1),cw=vert?56:58,pw=Math.max(vert?270:286,q.l.length*cw+20),ph=q.t?88:72,X=W/2-pw/2,Y=6,sai=S.place&&S.hover&&S.hover[1]<ph+40;
+      if(parado()&&!S.over&&S.wave<WAVES&&mgNow()>=C.t0){const q=previa(S.wave+1),cw=vert?56:58,pw=Math.max(vert?270:286,q.l.length*cw+20),ph=q.t?88:72,X=W/2-pw/2,Y=6,sai=S.place&&S.hover&&S.hover[1]<ph+40;
         x.save();x.globalAlpha=sai?.16:1;GX.hud.panel(x,X,Y,pw,ph,{r:10,acc:art.TH.acc,a:sai?.5:.94});
         pt(x,`Onda ${S.wave+1}${q.t?' · '+q.t.n:''}`,W/2,Y+14,{size:13,w:800,al:'center',max:pw-16,min:11});
         const x0=W/2-(q.l.length-1)*cw/2;q.l.forEach(([k,n],i)=>{const D=FOE44[k],cx=x0+i*cw,im=art.foe(k,D,0);GX.draw(x,im,cx-9,Y+42,{h:Math.min(40,D.r*2.7)});pt(x,'×'+n,cx+9,Y+46,{size:13,w:900,min:11,col:D.boss?'#ff9aa6':'#fff4d8',stroke:3})});
@@ -484,7 +484,7 @@ function sanctuary44(C){
         bt(p.up,'Melhorar',`${c} de Essência`,can,'#3fae5a');['a','b'].forEach(k=>bt(p[k],b[k.toUpperCase()][0],String(c),can,b.c));
         bt(p.alvo,'Mira',ALVOS[tw.alvo],true,'#5a6a9a');bt(p.sell,vd?'Confirmar':venda(tw)===tw.spent?'Desfazer':'Vender','+'+venda(tw),vd,'#c0455a')}
       if(S.msg&&now-S.msgT<2400){x.save();x.globalAlpha=Math.min(1,(2400-(now-S.msgT))/400);GX.hud.text(x,GX.clean(S.msg),W/2,TB-20,{size:17,w:900,al:'center',col:'#fff4d8',stroke:5,min:12,max:W-24});x.restore()}
-      if(Date.now()>=C.t0&&V.banner&&now-V.banner.t0<1500){const a=now-V.banner.t0;GX.hud.banner(x,W,TB,V.banner.t,{sub:V.banner.sub,acc:V.banner.acc,k:Math.min(1,a/150,(1500-a)/400),y:TB*.42})}
+      if(mgNow()>=C.t0&&V.banner&&now-V.banner.t0<1500){const a=now-V.banner.t0;GX.hud.banner(x,W,TB,V.banner.t,{sub:V.banner.sub,acc:V.banner.acc,k:Math.min(1,a/150,(1500-a)/400),y:TB*.42})}
       if(now-V.hurt<500)GX.vignette(x,W,H,{a:.8*(1-(now-V.hurt)/500),col:'#b0102a'});
       GX.hud.frame(x,W,H,{acc:art.TH.acc,a:.55});
     }
@@ -867,7 +867,7 @@ function trono45(C){
     if(k==='lenda')C.achieve?.('tr_lenda');
     const mul=gdMul38(C.gd);S.rw={ob:Math.round(S.n/3*mul+(fresh?10:0)+(k==='lenda'?60:0)),why:[`${S.n} sessões`,fresh?'final novo':'',k==='lenda'?'campanha lendária':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     const p=trProg45(),got=Object.keys(p.ends).length;
-    setTimeout(()=>C.finish({title:`${S.end[0]} ${S.end[1]} · ${S.n} sessões (ano ${year()})`,rows:[{u:C.me,n:me16(C).n,c:me16(C).c,s:S.n,w:k==='lenda'||S.n>=40,st:`${S.n} sessões`}],unit:'sessões',
+    mgLater(()=>C.finish({title:`${S.end[0]} ${S.end[1]} · ${S.n} sessões (ano ${year()})`,rows:[{u:C.me,n:me16(C).n,c:me16(C).c,s:S.n,w:k==='lenda'||S.n>=40,st:`${S.n} sessões`}],unit:'sessões',
       html:`<p>${esc(S.end[2])}</p>${memoria()}${fresh?'<p class="r38-hi">Final novo na Galeria.</p>':''}<p class="sub">Galeria: ${got} de ${Object.keys(END45).length} finais</p><p class="tr45-gal">${Object.entries(END45).map(([kk,e])=>p.ends[kk]?`<span title="${esc(e[1])}">${e[0]}</span>`:'<span>❔</span>').join(' ')}</p>`}),window.__trFast?0:1400);
   }
   const opt=side=>S.card&&(side<0?S.card.L:S.card.R);
@@ -903,8 +903,8 @@ function trono45(C){
   return{st:()=>S,choose,pende,
     g60intro:{title:'O Trono do Mestre',sub:'Incline a carta para ver o efeito',acc:'#ffd36b'},
     reward:()=>S.rw,esc:()=>{if(!S.inc&&!S.info)return false;S.inc=0;S.info=false;return true},
-    key(code,down){if(!down||Date.now()<C.t0)return;if(code==='ArrowLeft'||code==='KeyA')pende(-1);if(code==='ArrowRight'||code==='KeyD')pende(1);if((code==='Enter'||code==='Space'||code==='ArrowDown')&&S.inc)pende(S.inc);if(code==='KeyI')S.info=!S.info},
-    ptr(t,px,py,e){if(Date.now()<C.t0||S.done)return;const rato=e?.pointerType==='mouse',emb=py>=L.H-90;
+    key(code,down){if(!down||mgNow()<C.t0)return;if(code==='ArrowLeft'||code==='KeyA')pende(-1);if(code==='ArrowRight'||code==='KeyD')pende(1);if((code==='Enter'||code==='Space'||code==='ArrowDown')&&S.inc)pende(S.inc);if(code==='KeyI')S.info=!S.info},
+    ptr(t,px,py,e){if(mgNow()<C.t0||S.done)return;const rato=e?.pointerType==='mouse',emb=py>=L.H-90;
       if(t==='move'&&!S.drag){S.hov=rato&&(emb||Math.abs(py-CY())<190*CK())?(px<W/2?-1:1):0;return}
       if(t==='down'){S.drag=true;S.sx=px;S.dx=0;S.base=S.inc}else if(t==='move'){S.dx=px-S.sx}
       else if(t==='up'){if(!S.drag)return;S.drag=false;const d=S.dx;

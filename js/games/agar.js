@@ -28,7 +28,7 @@
     const GX=window.GFX60;const FX={eat:0,skSent:false};GX&&GX.skin&&GX.skin({acc:'#c056d6'});
     const net=C.net,host=!net||C.host,me=C.me,gdi=Math.max(0,['facil','medio','dificil','pesadelo'].indexOf(C.gd));
     const R=mb(C.seed^0xA9A4);const rr=(a,b)=>a+R()*(b-a);
-    const S={ph:'pick',pl:new Map(),pel:[],vir:[],ej:[],t:0,mine:null,cam:{x:AR/2,y:AR/2,z:.9},ptr:{x:W/2,y:H/2},over:false,rw:null,snapT:0,inT:0,tPick:Date.now()+(net?11000:1e12),end:0,eat:0,popped:false,rank:[],cmd:{sp:0,ej:0},held:false};
+    const S={ph:'pick',pl:new Map(),pel:[],vir:[],ej:[],t:0,mine:null,cam:{x:AR/2,y:AR/2,z:.9},ptr:{x:W/2,y:H/2},over:false,rw:null,snapT:0,inT:0,tPick:mgNow()+(net?11000:1e12),end:0,eat:0,popped:false,rank:[],cmd:{sp:0,ej:0},held:false};
     const info=u=>C.players.find(p=>p.u===u)||{n:'?',c:0};
     function mk(id,u,n,el,bot){const x=rr(300,AR-300),y=rr(300,AR-300);return{id,u,n,el,bot,cells:[{x,y,m:20,vx:0,vy:0,cd:0}],dir:[0,0],alive:true,peak:20,pick:false,ai:{t:0,tx:x,ty:y}}}
     function setup(){if(!host)return;
@@ -40,7 +40,7 @@
       S.mine=S.pl.get('p'+me)}
     setup();
     if(S.mine)S.mine.sk=mySkin();
-    const startPlay=()=>{if(S.ph!=='pick')return;S.ph='play';S.end=Date.now()+(net?3:4)*60000};
+    const startPlay=()=>{if(S.ph!=='pick')return;S.ph='play';S.end=mgNow()+(net?3:4)*60000};
     function pickEl(i){const q=S.mine;if(!q||S.ph!=='pick')return;q.el=i;try{localStorage.setItem('tulpa_ag_el',String(i))}catch(e){}GFX60.som('ui_confirma','confirm');
       if(host){q.pick=true;if(!net||C.players.every(p=>S.pl.get('p'+p.u).pick))startPlay()}else C.send('in',{k:'el',el:i})}
     const total=q=>q.cells.reduce((a,c)=>a+c.m,0);
@@ -84,7 +84,7 @@
       S.pl.forEach(q=>{if(!q.alive)return;if(q.cmd){if(q.cmd.sp){split(q);q.cmd.sp=0}if(q.cmd.ej){eject(q);q.cmd.ej=0}}stepPlayer(q,dt)});
       S.ej.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.05,dt);p.vy*=Math.pow(.05,dt);p.x=Math.max(5,Math.min(AR-5,p.x));p.y=Math.max(5,Math.min(AR-5,p.y))});if(S.ej.length>150)S.ej.splice(0,S.ej.length-150);
       S.pl.forEach(q=>{if(!q.alive&&q.bot){q.rs=(q.rs||S.t+3);if(S.t>q.rs){const n=mk(q.id,null,q.n,Math.floor(R()*5),true);S.pl.set(q.id,n)}}});
-      const hum=[...S.pl.values()].filter(q=>q.u&&q.alive);if(Date.now()>S.end||!hum.length)endGame()}
+      const hum=[...S.pl.values()].filter(q=>q.u&&q.alive);if(mgNow()>S.end||!hum.length)endGame()}
     function endGame(){if(S.over||!host)return;S.over=true;
       const all=[...S.pl.values()].map(q=>({q,s:Math.round(q.peak)})).sort((a,b)=>b.s-a.s);const rows=all.filter(a=>a.q.u).map(a=>({u:a.q.u,n:a.q.n,c:info(a.q.u).c,s:a.s,w:a.q===all[0].q}));
       if(!rows.length)return;const mine=S.mine?Math.round(S.mine.peak):0,won=all[0].q===S.mine;
@@ -114,8 +114,8 @@
       ptr(t,x,y){S.ptr.x=x;S.ptr.y=y;
         if(S.ph==='pick'&&t==='down'){for(let i=0;i<5;i++){const bx=60+i*140,by=170;if(x>=bx&&x<=bx+120&&y>=by&&y<=by+150)pickEl(i)}}},
       step(dt){
-        if(Date.now()<C.t0)return;
-        if(S.ph==='pick'&&Date.now()>S.tPick&&host)startPlay();
+        if(mgNow()<C.t0)return;
+        if(S.ph==='pick'&&mgNow()>S.tPick&&host)startPlay();
         aim();
         if(host&&S.ph==='play')world(Math.min(dt,.05));
         if(!host&&S.ph==='play'&&performance.now()-S.inT>85){S.inT=performance.now();const q=S.mine;if(q){C.send('in',{k:'d',dx:Math.round(q.dir[0]),dy:Math.round(q.dir[1]),sp:S.cmd.sp,ej:S.cmd.ej});S.cmd.sp=0;S.cmd.ej=0}}
@@ -124,7 +124,7 @@
         if(S.eat>FX.eat&&q){GX.impact&&GX.impact(W/2,H/2,{col:EL[q.el%5].c,force:.8});GX.combo&&GX.combo(W/2,H*.3,{key:'ag',window:8000})}
         FX.eat=S.eat;
         S.rank=[...S.pl.values()].filter(p=>p.alive).sort((a,b)=>total(b)-total(a));
-        const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
+        const left=Math.max(0,Math.ceil((S.end-mgNow())/1000));
         C.hud(GX.chips([{icon:'estrela',label:'Massa',value:q?Math.round(total(q)):0,tone:'ok'},{icon:'caveira',label:'Absorvidas',value:S.eat},{icon:'olho',label:'Células',value:q?q.cells.length:0},{icon:'relogio',label:'Tempo',value:S.ph==='play'?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Escolha'}]))},
       msg(p){
         if(host&&p.t==='in'){const q=S.pl.get('p'+p.from);if(!q)return;

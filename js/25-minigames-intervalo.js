@@ -297,10 +297,43 @@ function mgOpen(){
   arcFree12();
   if(!arcOk12()){toast('Com a call ativa, o Arcade abre só no ⏸ Intervalo.');return}
   actx();mgJoinCh();sprLoad();mgRootEl().classList.add('show');MG.open=true;document.body.classList.add('mg-on');
+  if(mgThaw())return;
   if(MG.room)(MG.g?null:mgLobby());else mgIdle();
 }
-function mgClose(){MG.free=false;mgLeaveRoom();mgStop();const r=$('mgRoot');if(r)r.classList.remove('show');MG.open=false;document.body.classList.remove('mg-on');mgLayout()}
-function mgBack(){if(MG.view==='hub'){mgClose();return}mgLeaveRoom();mgHub()}
+function mgClose(){MG.free=false;if(!mgFreeze())mgLeaveRoom();mgStop();const r=$('mgRoot');if(r)r.classList.remove('show');MG.open=false;document.body.classList.remove('mg-on');mgLayout()}
+function mgBack(){if(MG.view==='hub'){mgClose();return}if(!mgCanFreeze())mgLeaveRoom();mgHub()}
+/* Partida local em andamento não é destruída ao fechar: fica na memória, com o relógio parado (MG.holdAt), e mgOpen a
+   devolve exatamente como estava. Jogo novo lê o tempo por mgNow()/mgPerf(), nunca Date.now(), ou o prazo dele corre
+   enquanto está fechado. Começar outra partida ou sair da sala descarta a congelada (mgLeaveRoom/mgStartLocal). */
+const mgNow=()=>(MG.holdAt||Date.now())-(MG.lag||0);
+const mgPerf=()=>(MG.holdPerf||performance.now())-(MG.lagPerf||0);
+/* setTimeout de jogada (dealer, próxima rodada, fim de partida): com a partida congelada ou na contagem, espera.
+   Devolve {id} para cancelar com clearTimeout(x.id). */
+function mgLater(fn,ms){
+  const h={},room=MG.room,run=()=>{if(MG.holdAt&&MG.room===room){h.id=setTimeout(run,200);return}fn()};
+  h.id=setTimeout(run,ms);return h;
+}
+const mgCanFreeze=()=>!!(MG.g&&MG.room&&MG.room.mode!=='multi'&&MG.view==='game'&&!MG.over);
+function mgFreeze(){
+  if(!mgCanFreeze())return false;
+  if(!MG.holdAt){MG.holdAt=Date.now();MG.holdPerf=performance.now()}
+  /* jogo de ritmo abaixa a música da mesa e só a devolve no end(): congelado, devolve já */
+  if(!MG.frozen){MG.duck=MU6.duck;musicDuck6(false)}
+  MG.thawAt=0;MG.frozen=true;return true;
+}
+/* volta com 3 s de contagem: o jogo é desenhado, mas não anda */
+function mgThaw(){
+  if(!MG.frozen)return false;
+  MG.frozen=false;MG.thawAt=Date.now()+3000;if(MG.duck<1)musicDuck6(true);
+  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space'].forEach(k=>{try{MG.g?.key?.(k,false)}catch(e){}});
+  MG.last=performance.now();cancelAnimationFrame(MG.raf);MG.raf=requestAnimationFrame(mgLoop);
+  requestAnimationFrame(()=>mgFit());return true;
+}
+function mgUnhold(){
+  if(MG.holdAt){MG.lag=(MG.lag||0)+Date.now()-MG.holdAt;MG.lagPerf=(MG.lagPerf||0)+performance.now()-MG.holdPerf}
+  MG.holdAt=MG.holdPerf=MG.thawAt=0;
+}
+function mgClockReset(){MG.holdAt=MG.holdPerf=MG.thawAt=MG.lag=MG.lagPerf=0;MG.frozen=false}
 T3.mgOpen=mgOpen;T3.mgClose=mgClose;
 
 const touch12=()=>document.body.classList.contains('t3-mobile')||!!window.matchMedia?.('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
@@ -340,6 +373,7 @@ function mgJoinRoom(id){
   clearTimeout(MG.pendT);MG.pendT=setTimeout(()=>{if(MG.pend===id){MG.pend=null;toast('O anfitrião não respondeu. A sala pode estar cheia ou já ter começado.');if(MG.open)mgHub()}},5000);
 }
 function mgLeaveRoom(){
+  mgClockReset();
   const r=MG.room;MG.pend=null;
   if(r&&r.mode==='multi'){if(r.host===uid3())mgSend('close',{id:r.id});else mgSend('leave',{id:r.id})}
   try{MG.g?.end?.()}catch(e){}
@@ -393,10 +427,10 @@ function mgStartLocal(room,seed,t0){
   const m=$('mgMain');if(!m)return;
   const pad=touch12()?def.pad||'':'';
   m.innerHTML=`<div class="mg-game">${def.W>def.H&&touch12()?'<p class="mg-rot">📱 Gire o celular para ver a quadra maior</p>':''}<div class="mg-hud" id="mgHud"></div><div class="mg-stage" id="mgStage"><canvas id="mgCv" aria-label="${esc(def.name)}"></canvas><div class="mg-over" id="mgOver" hidden></div></div>${pad?`<div class="mg-pad mg-pad-${pad}" id="mgPad">${padHtml(pad)}</div>`:`<p class="mg-keys sub">${touch12()?def.touch:def.keys}</p>`}</div>`;
-  MG.W=def.W;MG.H=def.H;
+  MG.W=def.W;MG.H=def.H;mgClockReset();
   const C={room,seed,t0,def,diff:DIFF12[room.diff]?room.diff:'medio',gd:DIFF12[room.gd]?room.gd:'medio',me:uid3(),host:room.host===uid3(),net:room.mode==='multi',players:room.players.map(p=>({...p})),
     send:(t,o)=>{if(room.mode==='multi')mgSend(t,{...o,id:room.id})},
-    say:(txt,net=true)=>{MG.say={txt,until:Date.now()+3000};if(net&&room.mode==='multi'&&room.host===uid3())mgSend('say',{id:room.id,txt})},
+    say:(txt,net=true)=>{MG.say={txt,until:mgNow()+3000};if(net&&room.mode==='multi'&&room.host===uid3())mgSend('say',{id:room.id,txt})},
     finish:res=>mgFinish(room,res),
     hud:h=>{const e=$('mgHud');if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}};
   try{mgRoomCh()}catch(e){}
@@ -431,12 +465,13 @@ function mgLoop(now){
   MG.raf=requestAnimationFrame(mgLoop);
   const dt=Math.min(.05,Math.max(0,(now-MG.last)/1000));MG.last=now;
   const g=MG.g,x=MG.x;if(!g||!x)return;
-  MG.drawn={};try{if(!MG.over)g.step(dt);x.setTransform(MG.sc,0,0,MG.sc,0,0);g.draw(x);mgOverlay(x)}catch(e){console.warn('[T12] jogo',e)}
+  if(MG.thawAt&&Date.now()>=MG.thawAt)mgUnhold();
+  MG.drawn={};try{if(!MG.over&&!MG.thawAt)g.step(dt);x.setTransform(MG.sc,0,0,MG.sc,0,0);g.draw(x);mgOverlay(x)}catch(e){console.warn('[T12] jogo',e)}
 }
 /* contagem regressiva e balão do Perseus por cima do jogo */
 function mgOverlay(x){
-  const now=Date.now(),C=MG.C,W=MG.W,H=MG.H;
-  if(C&&now<C.t0){const n=Math.ceil((C.t0-now)/1000);x.save();x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,W,H);x.font='800 92px "IBM Plex Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=6;x.strokeText(n,W/2,H/2);x.fillText(n,W/2,H/2);x.font='600 18px "IBM Plex Sans",system-ui,sans-serif';x.fillText('Prepare-se',W/2,H/2+70);x.restore()}
+  const now=mgNow(),C=MG.C,W=MG.W,H=MG.H,left=MG.thawAt?Math.ceil((MG.thawAt-Date.now())/1000):0;
+  if(left>0||C&&now<C.t0){const n=left>0?left:Math.ceil((C.t0-now)/1000);x.save();x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,W,H);x.font='800 92px "IBM Plex Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=6;x.strokeText(n,W/2,H/2);x.fillText(n,W/2,H/2);x.font='600 18px "IBM Plex Sans",system-ui,sans-serif';x.fillText('Prepare-se',W/2,H/2+70);x.restore()}
   const s=MG.say;if(s&&now<s.until){
     x.save();x.globalAlpha=Math.min(1,(s.until-now)/400);const bw=Math.min(W-90,360);x.font='600 14px "IBM Plex Sans",system-ui,sans-serif';
     const words=s.txt.split(' '),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(x.measureText(t).width>bw-24&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);
@@ -543,5 +578,5 @@ onState6(()=>{
     $('mgInv')?.remove();if(MG.ch)mgLeaveCh();
   }
 });
-M6.hooks.leave.push(()=>{mgClose();$('mgInv')?.remove();mgLeaveCh()});
+M6.hooks.leave.push(()=>{mgClose();mgLeaveRoom();$('mgInv')?.remove();mgLeaveCh()});
 

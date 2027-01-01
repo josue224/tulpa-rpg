@@ -72,7 +72,7 @@
       ids.forEach((u,i)=>{if(u!=='~ai')por[u]={title:i===win?'Vitória no mar do Véu':`${info(ids[win]).n} venceu`,html:`<p>${esc(why||(i===win?'Todos os navios inimigos foram a pique.':'Os seus cinco navios foram a pique.'))}</p>`}});
       bcast();
       /* a última cena e a frota inimiga revelada vêm antes do cartão */
-      setTimeout(()=>C.finish({title:`${info(ids[win]).n} venceu`,rows,unit:'navios',html:`<p>${esc(why||'Uma das frotas foi inteira a pique.')}</p>`,por}),Math.min(2600,fila.resta())+(calm()?500:1300))}
+      mgLater(()=>C.finish({title:`${info(ids[win]).n} venceu`,rows,unit:'navios',html:`<p>${esc(why||'Uma das frotas foi inteira a pique.')}</p>`,por}),Math.min(2600,fila.resta())+(calm()?500:1300))}
     function fire(def,t,af){const f=S.fl[def].find(s=>s.cells.includes(t));
       if(S.m[def][t]>=1)return 0;
       if(!f){S.m[def][t]=1;return 0}

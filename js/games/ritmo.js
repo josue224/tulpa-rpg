@@ -128,9 +128,9 @@
         html:`<p>${qt(S.perf,'perfeito','perfeitos')}, ${qt(S.good,'bom','bons')} e ${qt(S.miss,'erro','erros')}. Precisão de ${Math.round(acc*100)}%, maior sequência ${S.best}${S.longas?`, ${qt(S.longas,'nota longa sustentada','notas longas sustentadas')}`:''}.</p><p>${PART[C.gd].n}. ${rc.novo?(rc.antes!=null?`Novo recorde: antes eram ${rc.antes}.`:'Primeira marca nesta partitura.'):`O seu recorde aqui é ${rc.melhor}.`}${velha!=null?` Na partitura antiga, a sua marca era ${velha}.`:''}</p>`});
     }
     function step(dt){
-      if(S.over||Date.now()<C.t0)return;
+      if(S.over||mgNow()<C.t0)return;
       if(S.cal){S.cal.passo();return}
-      const c=audio();if(!S.pronto&&Date.now()<C.t0+7000)return;
+      const c=audio();if(!S.pronto&&mgNow()<C.t0+7000)return;
       if(S.humT>0)S.humT-=dt;const antes=S.t;void antes;
       for(let l=0;l<4;l++){const h=S.hold[l];if(!h)continue;h.ac+=dt;while(h.ac>=.1){h.ac-=.1;S.score+=S.fever>0?10:5}if(T()>=h.fim)solta(l)}
       /* o relógio do jogo segue o do áudio; depois de uma pausa, o ponto de apoio é refeito */

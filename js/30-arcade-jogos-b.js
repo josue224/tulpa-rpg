@@ -24,7 +24,7 @@ function uno(C){
   function draw1(s){if(!S.deck.length)S.deck=newDeck();s.hand.push(S.deck.pop())}
   const alive=()=>S.seats.filter(s=>!s.out);
   function nextIdx(from,steps=1){let i=from;for(let k=0;k<steps;k++){do{i=(i+S.dir+S.seats.length)%S.seats.length}while(S.seats[i].out)}return i}
-  function setTurn(i){S.turn=i;S.drew=false;S.deadline=Date.now()+TURN;S.v++;pub();const s=S.seats[i];if(s.bot)S.botAt=Date.now()+700+Math.random()*700}
+  function setTurn(i){S.turn=i;S.drew=false;S.deadline=mgNow()+TURN;S.v++;pub();const s=S.seats[i];if(s.bot)S.botAt=mgNow()+700+Math.random()*700}
   /* ---- só o anfitrião (ou solo) executa estas ---- */
   function hostInit(){
     S.seats=bots17(C,Math.max(4,Math.min(6,C.players.length))).map(p=>({...p,hand:[],luc:10,out:false}));
@@ -49,14 +49,14 @@ function uno(C){
     if(!canPlay(s.hand[s.hand.length-1])&&!s.bot)setTimeout(()=>{if(S.turn===si&&S.drew&&!S.over)pass(si)},900)}
   function pass(si){if(S.over||si!==S.turn)return;setTurn(nextIdx(si))}
   function botMove(si){const s=S.seats[si];const ok=s.hand.map((c,i)=>[c,i]).filter(([c])=>canPlay(c));
-    if(!ok.length){if(!S.drew){drawTurn(si);S.botAt=Date.now()+600;return}pass(si);return}
+    if(!ok.length){if(!S.drew){drawTurn(si);S.botAt=mgNow()+600;return}pass(si);return}
     ok.sort((a,b)=>score(b[0])-score(a[0]));const cnt=[0,0,0,0,0];s.hand.forEach(c=>{if(c.e>=0)cnt[c.e]++});const best=cnt.indexOf(Math.max(...cnt));
     play(si,ok[0][1],best)}
   const score=c=>(c.v==='+2'?5:c.v==='⊘'||c.v==='⇄'?4:c.e<0?(c.v==='+4'?2:1):3)+(C.diff==='facil'?Math.random()*6:0);
   function finishUno(w){S.over=true;S.v++;pub();const rows=S.seats.map(s=>({u:s.u,n:s.n,c:s.c<0?0:s.c,s:s===w?100:Math.max(0,50-s.hand.length*3)+s.luc,w:s===w})).sort((a,b)=>b.s-a.s);
     if(w.u===C.me)C.achieve?.('baralho');
     setTimeout(()=>C.finish({title:w.u===C.me?'Você esvaziou a mão! Vitória no UNO Teosófico':`Vitória de ${w.n}`,rows}),900)}
-  function pub(){if(!C.net||!C.host)return;C.send('us',{st:{seats:S.seats.map(s=>({u:s.u,n:s.n,c:s.c,bot:s.bot,luc:s.luc,out:s.out,hand:s.hand})),top:S.top,col:S.col,turn:S.turn,dir:S.dir,drew:S.drew,over:S.over,left:S.deadline-Date.now(),log:S.log,v:S.v}})}
+  function pub(){if(!C.net||!C.host)return;C.send('us',{st:{seats:S.seats.map(s=>({u:s.u,n:s.n,c:s.c,bot:s.bot,luc:s.luc,out:s.out,hand:s.hand})),top:S.top,col:S.col,turn:S.turn,dir:S.dir,drew:S.drew,over:S.over,left:S.deadline-mgNow(),log:S.log,v:S.v}})}
   /* ---- entrada local ---- */
   function act(kind,a,b){const si=meIdx();if(si<0)return;
     if(C.host){if(kind==='play')play(si,a,b);if(kind==='draw')drawTurn(si);if(kind==='pass')pass(si);return}
@@ -76,14 +76,14 @@ function uno(C){
     if(dim){rr16(x,X,Y,w,h,8);x.fillStyle='rgba(0,0,0,.45)';x.fill()}}
   return{st:()=>S,
     msg(p){
-      if(!C.host&&p.t==='us'&&p.st&&p.from===C.room.host){const st=p.st;S.seats=st.seats;S.top=st.top;S.col=st.col;if(S.turn!==st.turn)S.anim=1;S.turn=st.turn;S.dir=st.dir;S.drew=st.drew;S.over=st.over;S.deadline=Date.now()+st.left;S.log=st.log;S.v=st.v}
+      if(!C.host&&p.t==='us'&&p.st&&p.from===C.room.host){const st=p.st;S.seats=st.seats;S.top=st.top;S.col=st.col;if(S.turn!==st.turn)S.anim=1;S.turn=st.turn;S.dir=st.dir;S.drew=st.drew;S.over=st.over;S.deadline=mgNow()+st.left;S.log=st.log;S.v=st.v}
       if(C.host&&['um','ud','up'].includes(p.t)){const si=S.seats.findIndex(s=>s.u===p.from);if(si<0)return;if(p.t==='um')play(si,p.i|0,p.e|0);if(p.t==='ud')drawTurn(si);if(p.t==='up')pass(si)}
     },
-    left(u){if(!C.host)return;const s=S.seats.find(q=>q.u===u);if(!s)return;s.bot=true;s.n+=' (Perseus)';if(S.seats[S.turn]===s)S.botAt=Date.now()+500},
+    left(u){if(!C.host)return;const s=S.seats.find(q=>q.u===u);if(!s)return;s.bot=true;s.n+=' (Perseus)';if(S.seats[S.turn]===s)S.botAt=mgNow()+500},
     key(code,down){if(!down)return;if(code==='Space')act(S.drew?'pass':'draw')},
     ptr(t,px,py){
       if(t==='move'){S.hover=-1;handRects().forEach(r=>{if(inB16(r,px,py))S.hover=r.i});return}
-      if(t!=='down'||S.over||Date.now()<C.t0)return;const si=meIdx();if(si<0||S.turn!==si)return;
+      if(t!=='down'||S.over||mgNow()<C.t0)return;const si=meIdx();if(si<0||S.turn!==si)return;
       if(S.pick!=null){const b=colB().find(b=>inB16(b,px,py));if(b){act('play',S.pick,b.i);S.pick=null}else S.pick=null;return}
       if(inB16(DRAWB,px,py)&&!S.drew){act('draw');return}
       if(S.drew&&inB16(PASSB,px,py)){act('pass');return}
@@ -91,11 +91,11 @@ function uno(C){
     },
     step(dt){
       S.anim=Math.max(0,S.anim-dt*3);if(!S.seats.length)return;
-      if(C.host&&!S.over&&Date.now()>=C.t0){const s=S.seats[S.turn];
-        if(s.bot&&Date.now()>=S.botAt)botMove(S.turn);
-        else if(!s.bot&&Date.now()>S.deadline){if(!S.drew)drawTurn(S.turn);pass(S.turn)}}
+      if(C.host&&!S.over&&mgNow()>=C.t0){const s=S.seats[S.turn];
+        if(s.bot&&mgNow()>=S.botAt)botMove(S.turn);
+        else if(!s.bot&&mgNow()>S.deadline){if(!S.drew)drawTurn(S.turn);pass(S.turn)}}
       const si=meIdx(),mine=si>=0&&S.turn===si;
-      C.hud(S.over?'Fim da partida':`🃏 ${mine?'<b>Sua vez</b> — jogue uma carta de <b>'+UNO_EL[S.col].n+'</b> ou do mesmo símbolo':'Vez de <b>'+esc(S.seats[S.turn]?.n||'?')+'</b>'} · ⏱ ${Math.max(0,Math.ceil((S.deadline-Date.now())/1000))}s`);
+      C.hud(S.over?'Fim da partida':`🃏 ${mine?'<b>Sua vez</b> — jogue uma carta de <b>'+UNO_EL[S.col].n+'</b> ou do mesmo símbolo':'Vez de <b>'+esc(S.seats[S.turn]?.n||'?')+'</b>'} · ⏱ ${Math.max(0,Math.ceil((S.deadline-mgNow())/1000))}s`);
     },
     draw(x){
       x.fillStyle='#1d3a2a';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H/2,40,W/2,H/2,420);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -136,14 +136,14 @@ function clicker(C){
   const cost=i=>Math.ceil(CLK_GEN[i][2]*Math.pow(1.15,d.g[i]));
   const rate=()=>CLK_GEN.reduce((a,g,i)=>a+g[3]*d.g[i],0)*(S.boostT>0?7:1);
   const per=()=>(1+(d.u>0?CLK_UP.slice(0,d.u).reduce((a,u)=>a*u[3],1)-1:0)+rate()*.02)*(S.boostT>0?7:1);
-  const S={data:()=>d,pops:[],boostT:0,gold:null,goldAt:Date.now()+30000+Math.random()*40000,saveAt:0,bump:0,offline:0};
+  const S={data:()=>d,pops:[],boostT:0,gold:null,goldAt:mgNow()+30000+Math.random()*40000,saveAt:0,bump:0,offline:0};
   /* ganhos offline */
   const away=Math.min(8*3600,Math.max(0,(Date.now()-(d.at||Date.now()))/1000));if(away>30){const g=CLK_GEN.reduce((a,gg,i)=>a+gg[3]*d.g[i],0)*away;if(g>0){d.e+=g;d.tot+=g;S.offline=g}}
   function save(){d.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
   const genB=i=>({x:330,y:62+i*46,w:300,h:40}),upB=i=>({x:646,y:62+i*58,w:140,h:50}),REG={x:646,y:300,w:140,h:40},RESET={x:646,y:350,w:140,h:30};
   function gain(v){d.e+=v;d.tot+=v;if(d.tot>=1e6)C.achieve?.('clicker')}
   function click(px,py){
-    if(S.gold&&Math.hypot(px-S.gold.x,py-S.gold.y)<30){S.gold=null;S.boostT=20;S.goldAt=Date.now()+60000+Math.random()*60000;fx5('mgWin');C.say?.('Lampejo de Lucidez! Produção ×7 por 20 s.',false);return}
+    if(S.gold&&Math.hypot(px-S.gold.x,py-S.gold.y)<30){S.gold=null;S.boostT=20;S.goldAt=mgNow()+60000+Math.random()*60000;fx5('mgWin');C.say?.('Lampejo de Lucidez! Produção ×7 por 20 s.',false);return}
     if(Math.hypot(px-TOME.x,py-TOME.y)<TOME.r){const v=per();gain(v);d.clicks++;S.bump=1;S.pops.push({x:px,y:py,t:0,s:'+'+fmt17(v)});C.stat?.('clicks');fx5('click');return}
     for(let i=0;i<CLK_GEN.length;i++)if(inB16(genB(i),px,py)){const c=cost(i);if(d.e>=c){d.e-=c;d.g[i]++;fx5('mgCoin');save()}else fx5('error');return}
     for(let i=0;i<CLK_UP.length;i++)if(inB16(upB(i),px,py)){if(i!==d.u)return;const c=CLK_UP[i][2];if(d.e>=c){d.e-=c;d.u++;fx5('activate');save()}else fx5('error');return}
@@ -151,14 +151,14 @@ function clicker(C){
   }
   return{st:()=>S,
     key(code,down){if(down&&code==='Space')click(TOME.x,TOME.y)},
-    ptr(t,px,py){if(t==='down'&&Date.now()>=C.t0)click(px,py)},
+    ptr(t,px,py){if(t==='down'&&mgNow()>=C.t0)click(px,py)},
     end(){save()},
     step(dt){
-      if(Date.now()<C.t0)return;gain(CLK_GEN.reduce((a,g,i)=>a+g[3]*d.g[i],0)*(S.boostT>0?7:1)*dt);
+      if(mgNow()<C.t0)return;gain(CLK_GEN.reduce((a,g,i)=>a+g[3]*d.g[i],0)*(S.boostT>0?7:1)*dt);
       S.boostT=Math.max(0,S.boostT-dt);S.bump=Math.max(0,S.bump-dt*6);S.pops=S.pops.filter(p=>(p.t+=dt)<1);
-      if(!S.gold&&Date.now()>S.goldAt)S.gold={x:60+Math.random()*220,y:80+Math.random()*300,t:0};
-      if(S.gold&&(S.gold.t+=dt)>9){S.gold=null;S.goldAt=Date.now()+45000+Math.random()*45000}
-      if(Date.now()>S.saveAt){S.saveAt=Date.now()+5000;save()}
+      if(!S.gold&&mgNow()>S.goldAt)S.gold={x:60+Math.random()*220,y:80+Math.random()*300,t:0};
+      if(S.gold&&(S.gold.t+=dt)>9){S.gold=null;S.goldAt=mgNow()+45000+Math.random()*45000}
+      if(mgNow()>S.saveAt){S.saveAt=mgNow()+5000;save()}
       C.hud(`📖 <b>${fmt17(d.e)}</b> ⚗ · ${fmt17(rate())}/s · ${fmt17(per())} por clique${S.boostT>0?' · <b style="color:#ffd36b">×7 Lampejo</b>':''}`);
     },
     draw(x){
@@ -239,8 +239,8 @@ function rinha(C){
     },
     left(u){if(!C.host||S.over)return;const i=ps.findIndex(q=>q.u===u);if(i<0)return;S.f[i].hp=0;S.wins[1-i]=2;S.over=true;C.finish({title:`${ps[i].n} saiu · vitória de ${ps[1-i].n}`,rows:ps.map((p,k)=>({u:p.u,n:p.n,c:p.c<0?0:p.c,s:S.wins[k],w:k!==i}))})},
     step(dt){
-      if(Date.now()<C.t0)return;
-      if(C.host||!pvp){sim(dt);if(pvp&&Date.now()-S.sendAt>80){S.sendAt=Date.now();C.send('rs',{st:snap()})}}
+      if(mgNow()<C.t0)return;
+      if(C.host||!pvp){sim(dt);if(pvp&&mgNow()-S.sendAt>80){S.sendAt=mgNow();C.send('rs',{st:snap()})}}
       else{S.beams.forEach(b=>b.x+=b.vx*dt)}
       const m=S.f[myI];C.hud(`🥊 Round <b>${S.round}</b> · ${S.wins[0]} × ${S.wins[1]} · ⏱ ${Math.max(0,Math.ceil(S.t))} · ✦ ${m.meter>=100?'<b style="color:#c39bff">ESPECIAL PRONTO (K)</b>':Math.floor(m.meter)+'%'}`);
     },
@@ -326,17 +326,17 @@ function corrida(C){
   return{st:()=>S,
     key(code,down){S.keys[code]=down;if(down&&(code==='KeyE'||code==='Space'))useItem(me)},
     msg(p){
-      if(p.t==='pos'&&p.from!==C.me)S.gh[p.from]={...p,at:Date.now()};
+      if(p.t==='pos'&&p.from!==C.me)S.gh[p.from]={...p,at:mgNow()};
       if(p.t==='kit'&&p.from!==C.me){if(p.k==='roots')S.traps.push({x:p.x,y:p.y,o:p.from,life:25});if(p.k==='smoke'&&total(me)<p.p){me.smoke=3;flash('Fumaça! Alguém à frente te cegou.')}}
       if(p.t==='kfin'){S.gh[p.from]={...(S.gh[p.from]||{}),done:true};if(C.host){S.fin[p.from]=Number(p.t)||999;check()}}
     },
     left(u){if(C.host){S.fin[u]=S.fin[u]??null;C.players=C.players.filter(p=>p.u!==u);check()}},
     step(dt){
-      if(Date.now()<C.t0)return;S.t+=dt;const k=S.keys;
+      if(mgNow()<C.t0)return;S.t+=dt;const k=S.keys;
       drive(me,{up:k.KeyW||k.ArrowUp,dn:k.KeyS||k.ArrowDown,l:k.KeyA||k.ArrowLeft,r:k.KeyD||k.ArrowRight},dt);
       racers.forEach(r=>{if(r.bot)drive(r,botInp(r),dt)});
       boxes.forEach(b=>b.t=Math.max(0,b.t-dt));S.traps=S.traps.filter(t=>!t.hit&&(t.life-=dt)>0);me.smoke=Math.max(0,me.smoke-dt);
-      if(C.net&&Date.now()-S.sendAt>100){S.sendAt=Date.now();C.send('pos',{x:Math.round(me.x),y:Math.round(me.y),a:+me.a.toFixed(2),p:total(me)})}
+      if(C.net&&mgNow()-S.sendAt>100){S.sendAt=mgNow();C.send('pos',{x:Math.round(me.x),y:Math.round(me.y),a:+me.a.toFixed(2),p:total(me)})}
       if(C.host&&C.net)check();
       S.cam[0]+=(me.x-S.cam[0])*Math.min(1,dt*6);S.cam[1]+=(me.y-S.cam[1])*Math.min(1,dt*6);
       const all=[...racers.filter(r=>!C.net||r===me).map(r=>[r.u,total(r),r.done,r.ft]),...Object.entries(S.gh).map(([u,g])=>[u,g.done?1e9:g.p||0,g.done])];

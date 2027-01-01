@@ -137,7 +137,7 @@
     }
     const aura=()=>{const f=L('fe');return f?(f>=5?105:f>=2?78:58)*(1+.3*EV('fe')):0};
     function step(dt){
-      if(S.over||S.choose||Date.now()<C.t0)return;
+      if(S.over||S.choose||mgNow()<C.t0)return;
       dt=Math.min(dt,.05);S.t+=dt;if(S.msgT>0)S.msgT-=dt;if(S.inv>0)S.inv-=dt;
       let mx=0,my=0;if(keys.KeyA||keys.ArrowLeft)mx--;if(keys.KeyD||keys.ArrowRight)mx++;if(keys.KeyW||keys.ArrowUp)my--;if(keys.KeyS||keys.ArrowDown)my++;
       if(stick){mx=(stick.x-stick.ox)/46;my=(stick.y-stick.oy)/46;if(Math.hypot(mx,my)<.15)mx=my=0}

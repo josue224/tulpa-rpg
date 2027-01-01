@@ -307,7 +307,7 @@ function rinha50(C){
     if(!threat)A.reacted=false;
     if(A.relB!=null){A.relB-=dt;if(A.relB<=0){hold.b=false;A.relB=null}}
     if(A.next<=0&&!hold.b){A.next=AIK.re*(0.6+Math.random()*.8);hold.l=hold.r=false;
-      if(o.st==='hit'&&dist<f.D.r2+10&&Math.random()<AIK.cb){press(f.meter>=300&&Math.random()<.6?'U':Math.random()<.5?'H':'L');if(Math.random()<.5)setTimeout(()=>press('S'),90)}
+      if(o.st==='hit'&&dist<f.D.r2+10&&Math.random()<AIK.cb){press(f.meter>=300&&Math.random()<.6?'U':Math.random()<.5?'H':'L');if(Math.random()<.5)mgLater(()=>press('S'),90)}
       else if(f.meter>=300&&Math.random()<.25)press('U');
       else if(f.meter>=100&&Math.random()<.15)press('X');
       else if(dist>f.D.r2+30){const zone=f.k==='fe'||f.k==='ver'||f.k==='boss';if(zone&&Math.random()<.35)press('S');else if(f.k==='ine'&&Math.random()<.2)press('S');else if(Math.random()<AIK.ag){hold[toward]=true;if(Math.random()<.15)press('D')}else if(Math.random()<.3)press('J')}
@@ -337,8 +337,8 @@ function rinha50(C){
     const ko2=S.f.findIndex(f=>f.hp<=0);
     if(ko2>=0||S.t<=0){const w=ko2>=0?1-ko2:a.hp===b.hp?-1:(a.hp/a.max>b.hp/b.max?0:1);if(w>=0){S.wins[w]++;if(w===myI&&S.f[w].dmgTaken===0){S.stats.perfect++;C.achieve?.('ri_perfeito')}}
       S.msg=w<0?'Empate no round':ko2>=0?'K.O.!':'Tempo!';S.sub=w<0?'':`${S.f[w].n} vence o round`;S.pause=99;
-      if(S.wins[0]>=2||S.wins[1]>=2||S.round>=5){S.over=true;setTimeout(finish,window.__riFast?0:1500);return}
-      S.round++;setTimeout(()=>{if(!S.over)resetRound()},window.__riFast?0:1600)}}
+      if(S.wins[0]>=2||S.wins[1]>=2||S.round>=5){S.over=true;mgLater(finish,window.__riFast?0:1500);return}
+      S.round++;mgLater(()=>{if(!S.over)resetRound()},window.__riFast?0:1600)}}
   function save(won){let first=false;progPut38(p=>{p.ri=p.ri||{};p.ri.win=p.ri.win||{};if(won){p.ri.win[myK]=(p.ri.win[myK]||0)+1}if(mode==='tor'&&won&&tst===4){first=!p.ri.tor;p.ri.tor=(p.ri.tor||0)+1}if(S.best>(p.ri.best||0))p.ri.best=S.best});return first}
   function finish(){
     const ww=S.wins[0]>S.wins[1]?0:S.wins[1]>S.wins[0]?1:-1,won=ww===myI;
@@ -363,8 +363,8 @@ function rinha50(C){
           /* guarda a posição como alvo e desliza até ela (antes pulava de 70 em 70 ms); salto grande (novo round) vai direto */
           const x0=f.x,y0=f.y,had=f.tx!=null;Object.assign(f,g);f.tx=g.x;f.ty=g.y;if(had&&Math.hypot(x0-g.x,y0-g.y)<150){f.x=x0;f.y=y0}});S.ents=st.ents;S.wins=st.wins;S.round=st.round;S.t=st.t;S.msg=st.msg;S.sub=st.sub;S.over=st.over;S.freeze=st.freeze;S.frz=st.frz?{f:S.f[st.frz.i],el:st.frz.el}:null}},
     left(u){if(!C.host||S.over)return;const i=ps.findIndex(q=>q.u===u);if(i<0)return;S.f[i].hp=0;S.wins[1-i]=2;S.over=true;C.finish({title:`${ps[i].n} saiu · vitória de ${ps[1-i].n}`,rows:ps.map((p,k)=>({u:p.u,n:p.n,c:p.c<0?0:p.c,s:S.wins[k],w:k!==i}))})},
-    step(dt){if(Date.now()<C.t0)return;
-      if(C.host||!pvp){sim(dt);if(pvp&&Date.now()-S.sendAt>70){S.sendAt=Date.now();C.send('rs',{st:snap()})}}
+    step(dt){if(mgNow()<C.t0)return;
+      if(C.host||!pvp){sim(dt);if(pvp&&mgNow()-S.sendAt>70){S.sendAt=mgNow();C.send('rs',{st:snap()})}}
       else{S.ents.forEach(e=>{if(e.vx)e.x+=e.vx*dt});
         /* convidado: o próprio lutador anda na hora (predição); o resto desliza até a posição do anfitrião */
         const k=Math.min(1,dt*16),mine=S.f[myI],I=inpOf()||{};
@@ -406,7 +406,7 @@ function rinha50(C){
         for(let i=0;i<22;i++){const y=H/2-90+((i*47)%182),len=80+(i*53)%220,X=((i*191+(red?0:t*1700))%(W+len))-len;x.fillStyle=GX.rgba(i%3?'#ffffff':D.col,.35);x.fillRect(side>0?X:W-X-len,y,len,2+(i%3))}x.restore();
         const px=W/2-side*(250+(1-k)*(red?0:240)),img=art.portrait(f.k);GX.glow(x,px,H/2,150,D.col,.7);GX.rays(x,px,H/2,{n:11,len:210,col:L.glove,a:.2,t:t*2});GX.draw(x,img,px,H/2,{w:150,h:150});
         const tx=W/2+side*90;GX.hud.text(x,'SUPREMO',tx,H/2-30,{size:20,al:'center',w:900,col:'#fff',stroke:4});GX.hud.text(x,D.su,tx,H/2+14,{size:38,al:'center',w:900,col:D.col,stroke:7,max:430})}
-      if(Date.now()>=C.t0){if(S.msg){const koMsg=S.msg==='K.O.!';if(koMsg)GX.rays(x,W/2,H/2-40,{n:14,len:320,col:'#ffd36b',a:.14,t:t*2});GX.hud.banner(x,W,H,S.msg,{sub:S.sub||(mode==='tor'&&S.round===1&&S.pause>1?`Luta ${tst+1}/5 · ${RF50[myK].n} × ${RF50[oppK].n}`:S.msg.startsWith('Round')?art.ST.name:''),acc:'#ffd36b',y:H*.38})}
+      if(mgNow()>=C.t0){if(S.msg){const koMsg=S.msg==='K.O.!';if(koMsg)GX.rays(x,W/2,H/2-40,{n:14,len:320,col:'#ffd36b',a:.14,t:t*2});GX.hud.banner(x,W,H,S.msg,{sub:S.sub||(mode==='tor'&&S.round===1&&S.pause>1?`Luta ${tst+1}/5 · ${RF50[myK].n} × ${RF50[oppK].n}`:S.msg.startsWith('Round')?art.ST.name:''),acc:'#ffd36b',y:H*.38})}
         else if(S.sub)GX.hud.text(x,S.sub,W/2,H/2-18,{size:18,al:'center',w:800,stroke:4})}
       GX.hud.frame(x,W,H,{acc:art.ST.acc,a:.5});
     }
@@ -670,7 +670,7 @@ function abismo51(C){
     const deep=S.fl+(won?1:0);let first=false;progPut38(p=>{p.ab=p.ab||{};p.ab.muts=p.ab.muts||{};if(deep>(p.ab.deep||0))p.ab.deep=deep;if(won){first=!p.ab.wins;p.ab.wins=(p.ab.wins||0)+1}S.ps.forEach(q=>q.muts.forEach(k=>p.ab.muts[k]=1))});
     const mul=gdMul38(C.gd);S.rw={ob:Math.min(220,Math.round((S.fl*9+S.kills*.2+S.roomsSeen*.6)*mul)+(won?40:0)+(first?20:0)),why:[`andar ${S.fl+1}`,won?'Abismo vencido':'',first?'primeira vitória':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     if(coop&&C.host)C.send('as',{st:snap()});
-    const p=myP();setTimeout(()=>C.finish({title:won?'🗝 O Perseus do Véu caiu! O Abismo está limpo':`🗝 O Abismo venceu no andar ${S.fl+1} · ${ABF51[S.fl].n}`,unit:'pts',
+    const p=myP();mgLater(()=>C.finish({title:won?'🗝 O Perseus do Véu caiu! O Abismo está limpo':`🗝 O Abismo venceu no andar ${S.fl+1} · ${ABF51[S.fl].n}`,unit:'pts',
       rows:S.ps.map(q=>({u:q.u,n:q.n,c:q.c,s:score(),w:won})),html:`<ul class="r38-l"><li>🏚 Andar: <b>${S.fl+1}/4</b> · ${esc(ABF51[S.fl].n)}</li><li>🚪 Salas: <b>${S.roomsSeen}</b></li><li>☠ Inimigos: <b>${S.kills}</b></li><li>🧬 Mutações: ${p.muts.map(k=>MUT51.find(m=>m[0]===k)?.[2]||'').join(' ')||'nenhuma'}</li></ul>`}),window.__abFast?0:1200)}
   /* tiros */
   function fire(p,ax,ay){const base=Math.atan2(ay,ax),angs=[];const spread=p.f.tri?[-.2,0,.2]:[0];spread.forEach(s=>{angs.push(base+s);if(p.f.back)angs.push(base+Math.PI+s)});
@@ -790,7 +790,7 @@ function abismo51(C){
   /* convidado: manda as teclas E a posição que ele mesmo calculou (anda na hora, sem esperar o servidor).
      O anfitrião segue dono dos inimigos, do dano, das salas e do fim da run. */
   let pushAt=0,pX=0,pY=0;
-  function push(){const i=myInp();if(C.host||!coop){myP().inp=i;return}const p=myP();pushAt=Date.now();pX=p.x;pY=p.y;C.send('ain',{inp:i,x:Math.round(p.x),y:Math.round(p.y),tp:S.tpN|0})}
+  function push(){const i=myInp();if(C.host||!coop){myP().inp=i;return}const p=myP();pushAt=mgNow();pX=p.x;pY=p.y;C.send('ain',{inp:i,x:Math.round(p.x),y:Math.round(p.y),tp:S.tpN|0})}
   /* predição local do próprio personagem (mesmo movimento do sim: velocidade, dash, paredes e pedras) */
   function selfMove(p,dt){if(p.dead||S.over)return;const k=S.keys;S.ldT=Math.max(0,(S.ldT||0)-dt);S.ldCd=Math.max(0,(S.ldCd||0)-dt);
     let mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);const n=Math.hypot(mx,my)||1,sp=(p.spd||0)*(S.ldT>0?2.6:1);p.r=13;p.x+=mx/n*sp*dt;p.y+=my/n*sp*dt;wallClamp(p,p.f&&p.f.ghost)}
@@ -819,11 +819,11 @@ function abismo51(C){
         S.trap=st.trap;S.kills=st.kills;S.roomsSeen=st.seen;if(st.msg!==S.msg){S.msg=st.msg;S.msgT=performance.now()}S.over=st.over;S.decoy=st.dec?{x:st.dec[0],y:st.dec[1]}:null}},
     left(u){if(!C.host)return;const p=S.ps.find(q=>q.u===u);if(p){p.dead=true;if(S.ps.every(q=>q.dead))end(false)}},
     step(dt){
-      if(Date.now()<C.t0)return;
+      if(mgNow()<C.t0)return;
       /* mira com o mouse mandava uma mensagem por quadro (60/s); agora no máximo ~20/s */
-      if(coop&&!C.host){S.ot+=dt;const p=myP();selfMove(p,dt);const now=Date.now(),moved=Math.abs(p.x-pX)>.5||Math.abs(p.y-pY)>.5;if(((S.aim||moved)&&now-pushAt>=50)||now-pushAt>400)push()}
+      if(coop&&!C.host){S.ot+=dt;const p=myP();selfMove(p,dt);const now=mgNow(),moved=Math.abs(p.x-pX)>.5||Math.abs(p.y-pY)>.5;if(((S.aim||moved)&&now-pushAt>=50)||now-pushAt>400)push()}
       else if(S.aim)push();
-      if(C.host||!coop){S.beams=[];sim(dt);if(coop&&Date.now()-S.sendAt>70){S.sendAt=Date.now();C.send('as',{st:snap()})}}
+      if(C.host||!coop){S.beams=[];sim(dt);if(coop&&mgNow()-S.sendAt>70){S.sendAt=mgNow();C.send('as',{st:snap()})}}
       const p=myP();C.hud(G.chips([{icon:'chave',label:ABF51[S.fl].n},{icon:'coracao',label:'Vida',value:`${p.hp/2}/${p.max/2}`,tone:p.hp<=2?'bad':null},p.sh?{icon:'escudo',value:p.sh}:null,{icon:'moeda',value:p.coins},{icon:'caveira',label:'Bombas',value:p.bombs},{icon:'chave',label:'Chaves',value:p.keys},p.act?{icon:'raio',label:ACT51[p.act.k].n,value:`${p.act.ch}/${ACT51[p.act.k].max}`,tone:p.act.ch>=ACT51[p.act.k].max?'ok':null}:null,{icon:'alvo',label:'Abates',value:S.kills}]))},
     draw(x){
       const r=S.room,T=ABF51[S.fl],A=art.TH[S.fl],now=performance.now(),t=now/1000,red=G.reduced(),V=art.V,KC=art.KINDC[r.kind];
@@ -904,8 +904,8 @@ function abismo51(C){
       if(boss){const b=boss.b||0,v=Math.max(0,boss.hp)/boss.max;V.bar=v>V.bar?v:V.bar+(v-V.bar)*.05;G.hud.panel(x,W/2-172,H-31,344,28,{acc:'#ff4a5a',a:.9,r:7});G.icon(x,'caveira',W/2-157,H-17,16,'#ff8a8a');G.hud.bar(x,W/2-142,H-12,292,6,v,{col:'#e0303a',bg:'#3a0810',ghost:V.bar});G.hud.text(x,ABF51[b].boss,W/2+4,H-21,{size:11,al:'center',w:900,col:'#ffd8d0',stroke:0,min:9,max:260})}
       G.hud.text(x,`${T.n} · andar ${S.fl+1}/4`,W-WL-8,H-WL-12,{size:11,al:'right',col:'#d8cce0',stroke:3,min:9});
       G.hud.frame(x,W,H,{acc:A.acc,a:.45});
-      if(S.msg&&now-S.msgT<2600&&Date.now()>=C.t0){const msg=G.clean(S.msg),k=Math.min(1,(2600-(now-S.msgT))/300),fs=G.fs(16,11);x.save();x.globalAlpha=k;x.font=`800 ${fs}px "IBM Plex Sans",system-ui,sans-serif`;const w=Math.min(W-240,x.measureText(msg).width+36),Y=Math.max(70,hy+fs*3.6);G.hud.panel(x,W/2-w/2,Y-fs,w,fs*2,{acc:'#ffd36b',a:.9});G.hud.text(x,msg,W/2,Y+1,{size:fs,al:'center',w:800,col:'#ffe9b0',max:w-18,stroke:0});x.restore()}
-      if(now-S.flMsg<1800){const k=1-(now-S.flMsg)/1800;x.fillStyle=`rgba(0,0,0,${.65*k})`;x.fillRect(0,0,W,H);if(Date.now()>=C.t0)G.hud.banner(x,W,H,`Andar ${S.fl+1} · ${T.n}`,{sub:T.boss,k:Math.min(1,k*2.5),acc:A.acc,y:H/2})}
+      if(S.msg&&now-S.msgT<2600&&mgNow()>=C.t0){const msg=G.clean(S.msg),k=Math.min(1,(2600-(now-S.msgT))/300),fs=G.fs(16,11);x.save();x.globalAlpha=k;x.font=`800 ${fs}px "IBM Plex Sans",system-ui,sans-serif`;const w=Math.min(W-240,x.measureText(msg).width+36),Y=Math.max(70,hy+fs*3.6);G.hud.panel(x,W/2-w/2,Y-fs,w,fs*2,{acc:'#ffd36b',a:.9});G.hud.text(x,msg,W/2,Y+1,{size:fs,al:'center',w:800,col:'#ffe9b0',max:w-18,stroke:0});x.restore()}
+      if(now-S.flMsg<1800){const k=1-(now-S.flMsg)/1800;x.fillStyle=`rgba(0,0,0,${.65*k})`;x.fillRect(0,0,W,H);if(mgNow()>=C.t0)G.hud.banner(x,W,H,`Andar ${S.fl+1} · ${T.n}`,{sub:T.boss,k:Math.min(1,k*2.5),acc:A.acc,y:H/2})}
     }
   };
 }

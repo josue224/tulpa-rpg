@@ -63,7 +63,7 @@
     const silent=reason==='hide';
     let vila=null,mg=null;
     try{vila=T3.vila&&T3.vila.gmCapture?T3.vila.gmCapture():null}catch(e){console.warn('[gm] vila',e)}
-    try{mg=(typeof MG!=='undefined'&&MG.open&&T3.casaPvp)?T3.casaPvp.snapshot():null}catch(e){console.warn('[gm] mg',e)}
+    try{mg=(typeof MG!=='undefined'&&(MG.open||MG.frozen)&&T3.casaPvp)?T3.casaPvp.snapshot():null}catch(e){console.warn('[gm] mg',e)}
     /* jogo solo que sabe se descrever volta de onde parou */
     try{if(mg&&!mg.casa&&!mg.lobby&&mg.mode!=='multi'&&MG.view==='game'&&!MG.over&&MG.g&&typeof MG.g.getState==='function'){
       const st=MG.g.getState();if(st){mg.st=st;mg.opt={...(MG.room&&MG.room.opt||{})}}}}catch(e){console.warn('[gm] estado',e)}
@@ -103,6 +103,9 @@
   }
   const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'agora há pouco':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+' h':'há '+Math.round(m/1440)+' dia(s)'};
 
+  /* a própria partida ainda está congelada na memória (js/25): não há o que reconstruir */
+  const alive=s=>!!(s&&s.mg&&typeof MG!=='undefined'&&MG.frozen&&MG.room&&MG.room.g===s.mg.g&&!MG.over);
+
   G.offer=()=>{
     const s=G.get();if(!s||G.offering)return;
     if(!meaningful(s)){/* só a posição: volta em silêncio para onde estava */
@@ -116,7 +119,7 @@
     if(s.pvp&&s.pvp.was)note.push('A mesa PvP foi interrompida'+(s.pvp.refunded?' e seu lance de 🪙 '+s.pvp.refunded+' voltou ao saldo':'')+'. Retomar leva você de volta à Casa para abrir outra mesa.');
     else if(s.mg&&s.mg.casa)note.push('Você estava numa sala de espera de mesa PvP: nenhum Óbolo foi cobrado.');
     if(loss)note.push('Havia uma rodada em andamento com lance de 🪙 '+loss+'. Se entrar normalmente, a rodada é abandonada e o lance se perde.');
-    if(s.mg&&!s.mg.casa&&!s.mg.lobby)note.push(s.mg.st?'Este mini-game volta de onde parou, depois de uma contagem de 3 segundos.':'Este mini-game recomeça do início com uma contagem de 3 segundos. Seus recordes e conquistas já estão guardados.');
+    if(s.mg&&!s.mg.casa&&!s.mg.lobby)note.push(alive(s)?'Este mini-game volta exatamente de onde você parou, depois de uma contagem de 3 segundos.':s.mg.st?'Este mini-game volta de onde parou, depois de uma contagem de 3 segundos.':'Este mini-game recomeça do início com uma contagem de 3 segundos. Seus recordes e conquistas já estão guardados.');
     const html='<p>Você parou em: <b>'+esc2(labelOf(s))+'</b></p><p class="sub">Guardado '+ago(s.at)+'.</p>'+note.map(n=>'<p class="vl-note">'+esc2(n)+'</p>').join('')+
       '<p class="vl-acts"><button type="button" class="btn primary" data-go data-first>▶ Retomar de onde parou</button>'+
       '<button type="button" class="btn'+(loss?' danger':'')+'" data-new>'+(loss?'Entrar normalmente e abandonar a rodada (−🪙 '+loss+')':'Entrar normalmente')+'</button></p>';
@@ -136,6 +139,7 @@
 
   G.discard=s=>{
     G.clear();
+    try{if(alive(s))mgLeaveRoom()}catch(e){}
     try{const a=api0();(s.tickets||[]).forEach(t=>a&&a.discard(t))}catch(e){console.warn('[gm] descartar',e)}
     try{T3.vila.ui.toast('Você entrou pela Vila normalmente.')}catch(e){}
   };
@@ -149,6 +153,7 @@
       /* mini-game: leva ao lugar e abre o jogo com contagem de 3 s */
       if(s.mg&&s.mg.g){
         await V.gmRestore(Object.assign({},vila,{act:null,casa:null}));
+        if(alive(s)){T3.mgOpen();return true}
         if(s.mg.casa){await V.casa({tab:'pvp',game:s.mg.g});return true}
         /* sala de rede casual ou sala de espera: não dá para refazer a sala dos outros, volta ao lugar */
         if(s.mg.lobby||s.mg.mode==='multi')return true;

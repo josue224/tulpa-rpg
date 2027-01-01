@@ -396,7 +396,7 @@ function dmArt48(H=400){
           if(own)G.icon(x,WI[i],X+sw/2,ly+hh*.76,hh*.22,on?WN[i]:'#c9b995');else{x.fillStyle='rgba(244,234,214,.25)';x.fillRect(X+sw/2-3,ly+hh*.76-1,6,2)}}
       }
       if(S.boss&&S.boss.alert&&!big){const bw=240;G.hud.bar(x,W/2-bw/2,20,bw,11,S.boss.hp/S.boss.max,{col:S.boss.ph===2?'#ff4a2a':'#ffb000',segs:4});G.icon(x,'coroa',W/2-bw/2-14,25,18,'#ffd36b');G.hud.text(x,'Chefe de Andar',W/2,46,{size:12,al:'center',w:900,col:'#ffd36b'})}
-      if(S.msg&&now<S.msgT&&Date.now()>=E.t0){const msg=G.clean(S.msg),k=Math.min(1,(S.msgT-now)/300),s=G.fs(16,11),Y=big?H-18:S.boss&&S.boss.alert?78:Math.max(64,ms*N+34);
+      if(S.msg&&now<S.msgT&&mgNow()>=E.t0){const msg=G.clean(S.msg),k=Math.min(1,(S.msgT-now)/300),s=G.fs(16,11),Y=big?H-18:S.boss&&S.boss.alert?78:Math.max(64,ms*N+34);
         x.save();x.globalAlpha=k;x.font=`800 ${s}px "IBM Plex Sans",system-ui,sans-serif`;const w=Math.min(W-24,x.measureText(msg).width+34);G.hud.panel(x,W/2-w/2,Y-s*.95,w,s*1.9,{acc:A.acc,a:.9});G.hud.text(x,msg,W/2,Y+1,{size:s,al:'center',w:800,col:'#ffe9b0',max:W-40,stroke:0});x.restore()}
       G.hud.frame(x,W,H,{acc:A.acc,a:.55});
       if(S.phase==='tally'){const q=S.flStats[S.flStats.length-1];x.fillStyle='rgba(4,2,8,.7)';x.fillRect(0,0,W,H);const pw=Math.min(W-40,520),py=H/2-112;
@@ -457,7 +457,7 @@ function doom48(C){
   function ajuda(){if(S.preso)return 0;const lim=S.toque?.13:.05;let b=lim,r=0;for(const e of S.en){const da=angTo(e.x,e.y);if(Math.abs(da)<b&&los(S.x,S.y,e.x,e.y)){b=Math.abs(da);r=da}}return r}
   const naMira=()=>{const lim=S.preso?0:S.toque?.13:.05;for(const e of S.en){const d=Math.hypot(e.x-S.x,e.y-S.y);if(d<(DMW48[S.w].rng||22)&&Math.abs(angTo(e.x,e.y))<Math.max(lim,Math.atan2(DMF48[e.k].sz*.42,d))&&los(S.x,S.y,e.x,e.y))return true}return false};
   function fire(){
-    if(S.dead||S.cool>0||S.phase!=='play'||Date.now()<C.t0)return;const Wp=DMW48[S.w];
+    if(S.dead||S.cool>0||S.phase!=='play'||mgNow()<C.t0)return;const Wp=DMW48[S.w];
     if(Wp.am&&S.ammo[Wp.am]<=0){S.cool=.3;G.som('arma_mecanica','error');say(`Sem munição para a ${Wp.n}`,1.2);const nx=[3,2,1,0].find(i=>S.own[i]&&(!DMW48[i].am||S.ammo[DMW48[i].am]>0));if(nx!=null)S.w=nx;return}
     if(Wp.am)S.ammo[Wp.am]--;S.cool=Wp.cd;S.fire=.12;S.noise=.3;
     if(Wp.melee){S.swing=.25;G.som('soco','click');let best=null,bd=1e9;S.en.forEach(e=>{const d=Math.hypot(e.x-S.x,e.y-S.y);if(d<Wp.rng&&Math.abs(angTo(e.x,e.y))<.6&&d<bd){bd=d;best=e}});if(best){hurtFoe(best,Wp.dmg,false,0);C.fx?.shake(3,.12)}return}
@@ -526,8 +526,8 @@ function doom48(C){
     solta();const rec=save(),mul=gdMul38(C.gd),fd=S.flStats.length-vencidos0;
     S.rw={ob:Math.min(220,Math.round((fd*7+(S.kills-abates0)*.25+(S.secrets-segredos0)*3+(S.bossKills-chefes0)*10)*mul)+(S.won?30:0)+(rec?5:0)),why:[`${fd} andar${fd===1?'':'es'}`,S.won?'campanha vencida':'',rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     C.finish({title:S.won?`Você atravessou os ${DMCAMP48} andares do Colapso`:`O Colapso te alcançou no Andar ${S.fl}`,rows:[{u:C.me,n:me.n,c:me.c,s:S.score,w:S.won}],unit:'pts',html:html()})}
-  function die(){if(S.dead)return;S.dead=true;solta();G.som('jg_derrota','mgLose');G.vibra([40,60,80]);C.fx?.flash('#600',.5);setTimeout(finish,window.__dmFast?0:900)}
-  function win(){S.won=true;S.dead=true;C.achieve?.('dm_campanha');setTimeout(finish,window.__dmFast?0:600)}
+  function die(){if(S.dead)return;S.dead=true;solta();G.som('jg_derrota','mgLose');G.vibra([40,60,80]);C.fx?.flash('#600',.5);mgLater(finish,window.__dmFast?0:900)}
+  function win(){S.won=true;S.dead=true;C.achieve?.('dm_campanha');mgLater(finish,window.__dmFast?0:600)}
   function wpn(i){if(S.own[i]&&i!==S.w){S.w=i;S.cool=Math.max(S.cool,.12);G.som('arma_mecanica','click')}}
   /* mouse: clicar no jogo prende o cursor e o mouse passa a mirar. Sem suporte, arrastar vira e clicar atira. */
   const preso=()=>!!MG.cv&&document.pointerLockElement===MG.cv;let semTrava=!MG.cv?.requestPointerLock&&!('requestPointerLock'in Element.prototype);
@@ -554,7 +554,7 @@ function doom48(C){
       else if(t==='move'&&S.drag&&!preso()){const d=px-S.drag.x;S.a+=d*(rato?.006:.0072);S.drag.moved+=Math.abs(d);S.drag.x=px}
       else if(t==='up'){if(S.drag&&S.drag.moved<8&&!rato)fire();S.drag=null;S.atira=false}},
     step(dt){
-      if(Date.now()<C.t0||S.dead)return;
+      if(mgNow()<C.t0||S.dead)return;
       if(S.phase==='tally'){S.tally-=dt;if(S.tally<=0){if(!inf&&S.fl>=DMCAMP48){win();return}floor(S.fl+1)}return}
       if(S.map){guia();C.hud(G.chips([{icon:'relogio',value:'Pausa'},{icon:'bandeira',value:alvoTx}]));return}
       S.t+=dt;S.ft+=dt;S.parado+=dt;const k=S.keys2||{};if(S.atira||k.Space||k.Enter||k.KeyF)if(S.cool<=0&&(DMW48[S.w].am==null||S.ammo[DMW48[S.w].am]>0))fire();S.cool=Math.max(0,S.cool-dt);S.fire=Math.max(0,S.fire-dt);S.swing=Math.max(0,S.swing-dt);S.hurt=Math.max(0,S.hurt-dt);S.noise=Math.max(0,S.noise-dt);
@@ -932,7 +932,7 @@ function julgamento49(C){
     if(crit){S.crits++;S.critRow++;if(S.critRow>=3)C.achieve?.('ju_crit')}else S.critRow=0;
     S.bhp=Math.max(0,S.bhp-d);S.crit=crit;S.dmgN=d?(crit?`Crítico ${d}`:String(d)):'Errou';S.dmgT=performance.now();S.shake=d?.5:0;S.mercy=Math.max(0,S.mercy-(d?15:0));
     G.som(d?(crit?'jg_supremo':'jg_golpe'):'ui_erro',d?(crit?'bb7':'bb4'):'error');if(crit)C.fx?.flash('#fff',.25);
-    setTimeout(()=>{if(S.done)return;if(S.bhp<=0){S.route='f';S.done=true;S.won=true;say(B.kill,'won');G.som('jg_vitoria','mgWin')}else say([bossLine()],'dodge')},window.__juFast?0:900);S.st='hit'}
+    mgLater(()=>{if(S.done)return;if(S.bhp<=0){S.route='f';S.done=true;S.won=true;say(B.kill,'won');G.som('jg_vitoria','mgWin')}else say([bossLine()],'dodge')},window.__juFast?0:900);S.st='hit'}
   function confirm(){
     if(S.st==='menu'){fx5('confirm');if(S.sel===0){S.st='fight';S.bar=0;S.barOn=true;/* o centro dourado muda de lugar a cada golpe */S.ouro=S.turn===0?.5:.34+hrand(C.seed,S.turn,41)*.42}else if(S.sel===1){S.st='act';S.sub=0}else if(S.sel===2){if(!S.items.some(i=>i.q)){S.flavor='* Seus bolsos estão vazios.';return}S.st='item';S.sub=S.items.findIndex(i=>i.q)}else spare();return}
     if(S.st==='act'){act(S.sub);return}
@@ -961,15 +961,15 @@ function julgamento49(C){
     g60intro:{title:'Julgamento da Essência',sub:B.n,acc:art.BC[bk]},
     reward:()=>S.rw||null,
     next(){if(!S.won)return null;const i=JUBO49.indexOf(bk);const nx=JUBO49.slice(i+1).find(k=>juOpen49(k));return nx?{opt:{b:nx},label:`Próximo: ${JUB49[nx].n}`}:null},
-    key(code,down){if(Date.now()<C.t0)return;A.key(code,down);if(!down)return;
+    key(code,down){if(mgNow()<C.t0)return;A.key(code,down);if(!down)return;
       if(S.st==='dodge')return;
       if(code==='ArrowLeft'||code==='KeyA')nav(-1,0);else if(code==='ArrowRight'||code==='KeyD')nav(1,0);else if(code==='ArrowUp'||code==='KeyW')nav(0,-1);else if(code==='ArrowDown'||code==='KeyS')nav(0,1);
       else if(code==='KeyZ'||code==='Enter'||code==='Space')confirm();else if((code==='KeyX'||code==='Backspace'||code==='ShiftLeft')&&(S.st==='act'||S.st==='item')){S.st='menu';fx5('click')}},
-    ptr(t,px,py){if(Date.now()<C.t0)return;if(S.st==='dodge'){A.ptr(t,px,py);return}if(t!=='down')return;
+    ptr(t,px,py){if(mgNow()<C.t0)return;if(S.st==='dodge'){A.ptr(t,px,py);return}if(t!=='down')return;
       {const i=BTN().findIndex(b=>px>=b[0]&&px<=b[0]+b[2]&&py>=b[1]&&py<=b[1]+b[3]);if(i>=0&&(S.st==='menu'||S.st==='act'||S.st==='item')){S.sel=i;S.st='menu';confirm();return}}
       if(S.st==='act'||S.st==='item'){const r=rowAt(px,py);if(r>=0&&(S.st==='act'?r<B.acts.length:S.items[r]&&S.items[r].q)){S.sub=r;confirm()}return}
       if(S.st!=='menu')confirm()},
-    step(dt){if(Date.now()<C.t0||S.st==='over')return;S.t+=dt;
+    step(dt){if(mgNow()<C.t0||S.st==='over')return;S.t+=dt;
       if(S.st==='text'){const L=S.q[S.qi]||'';const n0=S.ch;S.ch=Math.min(L.length,S.ch+dt*55);if((n0/4|0)!==(S.ch/4|0)&&S.ch<L.length)G.som('jg_letra')}
       if(S.st==='fight'&&S.barOn){S.bar+=dt/(S.luc<30?.72:1.05);if(S.bar>=1){S.bar=1;strike()}}
       if(S.st==='dodge'){/* primeira vez de cada cor: o tempo desacelera e a regra aparece */if(!S.licao){const q=A.bul.find(q=>LICAO[q.c]&&!viu[q.c]);if(q){viu[q.c]=1;S.licao={c:q.c,t:2.6};progPut38(p=>{p.ju=p.ju||{};p.ju.viu={...(p.ju.viu||{}),[q.c]:1}})}}
@@ -1053,7 +1053,7 @@ function juPvp49(C){
   function strike(){if(!S.barOn)return;S.barOn=false;const off=Math.abs(S.bar-.5);let d=S.bar>=1?0:Math.max(1,Math.round(9*(1-off*1.7)));if(off<.035)d*=2;
     S.dealt[ME]+=d;S.dmgN=d?String(d):'ERROU';S.dmgT=performance.now();fx5(d?'bb5':'error');C.send('jd',{d,r:S.r});if(d){}}
   function check(){if(!C.host||S.ended)return;if(S.hp[0]<=0||S.hp[1]<=0)end()}
-  function end(){if(S.ended)return;S.ended=true;setTimeout(()=>{const rows=PL.slice(0,2).map((p,i)=>({u:p.u,n:p.n,c:p.c,s:S.hp[i]*10+S.dealt[i]*5,w:false}));const a=S.hp[0],b=S.hp[1];
+  function end(){if(S.ended)return;S.ended=true;mgLater(()=>{const rows=PL.slice(0,2).map((p,i)=>({u:p.u,n:p.n,c:p.c,s:S.hp[i]*10+S.dealt[i]*5,w:false}));const a=S.hp[0],b=S.hp[1];
       if(a!==b){rows[a>b?0:1].w=true}const wn=rows.find(r=>r.w);
       C.finish({title:wn?`⚖ ${wn.n} venceu o Duelo de Almas`:'⚖ Empate no Duelo de Almas',rows:rows.sort((x,y)=>y.s-x.s),unit:'pts',html:`<ul class="r38-l">${PL.slice(0,2).map((p,i)=>`<li>${esc(p.n)}: ❤ <b>${S.hp[i]}</b> · golpes dados <b>${S.dealt[i]}</b></li>`).join('')}</ul>`})},window.__juFast?0:900)}
   return{st:()=>S,arena:A,playCard,strike,
@@ -1065,14 +1065,14 @@ function juPvp49(C){
       if(p.t==='jh'){S.hp[OP]=clamp12(+p.hp,0,VT);check()}
       if(p.t==='jd'&&!iAmAlma()){S.hp[ME]=Math.max(0,S.hp[ME]-(p.d|0));S.dmgN=p.d?String(p.d):'ERROU';S.dmgT=performance.now();if(p.d)C.fx?.shake(4,.2);sendHp()}},
     left(u){if(u===opp.u&&!S.ended){S.hp[OP]=0;if(C.host)end()}},
-    key(code,down){if(Date.now()<C.t0)return;
+    key(code,down){if(mgNow()<C.t0)return;
       if(iAmAlma()&&S.ph==='dg'){A.key(code,down);return}A.key(code,false);if(!down)return;
       const m=code.match(/^Digit([1-7])$/);if(m)playCard(+m[1]-1);
       if(S.ph==='ct'&&iAmAlma()&&(code==='KeyZ'||code==='Space'||code==='Enter'))strike()},
-    ptr(t,px,py){if(Date.now()<C.t0)return;if(iAmAlma()&&S.ph==='dg'){A.ptr(t,px,py);return}if(t!=='down')return;
+    ptr(t,px,py){if(mgNow()<C.t0)return;if(iAmAlma()&&S.ph==='dg'){A.ptr(t,px,py);return}if(t!=='down')return;
       if(S.ph==='ct'&&iAmAlma()){strike();return}
       if(!iAmAlma()&&py>376){const i=Math.floor((px-6)/84);if(i>=0&&i<7)playCard(i)}},
-    step(dt){const el=(Date.now()-C.t0)/1000;if(el<0||S.ended)return;
+    step(dt){const el=(mgNow()-C.t0)/1000;if(el<0||S.ended)return;
       const r=Math.floor(el/T_R),in_=el-r*T_R;
       if(r>=RD){if(C.host)end();return}
       if(r!==S.r){S.r=r;S.en=35;A.clear();A.setMode('red',true);S.soulMode=[];S.ctDone=false;C.fx?.float(300,120,iAmAlma()?'Você é a ALMA ❤':'Você é o ARQUITETO ⚖',{col:'#ffe14a',size:24,life:1.4})}
@@ -1092,7 +1092,7 @@ function juPvp49(C){
         const bx=i?X-170:X+20;G.icon(x,'coracao',i?X-6:X+4,39,15,'#ff5b6b');G.hud.bar(x,bx,34,150,10,S.hp[i]/VT,{col:'#ffe14a',bg:'#600c14'});mgCat(x,PL[i]?.c??0,i?W-32:32,78,40,'',{flip:!!i})};
       bar(0,16,`${PL[0]?.n||'?'} · ${S.hp[0]}`);bar(1,W-16,`${S.hp[1]} · ${PL[1]?.n||'?'}`);
       const al=S.r>=0?PL[alma(S.r)]:null;
-      if(Date.now()>=C.t0){if(S.ph==='tr')G.hud.banner(x,W,H,`Rodada ${S.r+1}`,{sub:`${al?.n||'?'} é a Alma`,acc:'#ffe14a',y:170});else G.hud.chip(x,W/2,72,{icon:S.ph==='ct'?'raio':'relogio',text:S.ph==='ct'?`Contra-ataque de ${al?.n||'?'}!`:`Rodada ${S.r+1}/${RD}`,col:'#ffe14a',size:14,al:'center'})}
+      if(mgNow()>=C.t0){if(S.ph==='tr')G.hud.banner(x,W,H,`Rodada ${S.r+1}`,{sub:`${al?.n||'?'} é a Alma`,acc:'#ffe14a',y:170});else G.hud.chip(x,W/2,72,{icon:S.ph==='ct'?'raio':'relogio',text:S.ph==='ct'?`Contra-ataque de ${al?.n||'?'}!`:`Rodada ${S.r+1}/${RD}`,col:'#ffe14a',size:14,al:'center'})}
       [0,1].forEach(i=>{if(S.hp[i]<V.hp[i]){const X=i?W-110:110;G.emit('estilhacos',X,40,{col:'#ff4a5a',size:.8});if(i===ME)G.hitstop(70,{zoom:.018})}V.hp[i]=S.hp[i]});
       if(S.dmgT!==V.dmgT){V.dmgT=S.dmgT;if(S.dmgN!=='ERROU')G.impact(W/2,150,{col:'#ff5a6a',force:1.2})}
       if(S.ph==='dg'){A.draw(x,!iAmAlma(),null);const k=S.cards.filter(c=>now-c.t<1500);k.forEach((c,i)=>G.hud.chip(x,W/2,100+i*24,{icon:'alvo',text:G.clean(c.n),col:'#ff8aa0',size:13,al:'center',min:10}))}

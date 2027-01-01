@@ -223,7 +223,7 @@ function volley54(C){
   function snap(){C.send('snap',{b:[S.b.x,S.b.y,S.b.vx,S.b.vy].map(v=>Math.round(v)),p:ps.map(p=>[p.u,Math.round(p.x),Math.round(p.y),p.f,Math.round(p.en),p.dive>0?1:0,p.tp|0]),sc:S.sc,ss:S.sets,w:S.wait>0?1:0,h:S.hits,tn:S.touch.n,tt:S.touch.t,r:S.roots.map(v=>v>0?1:0),g:S.ghost>0?1:0,fi:S.fire?S.fire.t:-1,wd:Math.round(S.wind)})}
   /* convidado: manda as teclas E a posição que ele mesmo calculou (o boneco responde na hora, sem esperar a ida e volta pelo servidor).
      O anfitrião continua dono da bola, dos toques, dos pontos e do C.finish. */
-  function sendIn(){if(!me)return;if(C.host){me.in={...inp};return}sentAt=Date.now();sentX=me.x;sentY=me.y;C.send('in',{...inp,x:Math.round(me.x),y:Math.round(me.y),vy:Math.round(me.vy||0),tp:me.tp|0})}
+  function sendIn(){if(!me)return;if(C.host){me.in={...inp};return}sentAt=mgNow();sentX=me.x;sentY=me.y;C.send('in',{...inp,x:Math.round(me.x),y:Math.round(me.y),vy:Math.round(me.vy||0),tp:me.tp|0})}
   /* predição local do próprio boneco (as mesmas regras de movimento do phys) */
   function selfStep(p,h){const I=inp,prevA=p.lastA;p.lastA=I.a;const ground=p.y>=GY-R-.5;
     if(I.a&&!prevA&&ground&&p.dive<=0&&!S.w){p.dive=.38;p.f=I.r?1:I.l?-1:p.f;GFX60.som('jg_impulso','mgJump')}
@@ -254,7 +254,7 @@ function volley54(C){
     next(){if(multi)return null;if(cup){const won=S.sets[0]>=NEED;if(won&&cs<3)return{opt:{m:'copa',cs:String(cs+1)},label:`Copa: ${VBCUP54[cs+1].n}`};if(!won)return{opt:{m:'copa',cs:String(cs)},label:'Tentar de novo'};return null}return{opt:{},label:'Revanche'}},
     key(code,down){const v=down?1:0;if(code==='KeyA'||code==='ArrowLeft')inp.l=v;else if(code==='KeyD'||code==='ArrowRight')inp.r=v;else if(code==='KeyW'||code==='ArrowUp'||code==='Space')inp.j=v;else if(code==='KeyS'||code==='ArrowDown'||code==='KeyK')inp.a=v;else if(code==='KeyE'||code==='KeyL')inp.p=v;else return;sendIn()},
     ptr(){},
-    step(dt){const now=Date.now();
+    step(dt){const now=mgNow();
       if(!C.host&&me&&now>=C.t0&&!S.end){selfAcc+=dt;while(selfAcc>=1/120){selfStep(me,1/120);selfAcc-=1/120}me.dx=me.x;me.dy=me.y;
         /* enquanto se mexe, manda a posição ~20x/s; parado, só um "estou aqui" a cada 400 ms */
         const moved=Math.abs(me.x-sentX)>.5||Math.abs(me.y-sentY)>.5;if((moved&&now-sentAt>=50)||now-sentAt>400){keepAt=now;sendIn()}}
@@ -319,7 +319,7 @@ function volley54(C){
         GX.draw(x,art.ball(fire?'fire':ar==='pesada'?'heavy':'n'),b.x,b.y,{w:rad*2.2,h:rad*2.2,rot:V.ang})}
       if(b.y+BR<0){const hgt=-b.y,sz=clamp12(22-hgt/40,9,22),ax=clamp12(b.x,14,W-14);GX.glow(x,ax,8+sz/2,sz*1.6,'#7fe3ff',.6);GX.poly(x,[[ax,4],[ax-sz*.75,4+sz],[ax+sz*.75,4+sz]],'#bff0ff');x.strokeStyle='#08202c';x.lineWidth=1.5;x.stroke()}
       GX.vignette(x,W,H,{a:.3});
-      if((C.host?S.wait:S.w)>0&&Date.now()>=C.t0)GX.hud.chip(x,clamp12(b.x,60,W-60),b.y-42,{icon:'alvo',text:'Saque!',al:'center',col:'#ffd36b',size:14,min:9});
+      if((C.host?S.wait:S.w)>0&&mgNow()>=C.t0)GX.hud.chip(x,clamp12(b.x,60,W-60),b.y-42,{icon:'alvo',text:'Saque!',al:'center',col:'#ffd36b',size:14,min:9});
       if(S.msg&&now-S.msgT<2200)GX.hud.banner(x,W,H,GX.clean(S.msg),{k:Math.min(1,(2200-(now-S.msgT))/300),acc:'#ffd36b',y:146});
       GX.hud.frame(x,W,H,{acc:TH.acc,a:.55});
     }
@@ -450,7 +450,7 @@ function voo55(C){
   const PWK=['sh','sl','mag','mini','tur'];
   const pwOf=i=>i>2&&hr(i,5)<.14?PWK[Math.floor(hr(i,6)*5)]:sk===5&&i%5===2?'lan':null;
   const BASE=[];const baseOf=i=>{if(i<0)return FLOOR/2;if(BASE[i]!=null)return BASE[i];const prev=i>0?baseOf(i-1):FLOOR/2;const v=clamp12(prev+(hr(i,1)-.5)*2*(jor?170:185),130,FLOOR-130);BASE[i]=v;return v};
-  const pipe=i=>{const base=baseOf(i),bat=sk===3&&i>1&&hr(i,7)<.4,mv=!bat&&AMP&&hr(i,2)<.45,g=gapOf(i),ts=Math.max(0,(Date.now()-C.t0)/1000),gy=mv?clamp12(base+Math.sin(ts*(1.3+hr(i,3))+i)*AMP,g/2+24,FLOOR-g/2-24):clamp12(base,g/2+24,FLOOR-g/2-24);
+  const pipe=i=>{const base=baseOf(i),bat=sk===3&&i>1&&hr(i,7)<.4,mv=!bat&&AMP&&hr(i,2)<.45,g=gapOf(i),ts=Math.max(0,(mgNow()-C.t0)/1000),gy=mv?clamp12(base+Math.sin(ts*(1.3+hr(i,3))+i)*AMP,g/2+24,FLOOR-g/2-24):clamp12(base,g/2+24,FLOOR-g/2-24);
     return{x:380+i*DX,gy,mv,g,pw:pwOf(i),i,bat,gust:sk===1&&i%3===1?(hr(i,8)<.5?-1:1):0,mirror:sk===2&&i%4===3,ring:sk===4&&i>0,coin:hr(i,9)<.6}};
   const batY=(p,q)=>clamp12((p.gy+q.gy)/2+Math.sin(S.t*1.1+p.i)*150,40,FLOOR-40);
   const speed=()=>(SP0+Math.min(SPMAX,S.t*2.4))*(S.turbo>0?1.6:1);
@@ -471,7 +471,7 @@ function voo55(C){
       if(S.gdir!==V.gdir)GX.hitstop(55);
       if(S.dead&&!V.dead){if(S.won)GX.emit('confete',W/2,H*.35);else{GX.impact(BX,S.y,{col:'#c58bff',force:1.7});GX.emit('estilhacos',BX,S.y,{col:['#b48cff','#ffffff']})}}}
     V.score=S.score;V.coins=S.coins;V.rings=S.rings;V.saves=S.saves;V.dead=S.dead;V.pw=S.pw.size;V.gdir=S.gdir;V.on=true}
-  const flap=()=>{if(S.dead||Date.now()<C.t0)return;S.vy=FL*S.gdir;GFX60.som('jg_asa','mgJump')};
+  const flap=()=>{if(S.dead||mgNow()<C.t0)return;S.vy=FL*S.gdir;GFX60.som('jg_asa','mgJump')};
   const score=()=>S.score*10+S.coins;
   function finish(win){if(S.dead)return;S.won=win;
     let st=0,first=false,rec=false;const goldOk=sk!==4||S.rings>=15;
@@ -489,7 +489,7 @@ function voo55(C){
     key(code,down){if(down&&(code==='Space'||code==='ArrowUp'||code==='KeyW'))flap()},
     ptr(t){if(t==='down')flap()},
     step(dt){
-      const now=Date.now();if(now<C.t0){S.y=H*.42+Math.sin(now/220)*8;return}
+      const now=mgNow();if(now<C.t0){S.y=H*.42+Math.sin(now/220)*8;return}
       S.t+=dt;const sp=speed();['slow','inv','mag','mini','turbo','flashT'].forEach(k=>S[k]=Math.max(0,S[k]-dt));
       for(const u in S.gh){const g=S.gh[u];if(!g.dead&&g.d!=null)g.d+=sp*dt}
       if(S.dead){const lead=Object.values(S.gh).filter(g=>!g.dead&&g.d!=null).sort((a,b)=>b.d-a.d)[0];S.cam=lead?lead.d:S.cam;return}
