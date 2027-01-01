@@ -182,7 +182,7 @@ function volley54(C){
   function phys(h){
     S.windT-=h;if(ar==='vento'&&S.windT<=0){S.windT=4+Math.random()*3;S.windTo=(Math.random()-.5)*320}if(ar==='vento')S.wind+=((S.windTo||0)-S.wind)*h*.8;
     S.roots=S.roots.map(v=>Math.max(0,v-h));S.eye=S.eye.map(v=>Math.max(0,v-h));S.ghost=Math.max(0,S.ghost-h);
-    ps.forEach(p=>{const I=p.ai?aiIn(p,h):p.in,sp=p.ai?SP*(AIP.sp||1):SP;const prevA=p.lastA,prevP=p.lastP;p.lastA=I.a;p.lastP=I.p;if(p.eyeAim>0)p.eyeAim-=h;
+    ps.forEach(p=>{if(p.rec>0)p.rec-=h;const I=p.ai?aiIn(p,h):p.in,sp=p.ai?SP*(AIP.sp||1):SP;const prevA=p.lastA,prevP=p.lastP;p.lastA=I.a;p.lastP=I.p;if(p.eyeAim>0)p.eyeAim-=h;
       if(I.p&&!prevP)usePower(p);
       const ground=p.y>=GY-R-.5;
       if(I.a&&!prevA){if(ground&&p.dive<=0&&S.wait<=0){p.dive=.38;p.f=I.r?1:I.l?-1:p.f;if(p===me)S.st.dive++;GFX60.som('jg_impulso','mgJump')}else if(!ground){p.spk=.25;p.blk=Math.abs(p.x-NX)<70?.3:0}}
@@ -195,15 +195,18 @@ function volley54(C){
     if(b.x<BR){b.x=BR;b.vx=Math.abs(b.vx)*.9}if(b.x>W-BR){b.x=W-BR;b.vx=-Math.abs(b.vx)*.9}
     if(b.y+BR>NT&&b.x+BR>NX-5&&b.x-BR<NX+5){if(b.y<NT+4){b.y=NT-BR;b.vy=-Math.abs(b.vy)*.7;b.vx+=b.x<NX?-80:80}else if(b.x<NX){b.x=NX-5-BR;b.vx=-Math.abs(b.vx)*.8}else{b.x=NX+5+BR;b.vx=Math.abs(b.vx)*.8}}
     /* a bola mudou de lado: zera os toques */
+    if(S.touch.t>=0&&(b.x<NX?0:1)!==S.touch.t)S.touch={t:-1,n:0};
     for(const p of ps){if(p.cd>0)continue;const rr=R*(p.blk>0?1.45:1)*(p.dive>0?1.2:1),dx=b.x-p.x,dy=b.y-(p.y+(p.dive>0?10:0)),d=Math.hypot(dx,dy);if(d>=rr+BR||d<1e-6)continue;
-      /* contagem de toques */
-      if(S.touch.t===p.team)S.touch.n++;else S.touch={t:p.team,n:1,side:p.team};S.rally++;S.touchesSinceServe=(S.touchesSinceServe||0)+(S.server!==p.team?1:0);
-      if(S.touch.n>3){S.touch={t:-1,n:0};point(1-p.team,'4 TOQUES!');return}
-      p.en=Math.min(100,p.en+9);
+      /* contagem de toques: o mesmo contato (a bola ainda encostada no boneco) conta uma vez só */
+      const again=p.rec>0&&S.lastHitter===p&&S.touch.t===p.team;p.rec=.25;
+      if(!again){if(S.touch.t===p.team)S.touch.n++;else S.touch={t:p.team,n:1,side:p.team};S.rally++;S.touchesSinceServe=(S.touchesSinceServe||0)+(S.server!==p.team?1:0);
+        if(S.touch.n>3){S.touch={t:-1,n:0};point(1-p.team,'4 TOQUES!');return}
+        p.en=Math.min(100,p.en+9)}
       const nx=dx/d,ny=dy/d;b.x=p.x+nx*(rr+BR);b.y=p.y+ny*(rr+BR);
       const burned=S.fire&&S.fire.t!==p.team;
       let sp=Math.max(HIT,Math.hypot(b.vx,b.vy)*.92),vx=nx*sp+p.vx*.4,vy=ny*sp+Math.min(0,p.vy)*.25;if(vy>-320)vy=-320-Math.random()*80;
-      if(p.team===0&&vx<60)vx=Math.max(vx,60+Math.random()*120);if(p.team===1&&vx>-60)vx=Math.min(vx,-60-Math.random()*120);
+      /* pegou nas costas: a bola vai para trás (quica na parede); de frente ou por cima, segue para a rede */
+      const fw=p.team?-1:1,back=nx*fw<-.35;if(back)vx=fw*Math.min(vx*fw,-160);else if(vx*fw<60)vx=fw*(60+Math.random()*120);
       b.vx=clamp12(vx,-VMAX,VMAX);b.vy=Math.max(-780,vy);S.hits++;S.spike=null;S.fire=null;S.lastHitter=p;
       const dir=p.team?-1:1;
       if(p.dive>0){b.vy=-560;b.vx=dir*120;p.dive=0;C.fx?.float(p.x,p.y-50,'MERGULHO!',{col:'#7fe3ff',size:16})}
