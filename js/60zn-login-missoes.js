@@ -78,6 +78,7 @@
    M('play_vinte','Sente à mesa do 21 da Interferência','vinteum','play',1,25),
    M('play_ritmo','Toque uma música no Ritmo da Ressonância','ritmo','play',1,25),
    M('play_freq','Sintonize o Código da Frequência','frequencia','play',1,25),
+   M('play_vigia','Assuma um turno na Vigília das Formas','vigilia','play',1,30),
    M('play_torneio','Dispute um Torneio Relâmpago','torneio','play',1,30),
    M('dist3','Jogue 3 jogos diferentes','*','distinct',3,40),
    M('sell3','Venda 3 figurinhas','pet','sell',3,20),
@@ -254,7 +255,7 @@
     diner:['🧽','Gorjeta Certa','Taverna do Perseus'],pacman:['🕯','Andarilho do Véu','Labirinto do Véu'],
     termo:['🔤','Dicionário do Véu','Termo do Véu'],slither:['🐍','Serpente Veterana','Serpente Astral'],agar:['🔮','Gota de Essência','Essência.io'],buckshot:['🎯','Nervos de Aço','Roleta do Cartucho'],
     dama:['♟','Estrategista do Véu','Dama do Véu'],tank_boom:['💥','Blindado do Véu','Tank! Tank! Boom! Boom!'],battletabs:['⚓','Lobo do Mar do Véu','Frota Tática'],card_jitsu:['🥋','Aprendiz do Dojo','Card-Jitsu do Dojo'],
-    sinal:['📼','Plantonista','Sinal de Interferência'],arena:['🌀','Sobrevivente da Arena','Arena Elemental'],vinteum:['🂱','Carteador do Véu','21 da Interferência'],ritmo:['🎼','Ouvido do Véu','Ritmo da Ressonância'],frequencia:['📻','Radioamador da D.S.I.','Código da Frequência'],torneio:['🏟','Gladiador do Véu','Torneio Relâmpago']};
+    sinal:['📼','Plantonista','Sinal de Interferência'],arena:['🌀','Sobrevivente da Arena','Arena Elemental'],vinteum:['🂱','Carteador do Véu','21 da Interferência'],ritmo:['🎼','Ouvido do Véu','Ritmo da Ressonância'],frequencia:['📻','Radioamador da D.S.I.','Código da Frequência'],torneio:['🏟','Gladiador do Véu','Torneio Relâmpago'],vigilia:['🕰','Funcionário da Madrugada','Vigília das Formas']};
   const x0=()=>(PET&&PET.x30)||{},num=v=>Number(v)||0;
   const owned=()=>T3.col?T3.col.distinct(x30()):0;
   const maxAf=()=>Math.max(0,...Object.values(x0().af||{}).map(num));

@@ -103,6 +103,9 @@
     frequencia:{n:'Estática da Madrugada',bpm:76,raiz:48,modo:'dor',prog:[0,5,1,4],cut:3600,vol:.65,
       bat:{k:'x.......x.......',z:'..x...x...x...x.'},baixo:['bass','0...0...4...3...'],acomp:['pluck','0.3.2.3.4.3.2.3.'],sino:'marimba',
       a:['4---2---','7-------','5---4---','--------'],b:['9---7---','b-------','7---5---','4-------']},
+    vigilia:{n:'Turno da Madrugada',bpm:66,raiz:45,modo:'aeo',prog:[0,5,3,4],cut:2800,vol:.55,
+      bat:{z:'x.......x.......'},baixo:['bass','0.......4.......'],acomp:['harp','0...2...3...2...'],sino:'marimba',
+      a:['4---2---','7-------','5---4---','--------'],b:['9---7---','b-------','7---5---','4-------']},
     torneio:{n:'Chave do Véu',bpm:124,raiz:55,modo:'aeo',prog:[0,3,5,4],cut:5600,vol:.7,
       bat:{k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.'},baixo:['bass','0...0...3...4...'],acomp:['pluck','0.2.4.2.0.2.4.2.'],sino:'brass',
       a:['0.4.7.4.','9-7-4---','0.4.7.9.','7---4---'],b:['9.b.9.7.','4-7-9---','7.9.b.9.','7-4-0---']},
@@ -401,7 +404,7 @@
   /* a sala de cada jogo (menu, preparo, dificuldade) toca uma trilha gravada, escolhida pelo clima dele */
   const MENU={rhythm:'salao',fuga:'velocidade',ritmo:'sanct',runner:'velocidade',vazio:'velocidade',corrida:'velocidade',tank_boom:'combat',torneio:'chefe',
     volley:'praca_dia',voo:'praca_noite',salto:'praca_noite',coleta:'praca_dia',poco:'sanct',eco:'sanct',blast:'sanct',slither:'noir',agar:'noir',pacman:'velocidade',elemental_duo:'dojo',ice_breaker:'praca_dia',
-    doom:'terror',sinal:'terror',abismo:'horror',frequencia:'noir',buckshot:'noir',julgamento:'chefe',rinha:'combat',arena:'combat',santuario:'chefe',battletabs:'chefe',card_jitsu:'dojo',
+    doom:'terror',sinal:'terror',abismo:'horror',frequencia:'noir',vigilia:'horror',buckshot:'noir',julgamento:'chefe',rinha:'combat',arena:'combat',santuario:'chefe',battletabs:'chefe',card_jitsu:'dojo',
     uno:'taverna',blackjack:'cassino',vinteum:'cassino',stop:'taverna',diner:'taverna',trono:'tregua',gartic:'salao',codenames:'noir',sudoku:'calmo',termo:'calmo',dama:'calmo',velha:'calmo',clicker:'calmo'};
   /* na partida, os jogos que só tinham o tema sintetizado passam a tocar trilha gravada também */
   const JOGO={volley:'praca_dia',voo:'praca_noite',salto:'velocidade',coleta:'calmo',poco:'sanct',blast:'salao',slither:'noir',agar:'terror',elemental_duo:'dojo',ice_breaker:'velocidade',pacman:'velocidade'};
@@ -557,7 +560,7 @@
   function scheduleStage(c,dest,fn){const nova=T3.banda&&T3.banda.palcoJogo;if(nova)return fn(nova(c,dest));const bus=makeBus(c,dest,{cut:12000,bpm:118},1);return fn(stageApi(c,bus))}
 
   /* ---------- quem toca o quê ---------- */
-  const OWN={rhythm:1,fuga:1,ritmo:1};
+  const OWN={rhythm:1,fuga:1,ritmo:1,vigilia:1};
   const arcOpen=()=>!!document.querySelector('#mgRoot.show');
   /* Vila do Perseus à vista (o js/60zq põe body.vila-on e data-scene); o Arcade por cima tem prioridade */
   const vilaRoot=()=>document.getElementById('vilaRoot');

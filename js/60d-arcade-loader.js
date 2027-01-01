@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010103';
+  var VER='2027010104';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -81,6 +81,8 @@
     'js/games/ritmo.js',
     'js/games/frequencia.js',
     'js/games/torneio.js',
+    'js/games/vigilia-sim.js',
+    'js/games/vigilia.js',
     'js/60zzm-medalhas.js',
     'js/60zx-casa-pvp.js',
     'js/60zy-tutoriais.js'
@@ -120,7 +122,8 @@
     vinteum:['js/games/vinteum.js'],
     ritmo:['js/60zzz-banda.js','js/games/ritmo.js'],
     frequencia:['js/games/frequencia.js'],
-    torneio:['js/games/torneio.js']
+    torneio:['js/games/torneio.js'],
+    vigilia:['js/games/vigilia-sim.js','js/games/vigilia.js']
   };
   var VILA=['js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js','js/60zzp-vila3.js'];
 

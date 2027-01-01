@@ -7,7 +7,11 @@ const GW11={m:['gd-tag m','👑 Exclusivo do Mestre'],p:['gd-tag p','🎲 Jogado
 
 /* Conteúdo. w = quem usa: m (só o Mestre), p (jogadores), a (todos). */
 const GUIDE11=[
- {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
+ {id:'new',ico:'🆕',name:'Últimas atualizações',items:[
+  {t:'🕰 Vigília das Formas, o turno da madrugada',w:'a',open:1,b:`<ul>
+   <li>Jogo novo no <b>Salão da Vila</b>: sobreviva da meia-noite às 6 AM no Ateliê Boa Forma.</li>
+   <li><b>Portas</b> com luz, <b>energia</b> que acaba, <b>máscara</b>, <b>lanterna</b>, <b>duto</b>, <b>10 câmeras</b> e a <b>caixa de música</b>.</li>
+   <li>Dez formas-pensamento, cada uma com a sua defesa. Seis noites com ligações do antigo vigia e a Noite Personalizada.</li></ul>`},
   {t:'📞 Call que se reconecta sozinha',w:'a',open:1,b:`<ul>
    <li>Se a internet oscilar ou você trocar de Wi-Fi para 4G, a voz procura outro caminho e volta sozinha.</li>
    <li>Cada aparelho recebe a própria credencial do servidor TURN quando o serviço automático está ligado. Ninguém precisa colar nada.</li>

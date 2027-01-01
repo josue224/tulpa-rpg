@@ -64,3 +64,5 @@ Supabase real e suas políticas (RLS), vários aparelhos, call e eco de verdade,
 `onda25_carga.py`: consultas da entrada, corridas entre campanhas, primeira conexão, ficha não desenhada à toa, Mesa parada e pacotes sob demanda (perto de 1 minuto; `--so painel|troca|conexao|ficha|parada|demanda|recorte`).
 
 `tokens.py`: não é teste. Põe um token `?v=` por arquivo; `--conferir` só verifica, `--unico X` volta ao token único.
+
+`python tests/onda27_vigilia.py` — Vigília das Formas: um robô vence as seis noites pela simulação e o jogo é exercitado em 1440 e 390 px (`--capturas`).

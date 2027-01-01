@@ -787,3 +787,12 @@ Relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Estrutura no CSS de base (`css
 - **Grupo (`js/60zzs`):** `#partyBar` com `.pb-head` (recolher, `[data-slot=tools]`) e `.pb-row` (`[data-slot=speaker]`, `#pbList`). API `T3.party.{paint,center,close,add,slot,has}`.
 - **Contraste:** `aeTokens25` (`js/38`) calcula as cores de texto de cada estética.
 - Teste: `tests/onda22_redesign.py`.
+
+## Vigília das Formas
+
+| Arquivo | Papel |
+|---|---|
+| `js/games/vigilia-sim.js` | simulação pura (`T3.vigilia`): `cria(noite,semente,custom)`, `passo(s,dt)`, comandos (`porta`, `luz`, `mascara`, `monitor`, `camera`, `darCorda`), `naCamera`, `naSala`, `robo` |
+| `js/games/vigilia.js` | `defineArcadeGame('vigilia')`: sala, câmeras, ligações, som, Noite Personalizada e conquistas |
+| `assets/vigilia/` | imagens `.webp`, `meta.json` (cantos das aberturas, âncoras e olhos) e `som/` (`.webm` e `.m4a`) |
+| `tools/vigilia/` | geradores (rodam à mão; o site não depende de Python) |

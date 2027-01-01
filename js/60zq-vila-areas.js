@@ -175,7 +175,7 @@
   const SALAO=[
     {t:'🏃 CORRIDA E PULO',c:'#9ff3ff',g:['rhythm','fuga','runner','vazio','corrida','voo','salto','elemental_duo','coleta','ritmo']},
     {t:'⚔ AÇÃO E ARENA',c:'#ff9fb8',g:['doom','julgamento','rinha','abismo','tank_boom','slither','agar','pacman','volley','ice_breaker','arena']},
-    {t:'🧩 RACIOCÍNIO E CALMA',c:'#c9b6ff',g:['sudoku','blast','termo','eco','dama','velha','battletabs','santuario','trono','poco','clicker','sinal','frequencia']},
+    {t:'🧩 RACIOCÍNIO E CALMA',c:'#c9b6ff',g:['sudoku','blast','termo','eco','dama','velha','battletabs','santuario','trono','poco','clicker','sinal','frequencia','vigilia']},
     {t:'🎲 MESA E GRUPO',c:'#ffe27a',g:['uno','blackjack','buckshot','card_jitsu','stop','codenames','gartic','diner','vinteum']}];
   const CASSINO=[
     {t:'🃏 CARTAS E MESA',c:'#69e6b0',x:270,g:['blackjack','uno','stop','velha','dama','vinteum']},

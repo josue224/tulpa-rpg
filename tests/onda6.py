@@ -21,7 +21,7 @@ FALHAS, TOTAL, NOTAS = [], [0], []
 JOGOS = ['rhythm', 'fuga', 'julgamento', 'poco', 'trono', 'uno', 'clicker', 'rinha', 'corrida', 'doom', 'vazio', 'abismo',
          'sudoku', 'runner', 'blast', 'santuario', 'volley', 'voo', 'salto', 'coleta', 'eco', 'velha',
          'blackjack', 'stop', 'codenames', 'gartic', 'elemental_duo', 'ice_breaker', 'diner', 'pacman',
-         'termo', 'slither', 'agar', 'buckshot', 'dama', 'tank_boom', 'battletabs', 'card_jitsu', 'sinal', 'arena', 'vinteum', 'ritmo', 'frequencia', 'torneio']
+         'termo', 'slither', 'agar', 'buckshot', 'dama', 'tank_boom', 'battletabs', 'card_jitsu', 'sinal', 'arena', 'vinteum', 'ritmo', 'frequencia', 'torneio', 'vigilia']
 COM_BOTOES = ['rhythm', 'fuga', 'runner', 'vazio', 'corrida', 'doom', 'julgamento', 'rinha', 'abismo', 'volley', 'salto', 'coleta', 'elemental_duo', 'ice_breaker', 'pacman', 'slither', 'agar']
 
 
@@ -113,14 +113,14 @@ def jogos(br, url):
                 pg.pause(250)
                 pg.eval("(()=>{const k=['Space','ArrowLeft','ArrowRight','ArrowUp','KeyA','KeyD','KeyW','KeyJ','Digit1'];k.forEach(c=>{MG.g.key?.(c,true);MG.g.key?.(c,false)});const r=[MG.W/2,MG.H/2];MG.g.ptr?.('down',...r,{pointerId:1,pointerType:'mouse'});MG.g.ptr?.('up',...r,{pointerId:1,pointerType:'mouse'})})()")
                 pg.pause(450)
-                if g not in ('rhythm', 'fuga', 'ritmo'):
+                if g not in ('rhythm', 'fuga', 'ritmo', 'vigilia'):
                     # com a máquina carregada a troca de tema pode demorar um pouco
                     try:
                         pg.wait("T3.ost.state().id===%s" % json.dumps(g), 4)
                     except Exception:
                         pass
                 st = pg.eval("T3.ost.state()")
-                if g in ('rhythm', 'fuga', 'ritmo'):
+                if g in ('rhythm', 'fuga', 'ritmo', 'vigilia'):
                     ok(st['id'] is None, '[%s] toca a própria música (sem tema por cima)' % tag, st)
                 else:
                     # nos jogos de arena um bot pode encerrar a partida logo no começo: aí vale o tema do salão
