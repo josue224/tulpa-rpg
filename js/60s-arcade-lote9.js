@@ -1007,7 +1007,8 @@
     const L={V:null,seq:0,sent:0,sentAt:0,n:0,lastN:0,lastIn:0,acc:0,budget:{x:60,up:60,down:90},reject:0,rs:-1,
       ctl:!multi&&o.c==='duo'?'duo':'alt',active:multi?myChar:0,confirm:0,msg:'',msgAt:0,other:null,out:null,steps:0,
       zoom:(()=>{try{return localStorage.getItem('tulpa_ed_zoom')==='1'}catch(e){return false}})(),cam:{x:0,y:0,on:false}};
-    const art=edArt(li),game=dress('l9-ed');
+    const art=edArt(li),game=dress('l9-ed'),AR=T3.chamaArte?.cria(li)||null;
+    let quadro=0,ult=performance.now()/1000;
     G.skin({acc:art.th.acc});
     let inst=null,alive=null,bar=null;
     const keys=holder({get self(){return inst}});
@@ -1050,6 +1051,7 @@
       if(MG.W!==W||MG.H!==H){MG.W=W;MG.H=H;L.cam.on=false;mgFit()}
       const p=S.sim.p[together()?myChar:L.active],tx=clamp(p.x+ED.PW/2-W/2,0,ED.W-W),ty=clamp(p.y+ED.PH/2-H/2,0,ED.H-H),k=L.cam.on?.12:1;
       L.cam.x+=(tx-L.cam.x)*k;L.cam.y+=(ty-L.cam.y)*k;L.cam.on=true;
+      AR?.observa(S.sim,S.ph,p);
     }
     /* as partículas são desenhadas pelo motor em coordenadas da tela */
     const at=(x,y)=>[x-L.cam.x,y-L.cam.y];
@@ -1073,11 +1075,11 @@
     function events(sim){
       for(const e of sim.ev){
         const p=e.i!==undefined?sim.p[e.i]:null;
-        if(e.k==='jump'){if(!together()||e.i===myChar){GFX60.som('jg_pulo','mgJump');if(p)G.emit('poeira',...at(p.x+10,p.y+28),{col:art.th.edge,amount:.5})}}
-        else if(e.k==='gem'){const m=sim.L.gems[e.g];GFX60.som('jg_pega','mgCoin');G.emit('coleta',...at(m.c*32+16,m.r*32+16),{col:CHC[m.o]})}
-        else if(e.k==='lever'||e.k==='latch')GFX60.som('interruptor','confirm');
-        else if(e.k==='gate')GFX60.som('jg_porta','click');
-        else if(e.k==='die'){GFX60.som('jg_morte','mgLose');if(p){G.impact(...at(p.x+10,p.y+14),{col:CHC[e.i],force:1.2});G.emit('fumaca',...at(p.x+10,p.y+14),{col:'#c9c0d8',amount:1.4})}}
+        if(e.k==='jump'){if(!together()||e.i===myChar){AR||GFX60.som('jg_pulo','mgJump');if(p)G.emit('poeira',...at(p.x+10,p.y+28),{col:art.th.edge,amount:.5})}}
+        else if(e.k==='gem'){const m=sim.L.gems[e.g];AR||GFX60.som('jg_pega','mgCoin');G.emit('coleta',...at(m.c*32+16,m.r*32+16),{col:CHC[m.o]})}
+        else if(e.k==='lever'||e.k==='latch')AR||GFX60.som('interruptor','confirm');
+        else if(e.k==='gate')AR||GFX60.som('jg_porta','click');
+        else if(e.k==='die'){AR||GFX60.som('jg_morte','mgLose');if(p){G.impact(...at(p.x+10,p.y+14),{col:CHC[e.i],force:1.2});G.emit('fumaca',...at(p.x+10,p.y+14),{col:'#c9c0d8',amount:1.4})}}
       }
       sim.ev.length=0;
     }
@@ -1095,7 +1097,7 @@
           S.deaths++;S.ph='dead';S.wait=1.5;
           if(!multi)progress('ed',q=>q.deaths=num(q.deaths)+1);
           pub(true);
-        }else if(S.sim.win){S.ph='win';S.wait=1.1;GFX60.som('jg_fase','activate');pub(true)}
+        }else if(S.sim.win){S.ph='win';S.wait=1.1;AR||GFX60.som('jg_fase','activate');pub(true)}
         else if(S.time>=LIMIT)finish(false,'tempo');
       }else if(S.ph==='dead'){
         S.time+=DT;S.wait-=DT;
@@ -1254,10 +1256,12 @@
     }
     function drawWorld(x,t){
       const sim=S.sim,Lv=sim.L,still=G.reduced();
-      G.draw(x,art.bg,ED.W/2,ED.H/2,{w:ED.W,h:ED.H});
+      quadro=Math.min(.05,Math.max(0,t-ult));ult=t;
+      if(!AR?.fundo(x))G.draw(x,art.bg,ED.W/2,ED.H/2,{w:ED.W,h:ED.H});
       art.amb.draw(x,t);
       /* portas */
       Lv.door.forEach((d,i)=>{const X=d.c*32,Y=(d.r-1)*32,on=sim.p[i].door;
+        if(AR?.porta(x,X,Y,i,on,still?0:t))return;
         if(on)G.glow(x,X+16,Y+36,52,CHC[i],.75);
         x.fillStyle='#120a1a';x.beginPath();x.roundRect(X+1,Y+4,30,60,[15,15,2,2]);x.fill();
         x.fillStyle=on?CHC[i]:G.shade(CHC[i],-.55);x.beginPath();x.roundRect(X+5,Y+9,22,55,[11,11,1,1]);x.fill();
@@ -1266,48 +1270,50 @@
       });
       /* alavancas: a seta mostra para que lado passar */
       Lv.levers.forEach((v,i)=>{const X=v.x*32+16,Y=(v.y+1)*32,on=sim.lev[i],d=v.d||1,col=CHAN[v.ch][0];
-        x.strokeStyle='#d8d0e0';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(X,Y-5);x.lineTo(X+(on?d:-d)*10,Y-20);x.stroke();
-        x.fillStyle=col;x.beginPath();x.arc(X+(on?d:-d)*10,Y-21,4.5,0,7);x.fill();x.fillStyle='#241830';x.beginPath();x.roundRect(X-11,Y-7,22,7,3);x.fill();
+        if(!AR?.alavanca(x,X,Y,d,on,col,i)){x.strokeStyle='#d8d0e0';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(X,Y-5);x.lineTo(X+(on?d:-d)*10,Y-20);x.stroke();
+        x.fillStyle=col;x.beginPath();x.arc(X+(on?d:-d)*10,Y-21,4.5,0,7);x.fill();x.fillStyle='#241830';x.beginPath();x.roundRect(X-11,Y-7,22,7,3);x.fill()}
         glyph(x,v.ch,X,Y-3.5,3.4);
         if(!on){x.fillStyle=col;x.beginPath();x.moveTo(X+d*15,Y-31);x.lineTo(X+d*4,Y-37);x.lineTo(X+d*4,Y-25);x.closePath();x.fill();x.strokeStyle='rgba(8,4,14,.8)';x.lineWidth=1;x.stroke()}
       });
       /* botões */
       Lv.btns.forEach((b,i)=>{const X=b.x*32,Y=(b.y+1)*32,on=sim.press[i],h=on?3:8,col=CHAN[b.ch][0];
-        x.fillStyle='#241830';x.fillRect(X+2,Y-2,28,3);x.fillStyle=col;x.beginPath();x.roundRect(X+5,Y-h,22,h,[4,4,0,0]);x.fill();x.strokeStyle='rgba(8,4,14,.8)';x.lineWidth=1;x.stroke();
+        if(!AR?.botao(x,X,Y,h,col)){x.fillStyle='#241830';x.fillRect(X+2,Y-2,28,3);x.fillStyle=col;x.beginPath();x.roundRect(X+5,Y-h,22,h,[4,4,0,0]);x.fill();x.strokeStyle='rgba(8,4,14,.8)';x.lineWidth=1;x.stroke()}
         glyph(x,b.ch,X+16,Y-h-8,5);if(on)G.glow(x,X+16,Y-4,24,col,.5,{sy:.45});
       });
       /* poças (por trás das plataformas, para a ponte emergir de dentro) */
-      for(let r=0;r<ED.ROWS;r++)for(let c=0;c<ED.COLS;c++){const k=Lv.g[r][c];if(!POOLC[k])continue;let c1=c;while(Lv.g[r][c1+1]===k)c1++;drawPool(x,k,c,c1,r,still?0:t);c=c1}
+      for(let r=0;r<ED.ROWS;r++)for(let c=0;c<ED.COLS;c++){const k=Lv.g[r][c];if(!POOLC[k])continue;let c1=c;while(Lv.g[r][c1+1]===k)c1++;if(AR){AR.poca(x,k,c,c1,r,still?0:t);const q=POOLC[k];for(let i=c;i<=c1;i++){x.fillStyle='rgba(8,4,14,.75)';x.beginPath();x.arc(i*32+16,r*32+23,7.5,0,7);x.fill();G.icon(x,q[3],i*32+16,r*32+23,11,q[2])}}else drawPool(x,k,c,c1,r,still?0:t);c=c1}
       /* plataformas */
       sim.plat.forEach((p,i)=>{const d=Lv.plats[i],w=d.w*32,keys=d.all||(d.ch?[d.ch]:[]),col=keys.length?CHAN[keys[0]][0]:art.th.edge;
-        x.fillStyle='#1a1224';x.beginPath();x.roundRect(p.x,p.y,w,ED.PLATH,5);x.fill();x.fillStyle=G.shade(art.th.stone,.18);x.beginPath();x.roundRect(p.x+2,p.y+2,w-4,ED.PLATH-5,3);x.fill();
-        x.fillStyle=col;x.fillRect(p.x+3,p.y,w-6,3);
+        if(!AR?.laje(x,p,w,col)){x.fillStyle='#1a1224';x.beginPath();x.roundRect(p.x,p.y,w,ED.PLATH,5);x.fill();x.fillStyle=G.shade(art.th.stone,.18);x.beginPath();x.roundRect(p.x+2,p.y+2,w-4,ED.PLATH-5,3);x.fill();
+        x.fillStyle=col;x.fillRect(p.x+3,p.y,w-6,3)}
         keys.forEach((k,n)=>glyph(x,k,p.x+w/2+(n-(keys.length-1)/2)*16,p.y+8,4));
         if(!keys.length){x.fillStyle=col;for(let n=12;n<w-6;n+=14){x.beginPath();x.arc(p.x+n,p.y+8,2,0,7);x.fill()}}
       });
       /* portões */
       Lv.gates.forEach((g,i)=>{const q=ED.gateRect(sim,i),keys=g.all||[g.ch],X=g.x*32,Y=g.y*32,w=(g.w||1)*32,full=(g.h||1)*32;
         x.save();x.globalAlpha=.35;x.strokeStyle=CHAN[keys[0]][0];x.setLineDash([5,5]);x.lineWidth=1.5;x.strokeRect(X+2,Y+2,w-4,full-4);x.restore();
-        if(q){const col=CHAN[keys[0]][0];x.fillStyle='#1a1224';x.fillRect(q.x+1,q.y,q.w-2,q.h);
+        if(q){const col=CHAN[keys[0]][0];if(!AR?.portao(x,q,col)){x.fillStyle='#1a1224';x.fillRect(q.x+1,q.y,q.w-2,q.h);
           for(let n=4;n<q.w-3;n+=9){x.fillStyle=G.shade(col,-.35);x.fillRect(q.x+n,q.y,5,q.h)}
-          x.fillStyle=col;x.fillRect(q.x+1,q.y+q.h-4,q.w-2,4);if(q.h>22)keys.forEach((k,n)=>glyph(x,k,q.x+q.w/2+(w>40?(n-(keys.length-1)/2)*17:0),q.y+Math.min(q.h/2,14)+(w>40?0:n*17),w>40?6:6.5))}
+          x.fillStyle=col;x.fillRect(q.x+1,q.y+q.h-4,q.w-2,4)}if(q.h>22)keys.forEach((k,n)=>glyph(x,k,q.x+q.w/2+(w>40?(n-(keys.length-1)/2)*17:0),q.y+Math.min(q.h/2,14)+(w>40?0:n*17),w>40?6:6.5))}
         else keys.forEach((k,n)=>glyph(x,k,X+w/2+(n-(keys.length-1)/2)*14,Y+8,4.5));
       });
       /* gemas */
       Lv.gems.forEach((m,i)=>{if(sim.gem[i])return;const bob=still?0:Math.sin(t*3+i)*2,X=m.c*32+16,Y=m.r*32+17+bob;
-        G.glow(x,X,Y,19,CHC[m.o],.55);G.draw(x,art.gem[m.o],X,Y,{w:20,h:20});G.icon(x,CHICO[m.o],X,Y+1,9,'#fff')});
+        if(!AR?.gema(x,m.o,X,Y,still?0:t,i)){G.glow(x,X,Y,19,CHC[m.o],.55);G.draw(x,art.gem[m.o],X,Y,{w:20,h:20})}G.icon(x,CHICO[m.o],X,Y+1,9,'#fff')});
       /* bonecos */
       sim.p.forEach((p,i)=>{
         const dead=sim.dead&&sim.dead.who===i;if(dead)return;
         const X=p.x+ED.PW/2,Y=p.y+ED.PH,moving=Math.abs(p.vx)>20,air=!p.g;
         G.shadow(x,X,Y+1,26,{alpha:.4});
-        G.glow(x,X,Y-15,30,CHC[i],.36);
+        if(AR)AR.heroi(x,i,p,still?0:t,quadro);
+        else{G.glow(x,X,Y-15,30,CHC[i],.36);
         const fr=art.hero[i][still?0:Math.floor(t*(moving?11:6))%4];
-        G.draw(x,fr,X,Y+2,{w:34,h:41.5,ay:1,flip:p.face<0,sx:air?.92:1,sy:air?1.08:moving&&!still?1-Math.abs(Math.sin(t*16))*.05:1});
+        G.draw(x,fr,X,Y+2,{w:34,h:41.5,ay:1,flip:p.face<0,sx:air?.92:1,sy:air?1.08:moving&&!still?1-Math.abs(Math.sin(t*16))*.05:1})}
         const mine=together()?i===myChar:i===L.active;
         if(mine){const b=still?0:Math.sin(t*6)*2.5;x.fillStyle='#fff';x.strokeStyle='rgba(8,4,14,.9)';x.lineWidth=2.5;x.beginPath();x.moveTo(X,Y-43+b);x.lineTo(X-8,Y-54+b);x.lineTo(X+8,Y-54+b);x.closePath();x.stroke();x.fill()}
         if(together()){const nm=C.players.find(q=>(q.u===C.me)===(i===myChar));if(nm)shadowText(G,x,nm.u===C.me?'Você':nm.n.slice(0,12),X,Y-(mine?63:48),{size:13,min:9,col:CHC[i]})}
       });
+      AR?.particulas(x,quadro);
     }
     function draw(x){
       const now=performance.now(),t=now/1000,sim=S.sim,W=MG.W,H=MG.H;
@@ -1389,7 +1395,7 @@
         if(out.win)return li<ED.LEVELS.length-1?{opt:{lv:String(li+1)},label:'Próximo templo'}:null;
         return{opt:{lv:String(li)},label:'Tentar de novo'};
       },
-      end(){alive?.stop();keys.stop();window.removeEventListener('keydown',onTab,true)}
+      end(){AR?.fim();alive?.stop();keys.stop();window.removeEventListener('keydown',onTab,true)}
     };
     window.addEventListener('keydown',onTab,true);
     paintBar();

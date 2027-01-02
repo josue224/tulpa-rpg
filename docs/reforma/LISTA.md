@@ -22,7 +22,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 3. Jogos de ação
 
-- ⬜ **8. Chama & Abismo** — `js/60s-arcade-lote9.js`
+- ✅ **8. Chama & Abismo** — 02/01/2027, versão 2027010208. Os seis templos renderizados (pedra, musgo, colunas e adereços próprios), portas, gemas, plataformas, grades, poças e personagens animados, com sons próprios. Regras, física e mapas iguais. Testes: onda10 580/0, onda12 501/0. Som não ouvido; falta jogar em aparelho real.
 - ⬜ **9. Sorvete Quebrado** — `js/60s-arcade-lote9.js`
 - ⬜ **10. Labirinto do Véu** — `js/60t-arcade-lote10.js`
 - ⬜ **11. Taverna do Perseus** — `js/60t-arcade-lote10.js`
