@@ -77,7 +77,7 @@ const sdSetup44={
    Direção: maquete noturna de um santuário vista do alto. Cada mapa tem
    solo, trilha, adereços e ar próprios; totens esculpidos e Traumas vivos.
    O sorteio dos adereços usa GFX60.rng, nunca a semente do jogo. */
-function sdArt44(mi,paths,road,vert,BARH){
+function sdArt44(mi,paths,road,vert,BARH,AR){
   const G=window.GFX60,W=vert?400:800,BH=vert?800:400,COLS=W/50,ROWS=BH/50,VK=vert?':v':'',CS=SD44.CS,TAU=Math.PI*2;
   const TH=[
     {acc:'#ffd36b',gk:'grama',ga:'#2b3320',gb:'#8a8a4a',pk:'terra',pa:'#7a5c3c',pb:'#d0b080',edge:'#3a2814',lip:'#b08a4a',amb:'brasas',deco:['vela','pedra','tufo','vela','tufo']},
@@ -107,21 +107,23 @@ function sdArt44(mi,paths,road,vert,BARH){
   /* posições dos adereços (uma vez por partida) */
   const D=[];{const r=G.rng(881+mi*17);for(let ry=0;ry<ROWS;ry++)for(let c=0;c<COLS;c++){const p=r(),k=TH.deco[Math.floor(r()*TH.deco.length)],X=c*CS+13+r()*24,Y=ry*CS+16+r()*22;if(!road.has(c+','+ry)&&p<.27)D.push([k,X,Y])}}
   D.forEach(([k,X,Y])=>{if(k==='vela')candles.push([X,Y-9])});
-  const ground=()=>G.bake(`sd:ground:${mi}${VK}`,W,BH,(g,w,h,r)=>{
+  const ground=()=>{const PI=AR?.mapa();return G.bake(`sd:ground:${mi}${VK}${PI?':p':''}`,W,BH,(g,w,h,r)=>{
+      if(PI)g.drawImage(PI.chao,0,0,800,800);else{
       G.fillTile(g,G.tile(TH.gk,{size:100,a:TH.ga,b:TH.gb,seed:mi+3}),0,0,w,h);
-      for(let i=0;i<46;i++){const X=r()*w,Y=r()*h,R=30+r()*70,dk=r()<.6;const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,dk?'rgba(0,0,0,.34)':G.rgba(TH.acc,.08));q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2)}
+      }
+      for(let i=0;i<(PI?0:46);i++){const X=r()*w,Y=r()*h,R=30+r()*70,dk=r()<.6;const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,dk?'rgba(0,0,0,.34)':G.rgba(TH.acc,.08));q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2)}
       for(let ry=1;ry<ROWS;ry++)for(let c=1;c<COLS;c++)disc(g,c*CS,ry*CS,1,'rgba(255,255,255,.13)');
       const trace=(p,dy=0)=>{g.beginPath();p.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]+dy):g.moveTo(q[0],q[1]+dy))};
       g.lineJoin='round';g.lineCap='round';
       const pass=(lw,col,dy=0)=>paths.forEach(p=>{trace(p,dy);g.lineWidth=lw;g.strokeStyle=col;g.stroke()});
       pass(46,'rgba(0,0,0,.38)',4);pass(42,TH.edge);pass(39,G.shade(TH.lip,-.25));
-      const tile=G.tile(TH.pk,{size:64,a:TH.pa,b:TH.pb,seed:mi+9}),pt=g.createPattern(tile,'repeat');pt.setTransform&&pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));
+      const tile=PI?PI.rua:G.tile(TH.pk,{size:64,a:TH.pa,b:TH.pb,seed:mi+9}),pt=g.createPattern(tile,'repeat');pt.setTransform&&pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));
       pass(33,pt);pass(33,'rgba(0,0,0,.14)');pass(22,'rgba(255,235,200,.07)');
       paths.forEach(p=>{trace(p);g.setLineDash([5,12]);g.lineWidth=2;g.strokeStyle=G.rgba(TH.acc,.3);g.stroke();g.setLineDash([])});
-      D.forEach(([k,X,Y])=>deco(g,k,X,Y,r));
-    });
+      D.forEach(([k,X,Y])=>{if(PI)g.drawImage(PI.enfeite(k),X-24,Y-30,48,48);else deco(g,k,X,Y,r)});
+    })};
   /* templo ao fim da trilha */
-  const temple=()=>G.bake('sd:temple',70,76,g=>{ell(g,35,68,34,8,'rgba(0,0,0,.45)');box(g,6,58,58,10,'#8a7a62',3);box(g,10,52,50,8,'#b0a084',2);
+  const temple=()=>AR?.templo()||G.bake('sd:temple',70,76,g=>{ell(g,35,68,34,8,'rgba(0,0,0,.45)');box(g,6,58,58,10,'#8a7a62',3);box(g,10,52,50,8,'#b0a084',2);
     G.poly(g,[[12,26],[35,6],[58,26]],'#d8a83c');G.poly(g,[[35,6],[58,26],[35,26]],'#a87818');box(g,12,25,46,5,'#f4d27a',2);
     box(g,17,30,36,23,'#2a1606');g.fillStyle='#ffe9a0';g.beginPath();g.moveTo(26,53);g.lineTo(26,42);g.arc(35,42,9,Math.PI,0);g.lineTo(44,53);g.closePath();g.fill();
     [13,50].forEach(X=>{box(g,X,29,7,24,'#e6d8b8');box(g,X+4,29,3,24,'#a8987a');box(g,X-1,29,9,3,'#f4ead0')});
@@ -205,19 +207,19 @@ function sanctuary44(C){
   function build(k,c,r){
     const b=TOT44[k];if(S.ess<b.cost){msg('Essência insuficiente.');fx5('error');return false}
     if(c<0||r<0||c>=COLS||r>=ROWS||road.has(c+','+r)||towerAt(c,r)){msg('Não dá para construir aqui.');fx5('error');return false}
-    S.ess-=b.cost;S.towers.push({id:S.nid++,k,c,r,lv:1,spec:'',cd:0,spent:b.cost,x:c*CS+CS/2,y:r*CS+CS/2,a:0,jail:0,syn:new Set(),rootT:0,alvo:'pri',n:0,w0:S.wave});S.built.add(k);GFX60.som('madeira_bate','activate');
+    S.ess-=b.cost;S.towers.push({id:S.nid++,k,c,r,lv:1,spec:'',cd:0,spent:b.cost,x:c*CS+CS/2,y:r*CS+CS/2,a:0,jail:0,syn:new Set(),rootT:0,alvo:'pri',n:0,w0:S.wave});S.built.add(k);som('madeira_bate','activate');
     if(S.built.size>=5)C.achieve?.('cinco');relink();return true}
   function upgrade(t,br){t=t||S.sel;if(!t)return false;if(t.lv>=4){msg('Totem especializado.');return false}
     if(t.lv===3&&!br){msg('Escolha uma especialização.');return false}
     const c=upCost(t);if(S.ess<c){msg('Essência insuficiente.');fx5('error');return false}
-    S.ess-=c;t.spent+=c;t.lv++;if(t.lv===4){t.spec=br;S.specN++;C.achieve?.('sd_spec');msg(`${TOT44[t.k].n}: ${TOT44[t.k][br.toUpperCase()][0]}!`)}else msg(`${TOT44[t.k].n} nível ${t.lv}`);GFX60.som('jg_fase','round');return true}
+    S.ess-=c;t.spent+=c;t.lv++;if(t.lv===4){t.spec=br;S.specN++;C.achieve?.('sd_spec');msg(`${TOT44[t.k].n}: ${TOT44[t.k][br.toUpperCase()][0]}!`)}else msg(`${TOT44[t.k].n} nível ${t.lv}`);som('jg_fase','round');return true}
   /* arrependimento: totem erguido desde a última onda volta pelo preço cheio */
   const parado=()=>!S.q.length&&!S.foes.length,venda=t=>t.w0===S.wave&&parado()?t.spent:Math.round(t.spent*.6);
   const ALVOS={pri:'Primeiro',for:'Mais forte',per:'Mais perto'};
   function trocaAlvo(t){t=t||S.sel;if(!t||t.k==='nat')return;const k=Object.keys(ALVOS);t.alvo=k[(k.indexOf(t.alvo)+1)%k.length];fx5('click');msg(`${TOT44[t.k].n} mira: ${ALVOS[t.alvo].toLowerCase()}`)}
   /* vender pelo painel pede dois toques */
   function pedeVenda(){const t=S.sel;if(!t)return;if(S.vend&&S.vend.t===t&&performance.now()-S.vend.at<2500){sell(t);return}S.vend={t,at:performance.now()};fx5('click')}
-  function sell(t){t=t||S.sel;if(!t)return;const v=venda(t);S.ess+=v;S.vend=null;S.towers=S.towers.filter(q=>q!==t);S.sel=null;GFX60.som('moeda','mgCoin');msg(`Totem vendido: +${v} ⚗`);relink()}
+  function sell(t){t=t||S.sel;if(!t)return;const v=venda(t);S.ess+=v;S.vend=null;S.towers=S.towers.filter(q=>q!==t);S.sel=null;som('moeda','mgCoin');msg(`Totem vendido: +${v} ⚗`);relink()}
   function revealedAt(x,y){return S.towers.some(t=>t.jail<=0&&(TOT44[t.k].reveal||t.syn.has('confab'))&&Math.hypot(t.x-x,t.y-y)<=stats(t).revR)}
   function spawn(k,p,d,hpMul=1){const D=FOE44[k],w=Math.max(1,S.wave),hp=D.hp*HPM*(1+(w-1)*.22)*(1+Math.max(0,w-15)*.07)*(D.boss?1.4:1)*hpMul;S.foes.push({id:S.nid++,k,hp,max:hp,p,d,slow:0,slowK:0,conf:0,root:0,burn:0,vul:0,abT:{heal:3,jail:4,summon:3.5},wob:Math.random()*6,w})}
   function hit(f,dmg,t,{noChain=false}={}){
@@ -226,21 +228,21 @@ function sanctuary44(C){
     if(t){if(t.syn.has('sol'))f.burn=3;if(t.syn.has('desreal'))f.vul=2;
       if(t.syn.has('pofenia')&&!noChain&&Math.random()<.25){const [x,y]=posF(f);const o2=S.foes.find(q=>q!==f&&!q.dead&&Math.hypot(...posF(q).map((v,i)=>v-[x,y][i]))<90);if(o2){const [x2,y2]=posF(o2);S.shots.push({x0:x,y0:y,x1:x2,y1:y2,c:SYN44.pofenia.c,t0:performance.now()});hit(o2,dmg*.5,t,{noChain:true})}}
       if(t.k==='ine'&&t.spec==='b'&&!f.dead&&f.hp>0&&f.hp<f.max*(D.boss?.08:.2))f.hp=0}
-    if(f.hp<=0&&!f.dead){f.dead=true;S.kills++;if(t)t.n++;S.ess+=D.b;if(D.boss){S.bossK++;if(D.boss===2)C.achieve?.('sd_chefe');msg(`${D.n} foi derrotado!`)}GFX60.som(D.boss?'jg_vitoria':'moeda',D.boss?'mgWin':'mgCoin');
+    if(f.hp<=0&&!f.dead){f.dead=true;S.kills++;if(t)t.n++;S.ess+=D.b;if(D.boss){S.bossK++;if(D.boss===2)C.achieve?.('sd_chefe');msg(`${D.n} foi derrotado!`)}som(D.boss?'jg_vitoria':'moeda',D.boss?'mgWin':'mgCoin');
       const [px,py]=posF(f);if(D.split){spawn(D.split,f.p,Math.max(0,f.d-8),1);spawn(D.split,f.p,Math.max(0,f.d+8),1)}
       if(C.fx){const big=!!D.boss;C.fx.burst(px,py,{n:big?36:10,kind:big?'star':'dot',col:big?['#ffd36b','#ff5a6e','#fff']:['#ffd36b','#c9b0ff','#fff'],sp:big?260:150,life:big?.9:.5,size:big?4:2.6,grav:big?200:300});C.fx.float(px,py-18,'+'+D.b+' ⚗',{col:'#ffd36b',size:big?24:14,life:.7});if(big){C.fx.shake(8,.4);C.fx.flash('#ffd36b',.25)}}}}
   /* chamar antes da hora: só com a onda atual toda na trilha e nenhuma sobra da anterior */
   const podeCedo=()=>!S.q.length&&S.foes.length>0&&S.wave>0&&S.wave<WAVES&&!S.foes.some(f=>f.w<S.wave&&!f.dead);
   const premioCedo=()=>Math.round(6+S.wave*.8+S.foes.length*2);
   function startWave(){if(S.over||S.wave>=WAVES||S.q.length)return false;
-    if(S.foes.length){if(!podeCedo())return false;const p=premioCedo(),b=S.betweenPaid===S.wave?0:15+S.wave*3;S.betweenPaid=S.wave;S.ess+=p+b;S.cedo+=p;C.fx?.float(W/2,TB*.5,`Antes da hora: +${p+b}`,{col:'#ffd36b',size:22,life:1.3});GFX60.som('moeda','mgCoin')}
+    if(S.foes.length){if(!podeCedo())return false;const p=premioCedo(),b=S.betweenPaid===S.wave?0:15+S.wave*3;S.betweenPaid=S.wave;S.ess+=p+b;S.cedo+=p;C.fx?.float(W/2,TB*.5,`Antes da hora: +${p+b}`,{col:'#ffd36b',size:22,life:1.3});som('moeda','mgCoin')}
     S.autoT=0;S.wave++;S.q=sdWave44(S.wave,C.seed+mi).map((k,i)=>({k,p:i%paths.length}));S.spawnT=0;
-    const bk=S.q.find(q=>FOE44[q.k].boss);msg(bk?`Onda ${S.wave}: ${FOE44[bk.k].boss===2?'👑 CHEFE':'⚔ Mini-chefe'} ${FOE44[bk.k].n}!`:`Onda ${S.wave}${inf?'':' de '+WAVES}`);GFX60.som('jg_fase','round');return true}
+    const bk=S.q.find(q=>FOE44[q.k].boss);msg(bk?`Onda ${S.wave}: ${FOE44[bk.k].boss===2?'👑 CHEFE':'⚔ Mini-chefe'} ${FOE44[bk.k].n}!`:`Onda ${S.wave}${inf?'':' de '+WAVES}`);som('jg_fase','round');return true}
   function useAb(k,x,y){if(S.ab[k]>0){msg(`${ABL44[k].n}: recarregando (${Math.ceil(S.ab[k])} s).`);return false}
     if(k==='wall'){let best=null;paths.forEach((p,pi)=>p.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(!best||d<best.dd)best={dd:d,p:pi,d:p.cum[i],x:q[0],y:q[1]}}));if(!best||best.dd>60){msg('Coloque a Muralha em cima do caminho.');return false}
       S.walls.push({p:best.p,d:best.d,x:best.x,y:best.y,t:5});if(paths.length>1){const o2=paths.map((p,pi)=>{if(pi===best.p)return null;let b2=null;p.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-best.x,q[1]-best.y);if(!b2||d<b2.dd)b2={dd:d,d:p.cum[i]}});return b2&&b2.dd<20?{p:pi,d:b2.d,x:best.x,y:best.y,t:5}:null}).filter(Boolean);S.walls.push(...o2)}}
     else S.rains.push({x,y,t:1.5,dps:(150+S.wave*20)/1.5});
-    S.ab[k]=ABL44[k].cd;GFX60.som(k==='wall'?'madeira_bate':'jg_agua','activate');msg(`${ABL44[k].g} ${ABL44[k].n}!`);return true}
+    S.ab[k]=ABL44[k].cd;som(k==='wall'?'madeira_bate':'jg_agua','activate');msg(`${ABL44[k].g} ${ABL44[k].n}!`);return true}
   function bossAbility(f,ab){const [x,y]=posF(f),D=FOE44[f.k];
     if(ab==='heal'){S.foes.forEach(q=>{if(q!==f&&!q.dead&&Math.hypot(...posF(q).map((v,i)=>v-[x,y][i]))<130)q.hp=Math.min(q.max,q.hp+q.max*.15)});C.fx?.burst(x,y,{n:14,col:'#7dffa8',kind:'ring',sp:160,life:.5});msg(`💚 ${D.n} curou os aliados`)}
     if(ab==='jail'){const n=D.boss===2?2:1;S.towers.filter(t=>t.jail<=0).map(t=>[t,Math.hypot(t.x-x,t.y-y)]).filter(([,d])=>d<240).sort((a,b)=>a[1]-b[1]).slice(0,n).forEach(([t])=>{t.jail=3});msg(`⛓ ${D.n} prendeu totens!`)}
@@ -249,7 +251,7 @@ function sanctuary44(C){
   const MIRA={pri:()=>falta,for:()=>(a,b)=>b.hp-a.hp||falta(a,b),per:t=>(a,b)=>longe(a,t)-longe(b,t)};
   /* um som por Elemento, sem virar metralhadora com a tela cheia */
   const TIRO={fe:'jg_laser',ver:'jg_laser',ilu:'jg_poder',ine:'jg_golpe'};let tiroT=0;
-  function somTiro(k){const n=performance.now();if(n-tiroT<(k==='ine'?90:170))return;tiroT=n;GFX60.som(TIRO[k])}
+  function somTiro(k){const n=performance.now();if(n-tiroT<(k==='ine'?90:170))return;tiroT=n;som(TIRO[k])}
   function sim(dt){
     if(S.over)return;S.t+=dt;S.ab.wall=Math.max(0,S.ab.wall-dt);S.ab.rain=Math.max(0,S.ab.rain-dt);
     if(S.q.length){S.spawnT-=dt;if(S.spawnT<=0){const q=S.q.shift();spawn(q.k,q.p,0);S.spawnT=FOE44[q.k].boss?2:Math.max(.38,.95-S.wave*.02)}}
@@ -264,7 +266,7 @@ function sanctuary44(C){
       let nd;if(f.conf>0){f.conf-=dt;nd=Math.max(0,f.d-sp*.6*dt)}else nd=f.d+sp*dt;
       const wall=S.walls.find(w=>w.p===f.p&&f.d<=w.d&&nd>=w.d-2);if(wall&&nd>f.d){nd=Math.min(nd,wall.d-2);if(D.boss)wall.t-=dt}
       f.d=nd;
-      if(f.d>=P.len){f.dead=true;f.out=true;const L=D.lives||1;S.vital-=L;S.lost+=L;S.leak[f.k]=(S.leak[f.k]||0)+1;GFX60.som('jg_dano','fumble');msg(`${D.n} chegou ao Santuário: −${L} Vital`);C.fx?.shake(6+L*2,.35);C.fx?.flash('#e0233b',.25)}});
+      if(f.d>=P.len){f.dead=true;f.out=true;const L=D.lives||1;S.vital-=L;S.lost+=L;S.leak[f.k]=(S.leak[f.k]||0)+1;som('jg_dano','fumble');msg(`${D.n} chegou ao Santuário: −${L} Vital`);C.fx?.shake(6+L*2,.35);C.fx?.flash('#e0233b',.25)}});
     S.towers.forEach(t=>{t.jail=Math.max(0,t.jail-dt);if(t.jail>0)return;const st=stats(t),b=TOT44[t.k];t.cd-=dt;
       if(b.slow){t.rootT-=dt;S.foes.forEach(f=>{if(f.dead)return;const [x,y]=posF(f);if(Math.hypot(x-t.x,y-t.y)<=st.rng){f.slow=.3;f.slowK=Math.max(f.slowK||0,st.slow);hit(f,st.dmg*dt*4,t,{noChain:true})}});
         if(t.spec==='b'&&t.rootT<=0){const f=S.foes.find(f=>!f.dead&&!FOE44[f.k].boss&&Math.hypot(...posF(f).map((v,i)=>v-[t.x,t.y][i]))<=st.rng);if(f){f.root=1;t.rootT=2}}return}
@@ -292,7 +294,7 @@ function sanctuary44(C){
   function end(won){S.over=true;const rec=save(won);if(inf&&S.wave>=40)C.achieve?.('sd_infinito');
     const mul=gdMul38(C.gd);S.rw={ob:Math.round(((S.wave-S.from)*1.2+Math.max(0,S.bossK-(ck?.bossK||0))*8+(won?40:0))*mul+(S.first?40:0)),why:[`${S.wave-S.from} ondas`,S.bossK?`${S.bossK} chefe${S.bossK>1?'s':''}`:'',won?'campanha vencida':'',rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     const score=S.wave*100+S.vital*10+S.kills;
-    C.finish({title:won?`🏆 O Santuário resistiu às ${WAVES} ondas de ${M.n}!`:inf?`♾ ${M.n} · você chegou à onda ${S.wave}`:`O Santuário caiu na onda ${S.wave} de ${M.n}`,rows:[{u:C.me,n:(C.players[0]||{}).n||'Você',c:(C.players[0]||{}).c||0,s:score,w:won}],unit:'pts',
+    AR?.calar();AR?.evento(won?'jg_vitoria':'derrota');C.finish({title:won?`🏆 O Santuário resistiu às ${WAVES} ondas de ${M.n}!`:inf?`♾ ${M.n} · você chegou à onda ${S.wave}`:`O Santuário caiu na onda ${S.wave} de ${M.n}`,rows:[{u:C.me,n:(C.players[0]||{}).n||'Você',c:(C.players[0]||{}).c||0,s:score,w:won}],unit:'pts',
       html:`${won?`<p class="r38-hi" aria-label="${estrelas()} de 3 estrelas">${'★'.repeat(estrelas())}${'☆'.repeat(3-estrelas())} ${estrelas()===3?'Ninguém passou.':estrelas()===2?'Metade do Vital ou mais de pé. Sem deixar ninguém passar, são 3 estrelas.':'Termine com metade do Vital para a 2ª estrela.'}</p>`:''}${licao()}<ul class="r38-l"><li>🌊 Ondas: <b>${S.wave}</b></li><li>☠ Inimigos: <b>${S.kills}</b></li><li>👑 Chefes: <b>${S.bossK}</b></li><li>❤ Vital: <b>${S.vital}/${S.vital0}</b></li><li>🗼 Totens: <b>${S.towers.length}</b> (${S.specN} especializados)</li><li>✨ Sinergias: <b>${[...S.syns].map(k=>SYN44[k].g).join(' ')||'nenhuma'}</b></li></ul>${S.first&&mi<3?`<p class="r38-hi">🗺 ${esc(SDM44[mi+1].n)} foi aberto!</p>`:''}`})}
   /* o que passou e o que resolveria: a derrota vira plano */
   function licao(){const L=Object.entries(S.leak).sort((a,b)=>b[1]-a[1]);if(!L.length)return'';const k=L[0][0],D=FOE44[k],tem=q=>S.towers.some(t=>t.k===q),
@@ -309,13 +311,13 @@ function sanctuary44(C){
   function panel(){const t=S.sel;if(!t)return null;const w=vert?W:322,h=vert?H-TB:120,x0=vert?0:clamp12(t.x-w/2,4,W-w-4),y0=vert?TB:t.y>205?t.y-150:t.y+30,by=y0+(vert?68:72),bh=vert?62:42,P={x:x0,y:y0,w,h};
     const L=[];if(t.lv<3)L.push(['up',1.5]);else if(t.lv===3)L.push(['a',1.35],['b',1.35]);if(t.k!=='nat')L.push(['alvo',1]);L.push(['sell',1]);
     const tot=L.reduce((a,q)=>a+q[1],0),lg=w-16-(L.length-1)*6;let X=x0+8;L.forEach(([k,p])=>{const bw=lg*p/tot;P[k]={x:X,y:by,w:Math.round(bw),h:bh};X+=bw+6});return P}
-  const GX=window.GFX60;let art;const V={dir:new Map(),tw:null,wave:0,lost:0,boss:0,bossAt:null,syn:0,banner:null,hurt:-1e9};
+  const GX=window.GFX60,AR=T3.defesaArte?.cria(mi)||null,som=(a,b)=>AR?AR.evento(a):window.GFX60.som(a,b);let art;const V={dir:new Map(),tw:null,wave:0,lost:0,boss:0,bossAt:null,syn:0,banner:null,hurt:-1e9};
   /* troca a disposição (deitado <-> em pé) sem mexer na partida */
   function gira(v){
     const troca=v!==vert;vert=v;if(v){COLS=8;ROWS=16;TB=800;W=400;H=938}else ({COLS,ROWS,TB,W,H}=SD44);
     paths.splice(0,paths.length,...(v?PV:PL));mapRoad();
     if(troca){[...S.walls,...S.rains,...S.towers].forEach(q=>{[q.x,q.y]=[q.y,q.x]});S.towers.forEach(t=>{[t.c,t.r]=[t.r,t.c]});S.shots=[];S.hover=S.ghost=S.cur=null}
-    art=sdArt44(mi,paths,road,vert,H-TB);V.bossAt=null;MG.W=W;MG.H=H;if(MG.cv&&MG.C===C)mgFit();
+    art=sdArt44(mi,paths,road,vert,H-TB,AR);V.bossAt=null;MG.W=W;MG.H=H;if(MG.cv&&MG.C===C)mgFit();
     if(v)document.querySelector('#mgMain .mg-rot')?.remove();
   }
   if(ck){volta(ck);V.wave=S.wave;V.lost=S.lost;V.boss=S.bossK;V.syn=S.syns.size}
@@ -371,7 +373,8 @@ function sanctuary44(C){
       if(S.place){if(dedo){S.drag=S.ghost===c+','+r?'de novo':'mapa';return}build(S.place,c,r);return}
       S.sel=null;
     },
-    step(dt){if(emPe()!==vert)gira(!vert);if(mgNow()<C.t0||S.over)return;for(let i=0;i<S.fast;i++)sim(dt);
+    end(){AR?.fim()},
+    step(dt){AR?.ambiente(!S.over&&!MG.over);if(emPe()!==vert)gira(!vert);if(mgNow()<C.t0||S.over)return;for(let i=0;i<S.fast;i++)sim(dt);
       C.hud(GX.chips([vert?null:{icon:'bandeira',value:M.n},{icon:'coracao',label:'Vital',value:S.vital,tone:S.vital<=S.vital0*.3?'bad':null},{icon:'gota',label:'Essência',value:Math.floor(S.ess)},{icon:'raio',label:'Onda',value:S.wave+(inf?' · infinito':'/'+WAVES)},
         S.links?.length?{icon:'estrela',value:[...new Set(S.links.map(l=>l[2]))].map(k=>SYN44[k].g).join(' '),tone:'ok'}:null,S.wave===0&&!vert?{icon:'alvo',value:'erga totens ao lado da trilha e chame a onda'}:null]))},
     draw(x){

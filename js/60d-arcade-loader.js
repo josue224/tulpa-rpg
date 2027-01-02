@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010230';
+  var VER='2027010231';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -95,6 +95,7 @@
     'js/games/abismo-arte.js',
     'js/games/doom-arte.js',
     'js/games/corrida-arte.js',
+    'js/games/defesa-arte.js',
     'js/games/vigilia-sim.js',
     'js/games/vigilia.js',
     'js/60zzm-medalhas.js',
@@ -111,7 +112,7 @@
     rhythm:['js/60zzz-banda.js'],fuga:['js/60zzz-banda.js'],
     vazio:['js/games/estudio.js','js/games/vazio-arte.js',f('51')],runner:['js/games/estudio.js','js/games/corredor-arte.js',f('51')],
     corrida:['js/games/estudio.js','js/games/corrida-arte.js',f('52')],uno:[f('52')],
-    santuario:[f('53')],trono:[f('53')],
+    santuario:['js/games/estudio.js','js/games/defesa-arte.js',f('53')],trono:[f('53')],
     sudoku:[f('54')],blast:[f('54')],
     doom:['js/games/estudio.js','js/games/doom-arte.js',f('55')],julgamento:['js/games/estudio.js','js/games/julgamento-arte.js',f('55')],
     rinha:['js/games/estudio.js','js/games/rinha-arte.js',f('56')],abismo:['js/games/estudio.js','js/games/abismo-arte.js',f('56')],
