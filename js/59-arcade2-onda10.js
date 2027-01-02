@@ -431,7 +431,7 @@ function coArt57(){
 }
 
 function coleta57(C){
-  const GX=window.GFX60,art=coArt57(),TAU=Math.PI*2,fxs={hp:Infinity,hit:0,bx:240};
+  const GX=window.GFX60,AR=T3.coletaArte?.cria()||null,som=(a,b)=>AR?AR.evento(a):GX.som(a,b),art=coArt57(),TAU=Math.PI*2,fxs={hp:Infinity,hit:0,bx:240};
   GX.skin({acc:'#9affc0'});
   const W=480,H=640,BY=588,REACH=38,o=C.room.opt||{},rec=o.m==='rec'&&!C.net,RI=rec?Math.max(0,Math.min(7,+o.rc||0)):-1,RC=rec?COREC57[RI]:null;
   const VM=gdPick(C.gd,[.8,1,1.18,1.38]),SKULL=gdPick(C.gd,[.14,.2,.26,.32]),SPN=gdPick(C.gd,[.7,.6,.52,.44]),SPMIN=gdPick(C.gd,[.34,.28,.24,.2]),BHP=gdPick(C.gd,[.8,1,1.2,1.45]);
@@ -504,29 +504,29 @@ function coleta57(C){
     progPut38(q=>{q.co=q.co||{};q.co.rc=q.co.rc||{};if(rec&&win){first=!q.co.rc[RI];if(st>(q.co.rc[RI]||0))q.co.rc[RI]=st;if(COREC57.every((_,i)=>q.co.rc[i]))C.achieve?.('co_receitas')}if(!rec){if(sc>(q.co.best||0)){q.co.best=sc;recd=true}q.co.wave=Math.max(q.co.wave||0,S.wave)}});
     const mul=gdMul38(C.gd);S.rw={ob:Math.min(160,Math.round((sc/45+S.st.tri*2+S.st.pen*6+S.st.boss*12)*mul)+(win?10+RI*3:0)+(first?15:0)+(recd?5:0)),why:[rec?RC.n:`Onda ${S.wave}`,win?'★'.repeat(st):'',first?'Receita nova':'',recd?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     S.html=`<ul class="r38-l"><li>🧪 Pontos: <b>${sc}</b>${rec?'':` · 🌊 Onda <b>${S.wave}</b>`}</li><li>Trincas: <b>${S.st.tri}</b> · Pentáculos: <b>${S.st.pen}</b> · Colossos: <b>${S.st.boss}</b> · Maior combo: <b>${S.st.maxcb}</b></li>${rec?`<li>📜 ${esc(goalTxt())}</li>`:''}</ul>${rec&&win&&first&&RI<7?`<p class="r38-hi">Receita ${RI+2}: ${esc(COREC57[RI+1].n)} foi aberta.</p>`:''}`;
-    fx5(win?'mgWin':'fumble');const best=Math.max(...ps.map(p=>p.s));
+    if(AR){AR.calar();AR.evento(win?'vence':'derrota')}else fx5(win?'mgWin':'fumble');const best=Math.max(...ps.map(p=>p.s));
     C.finish({title:rec?(win?`🧪 ${RC.n}: pronta! ${'★'.repeat(st)}${'☆'.repeat(3-st)}`:`🧪 ${RC.n} desandou`):C.net?'Fim da coleta · vitória de '+ps.filter(p=>p.s===best).map(p=>p.n).join(' e '):`Fim · ${sc} pontos na Onda ${S.wave}`,
       rows:ps.map(p=>({u:p.u,n:p.n,c:p.c,s:p.s,w:rec?win:C.net&&p.s===best&&best>0})).sort((a,b)=>b.s-a.s),unit:'pts',html:S.html})}
   /* ---------- sensação ---------- */
   function feel(list){(list||[]).forEach(([u,k,a,b])=>{
-    if(u==='*'){if(k==='w'){S.wave=a;GFX60.som('jg_fase','mgWin');C.fx?.float(W/2,H*.32,(a%5===0?`ONDA ${a} · COLOSSO!`:`ONDA ${a}`),{col:a%5===0?'#c56bff':'#ffd36b',size:36,life:1.4});C.fx?.flash('#ffd36b',.15)}
-      else if(k==='bs'){GFX60.som('alerta_inimigo','bb7');C.fx?.shake(8,.5);C.fx?.float(W/2,H*.4,'O COLOSSO DO VAZIO DESCE',{col:'#c56bff',size:26,life:1.6});C.say('Essências ferem o Colosso. Trincas e Pentáculos ferem mais.',false)}
-      else if(k==='bd'){GFX60.som('jg_supremo','mgWin');GX.impact(fxs.bx,80,{col:'#c56bff',force:2});GX.emit('confete',W/2,150);C.fx?.flash('#ffffff',.4);C.fx?.burst(W/2,90,{n:40,col:['#c56bff','#ffd36b','#fff'],sp:300,life:1,size:4});C.fx?.float(W/2,H*.35,'COLOSSO DERROTADO! +300',{col:'#ffd36b',size:30,life:1.6})}
+    if(u==='*'){if(k==='w'){S.wave=a;som('jg_fase','mgWin');C.fx?.float(W/2,H*.32,(a%5===0?`ONDA ${a} · COLOSSO!`:`ONDA ${a}`),{col:a%5===0?'#c56bff':'#ffd36b',size:36,life:1.4});C.fx?.flash('#ffd36b',.15)}
+      else if(k==='bs'){som('alerta_inimigo','bb7');C.fx?.shake(8,.5);C.fx?.float(W/2,H*.4,'O COLOSSO DO VAZIO DESCE',{col:'#c56bff',size:26,life:1.6});C.say('Essências ferem o Colosso. Trincas e Pentáculos ferem mais.',false)}
+      else if(k==='bd'){som('jg_supremo','mgWin');GX.impact(fxs.bx,80,{col:'#c56bff',force:2});GX.emit('confete',W/2,150);C.fx?.flash('#ffffff',.4);C.fx?.burst(W/2,90,{n:40,col:['#c56bff','#ffd36b','#fff'],sp:300,life:1,size:4});C.fx?.float(W/2,H*.35,'COLOSSO DERROTADO! +300',{col:'#ffd36b',size:30,life:1.6})}
       else if(k==='bl'){C.fx?.float(W/2,H*.35,'O Colosso recuou…',{col:'#c9b0ff',size:22})}
-      else if(k==='boom'){GFX60.som('jg_dano','error');GX.emit('explosao',a,BY+14,{col:['#c56bff','#ffb3ff']});C.fx?.shake(6,.3);C.fx?.burst(a,BY+10,{n:22,col:['#8a3bd6','#2a0a2e','#ffb3ff'],sp:240,life:.6,size:4,grav:300})}
+      else if(k==='boom'){som('jg_dano','error');GX.emit('explosao',a,BY+14,{col:['#c56bff','#ffb3ff']});C.fx?.shake(6,.3);C.fx?.burst(a,BY+10,{n:22,col:['#8a3bd6','#2a0a2e','#ffb3ff'],sp:240,life:.6,size:4,grav:300})}
       else if(k==='bh'){GX.emit('brilho',fxs.bx,82,{col:a>3?'#ffd36b':'#d890ff',amount:a>3?1.2:.4})}
-      else if(k==='void'){GFX60.som('jg_porta','activate');C.fx?.flash('#6b4fa0',.3);C.fx?.float(W/2,H*.45,'O Vazio devorou os perigos',{col:'#c9b0ff',size:22})}
+      else if(k==='void'){som('jg_porta','activate');C.fx?.flash('#6b4fa0',.3);C.fx?.float(W/2,H*.45,'O Vazio devorou os perigos',{col:'#c9b0ff',size:22})}
       return}
     if(u!==C.me||!me)return;const px=me.x,py=BY-24;
-    if(k==='x'||k==='b'||k==='boom'){GFX60.som('jg_quebra','fumble');GX.impact(px,py,{col:'#e070ff',force:1.5});GX.emit('estilhacos',px,py,{col:['#c56bff','#f4e0ff']});C.fx?.shake(9,.35);C.fx?.flash('#e0233b',.25);C.fx?.burst(px,py,{n:16,col:['#c33cff','#2a0a2e'],sp:200,life:.6,size:3.4});if(me.l>0)C.say(me.l===1?'Última vida. Sem pressão.':k==='x'?'Isso era um crânio. Dica: crânios são ruins.':'Bomba de Vazio! Fique longe de onde ela cai.',false);return}
-    if(k==='i'){GFX60.som('jg_dano','error');GX.impact(px,py,{col:'#bfe8ff',force:.8});GX.emit('estilhacos',px,py,{col:['#bfe8ff','#ffffff']});C.fx?.float(px,py-30,'Congelado!',{col:'#bfe8ff',size:20});return}
-    if(k==='xs'){GFX60.som('jg_quebra','activate');C.fx?.float(px,py-30,'Bloqueou!',{col:'#8fe8ff',size:20});C.fx?.burst(px,py,{n:14,kind:'ring',col:'#8fe8ff',sp:60,life:.5,size:6,grav:0});return}
-    if(k==='tri'){GFX60.som('jg_linha','bb5');const E=EL12[a];GX.impact(px,py-24,{col:E.c,force:1});GX.emit('brilho',px,py-24,{col:E.c,amount:1.4});C.fx?.float(px,py-70,`TRINCA de ${E.n} +${b}`,{col:E.c,size:26,life:1});C.fx?.float(px,py-40,COTRI57[a],{col:'#fff',size:16,life:1});C.fx?.burst(px,py,{n:22,kind:'star',col:[E.c,'#fff'],sp:220,life:.7,size:3.4});return}
-    if(k==='pen'){GFX60.som('jg_estoura','bb7');GX.impact(px,py-24,{col:'#ffd36b',force:2});GX.emit('confete',px,py-60);C.fx?.flash('#ffd36b',.3);C.fx?.float(px,py-80,`PENTÁCULO! +${b}`,{col:'#ffd36b',size:30,life:1.3});C.fx?.burst(px,py-20,{n:40,kind:'star',col:EL12.map(e=>e.c),sp:300,life:.9,size:4});return}
-    if(KIND[k]&&KIND[k].n){GFX60.som('jg_poder','activate');GX.emit('brilho',px,py,{col:KIND[k].col});C.fx?.float(px,py-34,KIND[k].n,{col:KIND[k].col,size:20});C.fx?.burst(px,py,{n:14,kind:'star',col:[KIND[k].col,'#fff'],sp:160,life:.6,size:3});return}
-    if(k==='cb'){GFX60.som('jg_bom','bb'+Math.min(7,Math.floor(a/5)+1));C.fx?.float(px,py-60,`COMBO ${a}! +${b}`,{col:'#ffd36b',size:24});return}
-    const col=k==='e'?EL12[a].c:KIND[k]?.col||'#fff';GFX60.som('jg_bolha','mgCoin');GX.emit('coleta',px,py-6,{col});C.fx?.burst(px,py,{n:8,col:[col,'#fff'],sp:130,life:.45,size:2.6,grav:200});C.fx?.float(px,py-26,'+'+(KIND[k]?.pts||0),{col,size:17,life:.6})})}
-  function dash(){if(!me||me.out||S.dashCd>0||(C.host?me.frz>S.t:me.frzOn))return;S.dash=.14;S.dashCd=1.1;S.st.dash++;GFX60.som('jg_impulso','mgJump');C.fx?.burst(me.x,BY-10,{n:10,col:['#fff','#c9b0ff'],sp:120,life:.35,size:3,grav:0})}
+    if(k==='x'||k==='b'||k==='boom'){som('jg_quebra','fumble');GX.impact(px,py,{col:'#e070ff',force:1.5});GX.emit('estilhacos',px,py,{col:['#c56bff','#f4e0ff']});C.fx?.shake(9,.35);C.fx?.flash('#e0233b',.25);C.fx?.burst(px,py,{n:16,col:['#c33cff','#2a0a2e'],sp:200,life:.6,size:3.4});if(me.l>0)C.say(me.l===1?'Última vida. Sem pressão.':k==='x'?'Isso era um crânio. Dica: crânios são ruins.':'Bomba de Vazio! Fique longe de onde ela cai.',false);return}
+    if(k==='i'){som('jg_dano','error');GX.impact(px,py,{col:'#bfe8ff',force:.8});GX.emit('estilhacos',px,py,{col:['#bfe8ff','#ffffff']});C.fx?.float(px,py-30,'Congelado!',{col:'#bfe8ff',size:20});return}
+    if(k==='xs'){som('jg_quebra','activate');C.fx?.float(px,py-30,'Bloqueou!',{col:'#8fe8ff',size:20});C.fx?.burst(px,py,{n:14,kind:'ring',col:'#8fe8ff',sp:60,life:.5,size:6,grav:0});return}
+    if(k==='tri'){som('jg_linha','bb5');const E=EL12[a];GX.impact(px,py-24,{col:E.c,force:1});GX.emit('brilho',px,py-24,{col:E.c,amount:1.4});C.fx?.float(px,py-70,`TRINCA de ${E.n} +${b}`,{col:E.c,size:26,life:1});C.fx?.float(px,py-40,COTRI57[a],{col:'#fff',size:16,life:1});C.fx?.burst(px,py,{n:22,kind:'star',col:[E.c,'#fff'],sp:220,life:.7,size:3.4});return}
+    if(k==='pen'){som('jg_estoura','bb7');GX.impact(px,py-24,{col:'#ffd36b',force:2});GX.emit('confete',px,py-60);C.fx?.flash('#ffd36b',.3);C.fx?.float(px,py-80,`PENTÁCULO! +${b}`,{col:'#ffd36b',size:30,life:1.3});C.fx?.burst(px,py-20,{n:40,kind:'star',col:EL12.map(e=>e.c),sp:300,life:.9,size:4});return}
+    if(KIND[k]&&KIND[k].n){som('jg_poder','activate');GX.emit('brilho',px,py,{col:KIND[k].col});C.fx?.float(px,py-34,KIND[k].n,{col:KIND[k].col,size:20});C.fx?.burst(px,py,{n:14,kind:'star',col:[KIND[k].col,'#fff'],sp:160,life:.6,size:3});return}
+    if(k==='cb'){som('jg_bom','bb'+Math.min(7,Math.floor(a/5)+1));C.fx?.float(px,py-60,`COMBO ${a}! +${b}`,{col:'#ffd36b',size:24});return}
+    const col=k==='e'?EL12[a].c:KIND[k]?.col||'#fff';som('jg_bolha','mgCoin');GX.emit('coleta',px,py-6,{col});C.fx?.burst(px,py,{n:8,col:[col,'#fff'],sp:130,life:.45,size:2.6,grav:200});C.fx?.float(px,py-26,'+'+(KIND[k]?.pts||0),{col,size:17,life:.6})})}
+  function dash(){if(!me||me.out||S.dashCd>0||(C.host?me.frz>S.t:me.frzOn))return;S.dash=.14;S.dashCd=1.1;S.st.dash++;som('jg_impulso','mgJump');C.fx?.burst(me.x,BY-10,{n:10,col:['#fff','#c9b0ff'],sp:120,life:.35,size:3,grav:0})}
   const pack=()=>({it:S.items.map(i=>[i.id,Math.round(i.x),Math.round(i.y),i.k,Math.round(i.v),i.el|0]),p:ps.map(p=>[p.u,Math.round(p.x),p.s,p.l,p.sh,p.mg>S.t?1:0,p.cb,p.cal.join(''),p.frz>S.t?1:0,p.big>S.t?1:0]),sl:S.t<S.slow?1:0,w:S.wave,bo:S.boss?[Math.round(S.boss.x),Math.max(0,S.boss.hp),S.boss.max]:0});
   return{
     g60intro:{title:rec?RC.n:'Coleta de Essência',sub:rec?RC.d:'3 iguais = Trinca · 5 diferentes = Pentáculo',acc:'#9affc0'},
@@ -535,7 +535,9 @@ function coleta57(C){
     next(){if(C.net)return null;if(rec){if(S.won&&RI<7)return{opt:{rc:String(RI+1)},label:`Receita ${RI+2}: ${COREC57[RI+1].n}`};return{opt:{},label:'Tentar de novo'}}return{opt:{},label:'Jogar de novo'}},
     key(code,down){const v=down?1:0;if(code==='KeyA'||code==='ArrowLeft'){S.kl=v;if(down)S.dir=-1}else if(code==='KeyD'||code==='ArrowRight'){S.kr=v;if(down)S.dir=1}else if(down&&(code==='ShiftLeft'||code==='ShiftRight'||code==='KeyS'||code==='ArrowDown'||code==='Space'))dash()},
     ptr(t,px,py,e){if(t==='up'){S.drag=false;return}if(t==='down')S.drag=true;if(t==='down'||S.drag||(e&&e.pointerType==='mouse')){if(me&&!me.out&&!(C.host?me.frz>S.t:me.frzOn)){if(Math.abs(px-me.x)>2)S.dir=Math.sign(px-me.x);me.x=clamp12(px,20,W-20)}}},
+    end(){AR?.fim()},
     step(dt){
+      AR?.ambiente(!MG.over);
       const now=mgNow();if(now<C.t0)return;
       S.dashCd=Math.max(0,S.dashCd-dt);
       if(me&&!me.out&&!(C.host?me.frz>S.t:me.frzOn)){let v=(S.kr-S.kl)*440;
@@ -559,7 +561,7 @@ function coleta57(C){
     draw(x){
       const now=performance.now(),red=GX.reduced(),t=red?0:now/1000,host=C.host,gold=host?S.t<S.gold:S.items.some(i=>i.k==='g'),slow=host?S.t<S.slow:!!S.sl;
       const bo=host?S.boss&&[S.boss.x,S.boss.hp,S.boss.max]:S.bo;
-      x.drawImage(art.bg(gold),0,0,W,H);
+      x.drawImage(AR?.fundo(gold)||art.bg(gold),0,0,W,H);
       [44,W-44].forEach((lx,i)=>GX.glow(x,lx,126,62+(red?0:Math.sin(t*6+i*2.4)*4),'#ffa040',.34));
       if(gold){GX.rays(x,292,172,{n:9,len:520,width:.16,col:'#ffd36b',a:.14,t});art.stardust.draw(x,t,0)}else art.amb.draw(x,t,0);
       /* Colosso do Vazio */
