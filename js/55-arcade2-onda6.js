@@ -807,7 +807,7 @@ function juArt49(){
   const amb=bk=>ambs[bk]||(ambs[bk]=G.ambient(AMB[bk][0],{W,H:170,n:20,col:AMB[bk][1],seed:5}));
   return JUART49={BC,CANDLES,stage,boss,bullet,wallImg,spear,heart,boxFrame,btnIcon,button,amb,
     /* cenário vivo atrás do réu */
-    scene(x,bk,t,fury){const red=G.reduced();x.drawImage(stage(bk),0,0,W,H);
+    scene(x,bk,t,fury,pintado){const red=G.reduced();x.drawImage(pintado||stage(bk),0,0,W,H);
       if(bk==='cult')CANDLES.forEach(([X,Y],i)=>{const f=red?0:Math.sin(t*9+i*2.3);G.glow(x,X,Y-8,20+f*2,'#ffb040',.5);x.fillStyle='#ffb33a';x.beginPath();x.ellipse(X+f*.8,Y-6,2.8,6+f,0,0,TAU);x.fill();x.fillStyle='#fff6d0';x.beginPath();x.ellipse(X,Y-4.5,1.3,3,0,0,TAU);x.fill()});
       if(bk==='nat'){G.glow(x,470,34,70,'#c8ffd8',.25);G.rays(x,470,34,{n:5,len:300,width:.2,col:'#c8ffd8',a:.05,t,from:1.6,spread:1.5})}
       if(bk==='void')G.glow(x,300,74,150+(red?0:Math.sin(t*1.4)*18),'#6a30c0',.25);
@@ -849,7 +849,7 @@ function juArena49(C,opt){
     const cx=b.x+b.w/2,cy=b.y+b.h/2;
     A.sp.forEach(q=>{const dx=[1,0,-1,0][q.d],dy=[0,1,0,-1][q.d];let dist=Math.hypot(q.x-cx,q.y-cy)-q.v*dt;if(q.rev&&!q.flip&&dist<70){q.flip=true;q.d=(q.d+2)%4}
       const ndx=[1,0,-1,0][q.d],ndy=[0,1,0,-1][q.d];q.x=cx+ndx*dist;q.y=cy+ndy*dist;
-      if(dist<22){q.dead=true;if(s.sh===q.d){A.flash=performance.now();window.GFX60.som('lamina_bloqueio','mgBall');hit&&hit('block')}else if(!(A.inv>0))hit&&hit('w')}});
+      if(dist<22){q.dead=true;if(s.sh===q.d){A.flash=performance.now();(A.som||window.GFX60.som)('lamina_bloqueio','mgBall');hit&&hit('block')}else if(!(A.inv>0))hit&&hit('w')}});
     A.sp=A.sp.filter(q=>!q.dead);
     if(A.inv>0){A.inv-=dt;return}
     for(const q of A.bul){let touch=false;if(q.esp>0)continue;
@@ -902,37 +902,37 @@ function julgamento49(C){
     bar:0,barOn:false,dmgT:0,dmgN:'',shake:0,dodgeT:0,pat:'',hits:0,crits:0,critRow:0,done:false,route:'',t:0,bubble:'',flavor:B.flav[0],won:false,ouro:.5,crit:false,rasp:0,raspT:0,raspA:-1e9,por:{},cor:{},licao:null,falaN:0};
   const viu={...(prog38().ju?.viu||{})};
   const A=juArena49(C,{cx:()=>CX});L.muda=()=>{const d=L.W/2-CX;CX=L.W/2;A.desloca(d)};A.setMode('red',true);
-  const art=juArt49();A.acc=art.BC[bk];A.skin={leaf:bk==='nat'?'leaf':'orb'};G.skin({acc:art.BC[bk]});
+  const art=juArt49(),AR=T3.julgamentoArte?.cria(bk)||null,som=(a,b)=>AR?AR.evento(a):window.GFX60.som(a,b);A.acc=art.BC[bk];A.som=(a,b)=>som(a,b);A.skin={leaf:bk==='nat'?'leaf':'orb'};G.skin({acc:art.BC[bk]});
   const V={hp:VMAX,dmgT:0,fury:false,end:false,bhpS:1};
   function say(lines,after){S.st='text';S.q=lines.slice();S.qi=0;S.ch=0;S.after=after}
   const spareable=()=>S.mercy>=100;
   function bossLine(){return S.fury?B.fury:B.lines[S.turn%B.lines.length]}
   function toDodge(){const list=S.fury?B.fpats:B.pats;let p=list[S.turn%list.length];if(bk==='juiz'){const r=mb32(C.seed+S.turn*77);p=list[Math.floor(r()*list.length)]}
     S.pat=p;S.st='dodge';S.dodgeT=S.fury?7.5:6.5;const mode=JUSOUL49(p);A.clear();A.setMode(mode);A.soul.x=CX;S.raspT=0;S.licao=null;A.soul.y=mode==='blue'?999:245;A.setMode(mode);
-    A.start(p,S.dodgeT,SPD*(S.fury?1.22:1),C.seed+S.turn*131+7);if(mode!=='red')C.fx?.float(CX,152,mode==='blue'?'Alma Azul':'Alma Verde',{col:mode==='blue'?'#8ab4ff':'#6ff09a',size:20});G.som('jg_supremo','activate')}
+    A.start(p,S.dodgeT,SPD*(S.fury?1.22:1),C.seed+S.turn*131+7);if(mode!=='red')C.fx?.float(CX,152,mode==='blue'?'Alma Azul':'Alma Verde',{col:mode==='blue'?'#8ab4ff':'#6ff09a',size:20});som('jg_supremo','activate')}
   function endTurn(){S.turn++;A.clear();A.setMode('red');
     if(!S.fury&&(S.bhp<B.hp/2||S.turn>=7)){S.fury=true;C.fx?.shake(8,.5);C.fx?.flash(B.col,.3);say([`* ${B.n} entra em fúria.`,B.fury],'menu');return}
     S.flavor=spareable()?`* ${B.n} não quer mais lutar.`:B.flav[S.turn%B.flav.length];S.st='menu'}
   function hit(c){if(S.st!=='dodge'||S.done)return;if(c==='block'){G.vibra(10);return}
-    if(c==='p'){S.luc=Math.max(0,S.luc-12);G.som('jg_dano','error');C.fx?.float(A.soul.x,A.soul.y-16,'-12 Lucidez',{col:'#c58bff',size:14});return}
-    S.hp-=ATK+(S.fury?1:0);S.hits++;A.inv=.9;S.por[S.pat]=(S.por[S.pat]||0)+1;S.cor[c]=(S.cor[c]||0)+1;G.som('jg_dano','error');G.vibra(35);C.fx?.shake(4,.2);if(S.hp<=0){S.hp=0;lose()}}
+    if(c==='p'){S.luc=Math.max(0,S.luc-12);som('jg_dano','error');C.fx?.float(A.soul.x,A.soul.y-16,'-12 Lucidez',{col:'#c58bff',size:14});return}
+    S.hp-=ATK+(S.fury?1:0);S.hits++;A.inv=.9;S.por[S.pat]=(S.por[S.pat]||0)+1;S.cor[c]=(S.cor[c]||0)+1;som('jg_dano','error');G.vibra(35);C.fx?.shake(4,.2);if(S.hp<=0){S.hp=0;lose()}}
   /* raspão: passar rente a um ataque branco acalma o réu e devolve um pouco de Lucidez (até 10 por turno) */
   function raspa(q){if(S.st!=='dodge'||S.raspT>=10)return;S.raspT++;S.rasp++;S.raspA=performance.now();S.mercy=clamp12(S.mercy+1,0,120);S.luc=Math.min(100,S.luc+1);G.tone(Math.min(9,S.raspT),{gain:.025});G.emit('rastro',(q.x+A.soul.x)/2,(q.y+A.soul.y)/2,{col:'#ffe14a',size:1.1})}
   const LICAO={b:['Azul: fique parado','Ela atravessa quem não se mexe.'],o:['Laranja: continue se mexendo','Ela atravessa quem está em movimento.'],p:['Roxo: rouba Lucidez','Não tira Vital, mas confunde os seus comandos.']};
-  function lose(){S.done=true;S.st='text';S.q=['* Sua essência se partiu.','* Mas a sua determinação… ainda brilha?'];S.qi=0;S.ch=0;S.after='lost';A.clear();G.som('jg_derrota','mgLose')}
+  function lose(){S.done=true;S.st='text';S.q=['* Sua essência se partiu.','* Mas a sua determinação… ainda brilha?'];S.qi=0;S.ch=0;S.after='lost';A.clear();som('jg_derrota','mgLose')}
   function act(i){const a=B.acts[i];let lines=[],n=0;
     if(a.an){S.an=true;lines=a.t}else if(a.need&&!S.an){lines=a.tn;S.mercy=Math.max(0,S.mercy+(a.mn||0))}
     else{n=S.used[i]=(S.used[i]||0)+1;const gain=a.max&&n>a.max?0:a.m;lines=n>1&&a.t2?a.t2:a.t;S.mercy=clamp12(S.mercy+gain*(gain>0&&S.luc<30?.5:1),0,120);if(a.hurt){S.hp=Math.max(1,S.hp-a.hurt)}if(gain<=0&&a.m>0&&!a.t2)lines=['* Não teve mais efeito.']}
     if(spareable())lines=lines.concat([`* O nome de ${B.n} ficou amarelo. Você já pode poupar.`]);
     say(lines.concat([bossLine()]),'dodge')}
-  function useItem(i){const it=S.items[i];if(!it||!it.q)return;it.q--;if(it.k==='hp'){const g=Math.min(VMAX-S.hp,it.v);S.hp+=g;say([`* Você usou ${it.n}. +${g} Vital.`,bossLine()],'dodge')}else{const g=Math.min(100-S.luc,it.v);S.luc+=g;say([`* Você acendeu ${it.n}. +${g} Lucidez.`,bossLine()],'dodge')}G.som('jg_pega','mgCoin')}
-  function spare(){if(spareable()){S.route='p';S.done=true;S.won=true;say(B.spare,'won');G.som('jg_vitoria','mgWin');C.fx?.flash('#ffe14a',.35)}else say([`* Você tenta poupar ${B.n}…`,`* …mas ${B.n} ainda não quer ser poupado.`,bossLine()],'dodge')}
+  function useItem(i){const it=S.items[i];if(!it||!it.q)return;it.q--;if(it.k==='hp'){const g=Math.min(VMAX-S.hp,it.v);S.hp+=g;say([`* Você usou ${it.n}. +${g} Vital.`,bossLine()],'dodge')}else{const g=Math.min(100-S.luc,it.v);S.luc+=g;say([`* Você acendeu ${it.n}. +${g} Lucidez.`,bossLine()],'dodge')}som('jg_pega','mgCoin')}
+  function spare(){if(spareable()){S.route='p';S.done=true;S.won=true;say(B.spare,'won');som('jg_vitoria','mgWin');C.fx?.flash('#ffe14a',.35)}else say([`* Você tenta poupar ${B.n}…`,`* …mas ${B.n} ainda não quer ser poupado.`,bossLine()],'dodge')}
   function strike(){if(!S.barOn)return;S.barOn=false;const p=S.bar,off=Math.abs(p-S.ouro);let d,crit=false;
     if(p>=1){d=0}else{d=Math.max(3,Math.round(24*(1-off*1.7)));if(off<.035){d*=2;crit=true}}
     if(crit){S.crits++;S.critRow++;if(S.critRow>=3)C.achieve?.('ju_crit')}else S.critRow=0;
     S.bhp=Math.max(0,S.bhp-d);S.crit=crit;S.dmgN=d?(crit?`Crítico ${d}`:String(d)):'Errou';S.dmgT=performance.now();S.shake=d?.5:0;S.mercy=Math.max(0,S.mercy-(d?15:0));
-    G.som(d?(crit?'jg_supremo':'jg_golpe'):'ui_erro',d?(crit?'bb7':'bb4'):'error');if(crit)C.fx?.flash('#fff',.25);
-    mgLater(()=>{if(S.done)return;if(S.bhp<=0){S.route='f';S.done=true;S.won=true;say(B.kill,'won');G.som('jg_vitoria','mgWin')}else say([bossLine()],'dodge')},window.__juFast?0:900);S.st='hit'}
+    som(d?(crit?'jg_supremo':'jg_golpe'):'ui_erro',d?(crit?'bb7':'bb4'):'error');if(crit)C.fx?.flash('#fff',.25);
+    mgLater(()=>{if(S.done)return;if(S.bhp<=0){S.route='f';S.done=true;S.won=true;say(B.kill,'won');som('jg_vitoria','mgWin')}else say([bossLine()],'dodge')},window.__juFast?0:900);S.st='hit'}
   function confirm(){
     if(S.st==='menu'){fx5('confirm');if(S.sel===0){S.st='fight';S.bar=0;S.barOn=true;/* o centro dourado muda de lugar a cada golpe */S.ouro=S.turn===0?.5:.34+hrand(C.seed,S.turn,41)*.42}else if(S.sel===1){S.st='act';S.sub=0}else if(S.sel===2){if(!S.items.some(i=>i.q)){S.flavor='* Seus bolsos estão vazios.';return}S.st='item';S.sub=S.items.findIndex(i=>i.q)}else spare();return}
     if(S.st==='act'){act(S.sub);return}
@@ -945,7 +945,7 @@ function julgamento49(C){
   function licao(){const P=Object.entries(S.por).sort((a,b)=>b[1]-a[1])[0],cor=(S.cor.b||0)>=2&&S.cor.b>=(S.cor.o||0)?'Você se mexeu na frente do azul: solte tudo quando ele passar.':(S.cor.o||0)>=2?'O laranja pega quem para: ande em círculos pequenos.':'';
     if(S.won)return S.route==='f'&&!S.hits?'':S.route==='f'?`<p>Também dá para poupar: Analisar mostra o que ${esc(B.n)} precisa ouvir.</p>`:'';
     return P?`<p>O ataque que mais acertou: <b>${esc(JUPAT49[P[0]].n)}</b>, ${P[1]} ${P[1]>1?'vezes':'vez'}. ${cor||(JUSOUL49(P[0])==='green'?'Vire o escudo para a lança mais próxima, não para a mais nova.':JUSOUL49(P[0])==='blue'?'Pulo curto passa pelas raízes baixas; segure para as altas.':'O aviso na borda mostra por onde ele entra.')}</p>`:''}
-  function finish(){if(S.st==='over')return;S.st='over';const first=save(),mul=gdMul38(C.gd);
+  function finish(){if(S.st==='over')return;S.st='over';AR?.calar();const first=save(),mul=gdMul38(C.gd);
     if(S.won&&!S.hits)C.achieve?.('coracao');if(S.won&&bk==='juiz')C.achieve?.('ju_juiz');
     const sc=Math.round((S.won?(S.route==='p'?1500:1000):0)+S.hp*20+S.turn*40+S.crits*30+(S.won&&!S.hits?500:0));
     S.rw={ob:S.won?Math.round((12+JUBO49.indexOf(bk)*5+(S.route==='p'?6:0))*mul+(first?15:0)):3,why:[B.n,S.won?(S.route==='p'?'poupado':'derrotado'):'tentativa',first?'rota nova':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
@@ -969,8 +969,9 @@ function julgamento49(C){
       {const i=BTN().findIndex(b=>px>=b[0]&&px<=b[0]+b[2]&&py>=b[1]&&py<=b[1]+b[3]);if(i>=0&&(S.st==='menu'||S.st==='act'||S.st==='item')){S.sel=i;S.st='menu';confirm();return}}
       if(S.st==='act'||S.st==='item'){const r=rowAt(px,py);if(r>=0&&(S.st==='act'?r<B.acts.length:S.items[r]&&S.items[r].q)){S.sub=r;confirm()}return}
       if(S.st!=='menu')confirm()},
-    step(dt){if(mgNow()<C.t0||S.st==='over')return;S.t+=dt;
-      if(S.st==='text'){const L=S.q[S.qi]||'';const n0=S.ch;S.ch=Math.min(L.length,S.ch+dt*55);if((n0/4|0)!==(S.ch/4|0)&&S.ch<L.length)G.som('jg_letra')}
+    end(){AR?.fim()},
+    step(dt){AR?.ambiente(S.st!=='over'&&!MG.over);if(mgNow()<C.t0||S.st==='over')return;S.t+=dt;
+      if(S.st==='text'){const L=S.q[S.qi]||'';const n0=S.ch;S.ch=Math.min(L.length,S.ch+dt*55);if((n0/4|0)!==(S.ch/4|0)&&S.ch<L.length)som('jg_letra')}
       if(S.st==='fight'&&S.barOn){S.bar+=dt/(S.luc<30?.72:1.05);if(S.bar>=1){S.bar=1;strike()}}
       if(S.st==='dodge'){/* primeira vez de cada cor: o tempo desacelera e a regra aparece */if(!S.licao){const q=A.bul.find(q=>LICAO[q.c]&&!viu[q.c]);if(q){viu[q.c]=1;S.licao={c:q.c,t:2.6};progPut38(p=>{p.ju=p.ju||{};p.ju.viu={...(p.ju.viu||{}),[q.c]:1}})}}
         if(S.licao){S.licao.t-=dt;dt*=.35;if(S.licao.t<=0)S.licao=null}
@@ -979,7 +980,7 @@ function julgamento49(C){
       C.hud(G.chips([{icon:'alvo',label:B.n,tone:spareable()?'warn':null},{icon:'coracao',label:'Misericórdia',value:`${Math.min(100,Math.round(S.mercy))}%`,tone:spareable()?'ok':null},{icon:'relogio',label:'Turno',value:S.turn+1},S.fury&&{icon:'chama',label:'Fúria',tone:'bad'}]))},
     draw(x){
       const now=performance.now(),t=now/1000,red=G.reduced(),acc=art.BC[bk],said=S.st==='text'&&/^"/.test(S.q[S.qi]||''),W=L.W,H=L.H,vert=emPe();
-      if(vert){x.fillStyle='#0a0612';x.fillRect(0,0,W,H)}x.save();x.translate(CX-300,0);art.scene(x,bk,t,S.fury&&!(S.won&&S.done));x.restore();
+      if(vert){x.fillStyle='#0a0612';x.fillRect(0,0,W,H)}x.save();x.translate(CX-300,0);art.scene(x,bk,t,S.fury&&!(S.won&&S.done),AR?.palco());x.restore();
       if(S.luc<=0&&S.st==='dodge'){x.fillStyle=`rgba(80,0,120,${.25+(red?0:.1*Math.sin(now/150))})`;x.fillRect(0,0,W,H)}
       /* réu */
       const sx=S.shake>0&&!red?Math.sin(now/20)*8*S.shake:0,by=72+(red?0:Math.sin(now/700)*4),gone=S.won&&S.route==='f',calm=S.won&&S.route==='p';
@@ -1042,8 +1043,8 @@ function juPvp49(C){
   const W=600,H=450,o=C.room.opt||{},RD=+o.rd||6,PL=C.players,ME=Math.max(0,PL.findIndex(p=>p.u===C.me)),OP=1-ME,opp=PL[OP]||{n:'?',c:0,u:'?'};
   const VT=40,K=window.__juT||1,T_TR=1.5*K,T_DG=12*K,T_CT=3.5*K,T_R=T_TR+T_DG+T_CT;
   const S={hp:[VT,VT],dealt:[0,0],en:35,r:-1,ph:'',bar:0,barOn:false,ctDone:false,ghost:{x:300,y:245,mode:'red',sh:0},cards:[],done:false,hits:0,dmgN:'',dmgT:0,lastSend:0,soulMode:[],ended:false};
-  const A=juArena49(C);A.setMode('red',true);
-  const G=window.GFX60,art=juArt49(),V={hp:[VT,VT],dmgT:0};A.acc='#ffe14a';G.skin({acc:'#ffe14a'});
+  const A=juArena49(C);A.setMode('red',true);A.som=(a,b)=>som(a,b);
+  const G=window.GFX60,art=juArt49(),AR=T3.julgamentoArte?.cria('juiz')||null,som=(a,b)=>AR?AR.evento(a):G.som(a,b),V={hp:[VT,VT],dmgT:0};A.acc='#ffe14a';G.skin({acc:'#ffe14a'});
   const alma=r=>r%2;/* índice de quem é Alma na rodada r */
   const iAmAlma=()=>alma(S.r)===ME;
   function playCard(i){if(S.ph!=='dg'||iAmAlma())return;const c=JUCARD49[i];if(!c||S.en<c.c){fx5('error');return}S.en-=c.c;const seed=(Math.random()*1e9)>>>0;spawn(c,seed);C.send('jc',{i,s:seed,r:S.r});fx5('confirm')}
@@ -1053,7 +1054,7 @@ function juPvp49(C){
   function strike(){if(!S.barOn)return;S.barOn=false;const off=Math.abs(S.bar-.5);let d=S.bar>=1?0:Math.max(1,Math.round(9*(1-off*1.7)));if(off<.035)d*=2;
     S.dealt[ME]+=d;S.dmgN=d?String(d):'ERROU';S.dmgT=performance.now();fx5(d?'bb5':'error');C.send('jd',{d,r:S.r});if(d){}}
   function check(){if(!C.host||S.ended)return;if(S.hp[0]<=0||S.hp[1]<=0)end()}
-  function end(){if(S.ended)return;S.ended=true;mgLater(()=>{const rows=PL.slice(0,2).map((p,i)=>({u:p.u,n:p.n,c:p.c,s:S.hp[i]*10+S.dealt[i]*5,w:false}));const a=S.hp[0],b=S.hp[1];
+  function end(){if(S.ended)return;S.ended=true;AR?.calar();AR?.evento('jg_vitoria');mgLater(()=>{const rows=PL.slice(0,2).map((p,i)=>({u:p.u,n:p.n,c:p.c,s:S.hp[i]*10+S.dealt[i]*5,w:false}));const a=S.hp[0],b=S.hp[1];
       if(a!==b){rows[a>b?0:1].w=true}const wn=rows.find(r=>r.w);
       C.finish({title:wn?`⚖ ${wn.n} venceu o Duelo de Almas`:'⚖ Empate no Duelo de Almas',rows:rows.sort((x,y)=>y.s-x.s),unit:'pts',html:`<ul class="r38-l">${PL.slice(0,2).map((p,i)=>`<li>${esc(p.n)}: ❤ <b>${S.hp[i]}</b> · golpes dados <b>${S.dealt[i]}</b></li>`).join('')}</ul>`})},window.__juFast?0:900)}
   return{st:()=>S,arena:A,playCard,strike,
@@ -1072,7 +1073,8 @@ function juPvp49(C){
     ptr(t,px,py){if(mgNow()<C.t0)return;if(iAmAlma()&&S.ph==='dg'){A.ptr(t,px,py);return}if(t!=='down')return;
       if(S.ph==='ct'&&iAmAlma()){strike();return}
       if(!iAmAlma()&&py>376){const i=Math.floor((px-6)/84);if(i>=0&&i<7)playCard(i)}},
-    step(dt){const el=(mgNow()-C.t0)/1000;if(el<0||S.ended)return;
+    end(){AR?.fim()},
+    step(dt){AR?.ambiente(!S.ended&&!MG.over);const el=(mgNow()-C.t0)/1000;if(el<0||S.ended)return;
       const r=Math.floor(el/T_R),in_=el-r*T_R;
       if(r>=RD){if(C.host)end();return}
       if(r!==S.r){S.r=r;S.en=35;A.clear();A.setMode('red',true);S.soulMode=[];S.ctDone=false;C.fx?.float(300,120,iAmAlma()?'Você é a ALMA ❤':'Você é o ARQUITETO ⚖',{col:'#ffe14a',size:24,life:1.4})}
@@ -1086,7 +1088,7 @@ function juPvp49(C){
       if(ph==='ct'&&S.barOn){S.bar+=dt/(.95*K);if(S.bar>=1){S.bar=1;strike()}}
       const role=iAmAlma()?'❤ ALMA: desvie!':'⚖ ARQUITETO: lance cartas!';
       C.hud(G.chips([{icon:'relogio',label:'Rodada',value:`${Math.min(RD,r+1)}/${RD}`},{icon:iAmAlma()?'coracao':'alvo',label:G.clean(role),tone:'warn'},{icon:'coracao',label:'Você',value:S.hp[ME]},{icon:'caveira',label:opp.n,value:S.hp[OP]},!iAmAlma()&&{icon:'raio',label:'Energia',value:Math.floor(S.en),tone:'ok'}]))},
-    draw(x){const now=performance.now(),t=now/1000;art.scene(x,'juiz',t,false);
+    draw(x){const now=performance.now(),t=now/1000;art.scene(x,'juiz',t,false,AR?.palco());
       const dg=S.ph==='dg';x.fillStyle=`rgba(5,3,10,${dg?.55:.35})`;x.fillRect(0,0,W,H);
       const bar=(i,X,lbl)=>{const L=i?X-186:X-8;G.hud.panel(x,L,8,194,44,{acc:mgCol(PL[i]?.c??0),a:.9,r:8});G.hud.text(x,lbl,i?X-8:X+8,22,{size:14,w:800,al:i?'right':'left',col:mgCol(PL[i]?.c??0),max:160});
         const bx=i?X-170:X+20;G.icon(x,'coracao',i?X-6:X+4,39,15,'#ff5b6b');G.hud.bar(x,bx,34,150,10,S.hp[i]/VT,{col:'#ffe14a',bg:'#600c14'});mgCat(x,PL[i]?.c??0,i?W-32:32,78,40,'',{flip:!!i})};
