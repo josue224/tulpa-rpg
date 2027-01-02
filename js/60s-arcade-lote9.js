@@ -1477,7 +1477,7 @@
     const S={n:mode==='inf'?1:li+1,sim:null,ph:'play',wait:0,run:0,score:0,cleared:0,fruits:0,died:0,alone:false,quiet:false};
     S.sim=IB.create(levelAt(S.n),{gd,players:nP,seed:(baseSeed^(S.n*2654435761))>>>0});
     const L={V:null,seq:0,sentAt:0,n:0,lastN:0,lastIn:0,acc:0,cells:3,bn:0,bseen:0,bat:null,reject:0,msg:'',msgAt:0,out:null,steps:0,born:new Map(),crack:0,ice:0};
-    const art=ibArt();dress('l9-ib');
+    const art=ibArt(),AR=T3.sorveteArte?.cria()||null;dress('l9-ib');
     G.skin({acc:'#7fe3ff'});
     let inst=null,alive=null;
     const keys=holder({get self(){return inst}});
@@ -1497,15 +1497,16 @@
     const mid=(x,y)=>[IBO+x*ICECELL+24,IBO+y*ICECELL+24];
     function events(sim){
       for(const e of sim.ev){
-        if(e.k==='ice'){L.born.set(IB.idx(e.x,e.y),performance.now());if(performance.now()-L.ice>40){GFX60.som('gelo','click');L.ice=performance.now()}G.emit('brilho',...mid(e.x,e.y),{col:'#bff0ff',amount:.35,size:.8})}
-        else if(e.k==='crack'){L.born.delete(IB.idx(e.x,e.y));if(performance.now()-L.crack>40){GFX60.som('gelo','bb4');L.crack=performance.now()}G.emit('estilhacos',...mid(e.x,e.y),{col:'#9fe4ff',amount:.8})}
-        else if(e.k==='fruit'){S.fruits++;S.score+=10;GFX60.som('jg_pega','mgCoin');G.emit('coleta',...mid(e.x,e.y),{col:'#ffd36b'})}
-        else if(e.k==='wave'&&e.n>0){GFX60.som('jg_fase','activate');say(`Onda ${e.n+1} de ${sim.waves}`)}
-        else if(e.k==='die'){S.died++;GFX60.som('jg_morte','mgLose');const p=sim.p[e.i];G.impact(...mid(...IB.pos(p)),{col:IBPC[e.i][0],force:1.2})}
-        else if(e.k==='respawn'){GFX60.som('cura','confirm');G.emit('brilho',...mid(sim.p[e.i].sx,sim.p[e.i].sy),{col:'#ffffff',amount:1})}
+        AR?.evento(e,sim,local2||e.i===myP);
+        if(e.k==='ice'){L.born.set(IB.idx(e.x,e.y),performance.now());if(performance.now()-L.ice>40){AR||GFX60.som('gelo','click');L.ice=performance.now()}G.emit('brilho',...mid(e.x,e.y),{col:'#bff0ff',amount:.35,size:.8})}
+        else if(e.k==='crack'){L.born.delete(IB.idx(e.x,e.y));if(performance.now()-L.crack>40){AR||GFX60.som('gelo','bb4');L.crack=performance.now()}G.emit('estilhacos',...mid(e.x,e.y),{col:'#9fe4ff',amount:.8})}
+        else if(e.k==='fruit'){S.fruits++;S.score+=10;AR||GFX60.som('jg_pega','mgCoin');G.emit('coleta',...mid(e.x,e.y),{col:'#ffd36b'})}
+        else if(e.k==='wave'&&e.n>0){AR||GFX60.som('jg_fase','activate');say(`Onda ${e.n+1} de ${sim.waves}`)}
+        else if(e.k==='die'){S.died++;AR||GFX60.som('jg_morte','mgLose');const p=sim.p[e.i];G.impact(...mid(...IB.pos(p)),{col:IBPC[e.i][0],force:1.2})}
+        else if(e.k==='respawn'){AR||GFX60.som('cura','confirm');G.emit('brilho',...mid(sim.p[e.i].sx,sim.p[e.i].sy),{col:'#ffffff',amount:1})}
         else if(e.k==='breakEnd'){if(e.i>=0&&e.n>=3){G.hitstop(40);say(`Estilhaço de ${e.n}!`)}}
-        else if(e.k==='cage'){say('Inimigo cercado!');GFX60.som('jg_linha','confirm')}
-        else if(e.k==='bump'){if(local2||e.i===myP)GFX60.som('jg_aviso','error')}
+        else if(e.k==='cage'){say('Inimigo cercado!');AR||GFX60.som('jg_linha','confirm')}
+        else if(e.k==='bump'){if(local2||e.i===myP)AR||GFX60.som('jg_aviso','error')}
       }
       sim.ev.length=0;
     }
@@ -1541,7 +1542,7 @@
           S.cleared++;const bonus=100+Math.max(0,Math.round(sim.limit-sim.t))*2;S.score+=bonus;fx5('mgWin');G.emit('confete',IBW/2,IBH*.4,{amount:1.1});
           if(mode==='inf'&&S.n<IB_MAXINF){S.ph='next';S.wait=2.2;say(`Fase ${S.n} vencida · +${bonus}`)}else{S.ph='win';S.wait=1.4}
           pub(true);
-        }else if(sim.over==='lose'){S.ph='lose';S.wait=1.5;GFX60.som('jg_morte','mgLose');pub(true)}
+        }else if(sim.over==='lose'){S.ph='lose';S.wait=1.5;AR||GFX60.som('jg_morte','mgLose');pub(true)}
       }else{
         S.wait-=DT;
         if(S.wait<=0){if(S.ph==='next')nextLevel();else finish(S.ph==='win')}
@@ -1573,8 +1574,8 @@
       /* o que mudou na grade vira som e estilhaço */
       if(!fresh)for(let i=0;i<IB.N;i++){const a=sim.g[i],b=v.g[i];if(a===b)continue;const x=i%IB.GW,y=(i/IB.GW)|0;if(b==='i')sim.ev.push({k:'ice',x,y});else if(a==='i')sim.ev.push({k:'crack',x,y})}
       sim.g=v.g.split('');
-      if(!fresh){const got=v.f.filter(f=>f[3]).length,was=sim.fr.filter(f=>f.got).length;if(v.wv===sim.wave&&got>was){GFX60.som('jg_pega','mgCoin');v.f.forEach((f,i)=>{if(f[3]&&sim.fr[i]&&!sim.fr[i].got)G.emit('coleta',...mid(f[0],f[1]),{col:'#ffd36b'})})}else if(v.wv>sim.wave){GFX60.som('jg_fase','activate');say(`Onda ${v.wv+1} de ${v.ws}`)}
-        if(v.li<sim.lives){GFX60.som('jg_morte','mgLose');G.hitstop(90)}}
+      if(!fresh){const got=v.f.filter(f=>f[3]).length,was=sim.fr.filter(f=>f.got).length;if(v.wv===sim.wave&&got>was){if(AR)AR.toca('fruta1');else GFX60.som('jg_pega','mgCoin');v.f.forEach((f,i)=>{if(f[3]&&sim.fr[i]&&!sim.fr[i].got)G.emit('coleta',...mid(f[0],f[1]),{col:'#ffd36b'})})}else if(v.wv>sim.wave){AR||GFX60.som('jg_fase','activate');say(`Onda ${v.wv+1} de ${v.ws}`)}
+        if(v.li<sim.lives){if(AR)AR.toca('derrete');else GFX60.som('jg_morte','mgLose');G.hitstop(90)}}
       sim.fr=v.f.map(f=>({x:f[0],y:f[1],k:clamp(num(f[2]),0,IB.FRUIT.length-1),got:!!f[3]}));
       sim.wave=num(v.wv);sim.waves=num(v.ws);sim.lives=num(v.li);sim.t=v.tm;sim.limit=num(v.lim);sim.why=String(v.why||'');sim.d={n:String(v.nm||'').slice(0,40)};
       S.fruits=num(v.fz);S.died=num(v.dd);
@@ -1675,6 +1676,9 @@
     /* ---------- tela ---------- */
     function draw(x){
       const now=performance.now(),still=G.reduced(),t=still?0:now/1000,sim=S.sim,S2=ICECELL;
+      AR?.fase(S.ph);
+      if(!AR?.cena(x,sim,{t,IB,still,cores:IBPC,born:L.born,jogando:S.ph==='play',meu:i=>local2||i===myP,
+        nome:nP>1?(i,X,Y)=>shadowText(G,x,nameOf(i),X,Y,{size:14,min:9,col:IBPC[i][1]}):null})){
       G.draw(x,art.bg,IBW/2,IBH/2,{w:IBW,h:IBH});
       /* sombra de onde o sopro vai começar */
       sim.p.forEach((p,i)=>{if(!p.alive||p.mv||!(local2||i===myP))return;const a=p.x+IB.DX[p.dir],b=p.y+IB.DY[p.dir];if(!IB.inside(a,b))return;
@@ -1716,6 +1720,7 @@
         /* o nome aparece no começo e ao renascer, para não tapar a arena */
         if(nP>1&&(sim.t<8||p.inv>0))shadowText(G,x,nameOf(i),X,Y-34,{size:14,min:9,col:IBPC[i][1]});
       });
+      }
       art.snow.draw(x,t);
       G.vignette(x,IBW,IBH,{a:.16});G.hud.frame(x,IBW,IBH,{acc:'#7fe3ff',a:.55});
       if(S.ph==='win')G.hud.banner(x,IBW,IBH,'Fase concluída',{sub:'Todas as frutas colhidas',acc:'#ffd36b',y:IBH*.46});
@@ -1780,7 +1785,7 @@
         if(out.win)return li<IB.LEVELS.length-1?{opt:{lv:String(li+1)},label:'Próxima fase'}:null;
         return{opt:{lv:String(li)},label:'Tentar de novo'};
       },
-      end(){alive?.stop();keys.stop()}
+      end(){AR?.fim();alive?.stop();keys.stop()}
     };
     setTimeout(()=>{if(MG.g===inst)document.activeElement?.blur?.()},0);
     if(host&&multi){alive=keepAlive(inst,clock,()=>pub(false));pub(true)}

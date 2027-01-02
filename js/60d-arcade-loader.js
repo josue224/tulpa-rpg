@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010208';
+  var VER='2027010211';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -83,6 +83,7 @@
     'js/games/torneio.js',
     'js/games/estudio.js',
     'js/games/chama-arte.js',
+    'js/games/sorvete-arte.js',
     'js/games/vigilia-sim.js',
     'js/games/vigilia.js',
     'js/60zzm-medalhas.js',
@@ -109,7 +110,7 @@
     eco:[f('60')],velha:[f('60')],
     blackjack:[f('60q')],stop:[f('60q')],
     codenames:[f('60q'),f('60r')],gartic:[f('60q'),f('60r')],
-    elemental_duo:['js/games/estudio.js','js/games/chama-arte.js',f('60s')],ice_breaker:[f('60s')],
+    elemental_duo:['js/games/estudio.js','js/games/chama-arte.js',f('60s')],ice_breaker:['js/games/estudio.js','js/games/sorvete-arte.js',f('60s')],
     diner:[f('60t')],pacman:[f('60t')],
     termo:['js/games/termo.js'],
     slither:['js/games/slither.js'],

@@ -23,7 +23,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 ## 3. Jogos de ação
 
 - ✅ **8. Chama & Abismo** — 02/01/2027, versão 2027010208. Os seis templos renderizados (pedra, musgo, colunas e adereços próprios), portas, gemas, plataformas, grades, poças e personagens animados, com sons próprios. Regras, física e mapas iguais. Testes: onda10 580/0, onda12 501/0. Som não ouvido; falta jogar em aparelho real.
-- ⬜ **9. Sorvete Quebrado** — `js/60s-arcade-lote9.js`
+- ✅ **9. Sorvete Quebrado** — 02/01/2027, versão 2027010211. Arena de neve pintada, blocos de gelo e pedra, frutas, os dois sorvetes e os quatro bichos com volume e animação, profundidade por fileira, sons próprios e vento de fundo. Regras e rede iguais. Testes: onda10 580/0, onda12 501/0. Som não ouvido; falta jogar em aparelho real e em dupla em redes diferentes.
 - ⬜ **10. Labirinto do Véu** — `js/60t-arcade-lote10.js`
 - ⬜ **11. Taverna do Perseus** — `js/60t-arcade-lote10.js`
 - ⬜ **12. Corredor do Vazio** — `js/51-arcade2-onda2.js`
