@@ -1,6 +1,6 @@
 """Site -> assets/site/*.webp (pintura própria)   python tools/site/arte.py
 Faixa da lista de campanhas, tela de carregamento e camadas da cena viva do portal.
-(fichas() e pista() esperam o item 62 da reforma.)"""
+Faixa das fichas e mesa de pistas da Bancada."""
 import json, os, sys
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -250,7 +250,7 @@ def portal():
 
 
 if __name__ == '__main__':
-    for n, f in enumerate((capa, carga, portal)):
+    for n, f in enumerate((capa, carga, portal, fichas, pista)):
         U.bit_generator.state = np.random.default_rng(900 + n).bit_generator.state
         f()
         print(f.__name__)

@@ -94,4 +94,6 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 - ✅ **60. Portal, entrada e carregamento** — 02/01/2027, versão 2027010250. Capa viva (telhado à noite em camadas, pensamentos que voam até a forma e acendem janelas, Perseus que reage, chave das cores que toca notas), selo próprio e passagem em cinco anéis por campanha, carregamento com o círculo dos cinco. Login e dados iguais. Som não ouvido.
 - ✅ **61. Visão de Mesa: efeitos, dados e sons** — 02/01/2027. Dados 3D em toda rolagem (d4, d6, d8 e d20 que rolam, quicam e param no valor sorteado, na cor do Elemento de quem rolou; 20 com raios e faíscas, 1 racha o dado). Só visual; os sons de dado são os que já existiam.
-- ⬜ **62. Fichas, Manual e Bancada** — `css/72, css/74`
+- ✅ **62. Fichas, Manual e Bancada** — 02/01/2027, versão 2027010256. Faixa pintada nas Fichas; ficha aberta pulsa ao perder Vital, Essência ou Lucidez e respira quando crítica; dossiê se desdobra com o selo batendo como carimbo; Bancada vazia ilustrada. O Manual (Grimório) já tinha páginas 3D e som e não mudou. Som não ouvido.
+
+**A lista acabou.** Próximo passo: o retorno do Mestre jogando em aparelho real (som, dificuldade, desempenho).

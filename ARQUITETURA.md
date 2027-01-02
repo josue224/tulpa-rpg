@@ -803,3 +803,9 @@ Relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Estrutura no CSS de base (`css
 | `js/games/vigilia.js` | `defineArcadeGame('vigilia')`: sala, câmeras, ligações, som, Noite Personalizada e conquistas |
 | `assets/vigilia/` | imagens `.webp`, `meta.json` (cantos das aberturas, âncoras e olhos) e `som/` (`.webm` e `.m4a`) |
 | `tools/estudio/`, `tools/vigilia/` | ferramentas comuns (`traco.py`, `som.py`, `folha.py`, `versao.py`) e geradores do jogo; rodam à mão, o site não depende de Python. Ver `docs/reforma/` |
+
+## Reforma geral, itens 60 a 62 (01/2027)
+
+- `js/60zzz-portal-vivo.js` + `css/76`: capa animada (arte de `tools/site/arte.py` em `assets/site/`), selo por campanha e passagem.
+- `js/60zzz-dados3d.js` + `css/77`: envolve `tulpaRollFx` e desenha sólidos 3D que param no valor já sorteado.
+- `js/60zzz-papel.js` + `css/78`: borda de dano na ficha e abertura do dossiê na Bancada.

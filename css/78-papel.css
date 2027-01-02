@@ -1,0 +1,36 @@
+/* A ficha sente e o papel responde (js/60zzz-papel.js). */
+#fsente{position:fixed;inset:0;z-index:60;pointer-events:none}
+#fsente[hidden]{display:none}
+#fsente>*{position:absolute;inset:0;opacity:0}
+#fsente .vital{--t:#e0342a}#fsente .essencia{--t:#16b4ac}#fsente .lucidez{--t:#8a4fe0}
+#fsente>.vital,#fsente>.essencia,#fsente>.lucidez{box-shadow:inset 0 0 90px 12px var(--t)}
+#fsente i.vai{animation:fsBate .9s ease-out}
+#fsente b.vital{opacity:.35;animation:fsRespira 2.2s ease-in-out infinite}
+#fsente b.essencia{opacity:.28}
+#fsente b.lucidez{opacity:.35;animation:fsRespira 4.4s ease-in-out infinite}
+@keyframes fsBate{0%{opacity:0}12%{opacity:.85}30%{opacity:.35}45%{opacity:.6}100%{opacity:0}}
+@keyframes fsRespira{50%{opacity:.14}}
+
+/* faixa pintada das fichas */
+body.has-shell.cp-fichas #charactersPanel .panel-head{min-height:150px;align-items:flex-end;padding:var(--sp-4);margin-bottom:var(--sp-3);border-radius:var(--ae-rad,10px);
+  background:linear-gradient(90deg,rgba(16,8,4,.9),rgba(16,8,4,.4) 55%,rgba(16,8,4,.15)),#2a180e url(../assets/site/fichas.webp?v=8ff15c6772) center/cover}
+html body.t3-pal.t3-pal[data-aesthetic].cp-fichas #portal #charactersPanel .panel-head h2,
+html body.has-shell.cp-fichas #portal #charactersPanel .panel-head h2{color:#fdf6ea!important;text-shadow:0 1px 8px #0d0603}
+html body.has-shell.cp-fichas #portal #charactersPanel .panel-head .hlp{color:#fdf6ea!important;border-color:rgba(253,246,234,.6)!important;background:rgba(16,8,4,.7)!important}
+#characterList .campaign-item{transition:translate .18s var(--ease-ui)}
+@media (hover:hover){#characterList .campaign-item:hover{translate:0 -3px}}
+
+/* Bancada vazia: a mesa de pistas esperando */
+#bn60r .bn-empty:not(.bn-pick)::before,#bn60r .bn-pick::before{content:"";display:block;width:100%;max-width:520px;aspect-ratio:2/1;margin:0 auto var(--sp-4);border-radius:var(--ae-rad,10px);background:url(../assets/site/pista.webp?v=ec4a85a5cb) center/cover;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+
+/* o dossiê se desdobra e o selo bate */
+.bn-doc.pp-abre{animation:ppAbre .42s cubic-bezier(.2,.8,.3,1);transform-origin:50% 0}
+@keyframes ppAbre{from{opacity:0;transform:perspective(900px) rotateX(-22deg) translateY(-12px)}}
+.bn-doc.pp-abre .bn-seal{animation:ppSelo .36s cubic-bezier(.5,0,.7,1.4) .22s both}
+@keyframes ppSelo{from{opacity:0;transform:scale(3.2) rotate(-18deg)}70%{opacity:1;transform:scale(.9) rotate(3deg)}to{transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  #fsente i.vai{animation:none}#fsente b{animation:none!important}
+  .bn-doc.pp-abre,.bn-doc.pp-abre .bn-seal{animation:none}
+  #characterList .campaign-item{transition-duration:0s}
+}
