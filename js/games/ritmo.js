@@ -145,7 +145,7 @@
     }
     /* ---------- palco: três planos que respiram no tempo da música ---------- */
     const V=GX.palco({retrato:[480,770],paisagem:[820,560]}),pista=()=>V.id==='retrato'?{x:16,w:112,y:V.H-116}:{x:218,w:96,y:V.H-92};
-    const cenario=()=>GX.bake(`rt:${id}:${V.W}x${V.H}`,V.W,V.H,(g,w,h,r)=>{
+    const AR=window.T3?.ritmoArte?.cria(id)||null,cenario=()=>AR?.fundo(V.id==='retrato')||GX.bake(`rt:${id}:${V.W}x${V.H}`,V.W,V.H,(g,w,h,r)=>{
       const P={jazz:['#1c1420','#3a2230','#e8b05a'],valsa:['#131b2e','#26365a','#bcd6ff'],colapso:['#1c0d16','#451428','#ff7a9a']}[id],[a,b,c2]=P;const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,w,h);
       if(id==='jazz'){for(let i=0;i<Math.ceil(w/120);i++){const X=30+i*120;g.fillStyle='#120c16';rr21(g,X-6,54,72,150,30);g.fill();g.fillStyle='#27406a';rr21(g,X,60,60,138,26);g.fill();g.fillStyle='#f4ead6';for(let k=0;k<5;k++)g.fillRect(X+8+r()*44,70+r()*80,2,2);g.fillStyle='#120c16';g.fillRect(X+28,60,4,138);g.fillRect(X,124,60,4)}g.fillStyle='#5a2a1c';g.fillRect(0,h*.62,w,h);g.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<w;i+=46)g.fillRect(i,h*.62,3,h)}
       else if(id==='valsa'){g.fillStyle='#3c5284';for(let i=-1;i<Math.ceil(w/160)+1;i++){const X=i*160+20;g.fillRect(X-8,120,18,h*.5);g.beginPath();g.arc(X+80,150,72,Math.PI,0);g.lineTo(X+160,150);g.lineTo(X+160,60);g.lineTo(X,60);g.lineTo(X,150);g.fill()}g.fillStyle='#1a2542';g.fillRect(0,h*.62,w,h);for(let i=0;i<9;i++)for(let j=0;j<5;j++)if((i+j)%2){g.fillStyle='rgba(188,214,255,.09)';g.beginPath();const X=w/2+(i-4.5)*w/8,Y=h*.62+j*h*.09;g.moveTo(X,Y);g.lineTo(X+w/8,Y);g.lineTo(X+w/7+(i-4)*8,Y+h*.09);g.lineTo(X+(i-4)*8,Y+h*.09);g.fill()}
