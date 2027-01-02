@@ -312,7 +312,7 @@ function rhArt38(){
 }
 
 function rhythm38(C){
-  const GX=window.GFX60,art=rhArt38(),FY=362; /* FY = beira do palco (só desenho) */
+  const GX=window.GFX60,art=T3.rhythmArte?T3.rhythmArte.veste(rhArt38()):rhArt38(),FY=362; /* FY = beira do palco (só desenho) */
   const SR=24;
   /* palco: deitado, os dois lados frente a frente; em pé (celular), uma pista só, da largura da tela */
   const PL=GX.palco({paisagem:[800,450],retrato:[400,560]});let W,H,RY,LX,NK,EP;
