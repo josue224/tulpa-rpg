@@ -68,16 +68,16 @@
     if(somT<=0){
       somT=.15;
       const chove=c==='chuva';
-      r.laco('dia',!noite&&!chove?(c==='nublado'?.45:.75):0);
-      r.laco('noite',noite&&!chove?.75:0);
-      r.laco('chuva',chove?.85:0);
-      r.laco('vento',c==='vento'?.8:c==='nublado'?.3:0);
+      r.laco('dia',!noite&&!chove?(c==='nublado'?.27:.45):0);
+      r.laco('noite',noite&&!chove?.45:0);
+      r.laco('chuva',chove?.5:0);
+      r.laco('vento',c==='vento'?.48:c==='nublado'?.18:0);
       const df=Math.hypot(EU.x-1100,EU.y-836),dl=Math.hypot(EU.x-380,(EU.y-1298)*1.5);
       const a=Math.max(clamp(1-(df-90)/430,0,1),clamp(1-(dl-190)/420,0,1)*.6);
-      r.laco('agua',a>.02?a*.8:0);
+      r.laco('agua',a>.02?a*.48:0);
     }
     piar-=dt;
-    if(piar<=0){piar=rnd(3.5,9);if(!noite&&c!=='chuva')toca('passaro'+(Math.random()*4|0),{g:rnd(.18,.5),pan:rnd(-.8,.8),taxa:rnd(.92,1.1)})}
+    if(piar<=0){piar=rnd(3.5,9);if(!noite&&c!=='chuva')toca('passaro'+(Math.random()*4|0),{g:rnd(.11,.3),pan:rnd(-.8,.8),taxa:rnd(.92,1.1)})}
   }
 
   /* ===================== chão pisado ===================== */

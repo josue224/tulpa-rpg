@@ -105,7 +105,7 @@
   /* o laço do cenário: um por canvas; para sozinho quando o painel fecha */
   let vivos=0,R=null,LACO=null;
   const radio=()=>R||(R=C().radio&&C().P.radio());
-  function ambiente(loja){try{const r=radio();if(LACO&&LACO!==loja)r.laco('loja_'+LACO,0);LACO=loja;r.laco('loja_'+loja,.8)}catch(e){console.warn('[vila] som',e)}}
+  function ambiente(loja){try{const r=radio();if(LACO&&LACO!==loja)r.laco('loja_'+LACO,0);LACO=loja;r.laco('loja_'+loja,.48)}catch(e){console.warn('[vila] som',e)}}
   function cala(){if(R){try{R.cala()}catch(e){}}LACO=null}
 
   function monta(cv,loja,eq,gato){

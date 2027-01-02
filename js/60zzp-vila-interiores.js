@@ -66,7 +66,7 @@
     for(let i=0,a=18;a<w;a+=34,i++){const on=(i+p)%3===0;x.fillStyle=on?cor[i%3]:'#43305f';x.beginPath();x.arc(a,13,on?5:3.5,0,TAU);x.fill();
       if(on){x.globalAlpha=.22;x.beginPath();x.arc(a,13,11,0,TAU);x.fill();x.globalAlpha=1}}
   }
-  function step(id){try{C().radio().laco(id,.75)}catch(e){console.warn('[vila] som',e)}}
+  function step(id){try{C().radio().laco(id,.45)}catch(e){console.warn('[vila] som',e)}}
   const passo=id=>{const d=id==='dojo';C().toca('passo_'+(d?'tatame':'tapete')+(Math.random()*3|0),{g:.6,taxa:.9+Math.random()*.22});return d?['224,206,150','180,160,110']:id==='cassino'?['220,150,130','160,80,90']:['150,120,210','90,70,140']};
   const obj=(x,n,a,b,rx)=>{if(rx){x.fillStyle='rgba(8,4,18,.4)';x.beginPath();x.ellipse(a+5,b+(rx>100?6:3),rx,rx*.2,0,0,TAU);x.fill()}C().obj(x,n,a,b)};
   const blip=i=>C().toca('blip',{g:.35,taxa:[1,1.125,1.25,1.333,1.5,1.667][i%6]});
