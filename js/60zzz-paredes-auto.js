@@ -123,7 +123,8 @@ function detect(img,{sens=50,color=null,doors=true}={}){
   let list=raw.filter(s=>diff(s.col,col)<=o.tol);
   list=connected(snapEnds(merge(list)),o.keep);
   const all=list.concat(doors?doorGaps(list):[]);
-  return{segs:all.map(s=>{const[a,b]=xy(s);return{a,b,door:!!s.door}}),color:col,raw};
+  const segs=all.map(s=>{const[a,b]=xy(s);return{a,b,door:!!s.door}});
+  return{segs,color:col,raw};
 }
 
 /* ---------- sala por clique: preenche a partir do ponto até encontrar parede ---------- */
@@ -169,24 +170,55 @@ function outline(fill,W,H){
 }
 /* walls = [{a,b}] já conhecidas (em pixels de trabalho). Devolve o polígono do cômodo ou null se vazar. */
 function room(img,raw,color,px,py,walls,sens){
-  const o=opts(sens),B=5,W=Math.ceil(img.width/B),H=Math.ceil(img.height/B),m=new Uint8Array(W*H);
+  const o=opts(sens),B=5,W=Math.ceil(img.width/B),H=Math.ceil(img.height/B);let m=new Uint8Array(W*H);
   const line=(a,b,r)=>stroke(m,W,H,[a[0]/B,a[1]/B],[b[0]/B,b[1]/B],r);
   if(color)raw.forEach(s=>{if(s.p1-s.p0>=CW*1.6&&diff(s.col,color)<=o.tol+6){const[a,b]=xy(s);line(a,b,1)}});
   walls.forEach(w=>line(w.a,w.b,1));
-  const sx=Math.floor(px/B),sy=Math.floor(py/B);
-  if(sx<0||sy<0||sx>=W||sy>=H||m[sy*W+sx])return null;
+  let sx=Math.floor(px/B),sy=Math.floor(py/B);
+  if(sx<0||sy<0||sx>=W||sy>=H)return null;
+  /* clicou em cima de um móvel ou de uma linha: usa o ponto livre mais próximo */
+  if(m[sy*W+sx]){
+    let best=null,bd=1e9;
+    for(let y=sy-6;y<=sy+6;y++)for(let x=sx-6;x<=sx+6;x++){const q=Math.hypot(x-sx,y-sy);if(q<bd&&x>=0&&y>=0&&x<W&&y<H&&!m[y*W+x]){bd=q;best=[x,y]}}
+    if(!best)return null;[sx,sy]=best;
+  }
   const around=i=>{const x=i%W,y=(i/W)|0,l=[];if(x)l.push(i-1);if(x<W-1)l.push(i+1);if(y)l.push(i-W);if(y<H-1)l.push(i+W);return l};
   const flood=bar=>{
     if(bar[sy*W+sx])return null;
     const fill=new Uint8Array(W*H),stack=[sy*W+sx];fill[stack[0]]=1;let n=0;
     while(stack.length){
-      const i=stack.pop(),x=i%W,y=(i/W)|0;n++;
-      if(!x||!y||x===W-1||y===H-1)return null;
+      const i=stack.pop();n++;
       for(const j of around(i))if(!fill[j]&&!bar[j]){fill[j]=1;stack.push(j)}
     }
-    return n>W*H*.4||n<12?null:fill;
+    return n<12?null:fill;
   };
-  /* engrossa as paredes aos poucos para fechar vãos; uma queda brusca de área é um vazamento que acabou de fechar */
+  /* lado de fora do prédio: o que se alcança pela borda da imagem com os vãos grandes fechados.
+     Quem clica dentro não escapa para lá pela porta da rua; quem clica fora preenche o lado de fora. */
+  /* fecha os vãos (engrossa e depois afina) numa grade com folga, para a margem estreita do mapa não sumir */
+  const outside=seal=>{
+    const pad=seal+1,PW=W+pad*2,PH=H+pad*2;
+    const spread=(set,times)=>{
+      for(let k=0;k<times;k++){const next=set.slice();
+        for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=y*PW+x;if(!set[i])continue;
+          if(x)next[i-1]=1;if(x<PW-1)next[i+1]=1;if(y)next[i-PW]=1;if(y<PH-1)next[i+PW]=1}
+        set=next}
+      return set;
+    };
+    const big=new Uint8Array(PW*PH);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)big[(y+pad)*PW+x+pad]=m[y*W+x];
+    const wide=spread(big,seal),hole=spread(wide.map(v=>v?0:1),seal),shut=hole.map((v,i)=>big[i]||!v?1:0);
+    const seen=new Uint8Array(PW*PH),todo=[0];seen[0]=1;
+    while(todo.length){const i=todo.pop(),x=i%PW,y=(i/PW)|0;
+      for(const j of[x?i-1:-1,x<PW-1?i+1:-1,y?i-PW:-1,y<PH-1?i+PW:-1])if(j>=0&&!seen[j]&&!shut[j]){seen[j]=1;todo.push(j)}}
+    const res=new Uint8Array(W*H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)res[y*W+x]=seen[(y+pad)*PW+x+pad];
+    return res;
+  };
+  let out=null;
+  for(const seal of[4,8,12,16]){const o=outside(seal);if(!o[sy*W+sx]&&o.some(v=>v)){out=o;break}}
+  const solid=m;
+  if(out)m=m.map((v,i)=>v||out[i]);
+  /* engrossa as paredes aos poucos para fechar vãos; só corta quando o preenchimento tomou quase meio mapa (vazamento) */
   let thick=m;const tries=[];
   for(let k=0;k<=7;k++){
     const f=flood(thick);
@@ -197,7 +229,7 @@ function room(img,raw,color,px,py,walls,sens){
   }
   if(!tries.length)return null;
   let pick=tries[0];
-  for(let i=1;i<tries.length;i++)if(tries[i].n<tries[i-1].n*.7&&tries[i].n>W*H*.02)pick=tries[i];
+  for(let i=1;i<tries.length;i++)if(tries[i].n<tries[i-1].n*.7&&tries[i-1].n>W*H*.4&&tries[i].n>W*H*.02)pick=tries[i];
   let fill=pick.f;const r=pick.k;
   for(let k=0;k<r;k++){
     const next=fill.slice();
@@ -213,7 +245,14 @@ function room(img,raw,color,px,py,walls,sens){
     pts=simplify(loop.slice(0,at+1),eps).slice(0,-1).concat(simplify(loop.slice(at).concat([loop[0]]),eps).slice(0,-1));
     eps*=1.4;
   }while(pts.length>60);
-  return pts.length<3?null:pts.map(p=>[p[0]*B,p[1]*B]);
+  if(pts.length<3)return null;
+  const clamp=(v,max)=>Math.min(v,max),res=pts.map(p=>[clamp(p[0]*B,img.width),clamp(p[1]*B,img.height)]);
+  /* solid(x,y): há parede de verdade ali? (contorno em vão aberto ou na borda não vira parede) */
+  res.solid=(x,y)=>{if(x<CW*.5||y<CW*.5||x>img.width-CW*.5||y>img.height-CW*.5)return false;
+    const cx=Math.floor(x/B),cy=Math.floor(y/B);
+    for(let j=cy-3;j<=cy+3;j++)for(let i=cx-3;i<=cx+3;i++)if(i>=0&&j>=0&&i<W&&j<H&&solid[j*W+i])return true;
+    return false};
+  return res;
 }
 /* trechos do segmento que ainda não têm parede por perto */
 function uncovered(a,b,walls,tol){
@@ -264,15 +303,20 @@ function autoRoom(wx,wy){
   const g=geo10(),det=detect(c.img,{sens:S.sens,color:S.color}),have=g.walls.map(w=>toWork(w,c.k));
   /* os vãos de porta detectados também fecham o contorno, senão o preenchimento vaza */
   const pts=room(c.img,det.raw,det.color,wx*c.k,wy*c.k,have.concat(det.segs),S.sens);
-  if(!pts){toast('Não fechei o contorno aqui. Clique num ponto livre do piso ou desenhe a parede que falta.');return}
+  if(!pts){toast('Não há piso livre aqui. Clique num ponto vazio do ambiente.');return}
   const edges=pts.map((p,i)=>({a:p,b:pts[(i+1)%pts.length]}));
   const near=(p,list)=>list.some(e=>dist(p[0],p[1],e.a,e.b)<=CW*.8);
   let n=0;
   const put=s=>{if(g.walls.length>=800)return;g.walls.push({id:'w'+rid(),a:toWorld(s.a,c.k),b:toWorld(s.b,c.k),...(s.door?{door:{open:false,locked:false}}:{})});have.push(s);n++};
   /* primeiro as linhas detectadas que cercam o cômodo (mais precisas), depois o que ainda faltar do contorno */
   det.segs.forEach(s=>{if(near([(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2],edges)&&uncovered(s.a,s.b,have,CW*.35).length)put(s)});
-  edges.forEach(e=>uncovered(e.a,e.b,have,CW*.8).forEach(put));
-  if(!roomAt10(g.rooms,wx,wy).length)g.rooms.push({id:'r'+rid(),name:'Cômodo '+(g.rooms.length+1),pts:pts.map(p=>toWorld(p,c.k)),open:false,reset:0});
+  edges.forEach(e=>uncovered(e.a,e.b,have,CW*.8).forEach(q=>{
+    let hit=0;for(let i=0;i<=8;i++)if(pts.solid(q.a[0]+(q.b[0]-q.a[0])*i/8,q.a[1]+(q.b[1]-q.a[1])*i/8))hit++;
+    if(hit>=7)put(q);
+  }));
+  const world=pts.map(p=>toWorld(p,c.k)),area=polyArea10(world);
+  /* não repete: só pula se já houver um cômodo de tamanho parecido no ponto clicado */
+  if(!roomAt10(g.rooms,wx,wy).some(r=>Math.abs(polyArea10(r.pts)-area)<area*.25))g.rooms.push({id:'r'+rid(),name:'Cômodo '+(g.rooms.length+1),pts:world,open:false,reset:0});
   geoSet10(g);
   toast(n?`Cômodo contornado: ${n} paredes e portas novas.`:'Cômodo contornado (as paredes já existiam).');
 }

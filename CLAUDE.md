@@ -179,7 +179,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Visão por sala** (`vision.mode:'room'`): o cômodo inteiro **mais** o cone do token pelas portas abertas (abertura e alcance do cone valem). Porta fechada ou barricada corta; o token colado nela olha do centro (`eye10`). Quem bloqueia a visão são paredes e portas: desenhe paredes nos limites das salas.
 
 ### Paredes e portas automáticas (`js/60zzz-paredes-auto.js`, `css/79`)
-- No editor ✏ (só o Mestre): **🔍 Detectar paredes** (análise da imagem no aparelho: faixa de cor uniforme entre contornos escuros; porta = vão alinhado) abre uma prévia; nada é gravado antes de **Aplicar** (`geoSet10`, entra no Desfazer). **✨ Sala automática** contorna o cômodo clicado. Parede diagonal não é detectada.
+- No editor ✏ (só o Mestre): **🔍 Detectar paredes** (análise da imagem no aparelho: faixa de cor uniforme entre contornos escuros; porta = vão alinhado) abre uma prévia; nada é gravado antes de **Aplicar** (`geoSet10`, entra no Desfazer). **✨ Sala automática** contorna o cômodo clicado, inclusive ambientes abertos (corredor, recepção), sem escapar para fora do prédio; só vira parede o contorno que tem parede de verdade. Parede diagonal não é detectada.
 - **Revisar com IA** chama a Edge Function `perseus-paredes` (publicada em 02/01/2027; imagem do mapa vai ao Gemini; só remove linhas e troca parede/porta). Sem ela a prévia continua igual. Teste: `tests/onda28_paredes.py`.
 
 ### Visão de Mesa: palco, atalhos, NPC rápido e criaturas (`js/60ze`–`js/60zg`, `js/60w`)
