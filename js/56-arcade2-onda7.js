@@ -513,7 +513,7 @@ const abSetup51={
 };
 
 /* ---------- 🎨 arte do Abismo (somente visual: não toca RNG da run, hitboxes, rede nem a predição) ---------- */
-function abArt51(){
+function abArt51(AR){
   const G=window.GFX60,W=800,H=450,WL=34,DOOR=80,TAU=Math.PI*2,poly=G.poly;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
   const ell=(g,X,Y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(X,Y,a,b,rot,0,TAU);g.fill()};
@@ -530,10 +530,10 @@ function abArt51(){
   const KINDC={boss:['#ff3a4a','caveira'],treasure:['#ffd36b','estrela'],shop:['#7dffa8','moeda'],pact:['#e0203a','chama'],secret:['#9fe8ff','olho']};
   const TORCH=[[WL+10,WL+10],[W-WL-10,WL+10],[WL+10,H-WL-10],[W-WL-10,H-WL-10]];
   /* ===== sala (chão, paredes e enfeites fixos, a partir de uma semente só da arte) ===== */
-  const room=(fl,kind,seed)=>G.bake(`ab:room:${fl}:${kind}:${seed%9973}`,W,H,(g,w,h,r)=>{
-    const T=TH[fl];box(g,0,0,W,H,T.mo);
+  const room=(fl,kind,seed)=>{const PI=AR?.sala(fl,seed);return G.bake(`ab:room:${fl}:${kind}:${seed%9973}:${PI?1:0}`,W,H,(g,w,h,r)=>{
+    const T=TH[fl];if(PI)g.drawImage(PI,0,0,W,H);else{box(g,0,0,W,H,T.mo);
     G.fillTile(g,G.tile(T.tile,{size:78,a:T.fa,b:T.fb,seed:fl+2}),WL,WL,W-WL*2,H-WL*2);
-    if(fl===2){g.fillStyle='rgba(8,4,24,.45)';g.fillRect(WL,WL,W-WL*2,H-WL*2)}
+    if(fl===2){g.fillStyle='rgba(8,4,24,.45)';g.fillRect(WL,WL,W-WL*2,H-WL*2)}}
     for(let i=0;i<14;i++)radial(g,WL+r()*(W-WL*2),WL+r()*(H-WL*2),30+r()*70,r()<.65?'#000000':T.acc,r()<.65?.32:.08);
     const rx=()=>WL+30+r()*(W-WL*2-60),ry=()=>WL+30+r()*(H-WL*2-60);
     for(let i=0;i<6;i++){let X=rx(),Y=ry();const p=[[X,Y]];for(let k=0;k<4;k++){X+=(r()-.5)*34;Y+=(r()-.5)*28;p.push([X,Y])}line(g,p,'rgba(0,0,0,.45)',1.6)}
@@ -554,13 +554,14 @@ function abArt51(){
     [[WL,WL,W-WL*2,26,0,1],[WL,H-WL-18,W-WL*2,18,1,0]].forEach(([X,Y,a,b,d0,d1])=>{g.fillStyle=vg(g,Y,Y+b,`rgba(0,0,0,${d1?.6:0})`,`rgba(0,0,0,${d1?0:.4})`);g.fillRect(X,Y,a,b)});
     [[WL,1],[W-WL,-1]].forEach(([X,s])=>{const q=g.createLinearGradient(X,0,X+s*24,0);q.addColorStop(0,'rgba(0,0,0,.55)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(Math.min(X,X+s*24),WL,24,H-WL*2)});
     /* paredes de pedra com chanfro */
+    if(PI)return;
     const brick=(X,Y,a,b)=>{const c=G.shade(T.wa,(r()-.5)*.3);box(g,X+1,Y+1,a-2,b-2,c,4);g.fillStyle='rgba(255,255,255,.17)';g.fillRect(X+3,Y+2,a-6,2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X+3,Y+b-5,a-6,3);if(r()<.25)line(g,[[X+a*.3,Y+3],[X+a*.45,Y+b*.5],[X+a*.4,Y+b-4]],'rgba(0,0,0,.45)',1.2)};
     for(let X=0;X<W;X+=40){brick(X,0,40,WL/2);brick(X-20,WL/2,40,WL/2);brick(X,H-WL/2,40,WL/2);brick(X-20,H-WL,40,WL/2)}
     for(let Y=WL;Y<H-WL;Y+=32){const b=Math.min(32,H-WL-Y);brick(0,Y,WL,b);brick(W-WL,Y,WL,b)}
     g.strokeStyle=G.shade(T.wa,.35);g.lineWidth=2;g.strokeRect(WL-1,WL-1,W-WL*2+2,H-WL*2+2);g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.strokeRect(WL+1.5,WL+1.5,W-WL*2-3,H-WL*2-3);
     [[0,0],[W-WL,0],[0,H-WL],[W-WL,H-WL]].forEach(([X,Y])=>{box(g,X+2,Y+2,WL-4,WL-4,G.shade(T.wa,.18),5);disc(g,X+WL/2,Y+WL/2,8,T.mo);disc(g,X+WL/2,Y+WL/2,4,T.acc)});
     TORCH.forEach(([X,Y])=>{disc(g,X,Y+3,9,'rgba(0,0,0,.5)');disc(g,X,Y,8,'#2a2026');ring(g,X,Y,8,'#8a7a5a',2);disc(g,X,Y,3.5,'#4a2a10')});
-  });
+  })};
   /* porta desenhada como se fosse a de cima (largura DOOR, altura WL) */
   const door=(fl,st)=>G.bake(`ab:door:${fl}:${st}`,DOOR+20,WL+6,g=>{const T=TH[fl];g.translate(10,0);
     box(g,-9,0,DOOR+18,WL+3,G.shade(T.wa,.2),6);box(g,-9,0,DOOR+18,5,G.shade(T.wa,.42),3);box(g,2,3,DOOR-4,WL-1,'#050306',3);
@@ -662,10 +663,10 @@ function abismo51(C){
     fillRoom(r);
     if(!r.clear&&r.kind==='fight'){const n=3+S.fl+R(3);const kinds=['traco','traco','mosca','olho'].concat(S.fl>=1?['aranha','larva']:[]).concat(S.fl>=2?['torre','fantasma']:[]);
       for(let i=0;i<n;i++){let x,y,t=0;do{x=120+rnd()*560;y=90+rnd()*270}while(t++<20&&S.ps.some(p=>Math.hypot(p.x-x,p.y-y)<150));const e=foe(pick(kinds),x,y);wallClamp(e);S.en.push(e)}}
-    if(!r.clear&&r.kind==='boss'){S.en.push(boss());say(`👹 ${ABF51[S.fl].boss}`);GFX60.som('alerta_inimigo','activate')}
+    if(!r.clear&&r.kind==='boss'){S.en.push(boss());say(`👹 ${ABF51[S.fl].boss}`);som('alerta_inimigo','activate')}
     if(r.kind==='shop')say('🛒 Loja: pise no item para comprar');if(r.kind==='pact')say('⛧ Sala do Pacto: poder em troca de corações');if(r.kind==='treasure')say('✦ Sala do Tesouro')}
   function wallClamp(o,ghost){o.x=clamp12(o.x,WL+o.r,W-WL-o.r);o.y=clamp12(o.y,WL+o.r,H-WL-o.r);if(ghost)return;S.room.rocks.forEach(k=>{const dx=o.x-k.x,dy=o.y-k.y,d=Math.hypot(dx,dy);if(d<k.r+o.r&&d>0){o.x=k.x+dx/d*(k.r+o.r);o.y=k.y+dy/d*(k.r+o.r)}})}
-  function hurt(p,src){if(p.inv>0||p.dead||p.dashT>0)return;if(p.sh>0){p.sh--;p.inv=1;GFX60.som('lamina_bloqueio','click');say('🛡 Escudo de Lucidez!');return}p.hp--;p.inv=1;GFX60.som('jg_dano','error');C.fx?.shake(4,.2);
+  function hurt(p,src){if(p.inv>0||p.dead||p.dashT>0)return;if(p.sh>0){p.sh--;p.inv=1;som('lamina_bloqueio','click');say('🛡 Escudo de Lucidez!');return}p.hp--;p.inv=1;som('jg_dano','error');C.fx?.shake(4,.2);
     if(p.f.thorn&&src&&src.hp!=null){src.hp-=2;src.hitT=performance.now()}
     if(p.hp<=0){p.dead=true;p.hp=0;p.rev=0;say(coop?`${p.n} caiu! Segure F perto para reviver`:`${p.n} caiu no Abismo`);if(S.ps.every(q=>q.dead))end(false)}}
   function score(){return S.roomsSeen*40+S.kills*20+S.fl*500+(S.won?2000:0)+S.ps.reduce((a,p)=>a+p.coins*5,0)}
@@ -673,33 +674,33 @@ function abismo51(C){
     const deep=S.fl+(won?1:0);let first=false;progPut38(p=>{p.ab=p.ab||{};p.ab.muts=p.ab.muts||{};if(deep>(p.ab.deep||0))p.ab.deep=deep;if(won){first=!p.ab.wins;p.ab.wins=(p.ab.wins||0)+1}S.ps.forEach(q=>q.muts.forEach(k=>p.ab.muts[k]=1))});
     const mul=gdMul38(C.gd);S.rw={ob:Math.min(220,Math.round((S.fl*9+S.kills*.2+S.roomsSeen*.6)*mul)+(won?40:0)+(first?20:0)),why:[`andar ${S.fl+1}`,won?'Abismo vencido':'',first?'primeira vitória':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     if(coop&&C.host)C.send('as',{st:snap()});
-    const p=myP();mgLater(()=>C.finish({title:won?'🗝 O Perseus do Véu caiu! O Abismo está limpo':`🗝 O Abismo venceu no andar ${S.fl+1} · ${ABF51[S.fl].n}`,unit:'pts',
+    const p=myP();AR?.calar();AR?.evento(won?'vence':'morte');mgLater(()=>C.finish({title:won?'🗝 O Perseus do Véu caiu! O Abismo está limpo':`🗝 O Abismo venceu no andar ${S.fl+1} · ${ABF51[S.fl].n}`,unit:'pts',
       rows:S.ps.map(q=>({u:q.u,n:q.n,c:q.c,s:score(),w:won})),html:`<ul class="r38-l"><li>🏚 Andar: <b>${S.fl+1}/4</b> · ${esc(ABF51[S.fl].n)}</li><li>🚪 Salas: <b>${S.roomsSeen}</b></li><li>☠ Inimigos: <b>${S.kills}</b></li><li>🧬 Mutações: ${p.muts.map(k=>MUT51.find(m=>m[0]===k)?.[2]||'').join(' ')||'nenhuma'}</li></ul>`}),window.__abFast?0:1200)}
   /* tiros */
   function fire(p,ax,ay){const base=Math.atan2(ay,ax),angs=[];const spread=p.f.tri?[-.2,0,.2]:[0];spread.forEach(s=>{angs.push(base+s);if(p.f.back)angs.push(base+Math.PI+s)});
     if(p.f.beam){p.beamA=angs;p.beamT=.12;return}
     angs.forEach(a=>{const offs=p.f.double?[-8,8]:[0];offs.forEach(of=>{const nx=-Math.sin(a)*of,ny=Math.cos(a)*of;
       S.tears.push({x:p.x+nx,y:p.y+ny,vx:Math.cos(a)*p.shot,vy:Math.sin(a)*p.shot,a,d:p.dmg*(p.f.crit&&rnd()<.1?3:1),r:p.f.big?9:5,life:p.range*(p.f.boom?1.4:1),t:0,o:p.u,f:p.f,gen:0,hit:new Set(),ox:of})})});
-    if(p.u===C.me)GFX60.som('jg_laser','click')}
+    if(p.u===C.me)som('jg_laser','click')}
   const tearCol=f=>f.explo?'#ff9b3d':f.homing?'#c58bff':f.poison?'#7dffa8':f.slow?'#9fe8ff':f.pierce?'#7fe3ff':f.chain?'#fff27a':'#ffd36b';
   function hitFoe(e,dmg,f,by){if(e.hp<=0)return;e.hp-=dmg;e.hitT=performance.now();if(f){if(f.poison)e.pois=3;if(f.slow)e.slow=2.5;if(f.knock&&e.k!=='boss'){const d=Math.hypot(e.x-by.x,e.y-by.y)||1;e.x+=(e.x-by.x)/d*26;e.y+=(e.y-by.y)/d*26}}}
-  function explode(x,y,r,dmg,hurtPlayers,opens){S.booms.push({x,y,r,t:performance.now()});GFX60.som('explosao','bb7');C.fx?.shake(6,.3);
+  function explode(x,y,r,dmg,hurtPlayers,opens){S.booms.push({x,y,r,t:performance.now()});som('explosao','bb7');C.fx?.shake(6,.3);
     S.en.forEach(e=>{if(Math.hypot(e.x-x,e.y-y)<r+e.r)hitFoe(e,dmg)});
     S.room.rocks=S.room.rocks.filter(k=>Math.hypot(k.x-x,k.y-y)>r+k.r*.5);
     if(hurtPlayers)S.ps.forEach(p=>{if(!p.dead&&Math.hypot(p.x-x,p.y-y)<r)hurt(p)});
-    if(opens){for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){if(!secretWall(S.room,dx,dy))continue;const wx=dx?(dx<0?WL:W-WL):W/2,wy=dy?(dy<0?WL:H-WL):H/2;if(Math.hypot(wx-x,wy-y)<r+50){S.room.open=S.room.open||{};S.room.open[dx+','+dy]=1;const n=M.rooms[M.K(S.room.x+dx,S.room.y+dy)];n.hidden=false;n.open=n.open||{};n.open[(-dx)+','+(-dy)]=1;say('🕳 Uma passagem secreta se abriu!');GFX60.som('jg_porta','mgWin')}}}}
-  function useActive(p){const a=p.act;if(!a||a.ch<ACT51[a.k].max){if(a)say('Item Ativo ainda carregando');return}a.ch=0;GFX60.som('jg_poder','activate');
+    if(opens){for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){if(!secretWall(S.room,dx,dy))continue;const wx=dx?(dx<0?WL:W-WL):W/2,wy=dy?(dy<0?WL:H-WL):H/2;if(Math.hypot(wx-x,wy-y)<r+50){S.room.open=S.room.open||{};S.room.open[dx+','+dy]=1;const n=M.rooms[M.K(S.room.x+dx,S.room.y+dy)];n.hidden=false;n.open=n.open||{};n.open[(-dx)+','+(-dy)]=1;say('🕳 Uma passagem secreta se abriu!');som('jg_porta','mgWin')}}}}
+  function useActive(p){const a=p.act;if(!a||a.ch<ACT51[a.k].max){if(a)say('Item Ativo ainda carregando');return}a.ch=0;som('jg_poder','activate');
     if(a.k==='livro'){p.inv=3;say('📖 Invencível!')}else if(a.k==='solar'){C.fx?.flash('#ffd36b',.4);S.en.forEach(e=>hitFoe(e,6))}else if(a.k==='vela'){S.decoy={x:p.x,y:p.y,t:4.5}}
     else if(a.k==='ampulheta'){S.slowT=5;say('⏳ O tempo desacelera')}else if(a.k==='sino'){S.ps.forEach(q=>{if(!q.dead)q.hp=Math.min(q.max,q.hp+2)});Object.values(M.rooms).forEach(r=>{r.seen=true})}}
   function grabPed(p,pd){const r=S.room;
     if(pd.p!=null){if(p.coins<pd.p){const n=performance.now();if(!(pd.warn>n)){pd.warn=n+1500;say(`Custa ${pd.p} Óbolos`)}return false}p.coins-=pd.p;p.buys++;if(p.buys>=4)C.achieve?.('ab_loja')}
     if(pd.pact){if(p.max<=pd.pact){const n=performance.now();if(!(pd.warn>n)){pd.warn=n+1500;say('Você não tem corações para esse pacto')}return false}p.max-=pd.pact;p.hp=Math.min(p.hp,p.max);p.pacts++;if(p.pacts>=2)C.achieve?.('ab_pacto');C.fx?.flash('#600',.3);r.peds.forEach(q=>{if(q.pact&&q!==pd)q.gone=1})}
-    if(pd.mut!=null){const m=MUT51[pd.mut];m[4](p);p.muts.push(m[0]);say(`${m[2]} ${m[1]}: ${m[3]}`);GFX60.som('jg_poder','mgWin');C.fx?.flash('#c39bff',.2);if(p.muts.length>=6)C.achieve?.('ab_sinergia')}
-    else if(pd.act){const old=p.act;p.act={k:pd.act,ch:ACT51[pd.act].max};say(`${ACT51[pd.act].ico} ${ACT51[pd.act].n}: ${ACT51[pd.act].d} (Espaço)`);GFX60.som('jg_poder','mgWin');if(old)S.pedAdd.push({x:pd.x,y:pd.y+60,act:old.k});}
+    if(pd.mut!=null){const m=MUT51[pd.mut];m[4](p);p.muts.push(m[0]);say(`${m[2]} ${m[1]}: ${m[3]}`);som('jg_poder','mgWin');C.fx?.flash('#c39bff',.2);if(p.muts.length>=6)C.achieve?.('ab_sinergia')}
+    else if(pd.act){const old=p.act;p.act={k:pd.act,ch:ACT51[pd.act].max};say(`${ACT51[pd.act].ico} ${ACT51[pd.act].n}: ${ACT51[pd.act].d} (Espaço)`);som('jg_poder','mgWin');if(old)S.pedAdd.push({x:pd.x,y:pd.y+60,act:old.k});}
     else if(pd.k){giveDrop(p,pd.k)}
     return true}
-  function giveDrop(p,k){if(k==='coin')p.coins++;else if(k==='heart'){if(p.hp>=p.max)return false;p.hp=Math.min(p.max,p.hp+2)}else if(k==='bomb')p.bombs++;else if(k==='key')p.keys++;else if(k==='shield')p.sh++;GFX60.som('jg_pega','mgCoin');return true}
-  function roomCleared(){const r=S.room;r.clear=true;say('Sala limpa · portas abertas');GFX60.som('jg_porta','confirm');
+  function giveDrop(p,k){if(k==='coin')p.coins++;else if(k==='heart'){if(p.hp>=p.max)return false;p.hp=Math.min(p.max,p.hp+2)}else if(k==='bomb')p.bombs++;else if(k==='key')p.keys++;else if(k==='shield')p.sh++;som('jg_pega','mgCoin');return true}
+  function roomCleared(){const r=S.room;r.clear=true;say('Sala limpa · portas abertas');som('jg_porta','confirm');
     S.ps.forEach(p=>{if(p.act&&p.act.ch<ACT51[p.act.k].max)p.act.ch++});
     const luck=S.ps.reduce((a,p)=>a+(p.f.luck||0),0);if(r.kind==='fight'&&rnd()<.38+luck*.15)r.drops.push({x:W/2,y:H/2,k:pick(['coin','coin','heart','bomb','key','shield'])});
     if(r.kind==='boss'){if(S.fl<3){r.peds.push({x:W/2-80,y:H/2,mut:pick(mutPool())});S.trap=true;say('Chefe derrotado! Pegue a mutação e desça pelo alçapão')}else end(true)}}
@@ -710,17 +711,17 @@ function abismo51(C){
     S.ps.forEach(p=>{const i=p.inp,cnt=i.cnt||{};p.inv=Math.max(0,p.inv-dt);p.cool=Math.max(0,p.cool-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.dashT=Math.max(0,p.dashT-dt);p.r=13;
       const pr=k=>{const n=cnt[k]|0;if(n>(p.last[k]|0)){p.last[k]=n;return true}return false};
       if(p.dead){pr('B');pr('A');pr('D');return}
-      if(pr('B')&&p.bombs>0){p.bombs--;S.bombs.push({x:p.x,y:p.y,t:1.2,big:p.f.bigb});GFX60.som('arma_mecanica','click')}
+      if(pr('B')&&p.bombs>0){p.bombs--;S.bombs.push({x:p.x,y:p.y,t:1.2,big:p.f.bigb});som('arma_mecanica','click')}
       if(pr('A'))useActive(p);
-      if(pr('D')&&p.f.dash&&p.dashCd<=0){p.dashT=.22;p.dashCd=.9;GFX60.som('jg_impulso','mgJump')}
+      if(pr('D')&&p.f.dash&&p.dashCd<=0){p.dashT=.22;p.dashCd=.9;som('jg_impulso','mgJump')}
       let mx=(i.r?1:0)-(i.l?1:0),my=(i.d?1:0)-(i.u?1:0);const n=Math.hypot(mx,my)||1,sp=p.spd*(p.dashT>0?2.6:1);p.x+=mx/n*sp*dt;p.y+=my/n*sp*dt;
       if(r.clear){for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nr=nb(r,dx,dy);if(!nr)continue;const gap=dy?Math.abs(p.x-W/2)<DOOR/2-6:Math.abs(p.y-H/2)<DOOR/2-6;
         const past=dy<0?p.y<WL+p.r+2:dy>0?p.y>H-WL-p.r-2:dx<0?p.x<WL+p.r+2:p.x>W-WL-p.r-2;
-        if(gap&&past){if(nr.locked){if(p.keys>0){p.keys--;nr.locked=false;say('🔑 Porta destrancada');GFX60.som('porta_madeira','activate')}else{const nn=performance.now();if(!(S.lockW>nn)){S.lockW=nn+1500;say('🔒 Trancada: precisa de uma chave')}continue}}
+        if(gap&&past){if(nr.locked){if(p.keys>0){p.keys--;nr.locked=false;say('🔑 Porta destrancada');som('porta_madeira','activate')}else{const nn=performance.now();if(!(S.lockW>nn)){S.lockW=nn+1500;say('🔒 Trancada: precisa de uma chave')}continue}}
           enter(nr,[dx,dy]);return}}}
       wallClamp(p,p.f.ghost);
       if(i.ax!=null&&(i.ax||i.ay)&&p.cool<=0){p.cool=p.f.beam?.05:p.rate;fire(p,i.ax,i.ay)}
-      if(p.f.ring){p.ringT-=dt;if(p.ringT<=0){p.ringT=4;for(let k=0;k<12;k++){const a=k/12*TAU16;S.tears.push({x:p.x,y:p.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,a,d:p.dmg,r:6,life:.6,t:0,o:p.u,f:{explo:0},gen:1,hit:new Set(),col:'#ff9b3d'})}GFX60.som('garrafa_fogo','bb3')}}
+      if(p.f.ring){p.ringT-=dt;if(p.ringT<=0){p.ringT=4;for(let k=0;k<12;k++){const a=k/12*TAU16;S.tears.push({x:p.x,y:p.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,a,d:p.dmg,r:6,life:.6,t:0,o:p.u,f:{explo:0},gen:1,hit:new Set(),col:'#ff9b3d'})}som('garrafa_fogo','bb3')}}
       if(p.f.magnet)r.drops.forEach(d=>{const dd=Math.hypot(p.x-d.x,p.y-d.y);if(dd<220&&dd>1){d.x+=(p.x-d.x)/dd*240*dt;d.y+=(p.y-d.y)/dd*240*dt}});
       r.drops=r.drops.filter(d=>!(Math.hypot(p.x-d.x,p.y-d.y)<22&&giveDrop(p,d.k)));
       r.peds=r.peds.filter(pd=>!pd.gone&&!(Math.hypot(p.x-pd.x,p.y-pd.y)<24&&grabPed(p,pd)));r.peds=r.peds.filter(q=>!q.gone).concat(S.pedAdd);S.pedAdd=[];
@@ -730,7 +731,7 @@ function abismo51(C){
         (p.beamA||[]).forEach(a=>{let len=620;if(!p.f.spectral)r.rocks.forEach(k=>{const t=(k.x-p.x)*Math.cos(a)+(k.y-p.y)*Math.sin(a);if(t>0){const dd=Math.abs(-(k.x-p.x)*Math.sin(a)+(k.y-p.y)*Math.cos(a));if(dd<k.r)len=Math.min(len,t)}});p.beamL=len;
           S.en.forEach(e=>{const t=(e.x-p.x)*Math.cos(a)+(e.y-p.y)*Math.sin(a);if(t<0||t>len)return;const dd=Math.abs(-(e.x-p.x)*Math.sin(a)+(e.y-p.y)*Math.cos(a));if(dd<e.r+8)hitFoe(e,dps*dt,p.f,p)})})}
       /* reviver */
-      if(coop&&i.f){const dn=S.ps.find(q=>q.dead&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<50);if(dn){dn.rev+=dt;if(dn.rev>=2){dn.dead=false;dn.hp=2;dn.inv=2;dn.rev=0;say(`${p.n} reviveu ${dn.n}!`);GFX60.som('cura','mgWin');C.achieve?.('ab_reviver')}}}
+      if(coop&&i.f){const dn=S.ps.find(q=>q.dead&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<50);if(dn){dn.rev+=dt;if(dn.rev>=2){dn.dead=false;dn.hp=2;dn.inv=2;dn.rev=0;say(`${p.n} reviveu ${dn.n}!`);som('cura','mgWin');C.achieve?.('ab_reviver')}}}
     });
     if(S.over||S.room!==r)return;
     const live=S.ps.filter(p=>!p.dead);if(!live.length)return;
@@ -779,7 +780,7 @@ function abismo51(C){
       if(e.k==='larva'){for(let k=0;k<2;k++)S.en.push(foe('mosca',e.x+(k?14:-14),e.y))}
       const luck=S.ps.reduce((a,p)=>a+(p.f.luck||0),0);if(e.k!=='boss'&&rnd()<.16+luck*.08)r.drops.push({x:e.x,y:e.y,k:rnd()<.8?'coin':pick(['heart','bomb','key'])});
       C.fx?.burst(e.x,e.y,{n:10,col:['#8a1a2a','#ffd36b'],sp:160,life:.45,size:3,grav:0});return false});
-    if(S.en.length<before)GFX60.som('jg_golpe','mgCoin');
+    if(S.en.length<before)som('jg_golpe','mgCoin');
     S.eb.forEach(b=>{b.x+=b.vx*dt*spk;b.y+=b.vy*dt*spk;if(b.x<WL||b.x>W-WL||b.y<WL||b.y>H-WL||r.rocks.some(k=>Math.hypot(b.x-k.x,b.y-k.y)<k.r))b.dead=true;live.forEach(p=>{if(!b.dead&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+9){b.dead=true;hurt(p)}})});S.eb=S.eb.filter(b=>!b.dead);
     if(!r.clear&&!S.en.length&&(r.kind==='fight'||r.kind==='boss'))roomCleared();
   }
@@ -798,7 +799,7 @@ function abismo51(C){
   function selfMove(p,dt){if(p.dead||S.over)return;const k=S.keys;S.ldT=Math.max(0,(S.ldT||0)-dt);S.ldCd=Math.max(0,(S.ldCd||0)-dt);
     let mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);const n=Math.hypot(mx,my)||1,sp=(p.spd||0)*(S.ldT>0?2.6:1);p.r=13;p.x+=mx/n*sp*dt;p.y+=my/n*sp*dt;wallClamp(p,p.f&&p.f.ghost)}
   floor(0);
-  const G=window.GFX60,art=abArt51();G.skin({acc:art.TH[0].acc});
+  const G=window.GFX60,AR=T3.abismoArte?.cria()||null,art=abArt51(AR),som=(a,b)=>AR?AR.evento(a):G.som(a,b);G.skin({acc:art.TH[0].acc});
   /* alvo mais próximo, só para o desenho do olhar */
   const live51=e=>{let best=null,bd=1e9;for(const p of S.ps){if(p.dead)continue;const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bd){bd=d;best=p}}return best};
   return{g60intro:{title:'Labirinto do Abismo',sub:coop?'Co-op · desça os 4 andares':o.m==='day'?'Desafio do Dia':'Desça os 4 andares',acc:art.TH[0].acc},st:()=>S,map:()=>M,enter,floor,fire:(ax,ay)=>fire(myP(),ax,ay),grab:pd=>grabPed(myP(),pd),explode,useActive:()=>useActive(myP()),
@@ -821,7 +822,9 @@ function abismo51(C){
         st.vis.forEach(([x,y])=>{const q=M.rooms[M.K(x,y)];if(q)q.seen=true});st.unl.forEach(([x,y])=>{const q=M.rooms[M.K(x,y)];if(q)q.hidden=false});
         S.trap=st.trap;S.kills=st.kills;S.roomsSeen=st.seen;if(st.msg!==S.msg){S.msg=st.msg;S.msgT=performance.now()}S.over=st.over;S.decoy=st.dec?{x:st.dec[0],y:st.dec[1]}:null}},
     left(u){if(!C.host)return;const p=S.ps.find(q=>q.u===u);if(p){p.dead=true;if(S.ps.every(q=>q.dead))end(false)}},
+    end(){AR?.fim()},
     step(dt){
+      AR?.ambiente(!MG.over,S.fl);
       if(mgNow()<C.t0)return;
       /* mira com o mouse mandava uma mensagem por quadro (60/s); agora no máximo ~20/s */
       if(coop&&!C.host){S.ot+=dt;const p=myP();selfMove(p,dt);const now=mgNow(),moved=Math.abs(p.x-pX)>.5||Math.abs(p.y-pY)>.5;if(((S.aim||moved)&&now-pushAt>=50)||now-pushAt>400)push()}

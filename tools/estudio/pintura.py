@@ -72,12 +72,29 @@ class Tela:
         out = np.asarray(im, np.float32) / 255
         return out[:, p:-p] if self.ciclo else out
 
+    def _caixa(self, m, folga=0):
+        """recorte onde a máscara existe (a tela inteira custa caro a cada forma)"""
+        ys = np.where(m.max(1) > .002)[0]
+        if not len(ys):
+            return None
+        xs = np.where(m.max(0) > .002)[0]
+        return (slice(max(0, ys[0] - folga), min(self.H, ys[-1] + 1 + folga)),
+                slice(max(0, xs[0] - folga), min(self.W, xs[-1] + 1 + folga)))
+
+    def _poe(self, cx, m, rgb, alfa):
+        a = (m * alfa)[..., None]
+        atras = self.a[cx]
+        na = a[..., 0] + atras * (1 - a[..., 0])
+        self.rgb[cx] = (rgb * a + self.rgb[cx] * atras[..., None] * (1 - a)) / np.maximum(na, 1e-5)[..., None]
+        self.a[cx] = na
+
     def poe(self, m, rgb, alfa=1.0):
         """compõe uma cor (ou imagem) sobre a tela pela máscara"""
-        a = (m * alfa)[..., None]
-        na = a[..., 0] + self.a * (1 - a[..., 0])
-        self.rgb = (rgb * a + self.rgb * self.a[..., None] * (1 - a)) / np.maximum(na, 1e-5)[..., None]
-        self.a = na
+        cx = self._caixa(m)
+        if cx is None:
+            return
+        rgb = np.asarray(rgb, np.float32)
+        self._poe(cx, m[cx], rgb[cx] if rgb.shape[:2] == m.shape else rgb, alfa)
 
     # ---------- pintura ----------
     def forma(self, f, c1, c2=None, relevo=3.0, luz=.35, sombra=.35, grao=.08, cel=24, alfa=1.0, borda=0.0, cborda='#000000'):
@@ -87,22 +104,28 @@ class Tela:
         if not len(ys):
             return m
         y0, y1 = ys[0], ys[-1] + 1
-        t = np.clip((np.arange(self.H) - y0) / max(1, y1 - y0), 0, 1)[:, None, None]
+        folga = int(max(relevo, borda) * self.ss * 4) + 3
+        cx = self._caixa(m, folga)
+        if self.ciclo and (cx[1].start == 0 or cx[1].stop == self.W):
+            cx = (cx[0], slice(0, self.W))          # dá a volta: o borrão precisa da largura toda
+        rec = m[cx]
+        alt, lar = rec.shape
+        t = np.clip((np.arange(cx[0].start, cx[0].stop) - y0) / max(1, y1 - y0), 0, 1)[:, None, None]
         rgb = cor(c1) * (1 - t) + cor(c2 or c1) * t
-        rgb = np.broadcast_to(rgb, (self.H, self.W, 3)).copy()
+        rgb = np.broadcast_to(rgb, (alt, lar, 3)).copy()
         if relevo:
-            b = self._borra(m, relevo)
+            b = self._borra(rec, relevo)
             gy, gx = np.gradient(b)
-            k = np.clip((gy * .8 + gx * .6) * relevo * self.ss * 2.2, -1, 1) * m
+            k = np.clip((gy * .8 + gx * .6) * relevo * self.ss * 2.2, -1, 1) * rec
             rgb += (np.clip(k, 0, 1) * luz)[..., None] * (1 - rgb)
             rgb *= 1 - (np.clip(-k, 0, 1) * sombra)[..., None]
         if grao:
-            n = ruido(self.W, self.H, cel * self.ss) - .5
+            n = ruido(self.W, self.H, cel * self.ss)[cx] - .5
             rgb *= 1 + n[..., None] * grao * 2
         if borda:
-            anel = np.clip(self._borra(m, borda) * 2.2, 0, 1)
-            self.poe(anel, cor(cborda), alfa)
-        self.poe(m, np.clip(rgb, 0, 1), alfa)
+            anel = np.clip(self._borra(rec, borda) * 2.2, 0, 1)
+            self._poe(cx, anel, cor(cborda), alfa)
+        self._poe(cx, rec, np.clip(rgb, 0, 1), alfa)
         return m
 
     def brilho(self, x, y, r, c, a=.8, rx=1.0, ry=1.0):
