@@ -3,8 +3,8 @@
     python tools/vigilia/audio.py            tudo
     python tools/vigilia/audio.py menu box   só estes
 
-Música e efeitos são compostos e sintetizados aqui (numpy). As ligações do antigo vigia usam a voz pt-BR
-do próprio Windows (System.Speech) passada por um filtro de telefone. Precisa de ffmpeg no PATH.
+Música e efeitos são compostos e sintetizados aqui (numpy). As ligações do antigo vigia usam a voz neural
+pt-BR "faber" do Piper (dados CC0), offline, passada por um filtro de telefone. Precisa de ffmpeg no PATH.
 """
 import os, sys, tempfile
 import numpy as np
@@ -359,7 +359,7 @@ def main():
             nome = f'lig{i}'
             if quero and nome not in quero:
                 continue
-            x = fala(i, texto, tmp, borda=clique() * .6)
+            x = fala(i, texto, tmp, voz='pt_BR-faber-medium.onnx', tom=0.93, borda=clique() * .6)
             w = os.path.join(tmp, nome + '.wav')
             grava_wav(w, x)
             codifica(w, nome, SAIDA, voz=True)

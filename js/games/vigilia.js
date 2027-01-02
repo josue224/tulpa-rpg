@@ -9,7 +9,7 @@
   'use strict';
   if(window.__arcVig||!T3.vigilia||!T3.estudio)return;window.__arcVig=true;
   const V=T3.vigilia;
-  const ARTE='fd7559c9a6';   /* gravado por tools/estudio/versao.py */
+  const ARTE='d281c0f455';   /* gravado por tools/estudio/versao.py */
   const K=T3.estudio.pacote('vigilia',ARTE),img=K.img,pronta=K.pronta,sombra=K.sombra,ruidos=T3.estudio.ruidos;
   const CAMS={c01:['Palco',.20,.08],c02:['Salão de Festas',.50,.08],c03:['Oficina',.80,.08],c06:['Depósito',.14,.40],c10:['Saguão',.50,.38],
     c09:['Duto',.86,.40],c04:['Corredor Oeste',.25,.72],c05:['Corredor Leste',.75,.72],c07:['Cortina',.12,.98],c08:['Caixa de Música',.50,.98]};

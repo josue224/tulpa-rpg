@@ -48,6 +48,7 @@ Também há, quando ajudar: as skills `game-studio`, `code-drawing`, `frontend-d
 - Render pesado: rode em segundo plano, com `OMP_NUM_THREADS=1` (vários processos).
 - Aparelho fraco: pré-desenhe em canvas fora de tela; nada de `ctx.filter` nem `shadowBlur` por quadro.
 - Som: nunca crie outro `AudioContext`; saia por `A5.out` (o rádio do estúdio já faz).
+- Voz falada: Piper, voz masculina `pt_BR-faber-medium` (dados CC0), em `tools/estudio/vozes/` (fora do git; `python -m venv vozes/venv`, `pip install piper-tts` e baixe `.onnx` e `.onnx.json` de `huggingface.co/rhasspy/piper-voices`). Use `fala(..., voz='pt_BR-faber-medium.onnx')`. O Mestre não gostou da voz do Windows engrossada.
 - Sem Node nem Blender nesta máquina; testes no Edge sem janela (`tests/`).
 
 ## Caderno (o que cada item ensinou)

@@ -8,6 +8,7 @@ import numpy as np
 
 SR = 44100
 RNG = np.random.default_rng(1971)
+VOZES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vozes')
 
 
 def t(d):
@@ -134,17 +135,24 @@ def fala(i, texto, tmp, voz='Microsoft Maria Desktop', tom=0.78, borda=None):
     txt, bruto, grave = (os.path.join(tmp, f'{i}{s}') for s in ('.txt', '.wav', 'g.wav'))
     with open(txt, 'w', encoding='utf-8') as f:
         f.write(texto)
-    ps = ("Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;"
-          "$s.SelectVoice('%s');$s.Rate=0;$s.SetOutputToWaveFile('%s');"
-          "$s.Speak([IO.File]::ReadAllText('%s',[Text.Encoding]::UTF8));$s.Dispose()") % (voz, bruto, txt)
-    subprocess.run(['powershell', '-NoProfile', '-Command', ps], check=True)
-    # tom 20% mais grave (voz de senhor), sem alongar a fala
+    if voz.endswith('.onnx'):
+        # Piper (voz neural, offline): instalação em tools/estudio/vozes/, ver docs/reforma/GUIA.md
+        py = os.path.join(VOZES, 'venv', 'Scripts', 'python.exe')
+        subprocess.run([py, '-m', 'piper', '-m', os.path.join(VOZES, voz), '-f', bruto, '--length-scale', '1.1',
+                        '--sentence-silence', '0.45'], input=texto.encode('utf-8'), check=True,
+                       env={**os.environ, 'PYTHONUTF8': '1'})
+    else:
+        ps = ("Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+              "$s.SelectVoice('%s');$s.Rate=0;$s.SetOutputToWaveFile('%s');"
+              "$s.Speak([IO.File]::ReadAllText('%s',[Text.Encoding]::UTF8));$s.Dispose()") % (voz, bruto, txt)
+        subprocess.run(['powershell', '-NoProfile', '-Command', ps], check=True)
+    # tom mais grave (voz de senhor), sem alongar a fala
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', bruto, '-af',
                     f'aresample={SR},asetrate={SR}*{tom},aresample={SR},atempo={min(2, .94 / tom):.3f}', '-ac', '1', grave], check=True)
     v, _ = le_wav(grave)
     v = filtro(v, 350, 3100, 3)
     v = np.tanh(v / (np.abs(v).max() + 1e-9) * 2.2) * .7
-    chiado = ruido(len(v) / SR, 500, 3000)[:len(v)] * .012
+    chiado = ruido(len(v) / SR + .01, 500, 3000)[:len(v)] * .012
     for _ in range(int(len(v) / SR / 2)):
         p = RNG.integers(0, max(1, len(v) - 500))
         chiado[p:p + 300] += RNG.standard_normal(300) * .08 * np.exp(-np.arange(300) / 60)
