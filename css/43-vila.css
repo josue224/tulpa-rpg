@@ -172,3 +172,9 @@ body.vila-on #vilaRoot .pv-say{top:auto;bottom:140px;height:max-content}
 /* placar dentro do Balcão do Salão */
 #vilaRoot .mg-board{background:transparent;color:var(--text);border:1px solid var(--line);margin:var(--sp-3) 0}
 #vilaRoot .mg-board :is(h3,p,li,span,b,.sub,.mgb-h){color:var(--text)!important}
+/* lojas por dentro: o cenário ocupa o alto do painel; os ícones pintados entram no lugar dos emojis */
+/* o cenário fica preso no alto: a cena da compra continua à vista com a lista rolada */
+.vl-cena{display:block;width:100%;height:auto;max-height:36vh;object-fit:cover;margin:0 0 var(--sp-3);border-radius:var(--ae-brad,10px);position:sticky;top:0;z-index:2;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.vl-ic{width:52px;height:52px;object-fit:contain;flex:none}
+#vilaRoot .vl-tiles button>span:first-child{display:grid;place-items:center}
+.vl-tiles button .vl-ic{width:44px;height:44px}

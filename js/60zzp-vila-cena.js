@@ -9,7 +9,7 @@
 (function(){
   'use strict';
   if(!window.T3||T3.vilaCena)return;
-  const ARTE='40638f240b';
+  const ARTE='298fccb950';
   const P=T3.estudio.pacote('vila',ARTE);
   const TAU=Math.PI*2;
   const clamp=(v,a,b)=>v<a?a:v>b?b:v;

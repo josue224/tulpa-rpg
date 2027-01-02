@@ -274,11 +274,125 @@ def tatame(k):
     return ruido(.14, 800, 3500) * np.exp(-u * 40) * .5 + np.sin(2 * np.pi * (150 + r.uniform(-12, 12)) * u) * np.exp(-u * 40) * .4
 
 
-SONS.update({'ficha': (ficha(), .45), 'blip': (blip(), .3)})
+# ------------------------------------------------------------------ lojas por dentro
+def soma_notas(d, notas, dec, harm=((1, 1.0), (2.76, .35), (5.4, .1))):
+    y = np.zeros(len(t(d)))
+    for em, f0, g in notas:
+        u = t(d - em)
+        pos(y, sum(a * np.sin(2 * np.pi * f0 * k * u) for k, a in harm) * np.exp(-u * dec) * env(len(u), .003, .05), em, g)
+    return y
+
+
+def sino():
+    return reverb(soma_notas(1.3, ((0, 1319, 1), (.16, 1047, .8)), 4.5), .8, .25, 7000)
+
+
+def mordida(k):
+    u = t(.16)
+    r = np.random.default_rng(70 + k)
+    crec = ruido(.16, 900, 5200) * np.exp(-u * 34) * (.6 + .4 * np.sign(np.sin(2 * np.pi * (46 + r.uniform(-8, 8)) * u)))
+    return crec + np.sin(2 * np.pi * (170 + r.uniform(-20, 20)) * u) * np.exp(-u * 28) * .5
+
+
+def gole():
+    u = t(.22)
+    return np.sin(2 * np.pi * (240 * u + 700 * u * u)) * np.exp(-u * 15) * env(len(u), .01, .04)
+
+
+def ronron():
+    u = t(1.0)
+    return (ruido(1.0, 60, 320) + .5 * np.sin(2 * np.pi * 52 * u)) * np.clip(np.sin(2 * np.pi * 25 * u), 0, 1) * env(len(u), .15, .35)
+
+
+def splash():
+    u = t(.7)
+    return ruido(.7, 500, 6000) * np.exp(-u * 7) * env(len(u), .01, .2) + ruido(.7, 120, 500) * np.exp(-u * 11) * .6
+
+
+def bolhas():
+    d = .9
+    y = np.zeros(len(t(d)))
+    r = np.random.default_rng(81)
+    for _ in range(16):
+        u = t(.07)
+        f0 = r.uniform(420, 1100)
+        pos(y, np.sin(2 * np.pi * (f0 * u + f0 * 4 * u * u)) * np.exp(-u * 40) * env(len(u), .004, .02), r.uniform(0, d - .1), r.uniform(.25, .8))
+    return y
+
+
+def escova():
+    u = t(.45)
+    return ruido(.45, 1800, 7000) * np.sin(np.pi * u / .45) ** 2 * (.7 + .3 * np.sin(2 * np.pi * 38 * u))
+
+
+def ronco():
+    u = t(1.0)
+    return (ruido(1.0, 90, 420) * .8 + np.sin(2 * np.pi * 88 * u) * .4) * np.sin(np.pi * u) ** 2 * (.6 + .4 * np.clip(np.sin(2 * np.pi * 30 * u), 0, 1))
+
+
+def guizo():
+    return soma_notas(.6, ((0, 2637, .8), (.08, 3136, .6), (.17, 2793, .5)), 11)
+
+
+def pluma():
+    u = t(.4)
+    return ruido(.4, 1200, 4200) * np.sin(np.pi * u / .4) ** 3 + np.sin(2 * np.pi * (500 * u + 900 * u * u)) * np.sin(np.pi * u / .4) ** 2 * .25
+
+
+def harpa():
+    return reverb(soma_notas(2.0, tuple((i * .13, f, .7 - i * .06) for i, f in enumerate((523, 659, 784, 1047, 1319))), 3.2, ((1, 1.0), (2, .3), (3, .12))), 1.6, .4, 6000)
+
+
+def brilhinho():
+    return reverb(soma_notas(.9, ((0, 1760, .6), (.07, 2349, .6), (.14, 2793, .6), (.22, 3520, .5)), 9, ((1, 1.0), (2, .2))), .9, .35, 9000)
+
+
+def loja_padaria():
+    d = 14.0
+    y = ruido(d, 80, 420) * lento(d, 2, 1, .6, .4) * .035                                  # forno
+    r = np.random.default_rng(91)
+    for _ in range(90):                                                                    # lenha estalando
+        u = t(.03)
+        pos(y, ruido(.03, 1200, 6500) * np.exp(-u * 160), r.uniform(0, d - .05), r.uniform(.02, .11))
+    for i, f0 in enumerate((392, 494, 587, 494, 440, 523, 659, 523)):                      # caixinha ao fundo
+        u = t(1.4)
+        pos(y, (np.sin(2 * np.pi * f0 * u) + .2 * np.sin(2 * np.pi * f0 * 3 * u)) * np.exp(-u * 3) * env(len(u), .005, .2), i * 1.75, .03)
+    return reverb(y, 1.0, .25, 5000, circular=True)
+
+
+def loja_spa():
+    d = 18.0
+    y = ruido(d, 150, 700) * lento(d, 3, 0, .6, .4) * .012
+    for i, ac in enumerate(((262, 330, 392), (220, 262, 330), (175, 262, 349), (196, 294, 392))):   # pad
+        u = t(6.0)
+        n = sum(np.sin(2 * np.pi * f * u) + .5 * np.sin(2 * np.pi * f * 1.004 * u) for f in ac)
+        pos(y, n * np.sin(np.pi * u / 6.0) ** 2, i * 4.5, .008)
+    r = np.random.default_rng(93)
+    for _ in range(16):                                                                    # gotas
+        u = t(.18)
+        f0 = r.uniform(700, 1500)
+        pos(y, np.sin(2 * np.pi * (f0 * u + f0 * 2.5 * u * u)) * np.exp(-u * 24) * env(len(u), .003, .03), r.uniform(0, d - .2), r.uniform(.015, .05))
+    return reverb(y, 2.4, .45, 5500, circular=True)
+
+
+def loja_boutique():
+    d = 12.0
+    y = ruido(d, 100, 500) * .006
+    for i, f0 in enumerate((659, 784, 880, 784, 659, 587, 523, 587, 659, 784, 587, 659)):
+        u = t(1.8)
+        pos(y, (np.sin(2 * np.pi * f0 * u) + .3 * np.sin(2 * np.pi * f0 * 2 * u) * np.exp(-u * 4)) * np.exp(-u * 2.8) * env(len(u), .005, .3), i * 1.0, .03)
+    return reverb(y, 1.6, .35, 6000, circular=True)
+
+
+SONS.update({'ficha': (ficha(), .45), 'blip': (blip(), .3), 'sino': (sino(), .4), 'gole': (gole(), .4), 'ronron': (ronron(), .45),
+             'splash': (splash(), .4), 'bolhas': (bolhas(), .35), 'escova': (escova(), .3), 'ronco': (ronco(), .35), 'guizo': (guizo(), .3),
+             'pluma': (pluma(), .3), 'harpa': (harpa(), .4), 'brilho': (brilhinho(), .35)})
+for k in range(3):
+    SONS['mordida%d' % k] = (mordida(k), .4)
 for k in range(3):
     SONS['passo_tapete%d' % k] = (tapete(k), .32)
     SONS['passo_tatame%d' % k] = (tatame(k), .3)
-LACOS = {'cassino': (cassino(), .3), 'dojo': (dojo(), .3), 'salao': (salao(), .3), 'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
+LACOS = {'loja_padaria': (loja_padaria(), .3), 'loja_spa': (loja_spa(), .3), 'loja_boutique': (loja_boutique(), .28), 'cassino': (cassino(), .3), 'dojo': (dojo(), .3), 'salao': (salao(), .3), 'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
 
 os.makedirs(SAIDA, exist_ok=True)
 tmp = tempfile.mkdtemp()

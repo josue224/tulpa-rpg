@@ -171,6 +171,11 @@
     return sc;
   }
   const int=()=>T3.vilaInt&&T3.vilaInt.ready()?T3.vilaInt:null;
+  /* lojas por dentro: ícones, cenário e cenas (js/60zzp-vila-lojas) */
+  const loja=()=>T3.vilaLoja&&T3.vilaLoja.ready()?T3.vilaLoja:null;
+  const ico=(k,emoji)=>loja()?loja().icone(k,emoji):'<span class="vl-gi" aria-hidden="true">'+emoji+'</span>';
+  const cenaHtml=(id,alt)=>loja()?loja().palco(id,alt):'';
+  const montaCena=b=>{const c=b.querySelector('[data-cena]'),p=mine();if(c&&p)loja().monta(c,c.dataset.cena,p.eq,K.drawCat)};
   function cabinet(g,i,cx,cy){
     const d=GAMES12[g],hue=(i*47)%360;
     return{id:'g:'+g,game:g,label:d.name,verb:'Jogar ',solid:{x:cx-48,y:cy-34,w:96,h:48},hit:[cx-70,cy-140,140,178],door:[cx,cy+48],sort:cy+14,n:i,act:()=>{int()&&int().ficha();gamePanel(g)},
@@ -492,7 +497,7 @@
   };
   const effects=f=>[['f','Fome'],['h','Higiene'],['d','Diversão'],['e','Energia']].filter(([k])=>f[k]).map(([k,n])=>(f[k]>0?'+':'')+f[k]+' '+n).join(' · ');
   const goods=(list,verb)=>'<div class="vl-goods">'+Object.entries(list).map(([k,f])=>{const left=f.p?0:Math.ceil(((Number(mine()?.cd?.[(f.s?'vl_':'food_')+k])||0)-Date.now())/1000);
-    return'<article><span class="vl-gi" aria-hidden="true">'+f.ico+'</span><div><b>'+f.n+'</b><small>'+effects(f)+'</small></div><button type="button" class="btn small'+(f.p?' primary':'')+'" data-buy="'+k+'"'+(left>0?' disabled':'')+'>'+(left>0?'volta em '+left+' s':f.p?verb+' · 🪙 '+f.p:verb+' · grátis')+'</button></article>'}).join('')+'</div>';
+    return'<article>'+ico(k,f.ico)+'<div><b>'+f.n+'</b><small>'+effects(f)+'</small></div><button type="button" class="btn small'+(f.p?' primary':'')+'" data-buy="'+k+'"'+(left>0?' disabled':'')+'>'+(left>0?'volta em '+left+' s':f.p?verb+' · 🪙 '+f.p:verb+' · grátis')+'</button></article>'}).join('')+'</div>';
   async function consume(list,k,food){
     const f=list[k];if(!f||V.buying)return false;V.buying=true;
     /* o cuidado da Vila vale o mesmo que o do quarto: banho completo e cochilo */
@@ -513,22 +518,24 @@
         if(food){try{progress30('feed')}catch(e){}if(mine().st.feeds>=20)try{achieve('chef')}catch(e){}}
         if(bath&&mine().st.baths>=5)try{achieve('banho')}catch(e){}
         if(nap)try{achieve('sono')}catch(e){}
-        say(food?f.ico+' Nham!':f.ico+' ✨');try{T3.o7Check&&T3.o7Check()}catch(e){}}
+        loja()?.acao(k);say(food?f.ico+' Nham!':f.ico+' ✨');try{T3.o7Check&&T3.o7Check()}catch(e){}}
       return why!==false;
     }finally{if(V)V.buying=false;if(V)purse()}
   }
   function shopFood(){
-    const paint=focus=>panel('🥐 Padaria & Café do Perseus','<p class="sub">Comida e petiscos repõem a Fome (e um pouco do resto). O Perseus come na hora.</p>'+bars()+goods(FOOD20,'Comer'),b=>{
-      on(b,'[data-buy]',async el=>{await consume(FOOD20,el.dataset.buy,true);if(V&&V.panel)paint(el.dataset.buy)});
+    loja()?.entra('padaria');
+    const paint=focus=>panel('🥐 Padaria & Café do Perseus',cenaHtml('padaria','Seu Perseus no balcão da padaria')+'<p class="sub">Comida e petiscos repõem a Fome (e um pouco do resto). O Perseus come na hora.</p>'+bars()+goods(FOOD20,'Comer'),b=>{
+      montaCena(b);on(b,'[data-buy]',async el=>{await consume(FOOD20,el.dataset.buy,true);if(V&&V.panel)paint(el.dataset.buy)});
       if(focus)b.querySelector('[data-buy="'+focus+'"]')?.setAttribute('data-first','');
     });
     paint();
   }
   function shopSpa(){
-    const paint=focus=>panel('🛁 Spa & Cuidados','<p class="sub">Higiene, Descanso e Brinquedos para as necessidades do Perseus. O banho de esfregar continua no quarto.</p>'+bars()+
+    loja()?.entra('spa');
+    const paint=focus=>panel('🛁 Spa & Cuidados',cenaHtml('spa','Seu Perseus no spa')+'<p class="sub">Higiene, Descanso e Brinquedos para as necessidades do Perseus. O banho de esfregar continua no quarto.</p>'+bars()+
       [['higiene','🧼 Higiene'],['descanso','💤 Descanso'],['brinquedos','🧶 Brinquedos']].map(([s,t])=>'<h3>'+t+'</h3>'+goods(Object.fromEntries(Object.entries(CARE).filter(([,f])=>f.s===s)),'Usar')).join('')+
       '<p class="vl-acts"><button type="button" class="btn" data-room>🏠 Dar banho no meu quarto</button></p>',b=>{
-      on(b,'[data-buy]',async el=>{await consume(CARE,el.dataset.buy,false);if(V&&V.panel)paint(el.dataset.buy)});
+      montaCena(b);on(b,'[data-buy]',async el=>{await consume(CARE,el.dataset.buy,false);if(V&&V.panel)paint(el.dataset.buy)});
       on(b,'[data-room]',()=>pet('room'));
       if(focus)b.querySelector('[data-buy="'+focus+'"]')?.setAttribute('data-first','');
     });
@@ -536,8 +543,9 @@
   }
   const tiles=list=>'<div class="vl-tiles">'+list.map(([k,i,n,d])=>'<button type="button" data-t="'+k+'"><span aria-hidden="true">'+i+'</span><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>';
   function shopBoutique(){
-    panel('🧵 Boutique & Marcenaria',tiles([['wear','👗','Guarda-Roupa','Vestir o que já é seu e ver os quatro lados'],['shop','🎩','Pelagens e acessórios','Pelagens, chapéus, acessórios e cenários'],['deco','🪑','Marcenaria','Móveis, plantas, tapetes e quadros'],['pack','🎁','Pacotes de colecionáveis','Figurinhas em pacotes temáticos'],['alb','📒','Meu álbum','Vender repetidas e ver os conjuntos'],['cos','✨','Visual da Mesa','Molduras, títulos e efeitos de dado']]),b=>
-      on(b,'[data-t]',el=>{const k=el.dataset.t;if(k==='wear')wardrobe();else if(k==='pack'||k==='alb')pet('gacha',{gtab:k});else pet(k)}));
+    loja()?.entra('boutique');
+    panel('🧵 Boutique & Marcenaria',cenaHtml('boutique','Seu Perseus na boutique')+tiles([['wear','👗','Guarda-Roupa','Vestir o que já é seu e ver os quatro lados'],['shop','🎩','Pelagens e acessórios','Pelagens, chapéus, acessórios e cenários'],['deco','🪑','Marcenaria','Móveis, plantas, tapetes e quadros'],['pack','🎁','Pacotes de colecionáveis','Figurinhas em pacotes temáticos'],['alb','📒','Meu álbum','Vender repetidas e ver os conjuntos'],['cos','✨','Visual da Mesa','Molduras, títulos e efeitos de dado']]),b=>
+      {montaCena(b);if(loja())b.querySelectorAll('[data-t]').forEach(t=>t.firstElementChild.innerHTML=ico(t.dataset.t,''));on(b,'[data-t]',el=>{const k=el.dataset.t;if(k==='wear')wardrobe();else if(k==='pack'||k==='alb')pet('gacha',{gtab:k});else pet(k)})});
   }
   /* ---------- guarda-roupa: troca na hora, com o Perseus visto de todos os lados ---------- */
   const SIDES=[['down','Frente'],['left','Esquerda'],['up','Costas'],['right','Direita']];
