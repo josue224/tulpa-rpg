@@ -34,7 +34,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 - ✅ **17. Julgamento da Essência** — 02/01/2027, versão 2027010227. Quatro tribunais pintados (igreja, clareira, vazio, sala do juiz) e sons próprios (dano, golpe, escudo, letras, martelo, ambiente por chefe), no solo e no duelo. Balas, turnos e rede iguais. Som não ouvido.
 - ✅ **18. O Labirinto do Abismo** — 02/01/2027, versão 2027010228. Salas pintadas para os quatro andares (duas variações cada: tábuas, lajes, runas e cristal), tocheiros e paredes com volume, sons próprios e ambiente por andar. Mapa, combate e rede iguais. Som não ouvido.
 - ✅ **19. DOOM: Colapso Mental** — 02/01/2027, versão 2027010229. Paredes, portas, chão e teto pintados para os quatro temas e sons próprios (armas, explosão, dor, porta, ambiente por tema). Mapa, inimigos e pontuação iguais. Som não ouvido.
-- ⬜ **20. Corrida do Véu** — `js/52-arcade2-onda3.js`
+- ✅ **20. Corrida do Véu** — 02/01/2027, versão 2027010230. Terrenos pintados dos quatro circuitos, quatro enfeites pintados por circuito e sons próprios (derrapagem, batida, turbo, itens, ambiente). Pista, física e rede iguais. Som não ouvido.
 - ⬜ **21. Defesa do Santuário** — `js/53-arcade2-onda4.js`
 - ⬜ **22. Tulpa Volley** — `js/58-arcade2-onda9.js`
 - ⬜ **23. Coleta de Essência** — `js/59-arcade2-onda10.js`

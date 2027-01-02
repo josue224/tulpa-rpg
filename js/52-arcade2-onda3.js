@@ -111,7 +111,7 @@ const KTART42=[
   {tile:'areia',a:'#7e93b4',b:'#3a4a6e',kerb:['#ffffff','#3a7ac0'],road:'#2c3246',amb:'neve',ambc:'#ffffff'},
   {tile:'cristal',a:'#251032',b:'#6a3a80',kerb:['#ffe0f6','#c0388e'],road:'#35283e',amb:'motes',ambc:'#ffc0ee'},
 ];
-function ktArt42(){
+function ktArt42(AR){
   const G=window.GFX60,TAU=Math.PI*2,KW=KTW42,KH=KTH42,TW=KTTW42;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
   const oval=(g,X,Y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(X,Y,a,b,rot,0,TAU);g.fill()};
@@ -137,11 +137,12 @@ function ktArt42(){
   /* pista inteira pintada uma vez por instância (1600×1050) */
   function track(K){
     const A=KTART42[K.i]||KTART42[0],c=document.createElement('canvas');c.width=KW;c.height=KH;const x=c.getContext('2d'),r=G.rng(K.i*977+31);
-    G.fillTile(x,G.tile(A.tile,{size:96,a:A.a,b:A.b,seed:K.i+5}),0,0,KW,KH);
-    for(let i=0;i<70;i++){const X=r()*KW,Y=r()*KH,R=60+r()*150,dk=r()<.6;const q=x.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,dk?'rgba(0,0,0,.26)':'rgba(255,255,255,.1)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(X-R,Y-R,R*2,R*2)}
+    const PI=AR?.terreno(K.i);c.pintada=!!PI;
+    if(PI)x.drawImage(PI.chao,0,0,KW,KH);else G.fillTile(x,G.tile(A.tile,{size:96,a:A.a,b:A.b,seed:K.i+5}),0,0,KW,KH);
+    for(let i=0;i<(PI?0:70);i++){const X=r()*KW,Y=r()*KH,R=60+r()*150,dk=r()<.6;const q=x.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,dk?'rgba(0,0,0,.26)':'rgba(255,255,255,.1)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(X-R,Y-R,R*2,R*2)}
     /* enfeites longe do asfalto e dos atalhos */
     const free=(X,Y)=>ktNear42(K,X,Y,null)[1]>TW/2+48&&!K.cuts.some(cu=>cu.path.some(p=>(p[0]-X)**2+(p[1]-Y)**2<(KTCW42/2+46)**2));
-    for(let gy=40;gy<KH;gy+=88)for(let gx=40;gx<KW;gx+=88){const X=gx+(r()-.5)*56,Y=gy+(r()-.5)*56;if(r()<.62&&free(X,Y))DECO[K.i](x,X,Y,r)}
+    for(let gy=40;gy<KH;gy+=88)for(let gx=40;gx<KW;gx+=88){const X=gx+(r()-.5)*56,Y=gy+(r()-.5)*56;if(r()<.62&&free(X,Y)){if(PI){const m=50+r()*30;x.drawImage(PI.enf[Math.floor(r()*4)],X-m/2,Y-m/2,m,m)}else DECO[K.i](x,X,Y,r)}}
     const trace=pts=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]))},path=()=>{trace(K.pts);x.closePath()};
     x.lineJoin='round';x.lineCap='round';
     /* atalhos secretos: trilha discreta */
@@ -198,7 +199,7 @@ function ktArt42(){
 }
 
 function corrida42(C){
-  const GX=window.GFX60,PL=GX.palco({paisagem:[800,450],retrato:[400,540]});let W,H,EP,Z=1,ZV=1;
+  const AR=T3.corridaArte?.cria()||null,som=(a,b)=>AR?AR.evento(a):window.GFX60.som(a,b);const GX=window.GFX60,PL=GX.palco({paisagem:[800,450],retrato:[400,540]});let W,H,EP,Z=1,ZV=1;
   const geo=()=>{EP=PL.id==='retrato';W=PL.W;H=PL.H;Z=ZV=EP?.86:1;if(EP)document.querySelector('#mgMain .mg-rot')?.remove()};geo();PL.muda=geo;
   const LAPS=Number(window.__ktLaps)||3,o=C.room.opt||{},mesa=!!C.net;
   const list=o.m==='cup'?CUPS42[+o.cup||0].tr.slice():[+o.tr||0];
@@ -206,7 +207,7 @@ function corrida42(C){
   const S={ri:0,K:null,racers:[],me:null,t:0,traps:[],orbs:[],bolts:[],keys:{},gh:{},fin:{},sendAt:0,cam:[0,0],msg:'',msgT:0,final:false,wait:0,inter:null,pts:{},res:[],closed:false,itemQ:false,offC:{},finAll:false,rw:null,cuts:0,purple:false,pulseHit:false,upAt:0,larg:0,vac:0,vacT:0,vacCd:0,volt:[],voltT:0,rec:[],recT:0,gho:null,spl:null,antes:null,acel:0};
   const auto=touch12();
   const names=['Perseus Veloz','Perseus Turbo','Perseus Sonolento'];
-  const art=ktArt42(),FXK={ri:-1,t:0,at:0,skid:[],dust:[],last:{}};
+  const art=ktArt42(AR),FXK={ri:-1,t:0,at:0,skid:[],dust:[],last:{}};
   function load(ri){
     S.ri=ri;S.K=ktTrack42(list[ri]);S.t=0;S.traps=[];S.orbs=[];S.bolts=[];S.final=false;S.gh={};S.fin={};S.closed=false;S.wait=0;
     S.racers=mesa?C.players.map((p,k)=>ktCar42(S.K,p.u,p.n,p.c,k,false)):[ktCar42(S.K,C.me,meI.n,meI.c,0,false),...[1,2,3].map(k=>ktCar42(S.K,'~k'+k,names[k-1],-1,k,true))];
@@ -226,12 +227,12 @@ function corrida42(C){
   function giveItem(r){if(r.item)return;const n=standing().length,pos=posOf(r.u),f=n>1?(pos-1)/(n-1):0,rr=Math.random();
     const tab=f<.25?[['roots',4],['shield',4],['smoke',2],['sun',1]]:f<.7?[['sun',3],['orb',3],['smoke',2],['roots',2],['shield',1]]:[['sun',4],['orb',3],['pulse',2],['smoke',2]];
     const tot=tab.reduce((a,b)=>a+b[1],0);let q=rr*tot;for(const [k,w] of tab){q-=w;if(q<=0){r.item=k;break}}if(!r.item)r.item='sun';
-    if(r===S.me){GX.som('jg_pega','mgCoin');flash(ITEM42[r.item].n)}}
+    if(r===S.me){som('jg_pega','mgCoin');flash(ITEM42[r.item].n)}}
   const vista=()=>[clamp12(S.cam[0]-W/Z/2,0,KTW42-W/Z),clamp12(S.cam[1]-H/Z/2,0,KTH42-H/Z)];
   const scr=r=>{const[a,b]=vista();return[(r.x-a)*Z,(r.y-b)*Z]};
   function hit(r,kind){if(r.done)return false;if(r.sh>0){r.sh=0;if(r===S.me){flash('🛡 O Escudo de Verdade bloqueou!');fx5('activate')}return false}
     if(kind==='roots'){r.stun=.9;r.vx*=.2;r.vy*=.2}else if(kind==='smoke'){if(r.bot)r.slow=1.5;else r.smoke=2.6}else{r.spin=kind==='pulse'?1.2:.85}
-    if(r===S.me){GX.som('jg_dano','error');GX.vibra?.(40);C.fx?.shake(8,.35);GX.hitstop(80);GX.emit('estilhacos',...scr(r));flash({roots:'🌿 Preso nas raízes!',smoke:'🌫 Fumaça de Ilusão!',orb:'✶ Atingido pelo Orbe de Fé!',pulse:'◐ Pulso de Inexistência no líder!'}[kind])}return true}
+    if(r===S.me){som('jg_dano','error');GX.vibra?.(40);C.fx?.shake(8,.35);GX.hitstop(80);GX.emit('estilhacos',...scr(r));flash({roots:'🌿 Preso nas raízes!',smoke:'🌫 Fumaça de Ilusão!',orb:'✶ Atingido pelo Orbe de Fé!',pulse:'◐ Pulso de Inexistência no líder!'}[kind])}return true}
   function useItem(r){if(!r.item||r.done)return;const it=r.item;r.item=null;
     if(it==='sun'){r.boost=2.2;r.sun=2.2;if(r===S.me)fx5('activate')}
     else if(it==='shield'){r.sh=1;if(r===S.me)fx5('confirm')}
@@ -297,7 +298,7 @@ function corrida42(C){
       for(const q of S.racers)if(q!==me&&!mesa&&!q.done&&ve(q)){ok=true;break}
       if(!ok)for(const u in S.gh){const q=S.gh[u];if(q.x!=null&&!q.done&&ve(q)){ok=true;break}}}
     S.vac=ok?S.vac+dt:Math.max(0,S.vac-dt*2);
-    if(S.vac>=.8){S.vac=0;S.vacCd=3;S.vacT=.9;me.boost=.75;GX.som('jg_poder','activate');flash('Vácuo')}
+    if(S.vac>=.8){S.vac=0;S.vacCd=3;S.vacT=.9;me.boost=.75;som('jg_poder','activate');flash('Vácuo')}
   }
   /* motor: um laço só, com altura e volume pela velocidade; cala sozinho se a partida parar de andar */
   let mot=null,motAt=0,motFim=false,motI=0;
@@ -313,7 +314,7 @@ function corrida42(C){
     g60intro:{title:list.length>1?CUPS42[+o.cup||0].n:S.K.T.n,sub:auto?'O kart acelera sozinho: vire e segure o drift nas curvas':'Acelere quando sair o 1 para largar com turbo',acc:S.K.T.c},
     st:()=>S,
     key(code,down){if(down&&K_UP.includes(code)&&!S.keys[code])S.upAt=mgNow();S.keys[code]=down;if(down&&K_IT.includes(code))S.itemQ=true},
-    end(){motor(0,true)},
+    end(){motor(0,true);AR?.fim()},
     msg(p){
       if(p.t==='pos'&&p.from!==C.me&&p.ri===S.ri){const a=S.gh[p.from]||{},ag=mgNow();S.gh[p.from]={...a,...p,x0:a.rx??p.x,y0:a.ry??p.y,rx:a.rx??p.x,ry:a.ry??p.y,at:ag,dur:a.at?Math.min(260,Math.max(60,ag-a.at)):100}}
       if(p.t==='kit'&&p.from!==C.me){if(p.k==='roots')S.traps.push({x:p.x,y:p.y,o:p.from,life:25});if(p.k==='smoke'&&total(S.me)>p.p)hit(S.me,'smoke')}
@@ -324,11 +325,12 @@ function corrida42(C){
     left(u){if(C.host&&mesa){S.fin[u]=S.fin[u]??null;C.players=C.players.filter(p=>p.u!==u);checkMesa()}},
     reward:()=>S.rw,
     step(dt){
+      AR?.ambiente(!S.finAll&&!S.inter&&!MG.over,S.K.i);
       if(mgNow()<C.t0)return;
       if(S.finAll)return;
       if(S.inter){if(pnow38()>=S.inter.until){S.inter=null;load(S.ri+1)}return}
       /* largada: quem acelera junto com o sinal sai com turbo (no celular, um toque em Acelerar) */
-      if(!S.larg){S.larg=2;const d=S.upAt-C.t0;if(S.ri===0&&S.upAt&&d>-750&&d<=60&&!mesaLenta()){S.larg=1;S.me.boost=1.1;GX.som('jg_bom','confirm');flash('Largada perfeita')}}
+      if(!S.larg){S.larg=2;const d=S.upAt-C.t0;if(S.ri===0&&S.upAt&&d>-750&&d<=60&&!mesaLenta()){S.larg=1;S.me.boost=1.1;som('jg_bom','confirm');flash('Largada perfeita')}}
       S.t+=dt;const k=S.keys,has=a=>a.some(c=>k[c]),me=S.me;
       const opt={t:S.t,final:S.final,laps:LAPS,bot:BOT};
       const inp=window.__ktAuto?ktBot42(S.K,me,{drift:true,cuts:true,cutP:1}):{up:has(K_UP)||(auto&&!has(K_DN)),dn:has(K_DN),l:has(K_L),r:has(K_R),drift:has(K_DR)};
@@ -338,16 +340,16 @@ function corrida42(C){
       if(S.itemQ){S.itemQ=false;useItem(me)}
       ktDrive42(S.K,me,inp,dt,opt);
       const ev=me.ev;vacuo(me,dt);S.acel=inp.up?1:0;
-      const drA=S.drA||0;if(me.dr&&!drA)GX.som('jg_derrapa');if(me.lvl>(S.lvA||0)){GX.som('jg_sobe','click');GX.vibra?.(10)}S.drA=me.dr;S.lvA=me.lvl;
+      const drA=S.drA||0;if(me.dr&&!drA)som('jg_derrapa');if(me.lvl>(S.lvA||0)){som('jg_sobe','click');GX.vibra?.(10)}S.drA=me.dr;S.lvA=me.lvl;
       if(!me.done){S.recT+=dt;if(S.recT>=.2||!S.rec.length){S.recT=Math.max(0,S.recT-.2);S.rec.push([Math.round(me.x),Math.round(me.y),Math.round(me.a*50)/50])}}
       if(ev==='lap'||ev==='final'||ev==='finish'){const v=S.t-S.voltT;S.voltT=S.t;S.volt.push(v);const n=S.volt.length,b=S.spl&&S.spl[n-1]!=null?S.volt.reduce((a,q)=>a+q,0)-S.spl.slice(0,n).reduce((a,q)=>a+q,0):null;S.dif=b;S.difT=performance.now()}
       motor(me.done?0:1);
       if(ev==='cut'){S.cuts++;C.achieve?.('ku_atalho');flash('Atalho secreto')}
-      if(ev&&ev.startsWith('mt')){const lv=+ev[2];GX.som('jg_poder','activate');GX.vibra?.(18);C.fx?.burst(...scr(me),{n:10+lv*4,col:[['#5aa7ff','#ff9b3d','#c56bff'][lv-1],'#fff'],sp:180,life:.4,size:2.6,grav:0});if(lv===3){S.purple=true;C.achieve?.('ku_drift')}}
+      if(ev&&ev.startsWith('mt')){const lv=+ev[2];som('jg_poder','activate');GX.vibra?.(18);C.fx?.burst(...scr(me),{n:10+lv*4,col:[['#5aa7ff','#ff9b3d','#c56bff'][lv-1],'#fff'],sp:180,life:.4,size:2.6,grav:0});if(lv===3){S.purple=true;C.achieve?.('ku_drift')}}
       if(ev==='pad'){fx5('confirm');GX.emit('brilho',...scr(me),{col:'#ffd36b'})}
       if(ev==='lap'){flash(`Volta ${me.lap+1} de ${LAPS}`);fx5('confirm')}
-      if(ev==='final'&&!S.final){S.final=true;flash('Última volta');GX.som('jg_fase','mgWin');C.fx?.flash('#ff9b3d',.25)}
-      if(ev==='finish'){GX.som('jg_vitoria','mgWin');flash('Chegada');GX.emit('confete',W/2,H/2-60);if(mesa){C.send('kfin',{ri:S.ri,tm:me.ft});S.fin[C.me]=me.ft;checkMesa()}}
+      if(ev==='final'&&!S.final){S.final=true;flash('Última volta');som('jg_fase','mgWin');C.fx?.flash('#ff9b3d',.25)}
+      if(ev==='finish'){som('jg_vitoria','mgWin');flash('Chegada');GX.emit('confete',W/2,H/2-60);if(mesa){C.send('kfin',{ri:S.ri,tm:me.ft});S.fin[C.me]=me.ft;checkMesa()}}
       S.racers.forEach(r=>{if(!r.bot)return;const bi=ktBot42(S.K,r,{drift:C.gd==='dificil'||C.gd==='pesadelo',cuts:C.gd!=='facil',cutP:gdPick(C.gd,[0,.25,.5,.8])});ktDrive42(S.K,r,bi,dt,opt);if(r.ev==='final'&&!S.final&&total(r)>=total(me)){}
         if(r.item&&!r.done){const pos=posOf(r.u),st=standing();const near=S.racers.some(q=>q!==r&&Math.hypot(q.x-r.x,q.y-r.y)<160&&total(q)<total(r));
           if((r.item==='roots'&&near)||r.item==='sun'||(r.item==='orb'&&pos>1)||(r.item==='pulse'&&pos>1)||(r.item==='smoke'&&pos>1)||r.item==='shield'){if(Math.random()<dt*.8)useItem(r)}}});
@@ -371,6 +373,7 @@ function corrida42(C){
     },
     draw(x){
       const K=S.K,me=S.me,vw=W/Z,vh=H/Z,[cx,cy]=vista(),pn=performance.now(),t=pn/1000,red=GX.reduced(),TC=K.T.c;
+      if(AR&&!S.offC[list[S.ri]].pintada&&AR.terreno(S.K.i))S.offC[list[S.ri]]=paintTrack(S.K);
       x.drawImage(S.offC[list[S.ri]],cx,cy,vw,vh,0,0,W,H);x.save();x.scale(Z,Z);x.translate(-cx,-cy);
       const seen=(X,Y,m=60)=>X>cx-m&&X<cx+vw+m&&Y>cy-m&&Y<cy+vh+m;
       /* marcas de pneu e poeira (só desenho) */
