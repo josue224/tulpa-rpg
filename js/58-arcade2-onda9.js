@@ -456,7 +456,7 @@ function voo55(C){
   const speed=()=>(SP0+Math.min(SPMAX,S.t*2.4))*(S.turbo>0?1.6:1);
   const me=C.players.find(p=>p.u===C.me)||{n:'Você',c:0};
   /* visual (GFX60): o motor é GX; G aqui é a gravidade */
-  const GX=window.GFX60,art=voArt55(sk),T=(x,s,X,Y,o)=>GX.hud.text(x,s,X,Y,{al:'center',...o});
+  const GX=window.GFX60,AR=T3.vooArte?.cria(sk)||null,art=AR?AR.veste(voArt55(sk)):voArt55(sk),som=(a,b)=>AR?AR.evento(a):GFX60.som(a,b),T=(x,s,X,Y,o)=>GX.hud.text(x,s,X,Y,{al:'center',...o});
   GX.skin({acc:art.TH.acc});
   function hoop(x,X,Y,rx,ry,c,dk,t){GX.glow(x,X,Y,ry*1.3,c,.38);x.beginPath();x.ellipse(X,Y,rx,ry,0,0,TAU16);x.lineWidth=7;x.strokeStyle=dk;x.stroke();x.lineWidth=4;x.strokeStyle=c;x.stroke();
     x.beginPath();x.ellipse(X-.6,Y,rx*.86,ry*.95,0,2.2,4.1);x.lineWidth=1.4;x.strokeStyle='#ffffff';x.stroke();for(let i=0;i<3;i++){const a=t*3+i*TAU16/3;GX.glow(x,X+Math.cos(a)*rx,Y+Math.sin(a)*ry,6,'#ffffff',.8)}}
@@ -471,7 +471,7 @@ function voo55(C){
       if(S.gdir!==V.gdir)GX.hitstop(55);
       if(S.dead&&!V.dead){if(S.won)GX.emit('confete',W/2,H*.35);else{GX.impact(BX,S.y,{col:'#c58bff',force:1.7});GX.emit('estilhacos',BX,S.y,{col:['#b48cff','#ffffff']})}}}
     V.score=S.score;V.coins=S.coins;V.rings=S.rings;V.saves=S.saves;V.dead=S.dead;V.pw=S.pw.size;V.gdir=S.gdir;V.on=true}
-  const flap=()=>{if(S.dead||mgNow()<C.t0)return;S.vy=FL*S.gdir;GFX60.som('jg_asa','mgJump')};
+  const flap=()=>{if(S.dead||mgNow()<C.t0)return;S.vy=FL*S.gdir;som('jg_asa','mgJump')};
   const score=()=>S.score*10+S.coins;
   function finish(win){if(S.dead)return;S.won=win;
     let st=0,first=false,rec=false;const goldOk=sk!==4||S.rings>=15;
@@ -481,20 +481,22 @@ function voo55(C){
     const mul=gdMul38(C.gd);S.rw={ob:Math.min(160,Math.round((S.score/3+S.coins/4)*mul)+(win?10+sk*2:0)+(first?15:0)+(rec?5:0)),why:[jor?SK.n:'Infinito',win?'★'.repeat(st):'',first?'céu novo':'',rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);S.st=st;
     S.html=`<ul class="r38-l"><li>🏛 Colunas: <b>${S.score}</b>${jor?`/${VOGOAL55}`:''}</li><li>🪙 Óbolos do Voo: <b>${S.coins}</b> de ${S.coinTot} (guardados para os Rastros)</li>${sk===4?`<li>✨ Anéis dourados: <b>${S.rings}</b>/15</li>`:''}<li>🛡 Salvamentos: <b>${S.saves}</b></li></ul>${jor&&win&&first&&sk<5?`<p class="r38-hi">Céu ${sk+2}: ${esc(VOSK55[sk+1].n)} foi aberto.</p>`:''}`;
     if(C.net){R.die(score()+(win?500:0));return}
-    S.dead=true;fx5(win?'mgWin':'fumble');
+    S.dead=true;if(AR){AR.calar();AR.evento(win?'vence':'morte')}else fx5(win?'mgWin':'fumble');
     C.finish({title:win?`🦇 ${SK.n} vencido! ${'★'.repeat(st)}${'☆'.repeat(3-st)}`:jor?`🦇 Você caiu no ${SK.n} · ${S.score}/${VOGOAL55} colunas${sk===4&&S.score>=VOGOAL55&&!goldOk?' (faltaram anéis)':''}`:`🦇 Você caiu com ${S.score} colunas`,rows:[{u:C.me,n:me.n,c:me.c,s:score(),w:win}],unit:'pts',html:S.html})}
   return{g60intro:{title:jor?SK.n:'Voo Infinito',sub:jor?SK.d:'Voe até cair',acc:art.TH.acc},st:()=>S,pipe,flap,finish,speedNow:()=>speed()*(S.slow>0?.6:1),
     reward:()=>S.rw||null,
     next(){if(C.net)return null;if(jor){if(S.won&&sk<5)return{opt:{sk:String(sk+1)},label:`Céu ${sk+2}: ${VOSK55[sk+1].n}`};return{opt:{},label:'Tentar de novo'}}return{opt:{},label:'Voar de novo'}},
     key(code,down){if(down&&(code==='Space'||code==='ArrowUp'||code==='KeyW'))flap()},
     ptr(t){if(t==='down')flap()},
+    end(){AR?.fim()},
     step(dt){
+      AR?.ambiente(!S.dead&&!MG.over);
       const now=mgNow();if(now<C.t0){S.y=H*.42+Math.sin(now/220)*8;return}
       S.t+=dt;const sp=speed();['slow','inv','mag','mini','turbo','flashT'].forEach(k=>S[k]=Math.max(0,S[k]-dt));
       for(const u in S.gh){const g=S.gh[u];if(!g.dead&&g.d!=null)g.d+=sp*dt}
       if(S.dead){const lead=Object.values(S.gh).filter(g=>!g.dead&&g.d!=null).sort((a,b)=>b.d-a.d)[0];S.cam=lead?lead.d:S.cam;return}
       const k=S.slow>0?.6:1,BR=S.mini>0?10:16;
-      if(sk===1){S.thunder-=dt;if(S.thunder<=0){S.thunder=4+hr(Math.floor(S.t),11)*4;S.flashT=.25;GFX60.som('trovao','bb6')}}
+      if(sk===1){S.thunder-=dt;if(S.thunder<=0){S.thunder=4+hr(Math.floor(S.t),11)*4;S.flashT=.25;som('trovao','bb6')}}
       if(sk===5)S.light=Math.max(80,S.light-dt*14);
       S.vy+=G*S.gdir*k*dt;S.y+=S.vy*k*dt;S.d+=sp*k*dt;S.cam=S.d;
       let hit=S.y>FLOOR-BR||S.y<BR;
@@ -506,17 +508,17 @@ function voo55(C){
         const mx=px+PW+(DX-PW)/2,q=pipe(i+1),my=(p.gy+q.gy)/2;
         if(p.gust&&BX>px+PW&&BX<px+DX){S.vy+=p.gust*900*dt}
         if(p.bat){const by=batY(p,q),bx=mx;if(Math.hypot(BX-bx,S.y-by)<BR+10)hit=true}
-        if(p.mirror&&!S.got.has('m'+i)&&Math.abs(BX-mx)<20&&Math.abs(S.y-my)<70){S.got.add('m'+i);S.gdir*=-1;S.vy*=-.3;GFX60.som('jg_impulso','activate');C.fx?.flash('#cfe0ff',.25);C.fx?.float(BX+40,S.y-30,S.gdir>0?'gravidade normal':'gravidade invertida',{col:'#cfe0ff',size:18})}
-        if(p.ring&&!S.got.has('r'+i)&&Math.abs(BX-mx)<18&&Math.abs(S.y-my)<34){S.got.add('r'+i);S.rings++;GFX60.som('jg_bom','mgCoin');C.fx?.float(BX+30,S.y-24,`Anel ${S.rings}/15`,{col:'#ffd36b',size:16})}
+        if(p.mirror&&!S.got.has('m'+i)&&Math.abs(BX-mx)<20&&Math.abs(S.y-my)<70){S.got.add('m'+i);S.gdir*=-1;S.vy*=-.3;som('jg_impulso','activate');C.fx?.flash('#cfe0ff',.25);C.fx?.float(BX+40,S.y-30,S.gdir>0?'gravidade normal':'gravidade invertida',{col:'#cfe0ff',size:18})}
+        if(p.ring&&!S.got.has('r'+i)&&Math.abs(BX-mx)<18&&Math.abs(S.y-my)<34){S.got.add('r'+i);S.rings++;som('jg_bom','mgCoin');C.fx?.float(BX+30,S.y-24,`Anel ${S.rings}/15`,{col:'#ffd36b',size:16})}
         if(p.coin){for(let c=0;c<3;c++){const cid=`c${i}_${c}`;if(S.got.has(cid))continue;const cx=px+PW+20+c*((DX-PW-40)/2),cy=p.gy+(q.gy-p.gy)*((c+1)/4);let dx=BX-cx,dy=S.y-cy;
-          if(S.mag>0&&Math.hypot(dx,dy)<160){dx*=.5;dy*=.5}if(Math.hypot(dx,dy)<BR+10){S.got.add(cid);S.coins++;GFX60.som('jg_pega','mgCoin')}}}
-        if(p.pw&&!S.pw.has(i)&&Math.hypot(BX-(px+PW/2),S.y-p.gy)<BR+16){S.pw.add(i);GFX60.som('jg_poder','activate');C.fx?.burst(BX,S.y,{n:16,kind:'star',col:['#8fe8ff','#fff'],sp:170,life:.6,size:3});if(p.pw!=='lan')S.used=true;
+          if(S.mag>0&&Math.hypot(dx,dy)<160){dx*=.5;dy*=.5}if(Math.hypot(dx,dy)<BR+10){S.got.add(cid);S.coins++;som('jg_pega','mgCoin')}}}
+        if(p.pw&&!S.pw.has(i)&&Math.hypot(BX-(px+PW/2),S.y-p.gy)<BR+16){S.pw.add(i);som('jg_poder','activate');C.fx?.burst(BX,S.y,{n:16,kind:'star',col:['#8fe8ff','#fff'],sp:170,life:.6,size:3});if(p.pw!=='lan')S.used=true;
           const lb={sh:'Escudo',sl:'Câmera lenta',mag:'Ímã',mini:'Mini',tur:'Turbo',lan:'Lanterna'}[p.pw];C.fx?.float(BX+40,S.y-30,lb,{col:'#8fe8ff',size:18});
           if(p.pw==='sh')S.sh=1;else if(p.pw==='sl')S.slow=4;else if(p.pw==='mag')S.mag=8;else if(p.pw==='mini')S.mini=8;else if(p.pw==='tur'){S.turbo=2.2;S.inv=Math.max(S.inv,2.4)}else S.light=240}}
       S.coinTot=Math.max(S.coinTot,(()=>{let n=0;const last=Math.floor((S.d+BX-380)/DX);for(let i=0;i<=Math.min(last,jor?VOGOAL55-1:last);i++)if(pipe(i).coin)n+=3;return n})());
-      if(hit&&(S.inv>0||S.sh>0)){if(S.inv<=0){S.sh=0;S.inv=1.2;S.saves++;GFX60.som('jg_quebra','activate');C.fx?.flash('#8fe8ff',.35);C.fx?.float(BX,S.y-40,'Salvo!',{col:'#8fe8ff',size:22});C.fx?.shake(5,.2)}S.y=clamp12(S.y,BR+2,FLOOR-BR-2);if(S.vy*S.gdir>0)S.vy=-260*S.gdir;hit=false}
-      const sc=Math.max(0,Math.floor((S.d+BX-380-PW)/DX)+1);if(sc>S.score){S.score=sc;GFX60.som('jg_sobe','mgCoin');C.fx?.float(BX+30,S.y-28,'+1',{col:'#ffd36b',size:16,life:.6});
-        const ph=Math.floor(sc/10);if(!jor&&ph>S.ph){S.ph=ph;GFX60.som('jg_fase','mgWin');C.fx?.flash('#b48cff',.25);C.fx?.float(W/2,H*.3,`FASE ${ph+1}`,{col:'#ffd36b',size:42,life:1.4})}}
+      if(hit&&(S.inv>0||S.sh>0)){if(S.inv<=0){S.sh=0;S.inv=1.2;S.saves++;som('jg_quebra','activate');C.fx?.flash('#8fe8ff',.35);C.fx?.float(BX,S.y-40,'Salvo!',{col:'#8fe8ff',size:22});C.fx?.shake(5,.2)}S.y=clamp12(S.y,BR+2,FLOOR-BR-2);if(S.vy*S.gdir>0)S.vy=-260*S.gdir;hit=false}
+      const sc=Math.max(0,Math.floor((S.d+BX-380-PW)/DX)+1);if(sc>S.score){S.score=sc;som('jg_sobe','mgCoin');C.fx?.float(BX+30,S.y-28,'+1',{col:'#ffd36b',size:16,life:.6});
+        const ph=Math.floor(sc/10);if(!jor&&ph>S.ph){S.ph=ph;som('jg_fase','mgWin');C.fx?.flash('#b48cff',.25);C.fx?.float(W/2,H*.3,`FASE ${ph+1}`,{col:'#ffd36b',size:42,life:1.4})}}
       if(trail.col){S.parts.push({x:BX-14,y:S.y+(Math.random()-.5)*8,d:S.d,t:0,c:trail.col[Math.floor(Math.random()*trail.col.length)]})}
       S.parts.forEach(q=>q.t+=dt);S.parts=S.parts.filter(q=>q.t<.6);
       R.send({d:Math.round(S.d),y:Math.round(S.y),s:S.score});

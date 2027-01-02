@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010222';
+  var VER='2027010223';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -89,6 +89,7 @@
     'js/games/corredor-arte.js',
     'js/games/vazio-arte.js',
     'js/games/astral-arte.js',
+    'js/games/voo-arte.js',
     'js/games/vigilia-sim.js',
     'js/games/vigilia.js',
     'js/60zzm-medalhas.js',
@@ -110,7 +111,7 @@
     doom:[f('55')],julgamento:[f('55')],
     rinha:[f('56')],abismo:[f('56')],
     poco:[f('57')],clicker:[f('57')],
-    volley:[f('58')],voo:[f('58')],
+    volley:[f('58')],voo:['js/games/estudio.js','js/games/voo-arte.js',f('58')],
     salto:['js/games/estudio.js','js/games/astral-arte.js',f('59')],coleta:[f('59')],
     eco:[f('60')],velha:[f('60')],
     blackjack:[f('60q')],stop:[f('60q')],
