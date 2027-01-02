@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010111';
+  var VER='2027010201';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -126,7 +126,7 @@
     torneio:['js/games/torneio.js'],
     vigilia:['js/games/estudio.js','js/games/vigilia-sim.js','js/games/vigilia.js']
   };
-  var VILA=['js/games/estudio.js','js/60zzp-vila-cena.js','js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js','js/60zzp-vila3.js'];
+  var VILA=['js/games/estudio.js','js/60zzp-vila-cena.js','js/60zzp-vila-interiores.js','js/60zp-vila-motor.js','js/60zs-vila-guarda-roupa.js','js/60zq-vila-areas.js','js/60zz-guarda-memoria.js','js/60zzp-vila3.js'];
 
   var TIPS=[
     'O Perseus recomenda: beba água entre uma partida e outra.',

@@ -14,6 +14,8 @@ O Mestre dá `/clear` depois de cada publicação: **este guia e a [LISTA](LISTA
 6. Marque na `LISTA.md` (✅, data, versão e uma linha do que mudou, no mesmo commit ou num seguinte) e acrescente ao "Caderno" abaixo o que o próximo item deve aproveitar.
 7. Relate em português, curto: o que mudou, como testar, o que não foi testado, qual é o próximo.
 
+**Modo contínuo (pedido em 01/01/2027):** ao terminar o passo 7 de um item, comece o seguinte sem esperar "próximo" e sem pedir aprovação, até a lista acabar. Gaste o mínimo de tokens (leia trechos, capturas reduzidas, sem subagentes, sem serviços pagos) sem baixar a régua.
+
 ## Régua de qualidade (vale para cada item)
 
 - **Imagem:** cenários e personagens com volume, luz, sombra e textura (pré-renderizados ou pintados com cuidado), nada de retângulo chapado, emoji como personagem ou sprite sem acabamento. Identidade própria por jogo.
@@ -57,3 +59,4 @@ Também há, quando ajudar: as skills `game-studio`, `code-drawing`, `frontend-d
 - **Vestimentas (item 2):** `js/33b-perseus-material.js` resolve volume sem redesenhar: `ramp20` (cor pela luminância da arte), `cloth20` (roupa com as sombras do corpo), `lay20` (cada peça numa camada, com borda iluminada e sombra de contato) e `brilho20` (o que se mexe, no quarto e na Vila). Vale para cenários e móveis: pinte em camada e passe por `lay20`. Conferir nomes antes de criar: `fx20` já era do Arcade.
 - **Fundação / Vigília das Formas:** âncoras de personagem num `meta.json` gerado pelo renderizador casam boneco e cenário sem ajuste à mão. Conferir sempre as capturas em 390 px. Ninguém ouviu o áudio ainda: peça ao Mestre o retorno sobre volume e timbre antes de repetir a receita em muitos jogos.
 - **Praça da Vila (item 3):** `tools/vila/arte.py` usa projeção oblíqua (o ponto (x, altura, z) cai na tela em (x, z − altura)), então colisões, portas e posições continuam as mesmas: reaproveite a classe `Obliqua` nos interiores (itens 4 a 6). `js/60zzp-vila-cena.js` (`T3.vilaCena`) guarda imagens, clima, bichos e som; placas e letreiros são desenhados no canvas, nunca na imagem; luz de janela é camada `_n` separada (emissão perto de 0,75, acima disso vira branco). Rode `python tools/estudio/versao.py vila js/60zzp-vila-cena.js`. Para ver chuva e movimento nas capturas, force `prefers-reduced-motion: no-preference` (o Edge sem janela reduz).
+- **Interiores (item 4):** `tools/vila/interior.py` (acrescenta ao `meta.json`) e `js/60zzp-vila-interiores.js` (`T3.vilaInt`): `fundo`, `tapete`, gabinetes e telas em pixel art (`IDS` igual nos dois arquivos; jogo novo entra nos dois). Use o mesmo módulo no Cassino e no Dojo. Em `traco`, `T()` devolve lista (use `*T(...)`) e cilindro deitado é `D()`. `audio.py` já tem `salao`, `blip`, `ficha`, `passo_tapete`.

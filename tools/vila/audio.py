@@ -197,6 +197,42 @@ def vento():
     return y
 
 
+def salao():
+    d = 16.0
+    y = ruido(d, 60, 260) * .05 + ruido(d, 300, 900) * np.clip(lento(d, 3, 1, .2, .8), 0, 1) * .025   # burburinho
+    y += np.sin(2 * np.pi * 60 * t(d)) * .012                                                          # reator
+    notas = (523, 587, 659, 784, 880, 1047, 1319)
+    r = np.random.default_rng(23)
+    for _ in range(34):                                   # máquinas chamando ao longe
+        em, f0 = r.uniform(0, d), notas[r.integers(len(notas))]
+        for k in range(int(r.integers(2, 6))):
+            u = t(.07)
+            n = np.sign(np.sin(2 * np.pi * f0 * (1 + k * r.choice([.125, .25, -.1])) * u)) * np.exp(-u * 30)
+            pos(y, filtro(n, 200, 3200), (em + k * .085) % d, r.uniform(.008, .03))
+    return reverb(y, 1.1, .35, 3500, circular=True)
+
+
+def tapete(k):
+    u = t(.12)
+    r = np.random.default_rng(40 + k)
+    return ruido(.12, 90, 700) * np.exp(-u * 38) + np.sin(2 * np.pi * (95 + r.uniform(-8, 8)) * u) * np.exp(-u * 45) * .5
+
+
+def ficha():
+    u = t(.6)
+    y = np.zeros_like(u)
+    for em, f0 in ((0, 1760), (.09, 2349), (.2, 2793)):
+        m = u >= em
+        v = u[m] - em
+        y[m] += (np.sin(2 * np.pi * f0 * v) + .4 * np.sin(2 * np.pi * f0 * 2.76 * v)) * np.exp(-v * 14)
+    return y * env(len(y), .002, .08)
+
+
+def blip():
+    u = t(.11)
+    return filtro(np.sign(np.sin(2 * np.pi * (660 + 2600 * u) * u)), 200, 4200) * np.exp(-u * 22) * env(len(u), .003, .02)
+
+
 SONS = {'asas': (asas(), .5), 'pato': (pato(), .45), 'sapo': (sapo(), .45), 'peixe': (peixe(), .45), 'moeda': (moeda(), .5),
         'porta': (porta(), .45), 'folhas': (folhas(), .35), 'trovao': (trovao(), .6)}
 for k in range(4):
@@ -204,7 +240,10 @@ for k in range(4):
 for chao in ('grama', 'pedra', 'madeira', 'poca'):
     for k in range(3):
         SONS['passo_%s%d' % (chao, k)] = (passo(chao, k), .3 if chao == 'grama' else .34)
-LACOS = {'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
+SONS.update({'ficha': (ficha(), .45), 'blip': (blip(), .3)})
+for k in range(3):
+    SONS['passo_tapete%d' % k] = (tapete(k), .32)
+LACOS = {'salao': (salao(), .3), 'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
 
 os.makedirs(SAIDA, exist_ok=True)
 tmp = tempfile.mkdtemp()

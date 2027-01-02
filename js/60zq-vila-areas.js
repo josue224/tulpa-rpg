@@ -162,16 +162,20 @@
 
   /* ===================== interiores ===================== */
   function room(id,name,w,h,floor,wall,deco,objs,back){
-    const exit={id:'sair',label:'Voltar à Vila',verb:'',solid:null,hit:[w/2-90,h-110,180,110],door:[w/2,h-70],sort:0,act:()=>go('vila',back),draw(x){box(x,w/2-80,h-70,160,70,[18,18,0,0],'#2a1830','#ffd36b',3);plate(x,'Voltar à Vila',w/2,h-78,17)}};
+    const exit={id:'sair',label:'Voltar à Vila',verb:'',solid:null,hit:[w/2-90,h-110,180,110],door:[w/2,h-70],sort:0,act:()=>go('vila',back),draw(x){if(int()){box(x,w/2-92,h-96,184,96,[92,92,0,0],'#7a4a2a',OUT,5);box(x,w/2-74,h-80,148,80,[74,74,0,0],'#ffe2a8','#c9953f',4);box(x,w/2-60,h-14,120,14,4,'#b23a4e',OUT,3)}
+      else box(x,w/2-80,h-70,160,70,[18,18,0,0],'#2a1830','#ffd36b',3);plate(x,'Voltar à Vila',w/2,h-(int()?100:78),17)}};
     const sc={id,name,w,h,spawn:[w/2,h-156],objs:objs.concat(exit),
       paint(x){x.fillStyle=floor[0];x.fillRect(0,0,w,h);for(let i=0;i<w/80;i++)for(let j=0;j<h/80;j++)if((i+j)%2){x.fillStyle=floor[1];x.fillRect(i*80,j*80,80,80)}
         x.fillStyle=wall;x.fillRect(0,0,w,130);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,130,w,12);plate(x,deco,w/2,92,28)}};
     sc.solids=objs.map(o=>o.solid).filter(Boolean).concat([{x:0,y:0,w,h:120}]);
     return sc;
   }
+  const int=()=>T3.vilaInt&&T3.vilaInt.ready()?T3.vilaInt:null;
   function cabinet(g,i,cx,cy){
     const d=GAMES12[g],hue=(i*47)%360;
-    return{id:'g:'+g,game:g,label:d.name,verb:'Jogar ',solid:{x:cx-48,y:cy-34,w:96,h:48},hit:[cx-70,cy-140,140,178],door:[cx,cy+48],sort:cy+14,act:()=>gamePanel(g),draw(x){
+    return{id:'g:'+g,game:g,label:d.name,verb:'Jogar ',solid:{x:cx-48,y:cy-34,w:96,h:48},hit:[cx-70,cy-140,140,178],door:[cx,cy+48],sort:cy+14,n:i,act:()=>{int()&&int().ficha();gamePanel(g)},
+      live(x,t){const a=int();if(a)a.tela(x,t,g,i,cx,cy)},draw(x){
+      const a=int();if(a){a.gabinete(x,i,cx,cy);plateFit(x,String(d.short||d.name),cx,cy+16,17,128);return}
       oval(x,cx,cy+18,62,13,'rgba(0,0,0,.3)');box(x,cx-48,cy-112,96,128,[20,20,6,6],'hsl('+hue+',46%,36%)',OUT,4);box(x,cx-36,cy-96,72,58,8,'#10162a',OUT,3);
       x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎮',cx,cy-66);
       box(x,cx-40,cy-30,80,22,5,'hsl('+hue+',40%,22%)',OUT,3);oval(x,cx-18,cy-19,6,6,'#ff5d73',OUT,2);oval(x,cx+4,cy-19,5,5,'#ffd36b',OUT,2);oval(x,cx+20,cy-19,5,5,'#69e6b0',OUT,2);
@@ -216,9 +220,15 @@
       }
       const h=top+210;
       const desk={id:'balcao',label:'Balcão: salas abertas e ranking',verb:'',solid:{x:430,y:h-150,w:220,h:50},hit:[420,h-220,240,140],door:[540,h-70],sort:h-100,act:()=>openHall(),draw(x){
+        const a=int();if(a){a.balcao(x,540,h-122);plate(x,'Balcão: salas e ranking',540,h-232,18);return}
         oval(x,540,h-96,128,18,'rgba(0,0,0,.3)');box(x,430,h-168,220,70,12,'#6b3a8e',OUT,4);box(x,442,h-156,196,22,6,'#2d2260',OUT,3);plate(x,'Balcão: salas e ranking',540,h-184,18)}};
       const sc=room('salao','Salão Arcade',w,h,['#2b2145','#33284f'],'#171030','SALÃO ARCADE',objs.concat(desk),DOORS.salao);
-      const base=sc.paint;sc.paint=x=>{base(x);decor.forEach(d=>{rug(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top+6,20)})};
+      const base=sc.paint,simples=sc.solids;sc.paint=x=>{const a=int();
+        if(a){const cor=['rgba(90,230,255,','rgba(255,95,196,','rgba(170,130,255,','rgba(255,205,90,'];
+          a.fundo(x,sc,'SALÃO ARCADE',objs.map(o=>[o.door[0],o.door[1]-16,86,cor[o.n%4]]));
+          sc.solids=simples.concat(a.solidos(w));
+          decor.forEach(d=>{a.tapete(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top-9,20)});return}
+        base(x);decor.forEach(d=>{rug(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top+6,20)})};
       return sc},
     cassino(){
       const casa={id:'casa-apostas',label:'Casa de Apostas',solid:{x:415,y:200,w:270,h:70},hit:[395,130,310,220],door:[550,340],sort:270,act:()=>openCasa(),draw(x){
@@ -263,7 +273,7 @@
   }
   function freeBake(){if(!V)return;if(V.bg){V.bg.width=V.bg.height=1;V.bg=null}(V.sprites||[]).forEach(s=>{s.c.width=s.c.height=1});V.sprites=[];V.baked=null}
   function enter(id,pos){
-    const sc=sceneOf(id);V.scene=sc;V.hover=null;bake(sc);if(id!=='vila')T3.vilaCena&&T3.vilaCena.cala();
+    const sc=sceneOf(id);V.scene=sc;V.hover=null;bake(sc);T3.vilaCena&&T3.vilaCena.cala();
     sc.objs.forEach(o=>{if(o.act&&!o.__gm){o.__gm=1;const a=o.act;o.act=function(){if(V)V.lastAct=o.id;return a.apply(this,arguments)}}});
     const p=pos||sc.spawn;V.me.x=p[0];V.me.y=p[1];V.me.path=[];V.me.goal=null;V.dust.length=0;V.sparks.length=0;V.cam=null;
     V.root.querySelector('#vlName').textContent=sc.name;V.root.dataset.scene=id;musicSync();
@@ -316,7 +326,7 @@
       if(Math.floor(m.phase/Math.PI)!==before){
         /* na praça o passo soa e levanta o que está no chão: grama, pedra, madeira ou poça */
         let cor=null;const art=sc.id==='vila'&&cena();
-        try{if(art)cor=art.passo(m.x,m.y);else T3.perseusVoz&&T3.perseusVoz.passo()}catch(e){}
+        try{if(art)cor=art.passo(m.x,m.y);else if(sc.id==='salao'&&int())cor=int().passo();else T3.perseusVoz&&T3.perseusVoz.passo()}catch(e){}
         if(!still()&&V.dust.length<40)for(let i=0;i<3;i++)V.dust.push({x:m.x+(Math.random()-.5)*34,y:m.y+(Math.random()-.5)*8,vx:-vx*30+(Math.random()-.5)*30,vy:-vy*14-Math.random()*22,t:0,c:cor&&cor[i%2]});}
     }else m.phase+=dt*3;
     if(m.moving!==moving){m.moving=moving;V.net.now()}
@@ -325,6 +335,7 @@
     if(V.mark){V.mark.t+=dt;if(V.mark.t>.7)V.mark=null}
     V.net.step(dt);V.net.tick();
     if(sc.id==='vila'&&cena()){const cats=[m];V.net.peers.forEach(q=>{if(q.s==='vila')cats.push(q)});try{cena().step(dt,cats)}catch(e){console.warn('[vila] praça',e)}}
+    if(sc.id==='salao'&&int())int().step();
     near();
   }
   function near(){
@@ -368,6 +379,7 @@
     if(V.mark){const p=V.mark.t/.7;x.strokeStyle='rgba(255,246,223,'+(1-p)+')';x.lineWidth=3;x.beginPath();x.ellipse(V.mark.x,V.mark.y,10+p*20,5+p*10,0,0,TAU);x.stroke()}
     const vw=V.vw/V.zoom,vh=V.vh/V.zoom,seen=(a,b,w,h)=>a+w>cx&&a<cx+vw&&b+h>cy&&b<cy+vh;
     const art=sc.id==='vila'?cena():null;art&&art.under(x,t,seen);
+    if(sc.id==='salao'&&int())int().vivo(x,t,sc.w);
     V.dust.forEach(p=>p.c?oval(x,p.x,p.y,2.5+p.t*5,2+p.t*3,'rgba('+p.c+','+(.9-p.t*1.7)+')'):oval(x,p.x,p.y,5+p.t*10,4+p.t*7,'rgba(238,222,190,'+(.55-p.t)+')'));
     const list=V.sprites.map(s=>({y:s.o.sort,f(){if(!seen(s.x,s.y,s.w,s.h))return;
       /* quem passa por trás de uma árvore continua à vista */

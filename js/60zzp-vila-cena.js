@@ -9,7 +9,7 @@
 (function(){
   'use strict';
   if(!window.T3||T3.vilaCena)return;
-  const ARTE='799c1acbd4';
+  const ARTE='3259059eea';
   const P=T3.estudio.pacote('vila',ARTE);
   const TAU=Math.PI*2;
   const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -279,5 +279,5 @@
   function fim(){if(R){R.fim();R=null}FOLHAS.length=ANEIS.length=GOTAS.length=0;ARV.clear();NUVEM=null;flash=0}
 
   T3.vilaCena={load,ready:()=>pronta,ground,obj,copa,under,sprites,luzes,tempo,step,passo,evento,cala,fim,clima,setClima,modoCeu,CEUS,superficie,
-    estado:()=>({pronta,clima:clima(),pombos:POMBOS.filter(p=>p.some<=0&&!p.voa).length,voando:POMBOS.filter(p=>p.voa>0&&p.some<=0).length,folhas:FOLHAS.length})};
+    P,toca,radio,estado:()=>({pronta,clima:clima(),pombos:POMBOS.filter(p=>p.some<=0&&!p.voa).length,voando:POMBOS.filter(p=>p.voa>0&&p.some<=0).length,folhas:FOLHAS.length})};
 })();

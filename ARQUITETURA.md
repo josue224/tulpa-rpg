@@ -674,6 +674,8 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 
 **Cena da praça (`js/60zzp-vila-cena.js`, `T3.vilaCena`, primeiro na lista `VILA` depois do estúdio).** Imagens de `assets/vila` (geradas por `tools/vila/arte.py`; sons por `tools/vila/audio.py`), `meta.json` com o retângulo de cada objeto em pixels do mundo, céu (`localStorage tulpa_vila_ceu`; no automático sai do id da campanha e do horário), pombos, patos, sapo, peixes, folhas, ambiente e passos. Só visual e local: nada entra na presença. Sem as imagens, o `60zq` desenha a praça antiga.
 
+**Interiores (`js/60zzp-vila-interiores.js`, `T3.vilaInt`, depois da cena).** Arte de `tools/vila/interior.py` no mesmo pacote: piso, parede, gabinetes, móveis e a folha `telas.webp` (dois quadros por jogo, na ordem de `IDS`). Sem ela o `60zq` desenha o interior simples.
+
 **Canal `tulpa-vila-<campanha>`** (broadcast, evento `v`): `{t:'hi'|'p'|'bye',u,n,s,x,y,d,mv,eq,say,sid}`; envio no máximo a cada 150 ms (2,5 s parado), some após 9 s sem notícia, valores limitados na chegada, sem nada gravado no banco.
 
 **Testes.** `tests/onda12.py` (cada um dos 38 jogos isolado em página nova, convite sem Arcade carregado, Vila em 1440 e 390 px, estéticas e outras telas).
