@@ -1,0 +1,218 @@
+"""Som da praça da Vila -> assets/vila/som/*.webm + .m4a   (síntese própria)
+
+    python tools/vila/audio.py [pasta_do_espectrograma]
+
+Depois de mudar um som: python tools/estudio/versao.py vila js/60zzp-vila-cena.js
+"""
+import os, sys, tempfile
+import numpy as np
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(AQUI, '..', 'estudio'))
+from som import SR, RNG, t, env, filtro, ruido, reverb, pos, grava_wav, codifica  # noqa: E402
+
+SAIDA = os.path.join(AQUI, '..', '..', 'assets', 'vila', 'som')
+
+
+def norm(x, pico):
+    return x / (np.abs(x).max() + 1e-9) * pico
+
+
+def chirp(f0, f1, d, harm=.18):
+    x = t(d)
+    f = np.linspace(f0, f1, len(x))
+    fase = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(fase) + harm * np.sin(2 * fase)) * np.sin(np.pi * x / d) ** 1.5
+
+
+def passarinho(k):
+    """quatro cantos diferentes"""
+    y = np.zeros(int(1.2 * SR))
+    if k == 0:
+        for i in range(4):
+            pos(y, chirp(3400, 4600, .07), .05 + i * .11, 1 - i * .12, False)
+    elif k == 1:
+        pos(y, chirp(2600, 3900, .18), .05, 1, False)
+        pos(y, chirp(3900, 2900, .24), .28, .8, False)
+    elif k == 2:
+        for i in range(9):
+            pos(y, chirp(4300 + (i % 2) * 500, 3800, .035), .05 + i * .048, .8, False)
+    else:
+        pos(y, chirp(2100, 2100, .14, .05), .05, 1, False)
+        pos(y, chirp(1750, 1750, .22, .05), .27, .9, False)
+    return reverb(y, .6, .22, 7000)
+
+
+def asas():
+    y = np.zeros(int(1.1 * SR))
+    for i in range(13):
+        d = .05
+        p = ruido(d, 350, 2600) * np.sin(np.pi * t(d) / d) ** 2
+        pos(y, p, .02 + i * .062 * (1 - i * .018), 1 - i * .065, False)
+    return y
+
+
+def pato():
+    y = np.zeros(int(.7 * SR))
+    for i, em in enumerate((.02, .25)):
+        d = .16
+        x = t(d)
+        f = np.linspace(420, 300, len(x))
+        s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) + .6 * ruido(d, 800, 2400)
+        pos(y, filtro(s, 500, 2300, 2) * env(len(x), .01, .07), em, 1 - i * .25, False)
+    return reverb(y, .4, .12, 4000)
+
+
+def sapo():
+    y = np.zeros(int(.9 * SR))
+    for em, f in ((.02, 150), (.36, 128)):
+        d = .26
+        x = t(d)
+        s = np.sin(2 * np.pi * f * x + 3 * np.sin(2 * np.pi * f * .5 * x)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 34 * x)))
+        pos(y, filtro(s, 90, 1500, 2) * env(len(x), .02, .1), em, 1, False)
+    return reverb(y, .5, .15, 3000)
+
+
+def peixe():
+    y = np.zeros(int(1.0 * SR))
+    d = .25
+    pos(y, ruido(d, 700, 6000) * np.exp(-t(d) * 16), .02, 1, False)
+    for i in range(6):
+        f = RNG.uniform(500, 1300)
+        pos(y, chirp(f, f * 1.9, .05, 0), .1 + i * .06 + RNG.uniform(0, .03), .45 - i * .05, False)
+    return reverb(y, .5, .18, 6000)
+
+
+def moeda():
+    y = np.zeros(int(1.4 * SR))
+    for i, f in enumerate((2637, 3520)):
+        x = t(.35)
+        pos(y, np.sin(2 * np.pi * f * x) * np.exp(-x * 13) * env(len(x), .002, .03), .02 + i * .07, .6, False)
+    pos(y, chirp(380, 900, .09, 0), .42, 1, False)
+    pos(y, ruido(.2, 900, 5000) * np.exp(-t(.2) * 22), .42, .5, False)
+    for i, f in enumerate((1568, 2093, 2637, 3136)):
+        x = t(.5)
+        pos(y, np.sin(2 * np.pi * f * x) * np.exp(-x * 7) * env(len(x), .004, .04), .58 + i * .07, .28, False)
+    return reverb(y, .8, .25, 7000)
+
+
+def porta():
+    y = np.zeros(int(.9 * SR))
+    d = .22
+    x = t(d)
+    f = np.linspace(210, 330, len(x))
+    rang = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (.5 + .5 * np.sin(2 * np.pi * 43 * x))
+    pos(y, filtro(rang, 400, 2600, 2) * env(len(x), .04, .06), .02, .25, False)
+    for i, f in enumerate((1865, 2489)):      # sininho da porta
+        x = t(.55)
+        pos(y, (np.sin(2 * np.pi * f * x) + .3 * np.sin(2 * np.pi * f * 2.76 * x)) * np.exp(-x * 8) * env(len(x), .002, .04), .18 + i * .09, .6, False)
+    return reverb(y, .5, .18, 6000)
+
+
+def folhas():
+    d = .7
+    n = int(d * SR)
+    y = np.zeros(n)
+    for _ in range(90):
+        em = RNG.beta(2, 3) * .55
+        dd = RNG.uniform(.008, .03)
+        pos(y, ruido(dd, 2200, 9000) * np.exp(-t(dd) * 120), em, RNG.uniform(.2, 1), False)
+    return y
+
+
+def trovao():
+    d = 5.0
+    x = t(d)
+    y = ruido(d, 20, 220) * (np.exp(-x * .9) * (1 + 1.6 * np.exp(-((x - .9) ** 2) * 6) + np.exp(-((x - 2.1) ** 2) * 9)))
+    y += ruido(d, 200, 1400) * np.exp(-x * 5) * .5
+    return reverb(y * env(len(y), .06, 1.2), 2.0, .35, 1800)
+
+
+def passo(chao, k):
+    d = .12
+    x = t(d)
+    if chao == 'grama':
+        y = ruido(d, 1200 + k * 200, 6500) * np.sin(np.pi * np.clip(x / .09, 0, 1)) ** 2 * np.exp(-x * 22)
+        y += ruido(d, 100, 500) * np.exp(-x * 60) * .8
+    elif chao == 'pedra':
+        y = ruido(d, 700, 4200 + k * 300) * np.exp(-x * 110) + np.sin(2 * np.pi * (190 + k * 14) * x) * np.exp(-x * 55) * .7
+    elif chao == 'madeira':
+        y = np.sin(2 * np.pi * (240 + k * 22) * x) * np.exp(-x * 40) + ruido(d, 300, 2000) * np.exp(-x * 90) * .7
+    else:                                                    # poça
+        y = ruido(d, 1500, 8000) * np.exp(-x * 34) + ruido(d, 300, 1200) * np.exp(-x * 60)
+    return y * env(len(y), .002, .02)
+
+
+# ------------------------------------------------------------------ laços (emendam sozinhos)
+def lento(d, ciclos, fase=0.0, base=.6, amp=.4):
+    x = t(d)
+    return base + amp * np.sin(2 * np.pi * ciclos * x / d + fase)
+
+
+def dia():
+    d = 24.0
+    y = ruido(d, 120, 900) * lento(d, 3) * .05 + ruido(d, 900, 3500) * lento(d, 5, 2, .5, .5) * .012
+    for _ in range(26):
+        k = int(RNG.integers(0, 4))
+        pos(y, filtro(passarinho(k), 1500, 7000, 2), RNG.uniform(0, d), RNG.uniform(.02, .09))
+    return y
+
+
+def noite():
+    d = 24.0
+    y = ruido(d, 80, 500) * lento(d, 2) * .045
+    for f, ritmo, fase, g in ((4300, 38, 0.0, .03), (3900, 31, 2.1, .022), (4700, 44, 4.0, .014)):
+        x = t(d)
+        pulso = (np.sin(2 * np.pi * round(ritmo * d) / d * x) > 0) * 1.0
+        bloco = np.clip(np.sin(2 * np.pi * round(1.35 * d) / d * x + fase) * 3, 0, 1)
+        y += np.sin(2 * np.pi * round(f * d) / d * x) * filtro(pulso * bloco, 0, 400, 1) * g
+    for em in (5.2, 17.4):                                   # coruja
+        for i, (dd, f) in enumerate(((.28, 392), (.5, 370))):
+            x = t(dd)
+            pos(y, np.sin(2 * np.pi * f * x + .6 * np.sin(2 * np.pi * 6 * x)) * np.sin(np.pi * x / dd) ** 1.2, em + i * .46, .05)
+    return reverb(y, 1.2, .2, 5000, circular=True)
+
+
+def chuva():
+    d = 12.0
+    y = ruido(d, 700, 7500) * .11 + ruido(d, 120, 700) * .07 * lento(d, 4, 1, .8, .2)
+    for _ in range(420):
+        dd = .018
+        pos(y, ruido(dd, RNG.uniform(1200, 3000), 9000) * np.exp(-t(dd) * 260), RNG.uniform(0, d), RNG.uniform(.05, .3))
+    return y
+
+
+def agua():
+    d = 10.0
+    y = ruido(d, 900, 5200) * lento(d, 7, 0, .75, .25) * .07 + ruido(d, 250, 900) * lento(d, 11, 1, .7, .3) * .05
+    for _ in range(260):
+        f = RNG.uniform(600, 2200)
+        pos(y, chirp(f, f * 1.7, RNG.uniform(.015, .045), 0), RNG.uniform(0, d), RNG.uniform(.008, .05))
+    return y
+
+
+def vento():
+    d = 16.0
+    y = ruido(d, 150, 700) * lento(d, 2, 0, .55, .45) * .12 + ruido(d, 700, 1500) * np.clip(lento(d, 3, 2, .1, .9), 0, 1) * .04
+    y += ruido(d, 3000, 8000) * np.clip(lento(d, 5, 1, .2, .8), 0, 1) * .012      # folhas
+    return y
+
+
+SONS = {'asas': (asas(), .5), 'pato': (pato(), .45), 'sapo': (sapo(), .45), 'peixe': (peixe(), .45), 'moeda': (moeda(), .5),
+        'porta': (porta(), .45), 'folhas': (folhas(), .35), 'trovao': (trovao(), .6)}
+for k in range(4):
+    SONS['passaro%d' % k] = (passarinho(k), .3)
+for chao in ('grama', 'pedra', 'madeira', 'poca'):
+    for k in range(3):
+        SONS['passo_%s%d' % (chao, k)] = (passo(chao, k), .3 if chao == 'grama' else .34)
+LACOS = {'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
+
+os.makedirs(SAIDA, exist_ok=True)
+tmp = tempfile.mkdtemp()
+for nome, (x, pico) in list(SONS.items()) + list(LACOS.items()):
+    wav = os.path.join(tmp, nome + '.wav')
+    grava_wav(wav, norm(x, pico))
+    codifica(wav, nome, SAIDA)
+    print(nome, round(len(x) / SR, 1), 's')
+if len(sys.argv) > 1:
+    ent = ' '.join('-i "%s"' % os.path.join(tmp, n + '.wav') for n in ('dia', 'noite', 'chuva'))
+    os.system('ffmpeg -y -loglevel error %s -filter_complex "[0][1][2]concat=n=3:v=0:a=1,showspectrumpic=s=900x300:legend=0:stop=9000" "%s"' % (ent, sys.argv[1]))

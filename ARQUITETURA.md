@@ -672,6 +672,8 @@ Rede do Mutirão: anfitrião autoritativo; convidados mandam `dnc` numerado (ree
 
 **Vila.** `js/60zp` (`T3.vilaKit`): sprites de `assets/perseus-{frente,costas,lado}.webp` (direita = lado espelhado; reserva desenhada em canvas), pelagem recolorida a partir do sprite antigo, chapéu/acessório extraídos por diferença do `petImg20`, A* em grade de 32 px e presença. `js/60zq` (`T3.vila`): cenas `vila`, `salao`, `cassino`, `dojo` (fundo e objetos pintados uma vez em canvases próprios), HUD, janelas, lojas, mapa/teleporte e Card-Jitsu. O laço para por completo enquanto o `#mgRoot` está aberto (observador na classe) e o canal é desligado; `close()` aborta os ouvintes e zera os canvases. CSS em `css/43-vila.css` (z-index: Vila 140, Arcade 150, convite 160, carga 175).
 
+**Cena da praça (`js/60zzp-vila-cena.js`, `T3.vilaCena`, primeiro na lista `VILA` depois do estúdio).** Imagens de `assets/vila` (geradas por `tools/vila/arte.py`; sons por `tools/vila/audio.py`), `meta.json` com o retângulo de cada objeto em pixels do mundo, céu (`localStorage tulpa_vila_ceu`; no automático sai do id da campanha e do horário), pombos, patos, sapo, peixes, folhas, ambiente e passos. Só visual e local: nada entra na presença. Sem as imagens, o `60zq` desenha a praça antiga.
+
 **Canal `tulpa-vila-<campanha>`** (broadcast, evento `v`): `{t:'hi'|'p'|'bye',u,n,s,x,y,d,mv,eq,say,sid}`; envio no máximo a cada 150 ms (2,5 s parado), some após 9 s sem notícia, valores limitados na chegada, sem nada gravado no banco.
 
 **Testes.** `tests/onda12.py` (cada um dos 38 jogos isolado em página nova, convite sem Arcade carregado, Vila em 1440 e 390 px, estéticas e outras telas).

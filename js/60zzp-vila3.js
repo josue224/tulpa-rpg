@@ -38,13 +38,14 @@ function glow(x,a,b,r,rgb,al){
   const o=x.globalAlpha;x.globalAlpha=o*clamp(al,0,1);x.drawImage(c,a-r,b-r,r*2,r*2);x.globalAlpha=o;
 }
 function posts(x,list){
-  POSTES.forEach(([a,b])=>list.push({y:b,f(){x.fillStyle='rgba(20,12,30,.25)';x.beginPath();x.ellipse(a,b+2,16,6,0,0,TAU);x.fill();x.fillStyle='#2b2136';x.fillRect(a-4,b-92,8,94);x.fillStyle=hora()==='manha'?'#cfc2a0':'#ffd978';x.beginPath();x.roundRect?x.roundRect(a-11,b-112,22,24,6):x.rect(a-11,b-112,22,24);x.fill();x.strokeStyle='#1b1226';x.lineWidth=3;x.stroke()}}));
+  const art=T3.vilaCena&&T3.vilaCena.ready()?T3.vilaCena:null;
+  POSTES.forEach(([a,b])=>list.push({y:b,f(){if(art){art.obj(x,'poste',a,b);return}x.fillStyle='rgba(20,12,30,.25)';x.beginPath();x.ellipse(a,b+2,16,6,0,0,TAU);x.fill();x.fillStyle='#2b2136';x.fillRect(a-4,b-92,8,94);x.fillStyle=hora()==='manha'?'#cfc2a0':'#ffd978';x.beginPath();x.roundRect?x.roundRect(a-11,b-112,22,24,6):x.rect(a-11,b-112,22,24);x.fill();x.strokeStyle='#1b1226';x.lineWidth=3;x.stroke()}}));
 }
 function sky(x,sc,t,cx,cy,vw,vh){
   const hr=hora();if(hr==='manha')return;
   const out=sc.id==='vila',noite=hr==='noite';
   x.save();
-  if(out){x.globalCompositeOperation='multiply';x.fillStyle=noite?'#7d86bd':'#ffd2ac';x.fillRect(cx,cy,vw,vh)}
+  if(out){x.globalCompositeOperation='multiply';x.fillStyle=noite?(T3.vilaCena&&T3.vilaCena.ready()?'#969fd2':'#7d86bd'):'#ffd2ac';x.fillRect(cx,cy,vw,vh)}
   x.globalCompositeOperation='lighter';
   const warm='255,196,102',vis=(a,b,r)=>a>cx-r&&a<cx+vw+r&&b>cy-r&&b<cy+vh+r;
   if(out){
@@ -238,7 +239,10 @@ function render(tab){
       return '<article class="v3-card v3-stamp'+(has?' has':'')+'"><span class="v3-ico" aria-hidden="true">'+(has?s.ico:'🔒')+'</span><b>'+h(s.n)+'</b><small>'+h(s.d)+(has?' ✔':'')+'</small>'+(s.tt&&has?'<button type="button" class="btn small" data-tt="'+s.tt+'" aria-pressed="'+!!on+'">'+(on?'Tirar título':'Usar título')+'</button>':'')+'</article>'}).join('')+'</div>';
     body.querySelectorAll('[data-tt]').forEach(b=>b.onclick=async()=>{await petTx20(()=>{const c=x30().cos;c.own.tt[b.dataset.tt]=1;c.eq.tt=c.eq.tt===b.dataset.tt?'':b.dataset.tt});try{cosApply30(true)}catch(e){}render('selos');dlg.querySelector('[data-tt="'+b.dataset.tt+'"]')?.focus()});
   }else{
-    body.innerHTML='<p class="sub">Muda só a luz da Vila neste aparelho. No automático segue o relógio.</p><div class="v3-horas" role="group" aria-label="Hora do dia">'+HORAS.map(([k,n])=>'<button type="button" class="btn" data-h="'+k+'" aria-pressed="'+(modo()===k)+'">'+n+'</button>').join('')+'</div>';
+    const C=T3.vilaCena;
+    body.innerHTML='<p class="sub">Muda só a luz e o céu da Vila neste aparelho. No automático a luz segue o relógio e o céu é o do dia, igual para a mesa.</p><div class="v3-horas" role="group" aria-label="Hora do dia">'+HORAS.map(([k,n])=>'<button type="button" class="btn" data-h="'+k+'" aria-pressed="'+(modo()===k)+'">'+n+'</button>').join('')+'</div>'+
+      (C?'<h3>Céu</h3><div class="v3-horas" role="group" aria-label="Céu da Vila">'+C.CEUS.map(([k,n])=>'<button type="button" class="btn" data-ceu="'+k+'" aria-pressed="'+(C.modoCeu()===k)+'">'+n+'</button>').join('')+'</div>':'');
+    body.querySelectorAll('[data-ceu]').forEach(b=>b.onclick=()=>{C.setClima(b.dataset.ceu);render('hora');dlg.querySelector('[data-ceu="'+b.dataset.ceu+'"]').focus()});
     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{setModo(b.dataset.h);render('hora');dlg.querySelector('[data-h="'+b.dataset.h+'"]').focus()});
   }
 }
@@ -246,7 +250,7 @@ async function open(tab='pets'){
   if(!VR||!pet())return;
   close();back=document.activeElement;await claim();
   dlg=document.createElement('div');dlg.className='v3-dlg';
-  dlg.innerHTML='<div class="v3-sheet" role="dialog" aria-modal="true" aria-label="Mascotes, selos e hora"><header><h2>Mascotes e selos</h2><span class="v3-coins"></span><button type="button" class="btn small" data-x aria-label="Fechar">✕</button></header><nav><button type="button" class="btn small" data-tab="pets">🐾 Mascotes</button><button type="button" class="btn small" data-tab="selos">📔 Álbum de selos</button><button type="button" class="btn small" data-tab="hora">🌗 Hora do dia</button></nav><div class="v3-body"></div></div>';
+  dlg.innerHTML='<div class="v3-sheet" role="dialog" aria-modal="true" aria-label="Mascotes, selos e hora"><header><h2>Mascotes e selos</h2><span class="v3-coins"></span><button type="button" class="btn small" data-x aria-label="Fechar">✕</button></header><nav><button type="button" class="btn small" data-tab="pets">🐾 Mascotes</button><button type="button" class="btn small" data-tab="selos">📔 Álbum de selos</button><button type="button" class="btn small" data-tab="hora">🌗 Hora e céu</button></nav><div class="v3-body"></div></div>';
   dlg.querySelector('[data-x]').onclick=close;
   dlg.onpointerdown=e=>{e.stopPropagation();if(e.target===dlg)close()};
   dlg.addEventListener('keydown',e=>{

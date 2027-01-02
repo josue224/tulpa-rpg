@@ -14,7 +14,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 2. A Vila
 
-- ⬜ **3. Praça, caminhos, clima e vida da Vila (som ambiente incluso)** — `js/60zp, js/60zq, js/60zzp`
+- ✅ **3. Praça, caminhos, clima e vida da Vila (som ambiente incluso)** — 01/01/2027, versão 2027010111. Praça redesenhada com volume (casas, árvores, fonte, lago, calçamento, janelas acesas à noite), céu limpo/vento/nublado/chuva, poças, pombos, patos, sapo, peixes, folhas, som ambiente e passos por piso.
 - ⬜ **4. Salão Arcade: máquinas e interiores** — `js/60zq`
 - ⬜ **5. Cassino e Dojo** — `js/60zq`
 - ⬜ **6. Padaria, Spa e Boutique** — `js/60zq`

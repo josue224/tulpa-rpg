@@ -2,6 +2,7 @@
 `const ARTE='…'` no js/games/<jogo>.js. Assim o navegador só baixa de novo o que mudou.
 
     python tools/estudio/versao.py vigilia
+    python tools/estudio/versao.py vila js/60zzp-vila-cena.js   (arquivo que não mora em js/games)
 """
 import hashlib, os, re, sys
 
@@ -19,7 +20,7 @@ for raiz, dirs, arqs in sorted(os.walk(base)):
         total += len(dados)
         h.update(os.path.relpath(os.path.join(raiz, a), base).replace('\\', '/').encode() + dados)
 v = h.hexdigest()[:10]
-js = os.path.join(REPO, 'js', 'games', jogo + '.js')
+js = os.path.join(REPO, sys.argv[2]) if len(sys.argv) > 2 else os.path.join(REPO, 'js', 'games', jogo + '.js')
 s = open(js, encoding='utf-8', newline='').read()
 s, n = re.subn(r"const ARTE='[^']*'", "const ARTE='%s'" % v, s)
 if n != 1:

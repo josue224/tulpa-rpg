@@ -109,7 +109,7 @@ def vila(br, url):
         pg.eval("T3.vilaOpen()")
         espera(pg, "T3.vila&&T3.vila.state()&&T3.vila.state().run", '[%s] abre' % tag, 20)
         # a trilha da Vila usa o motor do núcleo (js/60zh); nenhum módulo de jogo é baixado
-        jogos = pg.eval("(%s).filter(f=>(T3.arcLoader.queue.indexOf(f)>=0)&&T3.arcLoader.core.indexOf(f)<0)" % BAIXADOS)
+        jogos = pg.eval("(%s).filter(f=>(T3.arcLoader.queue.indexOf(f)>=0)&&T3.arcLoader.core.indexOf(f)<0&&f!=='js/games/estudio.js')" % BAIXADOS)
         ok(jogos == [], '[%s] entrar na Vila não baixa nenhum jogo' % tag, jogos)
         pg.pause(900)
         foto(pg, 'praca-%d' % w)
