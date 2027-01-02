@@ -30,7 +30,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 - ✅ **13. Salto para o Vazio** — 02/01/2027, versão 2027010220. Fundo e camada do meio pintados para os 5 capítulos, ladrilhos com encaixe, espinhos, mola, bloco que cede, chave, serra e porta pintados, sons e ambiente próprios. Grade, física e rede iguais. Som não ouvido.
 - ✅ **14. Salto Astral** — 02/01/2027, versão 2027010222. Seis céus pintados com ilhas que sobem em paralaxe, plataformas, voador, olho, armadilha e orbe pintados, sons e ambiente próprios. Torres, colisão e rede iguais. Som não ouvido.
 - ✅ **15. Voo Além do Véu** — 02/01/2027, versão 2027010223. Sete céus pintados com duas camadas em movimento, colunas, capitéis, chão, asas e morcego pintados, sons (asa, trovão, anéis) e ambiente por céu. Física, colunas e rede iguais. Som não ouvido.
-- ⬜ **16. Rinha de Tulpas** — `js/56-arcade2-onda7.js`
+- ✅ **16. Rinha de Tulpas** — 02/01/2027, versão 2027010225. Seis arenas pintadas (fundo, arquitetura em paralaxe e piso) e sons próprios de golpes, bloqueio, Supremo, gongo, torcida e ambiente por arena. Lutadores e regras iguais. Som não ouvido.
 - ⬜ **17. Julgamento da Essência** — `js/55-arcade2-onda6.js`
 - ⬜ **18. O Labirinto do Abismo** — `js/56-arcade2-onda7.js`
 - ⬜ **19. DOOM: Colapso Mental** — `js/55-arcade2-onda6.js`
