@@ -8,6 +8,12 @@ Hospedado no **GitHub Pages** (`josue224/tulpa-rpg`, branch `main`), backend **S
 
 ---
 
+## 0. Reforma geral em andamento
+
+O Mestre quer todo o Arcade, a Vila e o Perseus na qualidade da Vigília das Formas, **um item por vez**, publicando cada um (ele dá `/clear` depois). Quando disser **"próximo"** ou **"continuar a reforma"**: siga `docs/reforma/GUIA.md` e pegue o primeiro item ⬜ de `docs/reforma/LISTA.md`.
+
+---
+
 ## 1. Arquitetura
 
 ### Estrutura

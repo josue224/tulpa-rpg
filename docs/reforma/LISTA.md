@@ -1,0 +1,97 @@
+# Reforma geral · lista de progresso
+
+Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o que mudou).
+
+## 0. Terreno
+
+- ✅ **Vigília das Formas** (jogo de referência) — 01/01/2027, versão 2027010104.
+- ✅ **Estúdio compartilhado** (ferramentas de arte e som, guia e esta lista) — 01/01/2027.
+
+## 1. O Perseus (primeiro: ele aparece em quase tudo)
+
+- ⬜ **1. Perseus: corpo, quatro direções, expressões, cauda e orelhas** — `js/33-perseus-visita-loja.js, assets/perseus-*.webp`
+- ⬜ **2. Vestimentas: 11 pelagens, 5 chapéus, 3 acessórios (mesmos ids)** — `js/33, js/60zs-vila-guarda-roupa.js`
+
+## 2. A Vila
+
+- ⬜ **3. Praça, caminhos, clima e vida da Vila (som ambiente incluso)** — `js/60zp, js/60zq, js/60zzp`
+- ⬜ **4. Salão Arcade: máquinas e interiores** — `js/60zq`
+- ⬜ **5. Cassino e Dojo** — `js/60zq`
+- ⬜ **6. Padaria, Spa e Boutique** — `js/60zq`
+- ⬜ **7. Quarto do Perseus: móveis, paredes, janelas e cenários** — `js/33, js/60zk–zn`
+
+## 3. Jogos de ação
+
+- ⬜ **8. Chama & Abismo** — `js/60s-arcade-lote9.js`
+- ⬜ **9. Sorvete Quebrado** — `js/60s-arcade-lote9.js`
+- ⬜ **10. Labirinto do Véu** — `js/60t-arcade-lote10.js`
+- ⬜ **11. Taverna do Perseus** — `js/60t-arcade-lote10.js`
+- ⬜ **12. Corredor do Vazio** — `js/51-arcade2-onda2.js`
+- ⬜ **13. Salto para o Vazio** — `js/51-arcade2-onda2.js`
+- ⬜ **14. Salto Astral** — `js/59-arcade2-onda10.js`
+- ⬜ **15. Voo Além do Véu** — `js/58-arcade2-onda9.js`
+- ⬜ **16. Rinha de Tulpas** — `js/56-arcade2-onda7.js`
+- ⬜ **17. Julgamento da Essência** — `js/55-arcade2-onda6.js`
+- ⬜ **18. O Labirinto do Abismo** — `js/56-arcade2-onda7.js`
+- ⬜ **19. DOOM: Colapso Mental** — `js/55-arcade2-onda6.js`
+- ⬜ **20. Corrida do Véu** — `js/52-arcade2-onda3.js`
+- ⬜ **21. Defesa do Santuário** — `js/53-arcade2-onda4.js`
+- ⬜ **22. Tulpa Volley** — `js/58-arcade2-onda9.js`
+- ⬜ **23. Coleta de Essência** — `js/59-arcade2-onda10.js`
+- ⬜ **24. Poço das Almas** — `js/57-arcade2-onda8.js`
+
+## 4. Ritmo
+
+- ⬜ **25. Ritual Rhythm** — `js/50-arcade2-onda1.js`
+- ⬜ **26. Fuga Além do Véu** — `js/50-arcade2-onda1.js`
+- ⬜ **27. Ritmo da Ressonância** — `js/games/ritmo.js`
+
+## 5. Arenas
+
+- ⬜ **28. Serpente Astral** — `js/games/slither.js`
+- ⬜ **29. Essência.io** — `js/games/agar.js`
+- ⬜ **30. Tank! Tank! Boom! Boom!** — `js/games/tank_boom.js`
+- ⬜ **31. Arena Elemental** — `js/games/arena.js`
+
+## 6. Cartas e mesa
+
+- ⬜ **32. UNO Teosófico** — `js/52-arcade2-onda3.js`
+- ⬜ **33. Blackjack Ritual** — `js/60q-arcade-lote7.js`
+- ⬜ **34. 21 da Interferência** — `js/games/vinteum.js`
+- ⬜ **35. Roleta do Cartucho** — `js/games/buckshot.js`
+- ⬜ **36. Card-Jitsu do Dojo** — `js/games/card_jitsu.js`
+- ⬜ **37. Dama do Véu** — `js/games/dama.js`
+- ⬜ **38. Frota Tática** — `js/games/battletabs.js`
+- ⬜ **39. Jogo da Velha Teosófico** — `js/60-arcade2-onda11.js`
+- ⬜ **40. Torneio Relâmpago** — `js/games/torneio.js`
+
+## 7. Quebra-cabeças, palavras e outros
+
+- ⬜ **41. Block Blast Astral** — `js/54-arcade2-onda5.js`
+- ⬜ **42. Sudoku Teosófico** — `js/54-arcade2-onda5.js`
+- ⬜ **43. Termo do Véu** — `js/games/termo.js`
+- ⬜ **44. Stop! do Véu** — `js/60q-arcade-lote7.js`
+- ⬜ **45. Código do Véu** — `js/60r-arcade-lote8.js`
+- ⬜ **46. Esboço Oculto** — `js/60r-arcade-lote8.js`
+- ⬜ **47. Eco da Memória** — `js/60-arcade2-onda11.js`
+- ⬜ **48. O Trono do Mestre** — `js/53-arcade2-onda4.js`
+- ⬜ **49. Teosofia Clicker** — `js/57-arcade2-onda8.js`
+- ⬜ **50. Sinal de Interferência** — `js/games/sinal.js`
+- ⬜ **51. Código da Frequência** — `js/games/frequencia.js`
+
+## 8. Casa de Apostas
+
+- ⬜ **52. Balcão e lobby** — `js/casino/lobby.js`
+- ⬜ **53. Crash** — `js/casino/crash.js`
+- ⬜ **54. Mines** — `js/casino/mines.js`
+- ⬜ **55. Plinko** — `js/casino/plinko.js`
+- ⬜ **56. Dice** — `js/casino/dice.js`
+- ⬜ **57. Keno** — `js/casino/keno.js`
+- ⬜ **58. Roleta** — `js/casino/roulette.js`
+- ⬜ **59. Hi-Lo** — `js/casino/hilo.js`
+
+## 9. O resto do site (depois dos jogos, se o Mestre quiser)
+
+- ⬜ **60. Portal, entrada e carregamento** — `js/60zzz-central.js, js/60d`
+- ⬜ **61. Visão de Mesa: efeitos, dados e sons** — `css/73, js/60zz*`
+- ⬜ **62. Fichas, Manual e Bancada** — `css/72, css/74`

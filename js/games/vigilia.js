@@ -7,9 +7,10 @@
    =================================================================== */
 (function(){
   'use strict';
-  if(window.__arcVig||!T3.vigilia)return;window.__arcVig=true;
-  const V=T3.vigilia,RAIZ='assets/vigilia/';
-  const tok=f=>RAIZ+f+'?v='+encodeURIComponent((window.tulpaToken||(()=>'1'))('assets/vigilia'));
+  if(window.__arcVig||!T3.vigilia||!T3.estudio)return;window.__arcVig=true;
+  const V=T3.vigilia;
+  const ARTE='fd7559c9a6';   /* gravado por tools/estudio/versao.py */
+  const K=T3.estudio.pacote('vigilia',ARTE),img=K.img,pronta=K.pronta,sombra=K.sombra,ruidos=T3.estudio.ruidos;
   const CAMS={c01:['Palco',.20,.08],c02:['Salão de Festas',.50,.08],c03:['Oficina',.80,.08],c06:['Depósito',.14,.40],c10:['Saguão',.50,.38],
     c09:['Duto',.86,.40],c04:['Corredor Oeste',.25,.72],c05:['Corredor Leste',.75,.72],c07:['Cortina',.12,.98],c08:['Caixa de Música',.50,.98]};
   const ORDEM=['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10'];
@@ -45,61 +46,15 @@
     vg_raposa:um(()=>false),vg_riso:um(()=>false),vg_eco:um(()=>false),vg_escuro:um(()=>false),
     vg_susto:()=>[Math.min(6,Object.keys(prog().sustos).length),6]});
 
-  /* ---------- som: sai por A5.out, respeita aba muda e os volumes do site ---------- */
-  function radio(){
-    const buf={},lacos={},soltos=new Set();let ext='webm',morto=false;
-    const vol=musica=>{const m=window.tulpaAbaMuda&&window.tulpaAbaMuda()?0:vol5();return m*(musica?(typeof musicVol6==='function'?musicVol6()/100:1)*1.4:1)};
-    function pega(n){
-      if(buf[n])return buf[n];
-      const c=vol5()&&actx();if(!c)return Promise.resolve(null);
-      const um=e=>fetch(tok('som/'+n+'.'+e)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no)));
-      return buf[n]=um(ext).catch(()=>{ext='m4a';return um('m4a')}).catch(e=>{console.warn('[vigília] som',n,e);delete buf[n];return null});
-    }
-    function toca(n,{g=1,pan=0,loop=false,musica=false}={}){
-      const h={n,parado:false,no:null,gn:null,vol(v){g=v;if(this.gn)this.gn.gain.value=g*vol(musica)},stop(){this.parado=true;soltos.delete(this);try{this.no&&this.no.stop()}catch(e){}}};
-      pega(n).then(b=>{
-        const c=A5.ctx;if(!b||!c||h.parado||morto)return;
-        const s=c.createBufferSource(),gn=c.createGain();s.buffer=b;s.loop=loop;gn.gain.value=g*vol(musica);s.connect(gn);
-        let fim=gn;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;gn.connect(p);fim=p}
-        fim.connect(A5.out);s.start();h.no=s;h.gn=gn;h.dur=b.duration;soltos.add(h);s.onended=()=>{soltos.delete(h);try{gn.disconnect()}catch(e){}};
-      });
-      return h;
-    }
-    return{
-      pega,toca,
-      /* laço ligado enquanto for pedido: g=0 desliga */
-      laco(n,g,o){const h=lacos[n];if(g>0){if(!h)lacos[n]=toca(n,{...o,g,loop:true});else h.vol(g)}else if(h){h.stop();delete lacos[n]}},
-      cala(){for(const n in lacos){lacos[n].stop();delete lacos[n]}[...soltos].forEach(h=>h.stop())},
-      fim(){morto=true;this.cala()}
-    };
-  }
-
-  /* ---------- arte ---------- */
-  const IMG={};let META=null,metaP=null;
-  function img(n){let i=IMG[n];if(!i){i=IMG[n]=new Image();i.decoding='async';i.src=tok(n+'.webp')}return i}
-  const pronta=i=>i.complete&&i.naturalWidth>0;
-  function carregaMeta(){return metaP||(metaP=fetch(tok('meta.json')).then(r=>r.json()).then(j=>{META=j}).catch(e=>{metaP=null;console.warn('[vigília] meta',e)}))}
-  const ESCURO=new Map();
-  /* cópia escurecida do boneco (sem ctx.filter, que não existe em todo celular) */
-  function sombra(n,a){
-    const i=img(n);if(!pronta(i))return null;if(a<=0)return i;
-    const k=n+'|'+a;let c=ESCURO.get(k);
-    if(!c){c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(4,4,14,${a})`;g.fillRect(0,0,c.width,c.height);ESCURO.set(k,c)}
-    return c;
-  }
-  let RUIDO=null;
-  function ruidos(){
-    if(RUIDO)return RUIDO;
-    return RUIDO=[0,1,2,3,4,5].map(()=>{const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d'),d=g.createImageData(200,200);
-      for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);return c});
-  }
+  let META=null;
+  const carregaMeta=()=>K.json('meta').then(j=>{META=j});
 
   function vigilia(C){
     const GX=window.GFX60;GX&&GX.skin&&GX.skin({acc:'#ffd36b'});
     const opt=C.room.opt||{},custom=+opt.n===7,noite=custom?6:Math.max(1,Math.min(6,+opt.n||1)),legenda=opt.leg!==0;
     const L=GX.palco({retrato:[480,800],paisagem:[960,600]});
     const calmo=()=>!!(GX.reduced&&GX.reduced());
-    const R=radio(),semente=(C.seed>>>0)||1;
+    const R=K.radio(),semente=(C.seed>>>0)||1;
     const niveis={};V.IDS.forEach(id=>niveis[id]=0);
     if(custom)Object.assign(niveis,{corda:8,bento:8,lila:8,faisca:8,estanho:8,nina:8,riso:6,vitrine:6,eco:5,forma:0});
     let s=custom?null:V.cria(noite,semente),fase=custom?'niveis':'noite';
@@ -518,7 +473,7 @@
         const base=V.cria(noite,semente,custom?o.s.niv:null);s=Object.assign(base,o.s,{ev:[],fim:'',dando:false,luz:{esq:false,dir:false,duto:false,corredor:false}});
         fase='noite';lig=null;tempo=4;prepara();return true;
       },
-      end(){clearInterval(vigia);R.fim();ESCURO.clear()}
+      end(){clearInterval(vigia);R.fim();K.solta()}
     };
   }
 

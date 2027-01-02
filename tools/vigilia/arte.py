@@ -7,7 +7,7 @@
 import os, sys, json
 import numpy as np
 from multiprocessing import Pool
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'estudio'))
 from traco import (Mat, Prim, Luz, Camera, rot, esf, eli, cx, cil, cone, tubo, render, brilho_halo)  # noqa: E402
 from PIL import Image
 

@@ -792,7 +792,8 @@ Relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Estrutura no CSS de base (`css
 
 | Arquivo | Papel |
 |---|---|
+| `js/games/estudio.js` | `T3.estudio`: pacote de arte e som de um jogo (imagens, sombra, JSON, rádio), compartilhado |
 | `js/games/vigilia-sim.js` | simulação pura (`T3.vigilia`): `cria(noite,semente,custom)`, `passo(s,dt)`, comandos (`porta`, `luz`, `mascara`, `monitor`, `camera`, `darCorda`), `naCamera`, `naSala`, `robo` |
 | `js/games/vigilia.js` | `defineArcadeGame('vigilia')`: sala, câmeras, ligações, som, Noite Personalizada e conquistas |
 | `assets/vigilia/` | imagens `.webp`, `meta.json` (cantos das aberturas, âncoras e olhos) e `som/` (`.webm` e `.m4a`) |
-| `tools/vigilia/` | geradores (rodam à mão; o site não depende de Python) |
+| `tools/estudio/`, `tools/vigilia/` | ferramentas comuns (`traco.py`, `som.py`, `folha.py`, `versao.py`) e geradores do jogo; rodam à mão, o site não depende de Python. Ver `docs/reforma/` |
