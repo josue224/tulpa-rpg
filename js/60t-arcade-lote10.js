@@ -575,7 +575,7 @@
     if(!gone){
       const col=g.fr?(flash?'#f2efff':FRIGHT):q.col;
       G.glow(x,X,Y,24,col,.34);
-      G.draw(x,art.body(g.fr?(flash?'pisca':'medo'):q.id,col,q.id,frame),X,Y-1,{w:30,h:32});
+      const k=g.fr?(flash?'pisca':'medo'):q.id;if(!T3.labirintoArte?.corpo(x,k,frame,X,Y))G.draw(x,art.body(k,col,q.id,frame),X,Y-1,{w:30,h:32});
     }
     if(g.fr&&!gone){
       x.fillStyle=flash?'#b01030':'#fff';x.fillRect(X-6,Y-4,3.5,3.5);x.fillRect(X+2.5,Y-4,3.5,3.5);
@@ -594,16 +594,16 @@
   /* desenha um labirinto a partir do estado (o próprio ou o retrato de quem se assiste) */
   function drawMaze(x,S,art,me,fx){
     const G=window.GFX60,now=performance.now(),still=G.reduced(),M=PM.parse(S.maze),th=M.d;
-    G.draw(x,art.maze(S.maze),PMW/2,PMH/2,{w:PMW,h:PMH});
+    const AR=T3.labirintoArte;if(!AR?.fundo(x,S.maze,PMW,PMH))G.draw(x,art.maze(S.maze),PMW/2,PMH/2,{w:PMW,h:PMH});
     if(S.ph==='clear'&&!still&&Math.floor(S.pt*5)%2){x.fillStyle=G.rgba(th.acc,.16);x.fillRect(0,0,PMW,PMH)}
     x.fillStyle='#fff3cf';
     for(let r=0;r<PM.ROWS;r++)for(let c=0;c<PM.COLS;c++){
       const v=S.d[r*PM.COLS+c];if(!v)continue;const X=c*T+T/2,Y=r*T+T/2;
       if(v===1){x.fillStyle='#fff3cf';x.beginPath();x.arc(X,Y,2.7,0,7);x.fill()}
-      else{const k=still?1:1+Math.sin(now/170)*.13;G.glow(x,X,Y,20*k,'#ffd36b',.7);x.fillStyle='#ffd36b';x.beginPath();x.arc(X,Y,8*k,0,7);x.fill();G.icon(x,'brilho',X,Y,11*k,'#3a2400')}
+      else{const k=still?1:1+Math.sin(now/170)*.13;G.glow(x,X,Y,20*k,'#ffd36b',.7);if(AR?.selo(x,X,Y,k*.92))continue;x.fillStyle='#ffd36b';x.beginPath();x.arc(X,Y,8*k,0,7);x.fill();G.icon(x,'brilho',X,Y,11*k,'#3a2400')}
     }
     if(S.rel){const q=PM.RELICS[S.rel.k],X=PM.RELIC[0]*T+T/2,Y=PM.RELIC[1]*T+T/2,bob=still?0:Math.sin(now/200)*2;
-      G.glow(x,X,Y,28,q.col,.8);x.fillStyle='#1a0f24';x.beginPath();x.arc(X,Y+bob,11.5,0,7);x.fill();x.strokeStyle=q.col;x.lineWidth=2;x.stroke();G.icon(x,q.ico,X,Y+bob,15,q.col)}
+      G.glow(x,X,Y,28,q.col,.8);if(!AR?.reliquia(x,S.rel.k,X,Y+bob)){x.fillStyle='#1a0f24';x.beginPath();x.arc(X,Y+bob,11.5,0,7);x.fill();x.strokeStyle=q.col;x.lineWidth=2;x.stroke();G.icon(x,q.ico,X,Y+bob,15,q.col)}}
     const p=S.p,PX=(p.x+(p.ox||0))*T+T/2,PY=(p.y+(p.oy||0))*T+T/2,dying=S.ph==='die';
     if(S.ph!=='clear'){
       const k=dying?clamp(S.pt/1.5,0,1):1;
@@ -635,7 +635,7 @@
     const L={held:[],want:-1,swipe:null,fx:[],msg:'',msgAt:0,done:false,over:false,left:dur,seq:0,rep:0,reported:0,acked:false,pubAt:0,reject:0,steps:0,out:null};
     const gh={},tab={};
     if(multi)C.players.forEach(p=>{tab[p.u]={u:p.u,n:p.n,c:p.c,s:0,l:3,lv:0,at:performance.now(),out:false,final:false,gone:false};gh[p.u]={s:0,dead:false}});
-    const art=pmArt(),game=dress('l10-pm');
+    const art=pmArt(),game=dress('l10-pm'),SOM=T3.labirintoArte?.cria(S.maze)||null;
     G.skin({acc:PM.MAZES[S.maze].acc});
     let inst=null,alive=null;
     const elapsed=()=>Math.max(0,(NOW()-C.t0)/1000);
@@ -649,15 +649,16 @@
     function say(m){L.msg=m;L.msgAt=performance.now()}
     function events(){
       for(const e of S.ev){
+        SOM?.evento(e);
         const X=num(e.x)*T+T/2,Y=num(e.y)*T+T/2;
-        if(e.k==='orb'){if(!(S.left%3))GFX60.som('jg_tecla','click')}
-        else if(e.k==='seal'){GFX60.som('jg_poder','activate');G.emit('brilho',X,Y,{col:'#ffd36b',amount:1.2})}
-        else if(e.k==='ghost'){GFX60.som('jg_estoura','mgCoin');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:.7});L.fx.push({x:e.x,y:e.y,txt:String(e.n),col:'#9fe8ff',at:performance.now()})}
-        else if(e.k==='relicOn')GFX60.som('jg_aviso','confirm');
-        else if(e.k==='relic'){GFX60.som('jg_linha','mgCoin');G.emit('coleta',X,Y,{col:'#ffd36b'});L.fx.push({x:e.x,y:e.y,txt:'+'+e.n,col:'#ffd36b',at:performance.now()})}
-        else if(e.k==='die'){GFX60.som('jg_morte','mgLose');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:1.3});say(`${PM.GHOSTS[e.i].n} te alcançou`)}
-        else if(e.k==='life'){GFX60.som('cura','mgWin');say('Vida extra aos 10.000 pontos')}
-        else if(e.k==='clear'){GFX60.som('jg_fase','mgWin');G.emit('confete',PMW/2,PMH*.4,{amount:1});progress('pm',q=>{q.done=q.done||{};q.done[PM.MAZES[e.m].id]=1})}
+        if(e.k==='orb'){if(!(S.left%3))SOM||GFX60.som('jg_tecla','click')}
+        else if(e.k==='seal'){SOM||GFX60.som('jg_poder','activate');G.emit('brilho',X,Y,{col:'#ffd36b',amount:1.2})}
+        else if(e.k==='ghost'){SOM||GFX60.som('jg_estoura','mgCoin');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:.7});L.fx.push({x:e.x,y:e.y,txt:String(e.n),col:'#9fe8ff',at:performance.now()})}
+        else if(e.k==='relicOn')SOM||GFX60.som('jg_aviso','confirm');
+        else if(e.k==='relic'){SOM||GFX60.som('jg_linha','mgCoin');G.emit('coleta',X,Y,{col:'#ffd36b'});L.fx.push({x:e.x,y:e.y,txt:'+'+e.n,col:'#ffd36b',at:performance.now()})}
+        else if(e.k==='die'){SOM||GFX60.som('jg_morte','mgLose');G.impact(X,Y,{col:PM.GHOSTS[e.i].col,force:1.3});say(`${PM.GHOSTS[e.i].n} te alcançou`)}
+        else if(e.k==='life'){SOM||GFX60.som('cura','mgWin');say('Vida extra aos 10.000 pontos')}
+        else if(e.k==='clear'){SOM||GFX60.som('jg_fase','mgWin');G.emit('confete',PMW/2,PMH*.4,{amount:1});progress('pm',q=>{q.done=q.done||{};q.done[PM.MAZES[e.m].id]=1})}
       }
       S.ev.length=0;
     }
@@ -765,6 +766,7 @@
     }
     function draw(x){
       const spec=inst.spec&&PM.unpack(inst.spec),V=spec||S,now=performance.now(),th=PM.MAZES[V.maze];
+      SOM?.observa(V,!!MG.over||(!spec&&L.done));
       /* assistindo, o js/60zi já troca a cor e o nome de "me" pelos de quem se acompanha */
       drawMaze(x,V,art,me,spec?null:L.fx);
       const Y=PMH*.55;
@@ -826,7 +828,7 @@
         return{ob,xp:Math.round(ob*.6),why:[plural(st.clears,'labirinto','labirintos'),st.ghosts?plural(st.ghosts,'espectro','espectros'):'',multi&&row.w?'vitória no duelo':''].filter(Boolean).join(' · ')};
       },
       next(){return null},
-      end(){alive?.stop();window.removeEventListener('blur',gone);document.removeEventListener('visibilitychange',gone)}
+      end(){SOM?.fim();alive?.stop();window.removeEventListener('blur',gone);document.removeEventListener('visibilitychange',gone)}
     };
     setTimeout(()=>{if(MG.g===inst)document.activeElement?.blur?.()},0);
     if(multi){alive=keepAlive(inst,clock,()=>net());if(host)publish(true)}
