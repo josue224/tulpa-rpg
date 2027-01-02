@@ -48,10 +48,10 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 5. Arenas
 
-- ⬜ **28. Serpente Astral** — `js/games/slither.js`
-- ⬜ **29. Essência.io** — `js/games/agar.js`
-- ⬜ **30. Tank! Tank! Boom! Boom!** — `js/games/tank_boom.js`
-- ⬜ **31. Arena Elemental** — `js/games/arena.js`
+- ✅ **28. Serpente Astral** — 02/01/2027, versão 2027010240. Céu astral pintado, serpentes e orbes com volume e sons próprios. Movimento e rede iguais. Som não ouvido.
+- ✅ **29. Essência.io** — 02/01/2027, versão 2027010240. Chão de caldo astral pintado, Essências e células com volume e sons próprios. Regras e rede iguais. Som não ouvido.
+- ✅ **30. Tank! Tank! Boom! Boom!** — 02/01/2027, versão 2027010240. Chão de terra, muralhas de pedra e caixotes pintados e sons próprios. Mapa e ricochete iguais. Som não ouvido.
+- ✅ **31. Arena Elemental** — 02/01/2027, versão 2027010240. Chão e pilar pintados para os cinco biomas e sons próprios. Ondas e cartas iguais. Som não ouvido.
 
 ## 6. Cartas e mesa
 
