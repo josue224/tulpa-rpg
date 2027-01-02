@@ -92,6 +92,6 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 9. O resto do site (depois dos jogos, se o Mestre quiser)
 
-- ⬜ **60. Portal, entrada e carregamento** — `js/60zzz-central.js, js/60d`
+- ✅ **60. Portal, entrada e carregamento** — 02/01/2027, versão 2027010250. Capa viva (telhado à noite em camadas, pensamentos que voam até a forma e acendem janelas, Perseus que reage, chave das cores que toca notas), selo próprio e passagem em cinco anéis por campanha, carregamento com o círculo dos cinco. Login e dados iguais. Som não ouvido.
 - ⬜ **61. Visão de Mesa: efeitos, dados e sons** — `css/73, js/60zz*`
 - ⬜ **62. Fichas, Manual e Bancada** — `css/72, css/74`

@@ -1,0 +1,69 @@
+/* ==========================================================================
+   TULPA RPG · Portal vivo (js/60zzz-portal-vivo.js)
+   A cena é pintura, igual em toda estética: sobre ela o texto é claro fixo e as
+   tintas dos elementos usam a versão luminosa. O formulário segue a estética.
+   ========================================================================== */
+html body #portal .p-esq{position:relative;isolation:isolate;overflow:hidden;background:#0d0b26;
+  --h-fe:#ffd860;--h-nat:#60e088;--h-inx:#b898ff;--h-ilu:#ff84c4;--h-ver:#64ccff;
+  --c-vital:#ff7468;--c-essencia:#48d8d0;--c-lucidez:#c8c4f0}
+#pCena{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+html body.t3-pal.t3-pal[data-aesthetic] #portal .p-esq :is(h1,header p,figcaption,#pFormaNome,.u-leg,.p-chave li,.p-chave button),
+html body #portal .p-esq :is(h1,header p,figcaption,#pFormaNome,.u-leg,.p-chave li,.p-chave button){color:#fdf6ea!important;text-shadow:0 1px 8px rgba(5,3,16,.9)}
+html body #portal .p-esq header p{font-family:var(--f-display);font-style:italic}
+#pForma{will-change:transform}
+#pForma svg{filter:drop-shadow(0 0 22px rgba(200,168,255,.55)) drop-shadow(0 0 3px rgba(255,255,255,.35))}
+html body #portal .p-chave button{display:block;width:100%;min-height:var(--touch);padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.p-chave i{border-radius:3px 3px 0 0;box-shadow:0 0 14px -2px var(--t),inset 0 2px 0 rgba(255,255,255,.35)}
+.p-chave button:hover i{height:64px}
+.p-chave .toca i{animation:pvToca .5s ease-out}
+@keyframes pvToca{35%{transform:scaleY(1.35);filter:brightness(1.5)}}
+.p-chave i{transform-origin:50% 100%}
+#pGato{position:absolute;z-index:2;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;box-shadow:none}
+html body #portal #pGato:focus-visible{outline:3px solid #fdf6ea;outline-offset:2px}
+
+/* a legenda fica na altura da forma, longe do telhado */
+@media (min-width:861px){.p-fig{align-items:center!important}.p-fig figcaption{padding-bottom:0!important}}
+
+/* ---------- lista de campanhas ---------- */
+.cp-selo{flex:none;display:block;width:60px;height:60px;padding:4px;border-radius:50%;background:radial-gradient(circle,#2a1c4c,#0d0b26 75%);
+  --h-fe:#ffd860;--h-nat:#60e088;--h-inx:#b898ff;--h-ilu:#ff84c4;--h-ver:#64ccff;transition:transform .35s var(--ease-ui)}
+.cp-selo svg{display:block;width:100%;height:100%;overflow:visible}
+#campaignList .campaign-item:hover .cp-selo{transform:rotate(36deg) scale(1.08)}
+html body #portal #portalDashboard .cp-topo{position:relative;min-height:190px;padding:var(--sp-5);border-radius:var(--ae-rad,10px);overflow:hidden;
+  background:linear-gradient(90deg,rgba(9,6,22,.88),rgba(9,6,22,.45) 55%,rgba(9,6,22,.1)),#0d0b26 url(../assets/site/capa.webp?v=cdb08408eb) center bottom/cover no-repeat}
+html body.t3-pal.t3-pal[data-aesthetic] #portal #portalDashboard .cp-topo :is(h1,p),
+html body[class][class] #portal #portalDashboard .cp-topo :is(h1,p){color:#fdf6ea!important;text-shadow:0 1px 8px rgba(5,3,16,.9)}
+html body #portal #portalLogout{background:rgba(13,11,38,.82);color:#fdf6ea!important;border:1px solid rgba(253,246,234,.4)}
+
+/* a passagem para a campanha: cinco anéis, um por elemento */
+.pv-iris{position:fixed;inset:0;z-index:174;pointer-events:none;overflow:hidden}
+.pv-iris i{position:absolute;left:var(--x);top:var(--y);width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 18px var(--c);opacity:0;animation:pvAnel .85s cubic-bezier(.2,.7,.3,1) calc(var(--i)*70ms) forwards}
+@keyframes pvAnel{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(48)}}
+
+/* ---------- tela de carregamento: o círculo dos cinco ---------- */
+html body #tulpaCarga{background:rgba(9,6,20,.86)}
+html body #tulpaCarga .tc-card{background:#0d0a1c url(../assets/site/carga.webp?v=d8ba0c99b3) center/cover;color:#fdf6ea;border-color:rgba(216,184,255,.35)}
+html body #tulpaCarga :is(.tc-t,.tc-s,.tc-tip){color:#fdf6ea;text-shadow:0 1px 6px #05030f}
+html body #tulpaCarga .tc-cat{width:168px;height:168px;align-items:center}
+#tulpaCarga .tc-cat>i{bottom:42px}
+#tulpaCarga .tc-cat img{top:4px}
+.tc-anel{position:absolute;inset:0}
+.tc-anel u{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--c);opacity:.25;text-decoration:none;
+  transform:rotate(calc(var(--i)*72deg)) translateY(-72px);transition:opacity .25s,box-shadow .25s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.tc-anel u.on{opacity:1;box-shadow:0 0 16px 4px var(--c);transform:rotate(calc(var(--i)*72deg)) translateY(-72px) scale(1.25)}
+html body #tulpaCarga .tc-bar{background:rgba(253,246,234,.16)}
+html body #tulpaCarga .tc-bar i{background:linear-gradient(90deg,#ffd860,#60e088,#b898ff,#ff84c4,#64ccff)}
+
+@media (max-width:860px){
+  html body #portal .p-esq{display:grid;grid-template-rows:auto auto auto;gap:var(--sp-2);padding:0}
+  .p-esq>header{position:relative}
+  html body #portal .p-chave{order:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-1);padding:var(--sp-5) var(--sp-3) var(--sp-2)}
+  html body #portal .p-chave button{font-size:var(--fs-xs)}
+  .p-chave i,.p-chave .on i,.p-chave button:hover i{height:10px;margin-bottom:2px}
+  .p-chave .on i{height:18px}
+  .p-dir{order:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .cp-selo,.tc-anel u{transition-duration:0s}
+  .p-chave .toca i{animation:none}
+}

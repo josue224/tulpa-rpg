@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010247';
+  var VER='2027010250';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -165,7 +165,7 @@
   function cargaEl(){
     if(cg&&cg.isConnected)return cg;
     cg=document.createElement('div');cg.id='tulpaCarga';cg.setAttribute('role','status');cg.setAttribute('aria-live','polite');
-    cg.innerHTML='<div class="tc-card"><div class="tc-cat" aria-hidden="true"><img alt="" src="assets/perseus-frente.webp?v='+VER+'"><i></i></div>'+
+    cg.innerHTML='<div class="tc-card"><div class="tc-cat" aria-hidden="true"><span class="tc-anel">'+['#ffd860','#60e088','#b898ff','#ff84c4','#64ccff'].map(function(c,i){return'<u style="--c:'+c+';--i:'+i+'"></u>'}).join('')+'</span><img alt="" src="assets/perseus-frente.webp?v='+VER+'"><i></i></div>'+
       '<b class="tc-t"></b><div class="tc-bar" aria-hidden="true"><i></i></div><small class="tc-s"></small><p class="tc-tip"></p></div>';
     var im=cg.querySelector('img');im.onerror=function(){im.replaceWith(Object.assign(document.createElement('span'),{textContent:'🐱',className:'tc-fb'}))};
     document.body.appendChild(cg);
@@ -179,7 +179,7 @@
       el.querySelector('.tc-s').textContent=o.s||'';
       carga.step(o.p||0.08);el.classList.add('on');cgN++;
     },
-    step:function(p,s){if(!cg)return;cg.querySelector('.tc-bar i').style.transform='scaleX('+Math.max(.04,Math.min(1,p))+')';if(s!=null)cg.querySelector('.tc-s').textContent=s},
+    step:function(p,s){if(!cg)return;cg.querySelector('.tc-bar i').style.transform='scaleX('+Math.max(.04,Math.min(1,p))+')';/* as runas acendem na ordem do Ciclo */Array.prototype.forEach.call(cg.querySelectorAll('.tc-anel u'),function(u,i){u.classList.toggle('on',p*5>=i+.5)});if(s!=null)cg.querySelector('.tc-s').textContent=s},
     hide:function(min){
       if(!cg)return;cgN=Math.max(0,cgN-1);if(cgN)return;
       carga.step(1);clearTimeout(cgOff);
