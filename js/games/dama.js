@@ -70,6 +70,7 @@
 
   function dama(C){
     const GX=window.GFX60;GX.skin({acc:'#c9972a'});
+    const MS=window.T3?.mesasArte?.cria('dama')||null,som=(a,b)=>{if(!MS?.evento(a))GX.som(a,b)};
     const o=C.room.opt||{},net=C.net,host=!net||C.host,me=C.me,pvp=net;
     const ids=pvp?[C.players[0].u,C.players[1]?C.players[1].u:'~ai']:[me,'~ai'];
     const mySide=Math.max(0,ids.indexOf(me));
@@ -113,10 +114,10 @@
       const n=m.path.length-1,cor=EL[ELS[side]].c,passo=m.caps.length?290:230+Math.min(160,(Math.abs((m.path[0]>>3)-(m.path[1]>>3))-1)*45),ms=Math.min(1250,n*passo)+(coroa?420:0);
       const mv={b0,m,side,n,feitas:0,coroa,parte:Math.min(1250,n*passo)/ms};
       const bate=ate=>{while(mv.feitas<Math.min(ate,m.caps.length)){const k=mv.feitas++,[X,Y]=meio(m.caps[k]);
-          GX.som('peca_madeira','mgCoin');GX.emit('estilhacos',X,Y,{col:EL[ELS[1-side]].c});if(k)GX.tone(k);
+          som('peca_madeira','mgCoin');GX.emit('estilhacos',X,Y,{col:EL[ELS[1-side]].c});if(k)GX.tone(k);
           if(k===m.caps.length-1&&k){GX.impact(X,Y,{col:cor,force:Math.min(2,(k+1)*.5)});GX.pop(X,Y-20,'Cadeia de '+(k+1),{size:20+Math.min(12,(k+1)*3)})}}};
-      fila.push({id:'mv',ms,curto:200,entra(){S.mv=mv;if(!m.caps.length)GX.som('peca_madeira','click')},desenha(x,k){mv.k=k;bate(Math.floor(k/mv.parte*n+.02));if(coroa&&k>=mv.parte&&!mv.cor){mv.cor=1;const[X,Y]=meio(m.path[n]);GX.som('jg_poder','mgWin');GX.emit('confete',X,Y,{amount:.5})}},
-        sai(){bate(9);S.mv=null;if(!m.caps.length)GX.som('peca_madeira','')}})}
+      fila.push({id:'mv',ms,curto:200,entra(){S.mv=mv;if(!m.caps.length)som('peca_madeira','click')},desenha(x,k){mv.k=k;bate(Math.floor(k/mv.parte*n+.02));if(coroa&&k>=mv.parte&&!mv.cor){mv.cor=1;const[X,Y]=meio(m.path[n]);som('jg_poder','mgWin');GX.emit('confete',X,Y,{amount:.5})}},
+        sai(){bate(9);S.mv=null;if(!m.caps.length)som('peca_madeira','')}})}
     function exec(m,side){
       const v=S.b[m.from],b0=S.b;
       if(side===mySide&&!pvp)S.pilha.push({b:b0,noCap:S.noCap,lost:S.lost,cap:S.cap,n:S.n,last:S.last,lc:S.lastCaps});
@@ -133,15 +134,15 @@
         m=bons[Math.floor(Math.random()*bons.length)]}
       exec(m,1)}
     const podeDesfazer=()=>!pvp&&!S.over&&S.turn===mySide&&S.pilha.length>0;
-    function desfaz(){if(!podeDesfazer())return;fila.pula();const q=S.pilha.pop();S.b=q.b;S.noCap=q.noCap;S.lost=q.lost;S.cap=q.cap;S.n=q.n;S.last=q.last;S.lastCaps=q.lc;S.pre=[];S.cands=[];S.dica=null;S.ajuda++;GX.som('papel_folha','click');aviso('Jogada desfeita. Com ajuda, a conquista do Difícil não conta.',2600)}
-    function dica(){if(pvp||S.over||S.turn!==mySide)return;const m=search(S.b,mySide,Math.max(3,Math.min(5,diffN)),-1e9,1e9,mySide)[1];if(!m)return;S.dica={p:m.path,ate:performance.now()+5000};S.pre=[];S.cands=[];S.ajuda++;GX.som('papel_folha','click');aviso(`Tente ${m.path.map(sqName).join(' para ')}.`,5000)}
+    function desfaz(){if(!podeDesfazer())return;fila.pula();const q=S.pilha.pop();S.b=q.b;S.noCap=q.noCap;S.lost=q.lost;S.cap=q.cap;S.n=q.n;S.last=q.last;S.lastCaps=q.lc;S.pre=[];S.cands=[];S.dica=null;S.ajuda++;som('papel_folha','click');aviso('Jogada desfeita. Com ajuda, a conquista do Difícil não conta.',2600)}
+    function dica(){if(pvp||S.over||S.turn!==mySide)return;const m=search(S.b,mySide,Math.max(3,Math.min(5,diffN)),-1e9,1e9,mySide)[1];if(!m)return;S.dica={p:m.path,ate:performance.now()+5000};S.pre=[];S.cands=[];S.ajuda++;som('papel_folha','click');aviso(`Tente ${m.path.map(sqName).join(' para ')}.`,5000)}
     function pickSq(i){
       if(S.over||S.turn!==mySide||i<0)return;if(fila.ativa())fila.pula();
       const ms=legal();
-      if(!S.pre.length){const c=ms.filter(m=>m.from===i);if(!c.length){if(!own(S.b[i],mySide))return;aviso(ms.some(m=>m.cap)?'A captura é obrigatória: use uma peça marcada.':'Essa peça não pode andar.');GX.som('ui_erro','error');return}S.pre=[i];S.cands=c;GX.som('ui_toque','click');return}
+      if(!S.pre.length){const c=ms.filter(m=>m.from===i);if(!c.length){if(!own(S.b[i],mySide))return;aviso(ms.some(m=>m.cap)?'A captura é obrigatória: use uma peça marcada.':'Essa peça não pode andar.');som('ui_erro','error');return}S.pre=[i];S.cands=c;som('ui_toque','click');return}
       /* próxima casa do caminho */
       const k=S.pre.length;const nx=S.cands.filter(m=>m.path[k]===i);
-      if(!nx.length){if(i===S.pre[0]){S.pre=[];S.cands=[];return}const c=ms.filter(m=>m.from===i);if(c.length){S.pre=[i];S.cands=c}else{GX.som('ui_erro','error')}return}
+      if(!nx.length){if(i===S.pre[0]){S.pre=[];S.cands=[];return}const c=ms.filter(m=>m.from===i);if(c.length){S.pre=[i];S.cands=c}else{som('ui_erro','error')}return}
       S.pre.push(i);S.cands=nx;
       const done=nx.find(m=>m.path.length===S.pre.length);
       if(done){if(host)exec(done,mySide);else{C.send('tmove',{k:'mv',path:done.path});S.pre=[];S.cands=[];S.waiting=true}}}
@@ -190,7 +191,7 @@
       draw(x){
         const W=L.W,H=L.H,ret=L.id==='retrato',now=performance.now(),mine=S.turn===mySide&&!S.over;BTN.length=0;
         fila.tick();const mv=S.mv,parado=!mv;
-        x.drawImage(GX.bake(`dm:bg:${W}x${H}`,W,H,g=>{g.fillStyle='#17110f';g.fillRect(0,0,W,H);const q=g.createRadialGradient(240,320,60,240,320,560);q.addColorStop(0,'#3a2719');q.addColorStop(1,'rgba(23,17,15,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}),0,0,W,H);
+        x.drawImage(GX.bake(`dm:bg:${W}x${H}:${MS?MS.chave():0}`,W,H,g=>{g.fillStyle='#17110f';g.fillRect(0,0,W,H);MS?.ladrilho(g,'madeira_e',0,0,W,H);const q=g.createRadialGradient(240,320,60,240,320,560);q.addColorStop(0,'#3a2719');q.addColorStop(1,'rgba(23,17,15,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}),0,0,W,H);
         const conta2=side=>{const b=mv?mv.b0:S.b;let n=0;for(const v of b)if(v&&(v>2?1:0)===side)n++;return n-(mv&&mv.side!==side?mv.feitas:0)};
         /* faixa de cada jogador: retrato, Elemento e peças */
         const faixa=(side,y)=>{const u=ids[side],i=info(u),e=EL[ELS[side]],vez=S.turn===side&&!S.over;x.fillStyle=vez?'#3d2c1c':'#241a14';rr21(x,12,y,456,56,10);x.fill();if(vez){x.fillStyle='#ffd36b';rr21(x,12,y+8,4,40,2);x.fill()}

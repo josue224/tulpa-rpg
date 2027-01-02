@@ -132,7 +132,7 @@
     good:['A mesa levou a melhor desta vez.'],bad:['A casa agradece a preferência.'],even:['Equilíbrio. Que tédio.']
   };
 
-  function bjArt(){
+  function bjArt(MS){
     const G=window.GFX60,INK=['#1d6a31','#3f2a73','#8a1f93','#7a5600','#175784'];
     const card=c=>G.bake('l7:bj:'+c,60,86,g=>{
       const s=suitOf(c),col=INK[s],ic=G.sigils[s];
@@ -153,8 +153,8 @@
       g.save();g.clip();g.strokeStyle='rgba(255,211,107,.18)';g.lineWidth=1;for(let i=-86;i<120;i+=9){g.beginPath();g.moveTo(i,0);g.lineTo(i+86,86);g.moveTo(i+86,0);g.lineTo(i,86);g.stroke()}g.restore();
       g.beginPath();g.arc(30,43,17,0,7);g.fillStyle='#1a0a2a';g.fill();g.strokeStyle='#ffd36b';g.lineWidth=1.5;g.stroke();G.icon(g,'olho',30,43,22,'#ffd36b');
     },{s:3});
-    const table=(W,H)=>G.bake(`l7:bj:table:${W}x${H}`,W,H,g=>{
-      G.fillTile(g,G.tile('feltro',{size:96,a:'#3a1748',seed:7}),0,0,W,H);
+    const table=(W,H)=>G.bake(`l7:bj:table:${W}x${H}:${MS?MS.chave():0}`,W,H,g=>{
+      if(!MS?.ladrilho(g,'feltro_roxo',0,0,W,H))G.fillTile(g,G.tile('feltro',{size:96,a:'#3a1748',seed:7}),0,0,W,H);
       const cx=W/2,cy=H*.44,v=g.createRadialGradient(cx,cy,20,cx,cy,Math.max(W,H)*.75);v.addColorStop(0,'rgba(150,90,200,.22)');v.addColorStop(1,'rgba(4,0,10,.72)');g.fillStyle=v;g.fillRect(0,0,W,H);
       const R=Math.min(W,H)*.24;g.strokeStyle='rgba(255,214,120,.2)';g.lineWidth=1.5;
       [R,R+12].forEach(r=>{g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()});
@@ -167,7 +167,8 @@
   }
 
   function blackjack(C){
-    const G=window.GFX60,art=bjArt(),o=C.room.opt||{},ritual=o.m==='ritual',ROUNDS=[5,8,12].includes(+o.r)?+o.r:5;
+    const MS=window.T3?.mesasArte?.cria('blackjack')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
+    const G=window.GFX60,art=bjArt(MS),o=C.room.opt||{},ritual=o.m==='ritual',ROUNDS=[5,8,12].includes(+o.r)?+o.r:5;
     const di=GI(C.gd),mesa=!!C.net,host=!!C.host,gid=C.t0;
     const TURN=(mesa?[35,30,22,15]:[90,60,45,30])[di]*1000,BETT=(mesa?[30,25,20,15]:[90,60,45,30])[di]*1000,INST=(mesa?14:30)*1000;
     const TARGET=[200,220,260,300][di],REFILL=[3,3,4,0][di],RIT0=[{e:2,t:2,p:2},{e:1,t:1,p:1},{e:1,t:1,p:1},{e:1,t:1,p:0}][di];
@@ -331,7 +332,7 @@
       if(MG.over||!L.V||NOW()<C.t0)return;
       if(host){if(act(idxOf(C.me),a,v)){fx5(a==='hit'||a==='double'||a==='split'?'mgCoin':a==='e'||a==='t'||a==='p'?'activate':'click');pub()}else fx5('error');return}
       const me=myView();if(!me||(L.pend&&L.pend.ver===me.ver&&L.pend.r===L.V.r))return;
-      L.pend={a,v,r:L.V.r,ver:me.ver,t:NOW(),n:1};C.send('bj21a',{a,v,r:L.pend.r,ver:L.pend.ver});GFX60.som('ficha','click');
+      L.pend={a,v,r:L.V.r,ver:me.ver,t:NOW(),n:1};C.send('bj21a',{a,v,r:L.pend.r,ver:L.pend.ver});som('ficha','click');
     }
     function guestTick(){
       const now=NOW(),me=myView();
@@ -484,7 +485,7 @@
       const timed=(V.ph==='bet'&&me&&!me.ready&&!me.out)||(V.ph==='ins'&&me&&me.ins===null&&me.hands.length)||(V.ph==='play'&&me&&!me.done&&me.hands.length);
       C.hud(G.chips([{icon:'estrela',label:'rodada',value:`${Math.max(1,V.r)}/${V.rounds}`},{icon:'moeda',label:'fichas',value:me?me.chips:0},
         {icon:'olho',value:V.rit?'Modo Ritual':'Clássico'},timed?{icon:'relogio',value:rem+' s',tone:rem<=5?'bad':rem<=10?'warn':null}:null]));
-      if(V.ph!==L.fx.ph){L.fx.ph=V.ph;if(V.ph==='deal'){L.fx.n={};GFX60.som('carta_embaralha','mgJump')}if(V.ph==='dealer')GFX60.som('carta','round')}
+      if(V.ph!==L.fx.ph){L.fx.ph=V.ph;if(V.ph==='deal'){L.fx.n={};som('carta_embaralha','mgJump')}if(V.ph==='dealer')som('carta','round')}
       const [sig,html]=panelHtml(V);paintPanel(panel,sig,html);
     }
 

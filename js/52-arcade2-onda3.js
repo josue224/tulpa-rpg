@@ -746,6 +746,7 @@ function uno43(C){
     return tem?`Jogue ${UNO_EL[S.col].n}${v?` ou ${v}`:''}`:'Nenhuma carta serve: compre uma'}
   const nomeC=c=>c.e<0?(c.v==='+4'?'Coringa +4':'Coringa'):c.v==='P'?`${UNOP43[c.e].n}, ${UNO_EL[c.e].n}`:`${UNO_EL[c.e].n} ${({'⊘':'Bloqueio','⇄':'Inverter'}[c.v]||c.v)}`;
   const art=unoArt43(),FXU={maos:{},top:null,log:'',rover:false,init:false};
+    const MS=window.T3?.mesasArte?.cria('uno')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
   GX.skin({acc:'#d6a94a'});
   /* efeitos só de imagem, disparados quando o estado muda */
   function fxEvents(E){
@@ -754,10 +755,10 @@ function uno43(C){
     /* cartas em voo: quem jogou manda para o descarte; quem comprou recebe do monte (só imagem) */
     {const agora=performance.now(),de=s=>{if(s.u===C.me)return[W/2,H-70];const q=panels().find(z=>z.s===s);return q?[q.x+q.w/2,q.y+q.h/2]:[DX,40]};
       S.seats.forEach(s=>{const a=FXU.maos[s.u],n=s.hand.length;FXU.maos[s.u]=n;if(a==null||FXU.r!==S.round)return;
-        if(n<a&&top!==FXU.top&&!FXU.de){FXU.de=de(s)}else if(n>a){for(let k=0;k<Math.min(4,n-a);k++)S.voo.push({p:de(s),t:agora+k*90});GX.som('carta','click')}});
-      if(S.voo.length>12)S.voo.splice(0,S.voo.length-12);if(FXU.r!==S.round){if(FXU.r)GX.som('carta_embaralha');FXU.r=S.round;FXU.de=null}
+        if(n<a&&top!==FXU.top&&!FXU.de){FXU.de=de(s)}else if(n>a){for(let k=0;k<Math.min(4,n-a);k++)S.voo.push({p:de(s),t:agora+k*90});som('carta','click')}});
+      if(S.voo.length>12)S.voo.splice(0,S.voo.length-12);if(FXU.r!==S.round){if(FXU.r)som('carta_embaralha');FXU.r=S.round;FXU.de=null}
       if(top!==FXU.top){S.anim=1;S.origem=FXU.de||[DX,DY-60];FXU.de=null}}
-    if(S.turn!==FXU.turn){FXU.turn=S.turn;S.sel=-1;if(S.turn===meIdx()&&!S.rover){GX.som('jg_vez','turn');GX.vibra?.(14)}}
+    if(S.turn!==FXU.turn){FXU.turn=S.turn;S.sel=-1;if(S.turn===meIdx()&&!S.rover){som('jg_vez','turn');GX.vibra?.(14)}}
     if(top!==FXU.top){FXU.top=top;if(S.top){if(S.top.v==='+2'||S.top.v==='+4')GX.impact(DX,DY,{col:E[3],force:S.top.v==='+4'?1.5:1});else{GX.emit('coleta',DX,DY,{col:E[3]});if(S.top.v==='P'||S.top.e<0)GX.emit('brilho',DX,DY,{col:E[3],amount:1.6})}}}
     if(S.log!==FXU.log){FXU.log=S.log;const l=String(S.log);
       if(l.includes('COLAPSO')){GX.hitstop(130);C.fx?.shake(8,.4);C.fx?.flash('#7a1ad0',.3);GX.emit('estilhacos',DX,DY,{amount:2})}
@@ -769,9 +770,9 @@ function uno43(C){
   function cardDraw(x,c,X,Y,{hi=false,dim=false,small=false,w=CW,h=CH}={}){if(small){w=CW*.58;h=CH*.58}x.drawImage(c.v==='?'?art.back():art.card(c,c.v==='P'?UNOP43[c.e].n:''),X,Y,w,h);
     if(hi){rr16(x,X-1,Y-1,w+2,h+2,9);x.strokeStyle='#fff6d0';x.lineWidth=2.5;x.stroke()}
     if(dim){rr16(x,X,Y,w,h,8);x.fillStyle='rgba(4,10,8,.5)';x.fill()}}
-  function tryCard(i){const si=meIdx(),c=S.seats[si].hand[i];if(!c)return;if(!canPlay(c)){GX.som('ui_erro','error');S.nao={i,t:performance.now()};return}
-    S.sel=-1;if(c.e<0){S.pick={i,k:'col'};return}if(c.v==='P'&&(c.e===3||c.e===2)){S.pick={i,k:'tg',inv:c.e===2};return}act('play',i,-1,-1);GX.som('carta','click')}
-  const joga=(i,col,tg)=>{act('play',i,col,tg);GX.som(col>=0?'carta':'jg_poder',col>=0?'click':'activate')};
+  function tryCard(i){const si=meIdx(),c=S.seats[si].hand[i];if(!c)return;if(!canPlay(c)){som('ui_erro','error');S.nao={i,t:performance.now()};return}
+    S.sel=-1;if(c.e<0){S.pick={i,k:'col'};return}if(c.v==='P'&&(c.e===3||c.e===2)){S.pick={i,k:'tg',inv:c.e===2};return}act('play',i,-1,-1);som('carta','click')}
+  const joga=(i,col,tg)=>{act('play',i,col,tg);som(col>=0?'carta':'jg_poder',col>=0?'click':'activate')};
   return{st:()=>S,
     g60intro:{title:'UNO Teosófico',sub:UNOMODE43[mode].n,acc:'#ffd36b'},
     msg(p){
@@ -806,7 +807,7 @@ function uno43(C){
       if(inB16(DRAWB,px,py)&&!S.drew){act('draw');return}
       if(S.drew&&!S.stack&&inB16(PASSB,px,py)){act('pass');return}
       /* dedo: o primeiro toque levanta a carta, o segundo joga; mouse joga direto */
-      const rs=handRects();for(let k=rs.length-1;k>=0;k--)if(inB16(rs[k],px,py)){const q=rs[k].i;if(dedo&&S.sel!==q){S.sel=q;GX.vibra?.(8);if(!canPlay(S.seats[si].hand[q]))GX.som('ui_erro','error');return}tryCard(q);return}
+      const rs=handRects();for(let k=rs.length-1;k>=0;k--)if(inB16(rs[k],px,py)){const q=rs[k].i;if(dedo&&S.sel!==q){S.sel=q;GX.vibra?.(8);if(!canPlay(S.seats[si].hand[q]))som('ui_erro','error');return}tryCard(q);return}
       S.sel=-1;
     },
     step(dt){
@@ -824,8 +825,8 @@ function uno43(C){
     },
     draw(x){
       const t=performance.now()/1000,now=mgNow(),red=GX.reduced(),sc=GX.cssScale();
-      if(EP){const k=1.5;x.fillStyle='#140c08';x.fillRect(0,0,W,H);x.drawImage(art.table(),DX-400*k,DY-182*k,800*k,450*k);x.fillStyle='rgba(20,10,6,.66)';x.fillRect(0,408,W,H);x.fillStyle='#d6a94a';x.fillRect(0,408,W,2)}
-      else{x.drawImage(art.table(),0,0,W,H);art.motes.draw(x,t);x.drawImage(art.candle(),16,150,34,60);art.flame(x,33,162,t,1);x.drawImage(art.candle(),W-50,150,34,60);art.flame(x,W-33,162,t,4)}
+      if(EP){const k=1.5;x.fillStyle='#140c08';x.fillRect(0,0,W,H);x.drawImage(MS?.img('uno')||art.table(),DX-400*k,DY-182*k,800*k,450*k);x.fillStyle='rgba(20,10,6,.66)';x.fillRect(0,408,W,H);x.fillStyle='#d6a94a';x.fillRect(0,408,W,2)}
+      else{x.drawImage(MS?.img('uno')||art.table(),0,0,W,H);art.motes.draw(x,t);x.drawImage(art.candle(),16,150,34,60);art.flame(x,33,162,t,1);x.drawImage(art.candle(),W-50,150,34,60);art.flame(x,W-33,162,t,4)}
       if(!S.seats.length){GX.hud.text(x,'Embaralhando…',W/2,H/2,{size:20,al:'center'});GX.vignette(x,W,H,{a:.45});return}
       const si=meIdx(),me=S.seats[si],E=art.EL[S.col]||art.EL[0],cardImg=c=>art.card(c,c.v==='P'?UNOP43[c.e].n:'');
       fxEvents(E);

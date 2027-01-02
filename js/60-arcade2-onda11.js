@@ -266,7 +266,7 @@ const veSetup59={
 };
 
 /* arte procedural da Velha: mesa ritual, marcas talhadas e fichas dos jogadores (só visual) */
-function veArt59(V){
+function veArt59(V,MS){
   const G=window.GFX60,W=480,H=600,TAU=Math.PI*2;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
   const ell=(g,X,Y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(X,Y,a,b,rot,0,TAU);g.fill()};
@@ -280,12 +280,12 @@ function veArt59(V){
   const B=V==='ult'?{x:24,y:104,s:432}:{x:45,y:118,s:390};
   const CANDLES=V==='ult'?[]:[[22,150],[458,150],[22,470],[458,470]];
 
-  const bg=()=>G.bake('ve:bg:'+V,W,H,(g,w,h,r)=>{
-    G.fillTile(g,G.tile('madeira',{size:112,a:T.wood,b:'#160c06',seed:8}),0,0,w,h);
+  const bg=()=>G.bake('ve:bg:'+V+':'+(MS?MS.chave():0),W,H,(g,w,h,r)=>{
+    if(!MS?.ladrilho(g,'madeira',0,0,w,h))G.fillTile(g,G.tile('madeira',{size:112,a:T.wood,b:'#160c06',seed:8}),0,0,w,h);
     g.fillStyle=rg(g,w/2,h*.46,90,420,'rgba(0,0,0,.15)','rgba(0,0,0,.82)');g.fillRect(0,0,w,h);
     /* toalha ritual */
     box(g,8,92,w-16,B.y+B.s-80,'rgba(0,0,0,.35)',16);g.save();g.beginPath();if(g.roundRect)g.roundRect(10,88,w-20,B.y+B.s-80,14);else g.rect(10,88,w-20,B.y+B.s-80);g.clip();
-    G.fillTile(g,G.tile('feltro',{size:96,a:T.cloth,seed:2}),0,0,w,h);g.fillStyle=rg(g,w/2,B.y+B.s/2,40,300,'rgba(255,255,255,.07)','rgba(0,0,0,.5)');g.fillRect(0,0,w,h);g.restore();
+    if(!MS?.ladrilho(g,V==='cls'?'feltro_verde':V==='ult'?'feltro_azul':'feltro_roxo',0,0,w,h))G.fillTile(g,G.tile('feltro',{size:96,a:T.cloth,seed:2}),0,0,w,h);g.fillStyle=rg(g,w/2,B.y+B.s/2,40,300,'rgba(255,255,255,.07)','rgba(0,0,0,.5)');g.fillRect(0,0,w,h);g.restore();
     g.strokeStyle=G.rgba(T.acc,.35);g.lineWidth=1.5;g.beginPath();if(g.roundRect)g.roundRect(14,92,w-28,B.y+B.s-88,11);else g.rect(14,92,w-28,B.y+B.s-88);g.stroke();
     const cx=w/2,cy=B.y+B.s/2;ring(g,cx,cy,B.s*.69,G.rgba(T.acc,.16),1.5);ring(g,cx,cy,B.s*.65,G.rgba(T.acc,.1),1);
     for(let i=0;i<48;i++){const a=i*TAU/48,R=B.s*.67;g.save();g.translate(cx+Math.cos(a)*R,cy+Math.sin(a)*R);g.rotate(a);line(g,[[-3,-3],[3,r()*4-2],[-2,3]],G.rgba(T.acc,.24),1);g.restore()}
@@ -319,7 +319,8 @@ function velha59(C){
   const S={v:V,g:veInit59(V),x:null,o:null,turn:null,q:[],wins:{},line:null,st:'play',win:null,games:0,draws:0,last:-1,kb:-1,lostAny:false,rw:null,html:'',over:false};
   const nPl=ai?2:C.players.length,need=nPl<=2?Math.ceil(MD/2):({1:2,3:3,5:4})[MD];
   const info=u=>u==='~ai'?{n:'Perseus · '+(DIFF12[C.diff]||DIFF12.medio).n,c:-1}:(C.players.find(p=>p.u===u)||{n:'?',c:0});
-  const GX=window.GFX60,TAU=Math.PI*2,art=veArt59(V),fxv={b:null,lb:null,n:0,line:'',lineAt:0,born:{}};GX.skin({acc:art.T.acc});
+  let MS=null;const som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
+  const GX=window.GFX60,TAU=Math.PI*2,art=veArt59(V,MS=window.T3?.mesasArte?.cria('velha')||null),fxv={b:null,lb:null,n:0,line:'',lineAt:0,born:{}};GX.skin({acc:art.T.acc});
   const uidOf=p=>p===1?S.x:p===2?S.o:null;
   const syncTurn=()=>{S.turn=S.st==='play'?uidOf(S.g.p):null};
   function bcast(){if(C.net)C.send('tstate',{g:S.g,x:S.x,o:S.o,turn:S.turn,q:S.q,wins:S.wins,line:S.line,st:S.st,win:S.win,games:S.games,draws:S.draws,last:S.last})}
@@ -327,8 +328,8 @@ function velha59(C){
   if(C.host){if(ai)newMatch(C.me,'~ai');else{const us=C.players.map(p=>p.u);S.q=us.slice(2);newMatch(us[0],us[1])}}
   function apply(i,u){
     if(S.st!=='play'||u!==S.turn||!veMoves59(V,S.g).includes(i))return false;
-    S.g=vePlay59(V,S.g,i);S.last=i;S.kb=-1;GFX60.som('jg_risco','click');
-    if(V==='ult'){const bb=Math.floor(i/9);if(S.g.lb[bb]&&S.g.lb[bb]!==3){GFX60.som('jg_linha','mgCoin');C.fx?.float(UX+((bb%3)+.5)*UC*3,UY+(Math.floor(bb/3)+.5)*UC*3,'Tabuleiro conquistado!',{col:'#ffd36b',size:16})}}
+    S.g=vePlay59(V,S.g,i);S.last=i;S.kb=-1;som('jg_risco','click');
+    if(V==='ult'){const bb=Math.floor(i/9);if(S.g.lb[bb]&&S.g.lb[bb]!==3){som('jg_linha','mgCoin');C.fx?.float(UX+((bb%3)+.5)*UC*3,UY+(Math.floor(bb/3)+.5)*UC*3,'Tabuleiro conquistado!',{col:'#ffd36b',size:16})}}
     const R=veWin59(V,S.g);
     if(R.w===1||R.w===2){const wu=uidOf(R.w);S.line=R.line;S.st='end';S.win=wu;S.games++;S.wins[wu]=(S.wins[wu]||0)+1;if(ai&&wu==='~ai')S.lostAny=true;
       boardPush([{g:'velha',n:info(wu).n,w:true}]);fx5(wu===C.me?'mgWin':'fumble');
@@ -356,8 +357,8 @@ function velha59(C){
     S.html=`<ul class="r38-l"><li>${VEV59[V][1]} ${VEV59[V][0]} · melhor de ${MD}</li><li>Partidas: <b>${S.games}</b> · Empates: <b>${S.draws}</b></li><li>${rows.map(r=>`${esc(r.n)}: <b>${r.s}</b>`).join(' · ')}</li></ul>`;
     C.finish({title:wu?(wu===C.me?`❌ Série vencida! ${mine} vitória${mine>1?'s':''}`:`❌ ${info(wu).n} venceu a série`):'❌ Série empatada',rows,unit:'vitórias',html:S.html})}
   const ultCell=(px,py)=>{const gc=Math.floor((px-UX)/UC),gr=Math.floor((py-UY)/UC);if(gc<0||gc>8||gr<0||gr>8)return -1;return(Math.floor(gr/3)*3+Math.floor(gc/3))*9+(gr%3)*3+gc%3};
-  function tryMove(i){if(i<0||S.turn!==C.me||S.st!=='play')return;if(!veMoves59(V,S.g).includes(i)){GFX60.som('ui_erro','error');return}
-    if(C.host)apply(i,C.me);else{C.send('tmove',{i});S.turn=null;GFX60.som('jg_risco','click')}}
+  function tryMove(i){if(i<0||S.turn!==C.me||S.st!=='play')return;if(!veMoves59(V,S.g).includes(i)){som('ui_erro','error');return}
+    if(C.host)apply(i,C.me);else{C.send('tmove',{i});S.turn=null;som('jg_risco','click')}}
   const cellXY=i=>V==='ult'?[UX+((Math.floor(i/9)%3)*3+i%9%3+.5)*UC,UY+(Math.floor(Math.floor(i/9)/3)*3+Math.floor(i%9/3)+.5)*UC]:[OX+(i%3+.5)*CS,OY+(Math.floor(i/3)+.5)*CS];
   /* efeitos nascem comparando o tabuleiro com o do quadro anterior (anfitrião e convidado) */
   function watch(){
@@ -377,7 +378,7 @@ function velha59(C){
     next(){if(C.net)return null;return{opt:{},label:'Nova série'}},
     key(code,down){if(!down)return;if(code==='Escape'){S.kb=-1;return}const m=/^(?:Digit|Numpad)([1-9])$/.exec(code);if(!m)return;const d=+m[1]-1;
       if(V!=='ult'){tryMove(d);return}const g=S.g,forced=g.nb>=0&&!g.lb[g.nb];
-      if(forced){tryMove(g.nb*9+d);return}if(S.kb<0){if(!g.lb[d]){S.kb=d;GFX60.som('ui_toque','click')}else GFX60.som('ui_erro','error');return}tryMove(S.kb*9+d)},
+      if(forced){tryMove(g.nb*9+d);return}if(S.kb<0){if(!g.lb[d]){S.kb=d;som('ui_toque','click')}else som('ui_erro','error');return}tryMove(S.kb*9+d)},
     ptr(t,px,py){if(t!=='down')return;if(V==='ult'){tryMove(ultCell(px,py));return}const cx=Math.floor((px-OX)/CS),cy=Math.floor((py-OY)/CS);if(cx<0||cx>2||cy<0||cy>2)return;tryMove(cy*3+cx)},
     tap(i){tryMove(i)},
     step(){const a=info(S.x),b=info(S.o);C.hud(GX.chips([{icon:'brilho',value:VEV59[V][0]},{icon:'alvo',label:'✕ '+a.n,value:S.wins[S.x]||0,tone:S.turn===S.x?'ok':null},{icon:'moeda',label:'◯ '+b.n,value:S.wins[S.o]||0,tone:S.turn===S.o?'ok':null},

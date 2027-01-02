@@ -55,15 +55,15 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 6. Cartas e mesa
 
-- ⬜ **32. UNO Teosófico** — `js/52-arcade2-onda3.js`
-- ⬜ **33. Blackjack Ritual** — `js/60q-arcade-lote7.js`
-- ⬜ **34. 21 da Interferência** — `js/games/vinteum.js`
-- ⬜ **35. Roleta do Cartucho** — `js/games/buckshot.js`
-- ⬜ **36. Card-Jitsu do Dojo** — `js/games/card_jitsu.js`
-- ⬜ **37. Dama do Véu** — `js/games/dama.js`
-- ⬜ **38. Frota Tática** — `js/games/battletabs.js`
-- ⬜ **39. Jogo da Velha Teosófico** — `js/60-arcade2-onda11.js`
-- ⬜ **40. Torneio Relâmpago** — `js/games/torneio.js`
+- ✅ **32. UNO Teosófico** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **33. Blackjack Ritual** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **34. 21 da Interferência** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **35. Roleta do Cartucho** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **36. Card-Jitsu do Dojo** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **37. Dama do Véu** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **38. Frota Tática** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **39. Jogo da Velha Teosófico** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
+- ✅ **40. Torneio Relâmpago** — 02/01/2027, versão 2027010242. mesa e sala pintadas em código e sons próprios (tools/mesas); só visual e som.
 
 ## 7. Quebra-cabeças, palavras e outros
 

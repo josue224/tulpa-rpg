@@ -46,6 +46,7 @@
 
   function frota(C){
     const GX=window.GFX60;GX.skin({acc:'#4aa3c8'});
+    const MS=window.T3?.mesasArte?.cria('battletabs')||null,som=(a,b)=>{if(!MS?.evento(a))GX.som(a,b)};
     const o=C.room.opt||{},net=C.net,host=!net||C.host,me=C.me,pvp=net;
     const ids=pvp?[C.players[0].u,C.players[1]?C.players[1].u:'~ai']:[me,'~ai'];
     const mySide=Math.max(0,ids.indexOf(me)),foe=1-mySide;
@@ -84,8 +85,8 @@
     function conta(l){if(l.side!==mySide||l.ab==='ver'||l.ab==='rad')return;S.tiros++;if(l.hits)S.certos++;
       if(l.ab==='sol'&&l.hits>=3){tally(q=>{q.cruz=1});C.achieve?.('bt_cruz')}if(l.ab==='ine'&&l.hits>=3){tally(q=>{q.linha=1});C.achieve?.('bt_linha')}}
     function leitura(l){if(l.side!==mySide)return;
-      if(l.ab==='rad'){S.sweep=performance.now();const q=S.rad[foe][S.rad[foe].length-1];GX.som('jg_radar','btPing');if(q!=null)hintMsg('Radar: contato em '+nome(q)+'.',4000)}
-      if(l.ab==='ver'){const n=S.sc[foe][l.cells[0]]|0;GX.som('jg_radar','btPing');hintMsg(n?`Sonar: ${pl(n,'casa de navio','casas de navio')} na área.`:'Sonar: só água na área.',4000)}}
+      if(l.ab==='rad'){S.sweep=performance.now();const q=S.rad[foe][S.rad[foe].length-1];som('jg_radar','btPing');if(q!=null)hintMsg('Radar: contato em '+nome(q)+'.',4000)}
+      if(l.ab==='ver'){const n=S.sc[foe][l.cells[0]]|0;som('jg_radar','btPing');hintMsg(n?`Sonar: ${pl(n,'casa de navio','casas de navio')} na área.`:'Sonar: só água na área.',4000)}}
     /* executa uma ação já validada */
     function exec(side,a){const def=1-side,af=[];let hits=0;const sh=SH.findIndex(s=>s.k===a.ab),cm=CM.findIndex(s=>s.k===a.ab);
       S.n++;S.arr=null;
@@ -121,7 +122,7 @@
       fila.push({id:'voa',ms:meu?380:330,curto:90,som:'jg_golpe',antigo:'click',desenha(x,k){vazias.forEach((q,i)=>{const kk=Math.min(1,k*1.25-i*.04);if(kk<=0||kk>=1)return;const[X,Y]=pos(q,meu),x0=meu?EX+ECS*4:lay().own[0]+OCS*4,y0=meu?EY+ECS*8+30:lay().own[1]-60,h=meu?90:46,px=x0+(X-x0)*kk,py=y0+(Y-y0)*kk-Math.sin(Math.PI*kk)*h;
           x.fillStyle='rgba(255,214,150,.35)';x.beginPath();x.arc(x0+(X-x0)*(kk-.06),y0+(Y-y0)*(kk-.06)-Math.sin(Math.PI*(kk-.06))*h,4,0,TAU);x.fill();x.fillStyle='#ffe2a8';x.beginPath();x.arc(px,py,meu?6:4,0,TAU);x.fill()})}},
         {id:'bate',ms:300+Math.min(260,vazias.length*45),curto:160,entra(){poe();vazias.forEach((q,i)=>{const[X,Y,r]=pos(q,meu),hit=depois[q]>=2;S.boom.push({X,Y,hit,t:performance.now()+(calm()?0:i*45),r});if(S.boom.length>24)S.boom.shift();GX.emit(hit?'explosao':'brilho',X,Y,{col:hit?'#ff9a4a':'#bfe6ff',amount:hit?.7:.35})});
-          if(l.hits)GX.som('explosao',meu?'mgCoin':'fumble');else GX.som('jg_agua','click');
+          if(l.hits)som('explosao',meu?'mgCoin':'fumble');else som('jg_agua','click');
           if(l.hits){const[X,Y]=pos(cells.find(q=>depois[q]>=2)??cells[0],meu);GX.impact(X,Y,{col:'#ff9a4a',force:Math.min(2,.6+l.hits*.35)});if(meu)GX.combo(EX+ECS*4,EY+30,{key:'bt',window:60000,quiet:true});else GX.vibra(30)}else if(meu)GX.comboBreak('bt')},sai:poe});
       (l.af||[]).forEach(z=>{const s=SH.find(q=>q.k===z.k);if(!s)return;fila.push({id:'afunda',ms:1050,curto:420,som:'jg_fase',antigo:meu?'mgWin':'mgLose',desenha(x,k){
         const p=z.c.map(q=>pos(q,meu)),X=(p[0][0]+p[p.length-1][0])/2,Y=(p[0][1]+p[p.length-1][1])/2,vert=p[0][0]===p[p.length-1][0],esc2=(meu?ECS:OCS)/40;
@@ -163,29 +164,29 @@
     function certo(fl){return Array.isArray(fl)&&fl.length===5&&SH.every((s,i)=>fl[i]&&fl[i].k===s.k)&&fl.every((s,i)=>{const v=emPe(s),l=casas(s.cells[0],SH[i].sz,v);return l.every((q,j)=>q===s.cells[j])&&cabe(fl,i,s.cells)})}
     function manda(){if(!host)C.send('tmove',{k:'fl',fl:S.fl[mySide].map(s=>({k:s.k,c:s.cells}))});else bcast()}
     function arruma(t,x,y){const A=S.arr,q=enemyCell(x,y),fl=S.fl[mySide];
-      if(t==='down'){if(q<0){A.sel=-1;return}const i=fl.findIndex(s=>s.cells.includes(q));if(i>=0){A.era=A.sel===i;A.sel=i;A.off=fl[i].cells.indexOf(q);A.de=q;A.mexeu=false}else if(A.sel>=0){const l=casas(q,fl[A.sel].cells.length,emPe(fl[A.sel]));if(cabe(fl,A.sel,l)){fl[A.sel].cells=l;GX.som('peca_madeira','click');manda()}else GX.som('ui_erro','error')}}
+      if(t==='down'){if(q<0){A.sel=-1;return}const i=fl.findIndex(s=>s.cells.includes(q));if(i>=0){A.era=A.sel===i;A.sel=i;A.off=fl[i].cells.indexOf(q);A.de=q;A.mexeu=false}else if(A.sel>=0){const l=casas(q,fl[A.sel].cells.length,emPe(fl[A.sel]));if(cabe(fl,A.sel,l)){fl[A.sel].cells=l;som('peca_madeira','click');manda()}else som('ui_erro','error')}}
       else if(t==='move'&&A.de!=null&&q>=0&&q!==A.de){const s=fl[A.sel],v=emPe(s),[r,c]=rc(q),r0=r-(v?A.off:0),c0=c-(v?0:A.off);if(!inb(r0,c0))return;const l=casas(ix(r0,c0),s.cells.length,v);if(cabe(fl,A.sel,l)&&l[0]!==s.cells[0]){s.cells=l;A.de=q;A.mexeu=true}}
-      else if(t==='up'&&A.de!=null){if(A.mexeu){GX.som('peca_madeira','click');manda()}else if(A.era)gira();A.de=null}}
+      else if(t==='up'&&A.de!=null){if(A.mexeu){som('peca_madeira','click');manda()}else if(A.era)gira();A.de=null}}
     function gira(){const A=S.arr,fl=S.fl[mySide];if(!A||A.sel<0)return;const s=fl[A.sel],v=!emPe(s),[r,c]=rc(s.cells[0]);
-      for(const[a,b]of [[0,0],[-1,0],[0,-1],[-2,0],[0,-2],[-3,0],[0,-3],[1,0],[0,1]]){if(!inb(r+a,c+b))continue;const l=casas(ix(r+a,c+b),s.cells.length,v);if(cabe(fl,A.sel,l)){s.cells=l;GX.som('peca_madeira','click');manda();return}}
-      GX.som('ui_erro','error')}
+      for(const[a,b]of [[0,0],[-1,0],[0,-1],[-2,0],[0,-2],[-3,0],[0,-3],[1,0],[0,1]]){if(!inb(r+a,c+b))continue;const l=casas(ix(r+a,c+b),s.cells.length,v);if(cabe(fl,A.sel,l)){s.cells=l;som('peca_madeira','click');manda();return}}
+      som('ui_erro','error')}
     /* ---------- entrada do jogador ---------- */
     function act(a){if(S.turn!==mySide||S.over)return;S.mira=-1;
       if(host){if(valid(mySide,a)){exec(mySide,a);S.pick=[]}}
       else if(valid(mySide,a)){C.send('tmove',{k:'act',ab:a.ab,cells:a.cells,dir:a.dir});S.pick=[];S.wait=true}}
     function hintMsg(t,ms=2200){S.hint=t;S.hintT=performance.now()+ms}
     function enemyCell(x,y){const c=Math.floor((x-EX)/ECS),r=Math.floor((y-EY)/ECS);return inb(r,c)&&x>=EX&&y>=EY?ix(r,c):-1}
-    function usa(b){if(b.off){hintMsg(b.why);GX.som('ui_erro','error');return}
+    function usa(b){if(b.off){hintMsg(b.why);som('ui_erro','error');return}
       if(b.ab==='rad')return radar();
-      if(b.ab==='ine'&&S.ab==='ine')S.dir^=1;S.ab=S.ab===b.ab&&b.ab!=='ine'?'basic':b.ab;S.pick=[];S.mira=-1;GX.som('ui_toque','click')}
+      if(b.ab==='ine'&&S.ab==='ine')S.dir^=1;S.ab=S.ab===b.ab&&b.ab!=='ine'?'basic':b.ab;S.pick=[];S.mira=-1;som('ui_toque','click')}
     function click(x,y,e){if(S.over)return;
-      for(const b of S.btn)if(GX.dentro(b,x,y)){if(b.t==='ab')usa(b);else if(b.t==='arr')S.arr={sel:-1};else if(b.t==='sorte'){S.fl[mySide]=place();S.arr.sel=-1;GX.som('carta_embaralha','click');manda()}else if(b.t==='gira'){if(S.arr.sel<0)hintMsg('Toque num navio antes de girar.');else gira()}else if(b.t==='ok'){S.arr=null;GX.som('ui_confirma','confirm')}return}
+      for(const b of S.btn)if(GX.dentro(b,x,y)){if(b.t==='ab')usa(b);else if(b.t==='arr')S.arr={sel:-1};else if(b.t==='sorte'){S.fl[mySide]=place();S.arr.sel=-1;som('carta_embaralha','click');manda()}else if(b.t==='gira'){if(S.arr.sel<0)hintMsg('Toque num navio antes de girar.');else gira()}else if(b.t==='ok'){S.arr=null;som('ui_confirma','confirm')}return}
       const q=enemyCell(x,y);if(q<0){S.mira=-1;return}
       if(S.turn!==mySide){hintMsg('Aguarde a vez.');return}
       if(fila.ativa())fila.pula();
       const M=S.m[foe],toque=e?.pointerType==='touch';
-      if(S.ab==='pof'){if(M[q]!==0){GX.som('ui_erro','error');return}if(S.pick.includes(q)){S.pick=S.pick.filter(v=>v!==q);return}S.pick.push(q);if(S.pick.length===2)act({ab:'pof',cells:S.pick.slice(),dir:0});return}
-      if((S.ab==='basic'||S.ab==='nat')&&M[q]!==0){hintMsg('Essa casa já foi revelada.');GX.som('ui_erro','error');return}
+      if(S.ab==='pof'){if(M[q]!==0){som('ui_erro','error');return}if(S.pick.includes(q)){S.pick=S.pick.filter(v=>v!==q);return}S.pick.push(q);if(S.pick.length===2)act({ab:'pof',cells:S.pick.slice(),dir:0});return}
+      if((S.ab==='basic'||S.ab==='nat')&&M[q]!==0){hintMsg('Essa casa já foi revelada.');som('ui_erro','error');return}
       /* no toque não há prévia ao passar o dedo: o primeiro toque pinta a área, o segundo dispara */
       if(toque&&S.ab!=='basic'&&S.ab!=='nat'&&S.mira!==q){S.mira=q;hintMsg('Toque de novo na mesma casa para disparar.',4000);return}
       act({ab:S.ab,cells:[q],dir:S.dir});if(S.ab!=='basic'&&S.ab!=='nat'&&S.ab!=='pof')S.ab='basic'}
@@ -254,7 +255,7 @@
       left(u){if(!host||S.over||!pvp)return;const i=ids.indexOf(u);if(i>=0)finish(1-i,'O adversário saiu da mesa.')},
       draw(x){
         const W=L.W,H=L.H,l=lay(),ret=L.id==='retrato',now=performance.now(),mine=S.turn===mySide&&!S.over,A=S.arr;
-        x.drawImage(GX.bake(`bt:bg:${W}x${H}`,W,H,g=>{g.fillStyle='#0b1a26';g.fillRect(0,0,W,H);const q=g.createRadialGradient(240,200,40,240,200,520);q.addColorStop(0,'#16364a');q.addColorStop(1,'rgba(11,26,38,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}),0,0,W,H);
+        x.drawImage(GX.bake(`bt:bg:${W}x${H}:${MS?MS.chave():0}`,W,H,g=>{g.fillStyle='#0b1a26';g.fillRect(0,0,W,H);const q=g.createRadialGradient(240,200,40,240,200,520);q.addColorStop(0,'#16364a');q.addColorStop(1,'rgba(11,26,38,0)');g.fillStyle=q;g.fillRect(0,0,W,H);MS?.cobre(g,'frota',0,0,W,H)}),0,0,W,H);
         const vez=A?'Arrume a sua frota':S.over?'Fim da batalha':mine?(S.again?'Tiro Rápido: atire de novo':'Sua vez'):pvp?'Vez de '+info(ids[S.turn]).n:'O Almirante mira';
         GX.hud.text(x,vez,EX,18,{size:18,col:mine||A?'#ffd36b':'#d6e6f0',stroke:0,max:ECS*8});
         x.drawImage(marImg(ECS,1),EX,EY,ECS*8,ECS*8);
