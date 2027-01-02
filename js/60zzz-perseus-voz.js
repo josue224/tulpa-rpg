@@ -7,7 +7,9 @@
    =================================================================== */
 (function(){
   'use strict';
-  const VERSAO='1';
+  const VERSAO='2';
+  /* pelagens que entram com faísca em vez de farfalhar */
+  const BRILHAM=new Set(['cosmico','fantasma','dourado','ciber','neon','aurora','boo','ocultista','astronomo']);
   const HUMOR={happy:'feliz',love:'carente',wink:'trinado',party:'trinado',surprise:'surpreso',scared:'surpreso',angry:'bravo',sad:'triste',hungry:'carente',tired:'triste',dirty:'bravo'};
   const BUF={};let ext='webm',ultimo=0,pisou=0,pe=0;
   const mudo=()=>!!(window.tulpaAbaMuda&&window.tulpaAbaMuda())||!vol5();
@@ -33,6 +35,11 @@
     humor(mood){
       const agora=performance.now();if(agora-ultimo<260)return;ultimo=agora;
       toca(HUMOR[mood]||'feliz',.55,.94+Math.random()*.12,'meow');
+    },
+    /* troca de visual: cat = 'sk', 'ht' ou 'ac'; id vazio = tirou */
+    veste(cat,id){
+      const n=!id||id==='orig'?'tirar':cat==='ht'?'chapeu':cat==='ac'?'joia':BRILHAM.has(id)?'brilho':'vestir';
+      toca(n,.6,.96+Math.random()*.08,'confirm');
     },
     passo(){
       const agora=performance.now();if(agora-pisou<170)return;pisou=agora;pe=(pe+1+(Math.random()*2|0))%4;

@@ -138,6 +138,7 @@ Arquivos `01`–`08` são os scripts que já eram separados no original (cada um
 | 31 | `31-arcade-jogos-c.js` | 13089–13540 | 34 KB | Arcade · DOOM, Salto, Labirinto: DOOM: Colapso Mental, Salto para o Vazio, O Labirinto do Abismo. |
 | 32 | `32-mapa-hud-selecao.js` | 13541–13825 | 20 KB | Mapa · HUD, seleção e Espectador: HUD nos tokens, seleção múltipla, mover o grupo, copiar/colar/duplicar e desfazer (ciclo 28/11, Onda 5), vários mapas, Modo Espectador. |
 | 33 | `33-perseus-visita-loja.js` | 13826–14452 | 60 KB | Etapa 20 · Visitar o Perseus: Quarto do Perseus, loja de visual, conquistas, ranking da mesa. |
+| 33b | `33b-perseus-material.js` | — | 10 KB | Volume das vestimentas do Perseus: rampa de cor, tecido, borda e sombra, brilhos animados |
 | 34 | `34-arcade-3-jogos.js` | 14453–14772 | 29 KB | Etapa 21 · três jogos do Arcade: Sudoku Teosófico, Corredor do Vazio, Block Blast Astral. |
 | 35 | `35-mestre-visoes-ia-inimigos.js` | 14773–15400 | 51 KB | Etapas 22–23 · visões do Mestre, IA de inimigos, furtividade: Visões do Mestre, cones/rotas, IA dos inimigos, portas furtivas e som, mapa limpo, rolagens privadas. |
 | 36 | `36-assets-perseus-gif.js` | 15401–15405 | 513 KB | **Asset base64 — não editar.** Asset · PGIF24 (base64): GIFs/WebP do Perseus em base64 (524 KB). **Sem `<script>` no `index.html`:** o `js/37` baixa na primeira reação (com movimento reduzido nunca baixa). |

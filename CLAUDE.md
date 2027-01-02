@@ -265,6 +265,7 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 
 ### Quarto do Perseus, álbum, visitas e diário (`js/33`, `js/41`, `js/60zk`–`js/60zn`)
 - **Rosto:** o que for desenhado sobre o gato passa por `SPRUV20`/`geo20` (`js/33`); sem isso a expressão vai parar na testa. Use `drawCat20` (expressões `FACES20`, cauda e orelhas, parados com movimento reduzido).
+- **Volume das vestimentas** (`js/33b`): pelagem troca a cor por `K.ramp([5 cores])` (nunca `tint` chapado), roupa presa ao corpo por `K.cloth`, peça solta é desenhada normalmente (o `lay20` já dá borda e sombra). Composição que apaga ou recorta (`source-atop`) dentro de peça precisa de camada própria (ver `on()` no `js/60zs`). Efeito animado entra em `brilho20`.
 - **Uma economia e um álbum só:** `PET.x30`. Saldo ou item muda **somente** dentro de `petTx20(fn)` (fila entre abas); `x30()` recria `mv`, `cards` e `cos` a cada chamada, então não guarde essas referências. Nunca apague saldo, itens, pelagens ou conquistas salvos.
 - **Venda** paga menos que a compra (média por cápsula abaixo da metade do preço). Prêmio de conjunto, conquista, login, missão e visita: **uma vez**, com marcador salvo.
 - **Troca:** quem propõe e quem aceita reserva a própria figurinha (`x.esc`); o resultado é aplicado uma única vez (`x.tr`). Nunca mexa no álbum de outra pessoa nem aplique troca fora do `settle()`.

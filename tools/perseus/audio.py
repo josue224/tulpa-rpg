@@ -9,7 +9,7 @@ import os, sys, tempfile
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, '..', 'estudio'))
-from som import SR, t, env, filtro, ruido, reverb, grava_wav, codifica  # noqa: E402
+from som import SR, t, env, filtro, ruido, reverb, pos, grava_wav, codifica  # noqa: E402
 
 SAIDA = os.path.join(AQUI, '..', '..', 'assets', 'perseus', 'som')
 
@@ -68,10 +68,55 @@ SONS = {
 for k in range(4):
     SONS['passo%d' % k] = (passo(k), .35)
 
+
+def pano(d, sobe):
+    """farfalhar de tecido: ruído com a faixa subindo (vestir) ou descendo (tirar)"""
+    n = int(d * SR)
+    a, b = ruido(d, 500, 2200)[:n], ruido(d, 2200, 7500)[:n]
+    m = np.linspace(0, 1, n) if sobe else np.linspace(1, 0, n)
+    y = (a * (1 - m) + b * m) * np.sin(np.pi * np.linspace(0, 1, n)) ** 1.4
+    y *= .7 + .3 * np.sin(2 * np.pi * 17 * t(d)[:n])
+    return y / np.abs(y).max()
+
+
+def sinos(notas, passo_s=.07, cauda=.5):
+    y = np.zeros(int((passo_s * len(notas) + cauda) * SR))
+    x = t(cauda)
+    for i, f in enumerate(notas):
+        s = sum(g * np.sin(2 * np.pi * f * k * x) * np.exp(-x * q) for k, g, q in ((1, 1, 9), (2.76, .4, 16), (5.4, .18, 26)))
+        pos(y, s * env(len(x), .002, .03), i * passo_s, circular=False)
+    return y / np.abs(y).max()
+
+
+def junta(*partes):
+    y = np.zeros(max(int(em * SR) + len(x) for x, em, g in partes))
+    for x, em, g in partes:
+        pos(y, x, em, g, circular=False)
+    return y / np.abs(y).max()
+
+
+def toque():
+    x = t(.16)
+    y = np.sin(2 * np.pi * 210 * x * (1 - x * 1.8)) * np.exp(-x * 28) + ruido(.16, 300, 1800) * np.exp(-x * 45) * 1.4
+    return y / np.abs(y).max() * env(len(y), .002, .02)
+
+
+TROCAS = {
+    'vestir': (junta((pano(.3, True), 0, 1), (toque(), .22, .75)), .42),
+    'chapeu': (junta((pano(.14, True), 0, .5), (toque(), .09, 1), (sinos([1319, 1760], .06, .3), .12, .28)), .45),
+    'joia': (junta((sinos([1568, 2093, 2637], .055, .4), 0, 1), (toque(), 0, .25)), .36),
+    'tirar': (pano(.26, False), .32),
+    'brilho': (junta((pano(.24, True), 0, .45), (sinos([1047, 1319, 1568, 2093], .07, .55), .1, 1)), .4),
+}
+SONS.update(TROCAS)
+
 os.makedirs(SAIDA, exist_ok=True)
 tmp = tempfile.mkdtemp()
 for nome, (x, pico) in SONS.items():
-    if not nome.startswith('passo'):
+    if nome in TROCAS:
+        x = reverb(x, .3, .1, 7000)
+        x = x / np.abs(x).max()
+    elif not nome.startswith('passo'):
         x = filtro(x, 250, 8500, 2)
         x = reverb(x, .35, .12, 5000)
         x = x / np.abs(x).max()

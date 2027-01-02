@@ -42,7 +42,8 @@
   const star=(x,K,u,v,r,f)=>{x.fillStyle=f;star20(x,...K.P(u,v),K.sz*r,0)};
   const sigil=(x,K,u,v,r)=>{const[cx,cy]=K.P(u,v),R=K.sz*r;el(x,cx,cy,R,R,null,'#ffd36b',1.4);x.beginPath();x.moveTo(cx,cy-R);x.lineTo(cx+R*.87,cy+R*.5);x.lineTo(cx-R*.87,cy+R*.5);x.closePath();x.strokeStyle='#ffd36b';x.lineWidth=1.2;x.stroke();el(x,cx,cy,R*.22,R*.22,'#c58bff')};
   /* peça que dá a volta no corpo: só aparece dentro do contorno, e o traço volta por cima */
-  const on=(x,K,fn)=>{x.save();x.globalCompositeOperation='source-atop';fn();x.globalCompositeOperation='source-over';x.drawImage(ink20(K.art,false),K.ox,K.oy,K.aw,K.ah);x.restore()};
+  const on=(x,K,fn)=>{const l=layer20(x);fn(l);const m=mat20(K.art);l.globalCompositeOperation='source-atop';l.drawImage(m.dark,K.ox,K.oy,K.aw,K.ah);l.globalCompositeOperation='destination-in';l.drawImage(K.art,K.ox,K.oy,K.aw,K.ah);
+    x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(l.canvas,0,0);x.restore();x.drawImage(ink20(K.art,false),K.ox,K.oy,K.aw,K.ah)};
   const base=id=>(x,K)=>SKX20[id]?.base?.(x,K);
   /* faixa que dá a volta no pescoço, vista de trás ou de lado */
   const band=(x,K,color,edge,v,h)=>body(x,K,[[.08,v-.015],[.44,v+.035],[.82,v-.015],[.82,v+h-.015],[.44,v+h+.035],[.08,v+h-.015]],color,edge);
@@ -51,9 +52,9 @@
   const ribs=(x,K,list)=>{K.b.strokeStyle='#f1eee6';K.b.lineWidth=2.4;K.b.lineCap='round';list.forEach(([a,c,b])=>quad(K.b,K,a,c,b,'#f1eee6',2.4))};
   const SKIN={
     esqueleto:{
-      b:{fur(K){K.tint('#6a6a6a');K.tint('#2c2c34','multiply');K.atop(()=>{ribs(K.b,K,[.6,.7,.8].flatMap(v=>[[[.2,v],[.31,v-.05],[.4,v]],[[.48,v],[.58,v-.05],[.69,v]]]));
+      b:{fur(K){K.ramp(['#0c0b13','#1a1926','#2b2a3c','#454563','#8f93bd']);K.atop(()=>{ribs(K.b,K,[.6,.7,.8].flatMap(v=>[[[.2,v],[.31,v-.05],[.4,v]],[[.48,v],[.58,v-.05],[.69,v]]]));
         line(K.b,K,[[.44,.5],[.44,.92]],'#f1eee6',2.6);for(let v=.53;v<.92;v+=.075)dot(K.b,K,.44,v,.021,'#f1eee6')})}},
-      s:{fur(K){K.tint('#6a6a6a');K.tint('#2c2c34','multiply');K.atop(()=>{ribs(K.b,K,[.6,.69,.78].map(v=>[[.42,v+.03],[.6,v-.06],[.82,v]]));quad(K.b,K,[.5,.46],[.86,.62],[.8,.94],'#f1eee6',2.6);
+      s:{fur(K){K.ramp(['#0c0b13','#1a1926','#2b2a3c','#454563','#8f93bd']);K.atop(()=>{ribs(K.b,K,[.6,.69,.78].map(v=>[[.42,v+.03],[.6,v-.06],[.82,v]]));quad(K.b,K,[.5,.46],[.86,.62],[.8,.94],'#f1eee6',2.6);
         K.eyes.forEach(([u,v])=>{dot(K.b,K,u,v,.045,'#0b0b10');dot(K.b,K,u,v,.014,'#ff3b3b')})})}}
     },
     ciber:{
@@ -61,8 +62,8 @@
       s:{wear(x,K){line(x,K,[[.5,.31],[.74,.27]],'#14202a',3);x.shadowColor='#ff2a3a';x.shadowBlur=8;body(x,K,[[.22,.27],[.54,.30],[.54,.36],[.22,.33]],'#ff3346')}}
     },
     noir:{
-      b:{wear(x,K){on(x,K,()=>{line(x,K,[[.44,.58],[.44,.97]],'#1c140e',1.4);body(x,K,[[-.1,.735],[1.1,.735],[1.1,.79],[-.1,.79]],'#2f241c','#14100a')});dot(x,K,.44,.762,.016,'#d8b45a');body(x,K,[[.2,.475],[.44,.55],[.68,.475],[.66,.585],[.44,.64],[.22,.585]],'#6a584a','#1c140e')}},
-      s:{wear(x,K){body(x,K,[[.2,.5],[.42,.56],[.4,.72],[.22,.6]],'#6a584a','#1c140e');on(x,K,()=>body(x,K,[[-.1,.79],[1.1,.79],[1.1,.845],[-.1,.845]],'#2f241c','#14100a'));[.86,.93].forEach(v=>dot(x,K,.26,v,.015,'#d8b45a'))}}
+      b:{wear(x,K){on(x,K,x=>{line(x,K,[[.44,.58],[.44,.97]],'#1c140e',1.4);body(x,K,[[-.1,.735],[1.1,.735],[1.1,.79],[-.1,.79]],'#2f241c','#14100a')});dot(x,K,.44,.762,.016,'#d8b45a');body(x,K,[[.2,.475],[.44,.55],[.68,.475],[.66,.585],[.44,.64],[.22,.585]],'#6a584a','#1c140e')}},
+      s:{wear(x,K){body(x,K,[[.2,.5],[.42,.56],[.4,.72],[.22,.6]],'#6a584a','#1c140e');on(x,K,x=>body(x,K,[[-.1,.79],[1.1,.79],[1.1,.845],[-.1,.845]],'#2f241c','#14100a'));[.86,.93].forEach(v=>dot(x,K,.26,v,.015,'#d8b45a'))}}
     },
     neon:{
       b:{wear(x,K){x.shadowColor='#ff2bd6';x.shadowBlur=6;quad(x,K,[.12,.52],[.44,.63],[.76,.52],'#ff2bd6',2.4);body(x,K,[[.34,.64],[.54,.64],[.44,.78]],null,'#00f0ff',2);dot(x,K,.44,.685,.016,'#ff2bd6')}},
@@ -88,9 +89,9 @@
       s:{wear(x,K){const[u,v]=K.eyes[1];line(x,K,[[.2,.2],[u,v],[.74,.28]],'#14101a',2);dot(x,K,u,v,.056,'#14101a','#000');body(x,K,[[.2,.5],[.46,.58],[.66,.5],[.42,.66]],'#7a1c24','#2a060a')}}
     },
     chef:{
-      b:{wear(x,K){on(x,K,()=>{line(x,K,[[.24,.52],[.6,.8]],'#fff',3.4);line(x,K,[[.66,.52],[.3,.8]],'#fff',3.4);line(x,K,[[-.1,.81],[1.1,.81]],'#fff',3.4)});
+      b:{wear(x,K){on(x,K,x=>{line(x,K,[[.24,.52],[.6,.8]],'#fff',3.4);line(x,K,[[.66,.52],[.3,.8]],'#fff',3.4);line(x,K,[[-.1,.81],[1.1,.81]],'#fff',3.4)});
         body(x,K,[[.44,.81],[.31,.76],[.33,.87]],'#fff','#7a7266');body(x,K,[[.44,.81],[.58,.76],[.56,.87]],'#fff','#7a7266');line(x,K,[[.42,.82],[.37,.95]],'#fff',2.4);line(x,K,[[.47,.82],[.52,.95]],'#fff',2.4);dot(x,K,.445,.81,.022,'#e8e4dc','#7a7266')}},
-      s:{wear(x,K){on(x,K,()=>{body(x,K,[[-.1,.55],[.4,.57],[.46,1.05],[-.1,1.05]],'#fff','#7a7266');line(x,K,[[.4,.57],[.58,.5]],'#7a7266',1.8);line(x,K,[[.45,.82],[1.1,.8]],'#fff',2.6)});[.64,.74].forEach(v=>dot(x,K,.28,v,.017,'#2a2430'))}}
+      s:{wear(x,K){on(x,K,x=>{body(x,K,[[-.1,.55],[.4,.57],[.46,1.05],[-.1,1.05]],'#fff','#7a7266');line(x,K,[[.4,.57],[.58,.5]],'#7a7266',1.8);line(x,K,[[.45,.82],[1.1,.8]],'#fff',2.6)});[.64,.74].forEach(v=>dot(x,K,.28,v,.017,'#2a2430'))}}
     },
     boo:{
       b:{wear(x,K){ruffle(x,K);bow(x,K,.23,.12)}},
@@ -162,7 +163,7 @@
     const fur=alt?.fur||X?.fur;if(fur)fur(K);
     const [c,x]=make();
     if(X?.glow){x.save();x.shadowColor=X.glow;x.shadowBlur=10*RES;x.globalAlpha=X.alpha||1;x.drawImage(baseC,0,0,S,S);x.restore()}else x.drawImage(baseC,0,0,S,S);
-    const paint=fn=>{if(!fn)return;x.save();x.lineCap='round';x.lineJoin='round';fn(x,K);x.restore()};
+    const paint=fn=>{if(fn)lay20(x,l=>fn(l,K))};
     if(side==='f')paint(X?.wear);
     else{
       /* de lado, pelagem nova sem variação usa a frente; de costas, fica só a textura */
@@ -173,7 +174,7 @@
     if(ac)paint(side==='f'?ACX20[ac]:ACC[ac]?(ACC[ac][side]||ACX20[ac]):side==='s'?ACX20[ac]:null);
     if(ht)paint(side==='f'?HTX20[ht]:HAT[ht]?.[side]||HTX20[ht]);
     const k=height/G.ah;
-    return{c,w:S*k,h:S*k,cx:(G.ox+G.aw/2)*k,foot:(G.oy+G.ah)*k,sk,ht,ac};
+    return{c,w:S*k,h:S*k,cx:(G.ox+G.aw/2)*k,foot:(G.oy+G.ah)*k,sk,ht,ac,view:side,fsz:G.sz*k,fp:(u,v)=>{const p=G.P(u,v);return[p[0]*k,p[1]*k]}};
   }
   T3.vilaWear={compose,VIEWS};
 })();

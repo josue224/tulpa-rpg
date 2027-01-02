@@ -104,6 +104,7 @@
     x.scale((a.dir==='right'?-1:1)*(1+sq+turn-idle*.6),1-sq-turn*.7+idle);
     legs(x,f,s);
     if(!still&&(now+a.born)%4.6<.13)blink(x,f,pose,a.eq);
+    if(!still&&f.fp)brilho20(x,f,(u,v)=>{const p=f.fp(u,v);return[p[0]-f.cx,p[1]-f.foot]},f.fsz,now+a.born,f.view);
     x.restore();
   }
 

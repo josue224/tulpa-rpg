@@ -10,7 +10,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 ## 1. O Perseus (primeiro: ele aparece em quase tudo)
 
 - ✅ **1. Perseus: corpo, quatro direções, expressões, cauda e orelhas** — 01/01/2027, versão 2027010108. Pintura com volume, pelo e orelhas nas 4 poses (traço original intacto), nítido no quarto, piscada e passos na Vila, olhos que espiam no quarto, miado por humor e passinhos.
-- ⬜ **2. Vestimentas: 11 pelagens, 5 chapéus, 3 acessórios (mesmos ids)** — `js/33, js/60zs-vila-guarda-roupa.js`
+- ✅ **2. Vestimentas: 17 pelagens, 10 chapéus, 5 acessórios (mesmos ids)** — 01/01/2027, versão 2027010110. Pelo com o volume e os fios da arte, roupa com as sombras do corpo, peças repintadas com borda e sombra, brilhos que se mexem, som e faíscas ao trocar.
 
 ## 2. A Vila
 

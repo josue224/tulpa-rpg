@@ -495,6 +495,27 @@
   /* ---------- guarda-roupa: troca na hora, com o Perseus visto de todos os lados ---------- */
   const SIDES=[['down','Frente'],['left','Esquerda'],['up','Costas'],['right','Direita']];
   const WEAR=[['sk','Pelagens e roupas'],['ht','Chapéus'],['ac','Acessórios']];
+  /* os quatro espelhos: o Perseus respira, brilha e, ao trocar de peça, dá um pulinho com faíscas */
+  let trocou=-1e9;
+  function espelho(list,eq){
+    let red=false;try{red=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    const cats=[...list].map(c=>({c,x:c.getContext('2d'),a:{dir:c.dataset.look,moving:false,phase:0,eq,born:0}}));
+    let antes=0;
+    const tick=now=>{
+      if(!cats.length||!cats[0].c.isConnected)return;
+      if(!red)requestAnimationFrame(tick);
+      if(now-antes<33)return;antes=now;
+      const k=red?1:(now-trocou)/700;
+      cats.forEach(({c,x,a},i)=>{
+        x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,c.width,c.height);x.save();
+        if(k<1){const j=Math.sin(k*Math.PI*3)*(1-k)*.16;x.translate(60,128);x.scale(1-j,1+j);x.translate(-60,-128)}
+        K.drawCat(x,60,128,a,red);x.restore();
+        if(k<1)for(let n=0;n<12;n++){const g=n*.53+i,r=14+k*44+(n%3)*6,px=60+Math.cos(g)*r,py=76+Math.sin(g)*r*.9,t=3.6*(1-k);
+          x.fillStyle=['#ffd36b','#fff6d0','#c58bff','#7fe3ff'][n%4];x.beginPath();x.moveTo(px,py-t);x.lineTo(px+t*.35,py);x.lineTo(px,py+t);x.lineTo(px-t*.35,py);x.closePath();x.moveTo(px-t,py);x.lineTo(px,py+t*.35);x.lineTo(px+t,py);x.lineTo(px,py-t*.35);x.closePath();x.fill()}
+      });
+    };
+    tick(performance.now());
+  }
   function wardrobe(){
     const paint=focus=>{
       const p=mine();if(!p)return;
@@ -503,7 +524,7 @@
         return'<h3>'+title+' <small>('+mineOf.length+' de '+all.length+')</small></h3><div class="vl-chips" role="group" aria-label="'+title+'">'+list.map(([k,it])=>'<button type="button" class="btn small vl-wear" data-w="'+cat+'|'+k+'" aria-pressed="'+((p.eq[cat]||'')===k)+'">'+it.ico+' '+esc(it.n)+'</button>').join('')+'</div>'};
       panel('👗 Guarda-Roupa','<div class="vl-looks">'+SIDES.map(([d,n])=>'<figure><canvas width="240" height="280" data-look="'+d+'" role="img" aria-label="Seu Perseus visto de: '+n+'"></canvas><figcaption>'+n+'</figcaption></figure>').join('')+'</div>'+
         WEAR.map(section).join('')+outfitHtml()+'<p class="vl-acts"><button type="button" class="btn primary" data-shop>🛍 Comprar mais na loja</button></p>',b=>{
-        b.querySelectorAll('[data-look]').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);K.drawCat(x,60,128,{dir:c.dataset.look,moving:false,phase:0,eq:p.eq},true)});
+        espelho(b.querySelectorAll('[data-look]'),p.eq);
         on(b,'[data-w]',el=>dress(...el.dataset.w.split('|')));
         on(b,'[data-shop]',()=>pet('shop'));
         on(b,'[data-of]',el=>outfit(...el.dataset.of.split('|')));
@@ -528,13 +549,13 @@
       });
       if(msg)toast(msg);
       if(!V)return;
-      if(what==='use'){fx5('confirm');V.net.now();announce('Visual trocado.')}
+      if(what==='use'){trocou=performance.now();T3.perseusVoz?.veste('sk',mine()?.eq.sk);V.net.now();announce('Visual trocado.')}
       if(V.panel){const top=$v('#vlPanel .vl-body')?.scrollTop||0;paint();const body=$v('#vlPanel .vl-body');if(body)body.scrollTop=top}
     }
     async function dress(cat,k){
       const done=await petTx20(P=>{if(k&&!P.own[cat]?.[k])return false;if((P.eq[cat]||'')===k)return false;P.eq[cat]=k;return true});
       if(!V)return;
-      if(done!==false){fx5('confirm');V.net.now();announce('Visual trocado.')}
+      if(done!==false){trocou=performance.now();T3.perseusVoz?.veste(cat,k);V.net.now();announce('Visual trocado.')}
       if(V.panel){const top=$v('#vlPanel .vl-body')?.scrollTop||0;paint(cat+'|'+k);const body=$v('#vlPanel .vl-body');if(body)body.scrollTop=top}
     }
     paint();
