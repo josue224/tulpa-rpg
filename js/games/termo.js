@@ -62,6 +62,7 @@
   const tally=f=>progPut38(q=>{q.te=q.te||{};f(q.te)});
 
   function termo(C){
+    const MS=window.T3?.mesasArte?.cria('termo')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
     const o=C.room.opt||{},duel=C.net,mode=duel?'duel':(['inf','tema','dia'].includes(o.m)?o.m:'cls'),tm=THEME[o.t]?o.t:'hc',T=THEME[tm];
     const GX=window.GFX60;GX&&GX.skin&&GX.skin({acc:'#e8b83c'});
     const S={mode,idx:-1,key:'',disp:'',rows:[],pat:[],cur:'',kb:{},over:false,won:false,streak:0,best:0,msg:'',msgT:0,shake:0,flip:{r:-1,t:0},t:0,tries:0,words:0,
@@ -89,10 +90,10 @@
       if(top&&top.u===me)C.achieve?.('te_duelo')}
     function submit(){
       if(S.over||S.wait||performance.now()<S.flip.t)return;
-      if(S.cur.length<5){note('Só 5 letras.');S.shake=performance.now();GFX60.som('ui_erro','error');return}
+      if(S.cur.length<5){note('Só 5 letras.');S.shake=performance.now();som('ui_erro','error');return}
       const k=strip(S.cur);
-      if(!SET.has(k)){note('Palavra desconhecida.');S.shake=performance.now();GFX60.som('ui_erro','error');return}
-      if(S.rows.includes(k)){note('Você já tentou essa.');S.shake=performance.now();GFX60.som('ui_erro','error');return}
+      if(!SET.has(k)){note('Palavra desconhecida.');S.shake=performance.now();som('ui_erro','error');return}
+      if(S.rows.includes(k)){note('Você já tentou essa.');S.shake=performance.now();som('ui_erro','error');return}
       if(mode==='dia'&&diaVale){const st=store();st.dd=dia;save(st)}
       const r=rate(k,S.key);S.rows.push(k);S.pat.push(r.join(''));S.cur='';
       S.flip={r:S.rows.length-1,t:performance.now()+5*130+250};
@@ -117,7 +118,7 @@
         C.finish({title:S.mode==='inf'?`🔤 Sequência de ${S.streak} palavra${S.streak===1?'':'s'}`:solved?`🔤 Descobriu em ${S.rows.length} tentativa${S.rows.length>1?'s':''}!`:`🔤 Era "${S.disp.toUpperCase()}"`,
           rows:[{u:me,n:info(me).n,c:info(me).c,s:sc,w:solved}],unit:S.mode==='inf'?'seguidas':'pts',html:`<p>A palavra era <b>${esc(S.disp.toUpperCase())}</b>.</p>`})},S.mode==='inf'||!S.won?1400:1700);
     }
-    function typeKey(ch){if(S.over||S.wait)return;if(ch==='⌫'){S.cur=S.cur.slice(0,-1);return}if(ch==='↵'){submit();return}if(S.cur.length<5&&/^[a-z]$/.test(ch)){S.cur+=ch;GFX60.som('jg_tecla','click')}}
+    function typeKey(ch){if(S.over||S.wait)return;if(ch==='⌫'){S.cur=S.cur.slice(0,-1);return}if(ch==='↵'){submit();return}if(S.cur.length<5&&/^[a-z]$/.test(ch)){S.cur+=ch;som('jg_tecla','click')}}
     const LAY=['qwertyuiop','asdfghjkl','↵zxcvbnm⌫'];
     const KB=[];{LAY.forEach((row,ri)=>{const ks=[...row],ws=ks.map(c=>c==='↵'||c==='⌫'?62:40),tot=ws.reduce((a,b)=>a+b,0)+(ks.length-1)*5;let x=(W-tot)/2;
       ks.forEach((c,i)=>{KB.push({c,x,y:468+ri*55,w:ws[i],h:50});x+=ws[i]+5})})}
@@ -159,7 +160,7 @@
       draw(x){
         const now=performance.now(),red=GX.reduced&&GX.reduced();
         const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#17112b');bg.addColorStop(1,'#0c0a18');x.fillStyle=bg;x.fillRect(0,0,W,H);
-        GX.glow(x,W/2,200,260,'#e8b83c',.07);
+        MS?.cobre(x,'veu',0,0,W,H);GX.glow(x,W/2,200,260,'#e8b83c',.07);
         if(S.wait){GX.hud.text(x,'Sincronizando a palavra do duelo…',W/2,H/2,{size:18,al:'center',col:'#f4ead6'});return}
         /* tabuleiro */
         for(let r=0;r<ROWS;r++){

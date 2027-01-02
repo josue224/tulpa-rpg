@@ -93,7 +93,28 @@ def papel():
     return norm(ruido(d, 900, 6500) * np.sin(np.pi * t(d) / d) ** 1.5 * (1 + .6 * np.sin(2 * np.pi * 34 * t(d))), .22)
 
 
-SONS = {'carta': carta, 'embaralha': embaralha, 'ficha': ficha, 'toque': toque, 'tique': tique, 'peca': peca, 'erro': erro, 'vez': vez, 'arma': arma, 'tiro': tiro, 'batida': batida, 'agua': agua,
+def tecla():
+    return norm(estalo(520, .06, (1800, 7000), 75, .7), .2)
+
+
+def estatica():
+    d = .45
+    r = np.random.default_rng(5)
+    return norm(ruido(d, 900, 7000) * (r.random(int(SR * d)) > .55) * np.exp(-4 * t(d)), .22)
+
+
+def carimbo():
+    return norm(reverb(estalo(140, .25, (150, 1400), 20, 1.2), .6, .2, 3000), .55)
+
+
+def metal():
+    y = vazio(.5)
+    for i, f in enumerate((1760, 2350)):
+        pos(y, sino(f, .35, 14, ((1, 1), (2.7, .3))), i * .07, .55, False)
+    return norm(y, .3)
+
+
+SONS = {'tecla': tecla, 'estatica': estatica, 'carimbo': carimbo, 'metal': metal, 'carta': carta, 'embaralha': embaralha, 'ficha': ficha, 'toque': toque, 'tique': tique, 'peca': peca, 'erro': erro, 'vez': vez, 'arma': arma, 'tiro': tiro, 'batida': batida, 'agua': agua,
         'radar': radar, 'bum': bum, 'papel': papel, 'risco': lambda: raspao(.14), 'porta': lambda: golpe(110), 'golpe': lambda: golpe(170), 'dano': lambda: golpe(85), 'quebra': escudo,
         'bom': lambda: poder(('E5', 'G#5', 'B5')), 'ok': lambda: poder(('G5', 'D6')), 'poder': lambda: poder(('A4', 'C#5', 'E5', 'A5')), 'linha': lambda: poder(('D5', 'F#5', 'A5', 'D6')),
         'gira': lambda: impulso(.5), 'vence': fanfarra, 'derrota': lambda: morte(220), 'l_mesa': lambda: vento(lo=60, hi=320, fogo=22)}

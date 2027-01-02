@@ -52,6 +52,7 @@
   }
 
   function frequencia(C){
+    const MS=window.T3?.mesasArte?.cria('frequencia')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
     const GX=window.GFX60;GX&&GX.skin&&GX.skin({acc:'#7fd6ff'});
     const opt=C.room.opt||{},nv=NIVEL[opt.n]?+opt.n:1,N=NIVEL[nv],diario=opt.m==='diario';
     const S={cod:sorteia(nv,diario?rng('frequencia:'+dia()+':'+nv):Math.random),rows:[],cur:Array(N.casas).fill(null),pos:0,troca:false,fora:{},rev:null,ganhou:false,treino:false,rest:N.seg,over:false,rw:null,msg:'Monte a sequência e transmita.',msgT:6,day:diario?dia():''};
@@ -66,11 +67,11 @@
       const pontos=won&&!treino?nv*500+(N.tent-usadas)*150+seg*2:0;
       S.rw={ob:treino?0:won?N.base+(N.tent-usadas)*2:2,why:diario?'Desafio do Dia, '+N.n:N.n};let seq=0;
       if(won){
-        GX.som('jg_vitoria','fqOk');GX.celebrate(L.W/2,200,{col:'#7fd6ff'});
+        som('jg_vitoria','fqOk');GX.celebrate(L.W/2,200,{col:'#7fd6ff'});
         if(!treino){tally(q=>{q.ok=(q.ok||0)+1;if(nv===3)q.col=1;if(usadas<=3)q.rel=1;
             if(diario){q.dia=1;q.pago=S.day+':'+nv;q.pagos={...(q.pagos||{}),[nv]:S.day};if(q.ult!==S.day){const d=new Date(S.day+'T12:00:00');d.setDate(d.getDate()-1);const o=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);q.seq=q.ult===o?(q.seq||0)+1:1;q.ult=S.day}seq=q.seq||1}});
           C.achieve?.('fq_primeiro');if(nv===3)C.achieve?.('fq_colapso');if(diario)C.achieve?.('fq_diario');if(usadas<=3)C.achieve?.('fq_relampago')}
-      }else GX.som('estatica','fqNo');
+      }else som('estatica','fqNo');
       const me=C.players.find(p=>p.u===C.me)||{n:'Você',c:0},rc=won&&!diario?GX.recorde('frequencia','n'+nv,usadas,{menor:true}):null;
       C.finish({title:treino&&won?'Treino concluído':won?'Frequência decifrada':'O sinal se perdeu',rows:[{u:C.me,n:me.n,c:me.c,s:pontos,w:won&&!treino}],unit:'pts',
         html:`<p>${won?`${usadas} ${usadas===1?'transmissão':'transmissões'} de ${N.tent}.`:''} A sequência era <b>${S.cod.map(i=>SIM[i].n).join(', ')}</b>.</p>`+(treino?'<p>O Desafio do Dia deste nível você já decifrou hoje. Repetir é treino e não vale pontos.</p>':'')+(seq>1?`<p>${seq} dias seguidos no Desafio do Dia.</p>`:'')+(rc?`<p>${rc.novo&&rc.antes!=null?'Novo recorde neste nível.':rc.novo?'Primeira marca neste nível.':`O seu melhor neste nível são ${rc.melhor}.`}</p>`:'')});
@@ -78,12 +79,12 @@
     /* mexer na sequência: há uma casa escolhida; pôr um selo avança para a próxima vazia */
     const vazias=()=>S.cur.filter(v=>v==null).length;
     function poe(i){if(S.over)return;let p=S.pos;if(S.cur[p]!=null&&!S.troca){p=S.cur.indexOf(null);if(p<0)return}S.cur[p]=i;S.troca=false;const nx=S.cur.findIndex((v,k)=>v==null&&k>p);S.pos=nx>=0?nx:S.cur.indexOf(null)>=0?S.cur.indexOf(null):p;fx5('fqS'+i)}
-    function casa(i){if(S.over)return;S.pos=i;S.troca=S.cur[i]!=null;GX.som('jg_tecla','fqKey')}
-    function apaga(){if(S.over)return;let p=S.cur[S.pos]!=null&&S.troca?S.pos:-1;if(p<0)for(let i=N.casas-1;i>=0;i--)if(S.cur[i]!=null){p=i;break}if(p<0)return;S.cur[p]=null;S.pos=p;S.troca=false;GX.som('jg_tecla','fqKey')}
-    function copia(r){if(S.over||!S.rows[r])return;S.cur=S.rows[r].p.slice();S.pos=0;S.troca=true;GX.som('papel_folha','fqKey');say('Linha copiada. Escolha a casa que quer trocar.',3)}
+    function casa(i){if(S.over)return;S.pos=i;S.troca=S.cur[i]!=null;som('jg_tecla','fqKey')}
+    function apaga(){if(S.over)return;let p=S.cur[S.pos]!=null&&S.troca?S.pos:-1;if(p<0)for(let i=N.casas-1;i>=0;i--)if(S.cur[i]!=null){p=i;break}if(p<0)return;S.cur[p]=null;S.pos=p;S.troca=false;som('jg_tecla','fqKey')}
+    function copia(r){if(S.over||!S.rows[r])return;S.cur=S.rows[r].p.slice();S.pos=0;S.troca=true;som('papel_folha','fqKey');say('Linha copiada. Escolha a casa que quer trocar.',3)}
     function envia(){
       if(S.over)return;const falta=vazias();
-      if(falta){say(`${falta===1?'Falta 1 selo':'Faltam '+falta+' selos'}.`,2);GX.som('ui_erro','error');return}
+      if(falta){say(`${falta===1?'Falta 1 selo':'Faltam '+falta+' selos'}.`,2);som('ui_erro','error');return}
       const p=S.cur.slice(),[v,a]=avalia(S.cod,p);S.rows.push({p,v,a});S.cur=Array(N.casas).fill(null);S.pos=0;S.troca=false;S.rev={r:S.rows.length-1,t:performance.now()};canta(p,v,a);
       if(v===N.casas){end(true);return}
       if(S.rows.length>=N.tent){end(false);return}
@@ -104,8 +105,8 @@
         if(i<v){x.fillStyle='#6cf0a0';x.fillRect(cx-8,Y-8,16,16)}else if(i<v+a){x.strokeStyle='#ffc14d';x.lineWidth=4;x.beginPath();x.arc(cx,Y,7,0,6.3);x.stroke()}else{x.fillStyle='#7f93a3';x.fillRect(cx-5,Y-1.5,10,3)}}}
     function draw(x){
       BTN.length=0;const W=L.W,H=L.H,l=lay(),ret=L.id==='retrato',now=performance.now(),ult=S.rows[S.rows.length-1];
-      x.drawImage(GX.bake(`fq:bg:${W}x${H}`,W,H,(g,w,h,r)=>{g.fillStyle='#4a3020';g.fillRect(0,0,w,h);g.strokeStyle='rgba(20,10,5,.3)';for(let i=0;i<60;i++){const y=r()*h;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+6,w*.7,y-6,w,y+3);g.stroke()}
-        const[a,b,c2,d]=l.osc;g.fillStyle='#1a120c';rr21(g,a-4,b-4,c2+8,d+8,12);g.fill();g.fillStyle='#0c1f22';rr21(g,a,b,c2,d,9);g.fill();const[e,f,k,q]=l.tab;g.fillStyle='#e6d8b8';rr21(g,e,f,k,q,6);g.fill();g.strokeStyle='#8a6a44';g.lineWidth=2;g.stroke()},{s:1.5}),0,0,W,H);
+      x.drawImage(GX.bake(`fq:bg:${W}x${H}:${MS?MS.chave():0}`,W,H,(g,w,h,r)=>{g.fillStyle='#4a3020';g.fillRect(0,0,w,h);g.strokeStyle='rgba(20,10,5,.3)';for(let i=0;i<60;i++){const y=r()*h;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+6,w*.7,y-6,w,y+3);g.stroke()}
+        MS?.cobre(g,'oficina',0,0,w,h);const[a,b,c2,d]=l.osc;g.fillStyle='#1a120c';rr21(g,a-4,b-4,c2+8,d+8,12);g.fill();g.fillStyle='#0c1f22';rr21(g,a,b,c2,d,9);g.fill();const[e,f,k,q]=l.tab;g.fillStyle='#e6d8b8';rr21(g,e,f,k,q,6);g.fill();g.strokeStyle='#8a6a44';g.lineWidth=2;g.stroke()},{s:1.5}),0,0,W,H);
       const m=Math.floor(Math.max(0,S.rest)/60),s=Math.floor(Math.max(0,S.rest)%60);
       GX.hud.text(x,(diario?'Desafio do Dia, ':'')+N.n+(S.treino?' (treino)':''),16,20,{size:17,stroke:0,max:ret?340:330});GX.hud.text(x,m+':'+('0'+s).slice(-2),l.osc[0]+l.osc[2],20,{size:22,al:'right',col:S.rest<=20?'#ffb0a0':'#f4ead6',stroke:0});
       /* osciloscópio: de ruído a onda limpa conforme a última resposta, com o Perseus na escuta */
@@ -143,7 +144,7 @@
         if(n)poe(+n[1]-1);else if(code==='Backspace'||code==='Delete')apaga();else if(code==='Enter'||code==='Space')envia();
         else if(code==='ArrowLeft'||code==='ArrowRight')casa((S.pos+(code==='ArrowRight'?1:-1)+N.casas)%N.casas);else if(code==='ArrowUp'&&S.rows.length)copia(S.rows.length-1)},
       ptr(t,x,y){if(S.over)return;
-        if(t==='up'&&dedo){const d=dedo;dedo=null;if(performance.now()-d.t>420){S.fora[d.i]=!S.fora[d.i];GX.som('jg_risco','fqKey')}else poe(d.i);return}
+        if(t==='up'&&dedo){const d=dedo;dedo=null;if(performance.now()-d.t>420){S.fora[d.i]=!S.fora[d.i];som('jg_risco','fqKey')}else poe(d.i);return}
         if(t!=='down')return;const b=BTN.find(q=>GX.dentro(q,x,y));if(!b)return;if(b.id.startsWith('s:'))dedo={i:+b.id.slice(2),t:performance.now()};else press(b.id)},
       step(dt){
         if(!S.over&&mgNow()>=C.t0){

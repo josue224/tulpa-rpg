@@ -315,6 +315,7 @@
   const nTxt=n=>n<0?'∞':String(n);
 
   function codenames(C){
+    const MS=window.T3?.mesasArte?.cria('codenames')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
     const G=window.GFX60,o=C.room.opt||{},mesa=!!C.net,host=!!C.host,gid=C.t0,di=GI(C.gd),ai=GI(C.diff);
     const mode=!mesa?'solo':o.m==='dupla'?'dupla':'equipes';
     /* salas: com o interruptor desligado o Perseus não ocupa papel nenhum */
@@ -478,7 +479,7 @@
       const m={a,tv:V.tv,...data};
       if(host){const ok=apply(S.seats.find(s=>s.u===C.me),m);fx5(ok?(a==='pick'?'mgCoin':'confirm'):'error');pub();frame();return}
       if(L.pend&&L.pend.m.tv===V.tv&&L.pend.m.a===a)return;
-      L.pend={m,t:NOW(),n:1,k:V.warn?.k||0};C.send('cdna',m);GFX60.som('ui_toque','click');
+      L.pend={m,t:NOW(),n:1,k:V.warn?.k||0};C.send('cdna',m);som('ui_toque','click');
     }
     function guestTick(){
       const V=L.V,me=meV(),now=NOW();
@@ -531,7 +532,7 @@
       const b=e.target.closest('[data-act]');if(!b||b.disabled||b.type==='submit')return;const a=b.dataset.act;
       if(a==='force'){if(myTurn('spy'))cmd('clue',{w:L.draft,n:L.num,force:true})}
       else if(a==='reveal'){if(myTurn('agent')&&L.sel>=0){const i=L.sel;L.sel=-1;cmd('pick',{i})}}
-      else if(a==='cancel'){L.sel=-1;GFX60.som('ui_toque','click');frame()}
+      else if(a==='cancel'){L.sel=-1;som('ui_toque','click');frame()}
       else if(a==='pass'){if(myTurn('agent'))cmd('pass')}
     });
     function paint(V){
@@ -570,8 +571,9 @@
     panel?.addEventListener('keydown',e=>{if(e.target.id==='l8cdNum'&&e.key==='Enter'){e.preventDefault();panel.querySelector('#l8cdForm').requestSubmit()}});
 
     /* ---------- desenho ---------- */
-    const bg=(W,H)=>G.bake(`l8:cd:bg:${W}x${H}`,W,H,g=>{
+    const bg=(W,H)=>G.bake(`l8:cd:bg:${W}x${H}:${MS?MS.chave():0}`,W,H,g=>{
       G.fillTile(g,G.tile('pergaminho',{size:96,a:'#1f1734',b:'#0b0716',seed:11}),0,0,W,H);
+      MS?.ladrilho(g,'cortica',0,0,W,H);
       const v=g.createRadialGradient(W/2,H*.4,20,W/2,H*.4,Math.max(W,H)*.8);v.addColorStop(0,'rgba(120,90,180,.25)');v.addColorStop(1,'rgba(3,0,10,.7)');g.fillStyle=v;g.fillRect(0,0,W,H);
     });
     const face=(w,h,kind)=>G.bake(`l8:cd:card:${kind}:${w}x${h}`,w,h,g=>{
@@ -641,7 +643,7 @@
     }
     function pickCard(i){
       const V=L.V;if(!V||!myTurn('agent')||V.rev[i]>=0)return;
-      L.sel=L.sel===i?-1:i;L.cur=i;GFX60.som('carta','click');frame();
+      L.sel=L.sel===i?-1:i;L.cur=i;som('carta','click');frame();
     }
     function frame(){
       if(host)L.V=snap();
@@ -655,8 +657,8 @@
         if(L.cue!=null){
           const e=V.log[V.log.length-1],last=e&&e.picks[e.picks.length-1],n=V.rev.filter(k=>k>=0).length;
           if(n>(L.opened_n||0)&&last){const c=cells()[last[0]],col=last[1];if(c){G.emit(col===3?'impacto':'brilho',c.x+c.w/2,c.y+c.h/2,{col:CARD[col].c,amount:col===3?2:1});
-            if(col===3){C.fx?.shake(10,.5);C.fx?.flash('#7a2bd6',.4);GFX60.som('jg_estoura','mgLose')}else fx5(col===e.team?'mgCoin':'error')}}
-          else if(V.ph==='guess')GFX60.som('jg_vez','activate');
+            if(col===3){C.fx?.shake(10,.5);C.fx?.flash('#7a2bd6',.4);som('jg_estoura','mgLose')}else fx5(col===e.team?'mgCoin':'error')}}
+          else if(V.ph==='guess')som('jg_vez','activate');
           L.opened_n=n;
         }
         L.cue=cue;
@@ -938,7 +940,7 @@
       else if(k==='undo'){K.pid=null;push(['u'])}
       else if(k==='clear'){K.pid=null;if(NOW()-K.clearAt>3000){K.clearAt=NOW()}else{K.clearAt=0;push(['c'])}}
       else return false;
-      GFX60.som('ui_toque','click');return true;
+      if(!window.T3?.mesasArte?.cria('gartic')?.evento('ui_toque'))window.GFX60.som('ui_toque','click');return true;
     }
     function html(){
       return`<div class="l8-tools"><div class="l8-pal" role="group" aria-label="Cores">${INK.map(([h,n],i)=>`<button type="button" class="l8-ink" data-act="c:${i}" style="--ink:${h}" aria-label="${n}" title="${n}" aria-pressed="false"></button>`).join('')}</div>
@@ -970,7 +972,8 @@
   /* cartão desenhado no canvas quando não há desenho para mostrar */
   function cardScene(x,title,text,sub,acc='#7fe3ff'){
     const G=window.GFX60;
-    const bg=G.bake('l8:gt:card',BW,BH,g=>{G.fillTile(g,G.tile('pergaminho',{size:96,a:'#241a3f',b:'#0d0819',seed:23}),0,0,BW,BH);
+    const bg=G.bake('l8:gt:card:'+(window.T3?.mesasArte?.cria('gartic')?.chave()||0),BW,BH,g=>{G.fillTile(g,G.tile('pergaminho',{size:96,a:'#241a3f',b:'#0d0819',seed:23}),0,0,BW,BH);
+      window.T3?.mesasArte?.cria('gartic')?.cobre(g,'atelie',0,0,BW,BH);
       const v=g.createRadialGradient(BW/2,BH/2,30,BW/2,BH/2,BW*.7);v.addColorStop(0,'rgba(110,90,190,.3)');v.addColorStop(1,'rgba(3,0,10,.75)');g.fillStyle=v;g.fillRect(0,0,BW,BH);
       g.strokeStyle='rgba(255,211,107,.5)';g.lineWidth=3;g.strokeRect(10,10,BW-20,BH-20);g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;g.strokeRect(18,18,BW-36,BH-36);
       G.sigils.forEach((s,i)=>G.icon(g,s,BW/2-96+i*48,BH-52,26,'rgba(255,211,107,.5)'))});
@@ -1800,6 +1803,7 @@
   }
 
   function gartic(C){
+    const MS=window.T3?.mesasArte?.cria('gartic')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
     if(!C.net)return gtRascunho(C);
     return(C.room.opt||{}).m==='telefone'?gtTelefone(C):gtClassico(C);
   }
@@ -1888,7 +1892,7 @@
         if(v.endsWith('s'))Object.keys(cur).forEach(q=>{if(q!==u&&(cur[q]===v||(mode==='dupla'&&cur[q].endsWith('s'))))cur[q]=old});
         cur[u]=v;room.opt={...room.opt,seats:cur};
       }
-      GFX60.som('ui_confirma','confirm');const f=b.dataset.seat;mgPublish();mgLobby();$('mgMain')?.querySelector(`[data-seat="${CSS.escape(f)}"]`)?.focus();
+      window.GFX60.som('ui_confirma','confirm');const f=b.dataset.seat;mgPublish();mgLobby();$('mgMain')?.querySelector(`[data-seat="${CSS.escape(f)}"]`)?.focus();
     });
   }
   {const _lb=mgLobby;mgLobby=function(){const o=_lb.apply(this,arguments);try{lobbyExtra()}catch(e){console.warn('[lote 8] sala',e)}return o}}

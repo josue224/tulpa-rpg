@@ -42,6 +42,7 @@
   S5.siGeiger=t=>n5(t,.012,{freq:1800,gain:.16,wet:0});
 
   function sinal(C){
+    const MS=window.T3?.mesasArte?.cria('sinal')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
     const GX=window.GFX60;GX&&GX.skin&&GX.skin({acc:'#6fe0a0'});
     const gdi=Math.max(0,['facil','medio','dificil','pesadelo'].indexOf(C.gd));
     const calm=()=>!!(GX&&GX.reduced&&GX.reduced());
@@ -63,7 +64,7 @@
     }
     newCase();
     function hurt(why){
-      S.luc--;S.lost++;S.flash=.9;GX.som('estatica','siHit');GX.vibra([40,40,80]);GX.impact(240,160,{col:'#ff5d5d',force:2});say(why,3.5);
+      S.luc--;S.lost++;S.flash=.9;som('estatica','siHit');GX.vibra([40,40,80]);GX.impact(240,160,{col:'#ff5d5d',force:2});say(why,3.5);
       if(S.luc<=0)end(false);
     }
     function end(won){
@@ -80,7 +81,7 @@
       if(!S.sel||S.over)return;
       if(S.sel===S.ent){
         const bonus=Math.round(S.bat)*2+Math.max(0,Math.round(120-S.rt))*3+S.luc*50;
-        S.score+=500+S.round*100+bonus;GX.som('carimbo','siStamp');GX.celebrate(240,170,{col:'#6fe0a0'});S.fichas.push({n:ent().n,t:Math.round(S.rt),e:S.erros,g:S.erros||S.lost?(S.erros>1?'C':'B'):S.rt<75?'A':'B'});
+        S.score+=500+S.round*100+bonus;som('carimbo','siStamp');GX.celebrate(240,170,{col:'#6fe0a0'});S.fichas.push({n:ent().n,t:Math.round(S.rt),e:S.erros,g:S.erros||S.lost?(S.erros>1?'C':'B'):S.rt<75?'A':'B'});
         tally(q=>{q.casos=(q.casos||0)+1});C.achieve?.('si_primeiro');
         if(!S.lost){S.clean++;tally(q=>{q.integro=Math.max(q.integro||0,S.clean)});if(S.clean>=3)C.achieve?.('si_integro')}
         if(S.bat>=60){tally(q=>{q.bat=1});C.achieve?.('si_bateria')}
@@ -90,9 +91,9 @@
         S.wrong.push(S.sel);S.erros++;S.sel=null;S.dossier=false;hurt('Carimbo errado. Algo riu no rádio.');
       }
     }
-    function setTool(k){if(S.over)return;if(S.bat<=0){say('Sem bateria. Segure a manivela para recuperar um pouco.',3);GX.som('ui_erro','error');return}S.tool=S.tool===k?null:k;S.obs=0;GX.som('interruptor','siSwitch')}
-    function allOff(){S.tool=null;S.obs=0;GX.som('interruptor','siSwitch')}
-    function door(){if(S.over)return;if(!S.door&&S.bat<=0){say('Sem bateria a trava não fecha. Segure a manivela.',3);return}S.door=!S.door;GX.som(S.door?'porta_trancada':'porta_madeira','siDoor')}
+    function setTool(k){if(S.over)return;if(S.bat<=0){say('Sem bateria. Segure a manivela para recuperar um pouco.',3);som('ui_erro','error');return}S.tool=S.tool===k?null:k;S.obs=0;som('interruptor','siSwitch')}
+    function allOff(){S.tool=null;S.obs=0;som('interruptor','siSwitch')}
+    function door(){if(S.over)return;if(!S.door&&S.bat<=0){say('Sem bateria a trava não fecha. Segure a manivela.',3);return}S.door=!S.door;som(S.door?'porta_trancada':'porta_madeira','siDoor')}
     function setView(i){if(S.over||i===S.view)return;S.view=i;S.obs=0;fx5('siStatic')}
 
     function step(dt){
@@ -103,13 +104,13 @@
       let drain=.12;if(tool)drain+=tool.cost*1.3;if(S.door)drain+=4.2;if(S.mod==='fraco')drain*=1.25;
       S.bat=Math.max(0,S.bat-drain*dt);
       /* manivela: quatro segundos segurando devolvem 15%, uma vez por caso */
-      if(S.gira&&!S.man){S.manT+=dt;if(S.manT>=4){S.man=1;S.gira=false;S.bat=Math.min(100,S.bat+15);GX.som('energia','siBlip');say('A manivela rendeu 15% de bateria.',2.5)}}
+      if(S.gira&&!S.man){S.manT+=dt;if(S.manT>=4){S.man=1;S.gira=false;S.bat=Math.min(100,S.bat+15);som('energia','siBlip');say('A manivela rendeu 15% de bateria.',2.5)}}
       if(S.bat<=0&&(S.tool||S.door)){S.tool=null;S.door=false;say('A bateria acabou. Os aparelhos apagaram.',3)}
       if(tool){S.stat+=(here?9+gdi*1.6:2.6)*pace()*.85*dt}else S.stat-=14*dt;
       S.stat=Math.max(0,Math.min(100,S.stat));
       if(S.stat>=100){S.stat=45;hurt('A entidade atravessou o aparelho ligado.');S.tool=null;S.move=.4}
       /* indícios */
-      if(tool&&here){S.obs+=dt;if(S.obs>=leitura()){tool.reads.forEach(k=>{if(ent().ev.includes(k)&&!S.found[k]){S.found[k]=1;GX.som('jg_radar','siBlip');say('Indício anotado: '+EV[k].n+'.',2.5)}});S.obs=0}}else S.obs=0;
+      if(tool&&here){S.obs+=dt;if(S.obs>=leitura()){tool.reads.forEach(k=>{if(ent().ev.includes(k)&&!S.found[k]){S.found[k]=1;som('jg_radar','siBlip');say('Indício anotado: '+EV[k].n+'.',2.5)}});S.obs=0}}else S.obs=0;
       if(tool&&tool.k==='emf'){S.geiger-=dt;if(S.geiger<=0){const hot=here&&ent().ev.includes('emf');S.geiger=hot?.07:here?.35:.9;fx5('siGeiger')}}
       /* a entidade muda de cômodo, preferindo fugir do que está sendo observado */
       S.move-=dt;if(S.move<=0){let r=Math.floor(rnd()*4);if(S.tool&&r===S.view&&rnd()<.4)r=(r+1+Math.floor(rnd()*3))%4;S.room=r;S.move=(7+rnd()*5)/pace()/(S.mod==='inquieta'?1.45:1)}
@@ -182,7 +183,7 @@
     }
     function draw(x){
       BTN.length=0;const now=performance.now(),l=lay(),ret=L.id==='retrato';
-      x.drawImage(GX.bake(`si:cab:${L.W}x${L.H}`,L.W,L.H,(g,w,h,r)=>{g.fillStyle='#1c2320';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${r()*.03})`;g.fillRect(r()*w,r()*h,2,2)}g.fillStyle='#121714';const[ox,oy,z]=l.mon;rr21(g,ox-8,oy-8,MX*z+16,MH*z+16,20);g.fill()}),0,0,L.W,L.H);
+      x.drawImage(GX.bake(`si:cab:${L.W}x${L.H}:${MS?MS.chave():0}`,L.W,L.H,(g,w,h,r)=>{g.fillStyle='#1c2320';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${r()*.03})`;g.fillRect(r()*w,r()*h,2,2)}MS?.cobre(g,'bunker',0,0,w,h);g.fillStyle='#121714';const[ox,oy,z]=l.mon;rr21(g,ox-8,oy-8,MX*z+16,MH*z+16,20);g.fill()}),0,0,L.W,L.H);
       monitor(x,now);
       const[mx,my,mw,mg]=l.med,bar=(X,ic,label,v,col)=>{GX.icon(x,ic,X+8,my+8,16,col);GX.hud.text(x,`${label} ${Math.round(v)}%`,X+22,my+9,{size:14,stroke:0,col:'#e6f5ec'});x.fillStyle='#0d1210';x.fillRect(X,my+20,mw,9);x.fillStyle=col;x.fillRect(X,my+20,mw*Math.max(0,v)/100,9)};
       bar(mx,'raio','Bateria',S.bat,S.bat<25?'#ff8a7a':'#8dffc0');bar(mx+mw+mg,'ondas','Estática',S.stat,S.stat>70?'#ff8a7a':'#ffe08a');
@@ -198,8 +199,8 @@
     }
     function press(id){
       if(id.startsWith('r:'))setView(+id.slice(2));else if(id.startsWith('t:'))setTool(id.slice(2));else if(id==='off')allOff();else if(id==='door')door();
-      else if(id==='dos'){S.dossier=!S.dossier;GX.som('papel_pasta','click')}else if(id.startsWith('e:')){S.sel=id.slice(2);GX.som('ui_toque','click')}
-      else if(id.startsWith('x:')){const k=id.slice(2);S.risc[k]=!S.risc[k];GX.som('jg_risco','click')}else if(id==='stamp')stamp();else if(id==='man'&&!S.man)S.gira=true;
+      else if(id==='dos'){S.dossier=!S.dossier;som('papel_pasta','click')}else if(id.startsWith('e:')){S.sel=id.slice(2);som('ui_toque','click')}
+      else if(id.startsWith('x:')){const k=id.slice(2);S.risc[k]=!S.risc[k];som('jg_risco','click')}else if(id==='stamp')stamp();else if(id==='man'&&!S.man)S.gira=true;
     }
     const KEEP=['round','score','luc','lost','clean','bat','stat','ent','room','view','tool','door','found','move','knock','nextKnock','wrong','t','rt','mod','man','risc','fichas','erros'];
     return{
@@ -208,8 +209,8 @@
       esc(){if(S.dossier){S.dossier=false;return true}return false},
       key(code,down){if(code==='KeyR'){S.gira=down&&!S.man;return}if(!down||S.over)return;
         const n=/^Digit([1-5])$/.exec(code);
-        if(n){const i=+n[1]-1;if(S.dossier){S.sel=ENT[i].k;GX.som('ui_toque','click')}else if(TOOL[i])setTool(TOOL[i].k)}
-        else if(code==='KeyQ')allOff();else if(code==='Space'||code==='KeyF')door();else if(code==='Enter'){if(S.dossier&&S.sel)stamp();else{S.dossier=!S.dossier;GX.som('papel_pasta','click')}}
+        if(n){const i=+n[1]-1;if(S.dossier){S.sel=ENT[i].k;som('ui_toque','click')}else if(TOOL[i])setTool(TOOL[i].k)}
+        else if(code==='KeyQ')allOff();else if(code==='Space'||code==='KeyF')door();else if(code==='Enter'){if(S.dossier&&S.sel)stamp();else{S.dossier=!S.dossier;som('papel_pasta','click')}}
         else if(code==='ArrowLeft'||code==='KeyA')setView((S.view+3)%4);else if(code==='ArrowRight'||code==='KeyD')setView((S.view+1)%4)},
       ptr(t,x,y){if(t==='up'){S.gira=false;return}if(t!=='down'||S.over)return;
         /* do último desenhado para o primeiro: o que está por cima recebe o toque */

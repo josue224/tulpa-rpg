@@ -76,7 +76,7 @@ const skSetup46={
    Direção: grimório aberto sobre a escrivaninha do copista. Legibilidade
    primeiro: casas claras de pergaminho, pistas em serifa escura, números do
    jogador em tinta violeta e erro marcado também por um X. Não usa a semente. */
-function skArt46(H,alto){
+function skArt46(H,alto,MS){
   const G=window.GFX60,W=480,TAU=Math.PI*2;
   const path=(g,X,Y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,r);else g.rect(X,Y,w,h)};
   const box=(g,X,Y,w,h,c,r=0)=>{g.fillStyle=c;path(g,X,Y,w,h,r);g.fill()};
@@ -86,8 +86,8 @@ function skArt46(H,alto){
   const line=(g,pts,c,lw=2)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
   const vg=(g,y0,y1,...s)=>{const q=g.createLinearGradient(0,y0,0,y1);s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q};
   const gold=(g,y0,y1)=>vg(g,y0,y1,'#fbe3a0','#b8862e','#6e4a14','#d8ac50');
-  const desk=()=>G.bake('sk:desk:'+H,W,H,(g,w,h)=>{
-    G.fillTile(g,G.tile('madeira',{size:96,a:'#3a2218',b:'#150b07',seed:11}),0,0,w,h);box(g,0,0,w,h,'rgba(10,4,14,.5)');
+  const desk=()=>G.bake('sk:desk:'+H+':'+(MS?MS.chave():0),W,H,(g,w,h)=>{
+    G.fillTile(g,G.tile('madeira',{size:96,a:'#3a2218',b:'#150b07',seed:11}),0,0,w,h);MS?.ladrilho(g,'madeira_e',0,0,w,h);box(g,0,0,w,h,'rgba(10,4,14,.5)');
     G.glow(g,w/2,230,340,'#a070d0',.16,{add:false});G.glow(g,w/2,640,260,'#d89a40',.18,{add:false});
     ring(g,w/2,640,150,'rgba(214,169,74,.14)',2);ring(g,w/2,640,132,'rgba(214,169,74,.1)',1,[4,8]);
     /* capa do grimório */
@@ -122,6 +122,7 @@ function skArt46(H,alto){
   return{desk,board,key,tool,cross,note,amb:G.ambient('poeira',{W,H,n:14,col:'#ffd98a',seed:46})};
 }
 function sudoku46(C){
+    const MS=window.T3?.mesasArte?.cria('sudoku')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
   const W=480,X0=15,Y0=15,CS=50,o={...(C.room.opt||{})},sv0=o.cont==='1'?skSav46():null;
   if(sv0){o.m=sv0.m;o.ph=sv0.ph}
   const gd=sv0?sv0.gd:C.gd,li=GD12[gd]??1,GX=window.GFX60;
@@ -138,7 +139,7 @@ function sudoku46(C){
   /* em pé: números em duas fileiras, com o apagar no lugar do décimo */
   const TEC=()=>{const T=[];if(alto()){for(let v=1;v<=9;v++){const k=v-1;T.push({n:v,x:X0+(k%5)*90+2,y:481+(k/5|0)*68,w:86,h:62})}T.push({a:'del',x:X0+4*90+2,y:481+68,w:86,h:62});['pen','auto','hint','undo','redo'].forEach((a,i)=>T.push({a,x:X0+i*90+2,y:624,w:86,h:58}))}
     else{for(let v=1;v<=9;v++)T.push({n:v,x:X0+(v-1)*CS+3,y:482,w:CS-6,h:56});['pen','auto','hint','del','undo','redo'].forEach((a,i)=>T.push({a,x:X0+i*76,y:552,w:70,h:50}))}return T};
-  let KT=TEC();L.muda=()=>{KT=TEC();art=skArt46(L.H,alto())};
+  let KT=TEC();L.muda=()=>{KT=TEC();art=skArt46(L.H,alto(),MS)};
   const peers=i=>{const s=new Set();of[i].forEach(gi=>G[gi].ids.forEach(k=>s.add(k)));s.delete(i);return s};
   const cellXY=i=>[X0+(i%9)*CS,Y0+(i/9|0)*CS];
   const ok=i=>S.v[i]&&S.v[i]===sol[i];
@@ -153,24 +154,24 @@ function sudoku46(C){
   const solta=()=>progPut38(p=>{if(p.sk)delete p.sk.sav});
   function place(v,dica){
     if(S.done||S.sel<0||S.given[S.sel])return;const i=S.sel;
-    if(S.pen){if(S.v[i]&&!S.wrong.has(i))return;push();const s=S.notes[i];if(S.wrong.has(i)){S.v[i]=0;S.wrong.delete(i)}if(s.has(v))s.delete(v);else s.add(v);GX.som('jg_risco','click');guarda();return}
+    if(S.pen){if(S.v[i]&&!S.wrong.has(i))return;push();const s=S.notes[i];if(S.wrong.has(i)){S.v[i]=0;S.wrong.delete(i)}if(s.has(v))s.delete(v);else s.add(v);som('jg_risco','click');guarda();return}
     if(S.v[i]===v&&!S.wrong.has(i))return;
     push();S.v[i]=v;S.notes[i].clear();const [cx,cy]=cellXY(i);
     if(S.hint&&S.hint.i===i)S.hint=null;
-    if(v!==sol[i]){S.wrong.add(i);S.err++;S.streak=0;GX.som('ui_erro','error');GX.vibra(30);C.fx?.shake(4,.2);
+    if(v!==sol[i]){S.wrong.add(i);S.err++;S.streak=0;som('ui_erro','error');GX.vibra(30);C.fx?.shake(4,.2);
       if(life&&S.err>=3){lose('A Lucidez acabou: 3 erros');return}guarda();return}
     S.wrong.delete(i);peers(i).forEach(k=>S.notes[k].delete(v));
     /* cada casa rende uma vez só: desfazer e refazer não multiplica ponto nem segundo */
     const novo=!S.pago.has(i)&&!dica;S.pago.add(i);
     if(novo){S.streak++;S.best=Math.max(S.best,S.streak);S.pts+=Math.round(10*mult());if(flash){S.clock+=4;GX.pop(cx+CS/2,cy,'+4 s',{size:18})}
-      GX.som('jg_bom','mgCoin');if(S.streak%5===0)C.fx?.float(cx+CS/2,cy-6,`x${mult().toFixed(1)}`,{col:'#ffd36b',size:16})}
+      som('jg_bom','mgCoin');if(S.streak%5===0)C.fx?.float(cx+CS/2,cy-6,`x${mult().toFixed(1)}`,{col:'#ffd36b',size:16})}
     C.fx?.burst(cx+CS/2,cy+CS/2,{n:8,col:['#ffd36b','#fff'],sp:110,life:.45,size:2.4,grav:0});
-    const g=groupsDone(i);if(g){if(novo)S.pts+=g*30;GX.som('jg_fase','bb'+Math.min(7,2+g*2));C.fx?.float(W/2,Y0+CS*4.5,g>1?`${g} grupos completos`:'Completo',{col:'#ffd36b',size:28,life:1.1});C.fx?.shake(2+g,.2)}
+    const g=groupsDone(i);if(g){if(novo)S.pts+=g*30;som('jg_fase','bb'+Math.min(7,2+g*2));C.fx?.float(W/2,Y0+CS*4.5,g>1?`${g} grupos completos`:'Completo',{col:'#ffd36b',size:28,life:1.1});C.fx?.shake(2+g,.2)}
     if(S.mao&&count(S.mao)>=9)S.mao=0;
     if(S.v.every((q,k)=>q===sol[k]))win();else guarda();
   }
-  function erase(){if(S.done||S.sel<0||S.given[S.sel])return;const i=S.sel;if(!S.v[i]&&!S.notes[i].size)return;push();S.v[i]=0;S.notes[i].clear();S.wrong.delete(i);GX.som('jg_tecla','click');guarda()}
-  function autoNotes(){if(S.done)return;push();for(let i=0;i<81;i++)if(!S.v[i]||S.wrong.has(i)){if(S.v[i])continue;S.notes[i]=cands(i)}GX.som('jg_risco','activate');guarda()}
+  function erase(){if(S.done||S.sel<0||S.given[S.sel])return;const i=S.sel;if(!S.v[i]&&!S.notes[i].size)return;push();S.v[i]=0;S.notes[i].clear();S.wrong.delete(i);som('jg_tecla','click');guarda()}
+  function autoNotes(){if(S.done)return;push();for(let i=0;i<81;i++)if(!S.v[i]||S.wrong.has(i)){if(S.v[i])continue;S.notes[i]=cands(i)}som('jg_risco','activate');guarda()}
   /* Dica em três passos: onde olhar, por quê, preencher */
   const nG=gi=>G[gi].n,art1=gi=>G[gi].k==='b'?'o':'a',no=gi=>(art1(gi)==='o'?'No ':'Na ')+nG(gi),lista=c=>c.map(k=>`linha ${(k/9|0)+1}, coluna ${k%9+1}`).join(' e ');
   function porque(v){
@@ -188,32 +189,32 @@ function sudoku46(C){
     return{...h,marca:via?via.cells:marca,foco:gi,passo:1,onde:`${no(gi)}, procure onde cabe o ${v}.`,txt:via?`${porque(via)} Assim, n${art1(gi)} ${nG(gi)} o ${v} só cabe aqui.`:`${no(gi)}, o ${v} só cabe aqui: nas outras casas vazias ele já está na mesma linha, coluna ou bloco.`}}
   function hint(){
     if(S.done)return;
-    if(S.hint){const h=S.hint;S.sel=h.i;if(h.passo===1){h.passo=2;GX.som('papel_folha','click');return}
+    if(S.hint){const h=S.hint;S.sel=h.i;if(h.passo===1){h.passo=2;som('papel_folha','click');return}
       const p=S.pen;S.pen=false;place(h.v,true);S.pen=p;S.given[h.i]=true;S.hint=null;guarda();return}
-    if(S.wrong.size){S.sel=[...S.wrong][0];S.nota='Esta casa está com o número errado. Apague ou troque antes de pedir uma dica.';S.notaT=performance.now();GX.som('ui_erro','error');return}
+    if(S.wrong.size){S.sel=[...S.wrong][0];S.nota='Esta casa está com o número errado. Apague ou troque antes de pedir uma dica.';S.notaT=performance.now();som('ui_erro','error');return}
     if(S.hints<=0){S.nota='As dicas acabaram. Anotar tudo ajuda a ver casas com um número só.';S.notaT=performance.now();return}
-    const h=findHint();if(!h)return;S.hints--;S.used++;S.hint=h;S.mao=0;if(h.passo===2)S.sel=h.i;GX.som('papel_folha','confirm');guarda();
+    const h=findHint();if(!h)return;S.hints--;S.used++;S.hint=h;S.mao=0;if(h.passo===2)S.sel=h.i;som('papel_folha','confirm');guarda();
   }
-  function undo(){if(S.done||!S.hist.length)return;S.redo.push(snap());restore(S.hist.pop());S.hint=null;GX.som('jg_tecla','click');guarda()}
-  function redo(){if(S.done||!S.redo.length)return;S.hist.push(snap());restore(S.redo.pop());S.hint=null;GX.som('jg_tecla','click');guarda()}
+  function undo(){if(S.done||!S.hist.length)return;S.redo.push(snap());restore(S.hist.pop());S.hint=null;som('jg_tecla','click');guarda()}
+  function redo(){if(S.done||!S.redo.length)return;S.hist.push(snap());restore(S.redo.pop());S.hint=null;som('jg_tecla','click');guarda()}
   function score(){const base=gdPick(gd,[700,1100,1700,2300])*(diag?1.2:1)*(phase>=0?1+phase*.1:1);return Math.max(50,Math.round(base+S.pts-(flash?0:S.t)-S.err*40-S.used*120+(flash?S.clock*3:0)))}
   function save(){let first=false,rec=false;progPut38(p=>{p.sk=p.sk||{};p.sk.ser=p.sk.ser||{};p.sk.best=p.sk.best||{};if(phase>=0){first=!p.sk.ser[phase];if(!p.sk.ser[phase]||S.t<p.sk.ser[phase]){p.sk.ser[phase]=Math.round(S.t);rec=true}if(SKSER46.every((_,k)=>p.sk.ser[k]))C.achieve?.('sk_serie')}const key=(o.m||'c')+(phase>=0?phase:gd);if(!p.sk.best[key]||S.t<p.sk.best[key]){p.sk.best[key]=Math.round(S.t);rec=true}});return{first,rec}}
   function html(){const nv=phase<0&&S.nivel?`<p>${S.nivel===1?'Este tabuleiro se resolvia só com casas e lugares únicos.':'Este tabuleiro pedia travas, pares ou trios: use o Lápis para enxergá-los.'}</p>`:'';return`${nv}<ul class="r38-l"><li>⏱ Tempo: <b>${mmss21(S.t)}</b></li><li>✗ Erros: <b>${S.err}</b></li><li>💡 Dicas: <b>${S.used}</b></li><li>🔥 Maior sequência: <b>${S.best}</b> (x${(1+Math.min(2,S.best*.08)).toFixed(1)})</li>${flash?`<li>⚡ Tempo sobrando: <b>${mmss21(Math.max(0,S.clock))}</b></li>`:''}</ul>`}
   function win(){
     S.done=true;const sc=score(),sv=save();solta();
-    GX.som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,80+Math.random()*360,{n:18,col:['#ffd36b','#b48cff','#7fe3ff','#ff8fb1'],kind:'star',sp:220,life:1,size:4}),k*140);
+    som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,80+Math.random()*360,{n:18,col:['#ffd36b','#b48cff','#7fe3ff','#ff8fb1'],kind:'star',sp:220,life:1,size:4}),k*140);
     if(li>=2||(phase>=8))C.achieve?.('sudoku');if(diag)C.achieve?.('sk_diag');if(flash)C.achieve?.('sk_raio');if(!S.err&&!S.used&&(li>=2||phase>=8))C.achieve?.('sk_limpo');
     const mul=gdMul38(gd);S.rw={ob:Math.round((8+[0,4,10,16][li]+(diag?4:0)+(flash?4:0)+(phase>=0?phase*1.5:0))*mul+(sv.first?15:0)),why:[title,sv.first?'fase nova':'',sv.rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     mgLater(()=>C.finish({title:`Sudoku ${title} resolvido em ${mmss21(S.t)}${S.err?` · ${S.err} erro${S.err>1?'s':''}`:' · sem erros'}`,rows:[{u:C.me,n:me.n,c:me.c,s:sc,w:true}],unit:'pts',html:html()+(sv.first&&phase>=0&&phase<11?`<p class="r38-hi">📜 Fase ${phase+2}: ${esc(SKSER46[phase+1][2])} foi aberta.</p>`:'')}),window.__skFast?0:1100);
   }
-  function lose(why){if(S.done)return;S.done=true;S.lost=true;solta();GX.som('jg_derrota','mgLose');C.fx?.flash('#3a0a2e',.4);S.rw={ob:2,xp:1,why:'tentativa'};
+  function lose(why){if(S.done)return;S.done=true;S.lost=true;solta();som('jg_derrota','mgLose');C.fx?.flash('#3a0a2e',.4);S.rw={ob:2,xp:1,why:'tentativa'};
     mgLater(()=>C.finish({title:`${why} · ${title}`,rows:[{u:C.me,n:me.n,c:me.c,s:Math.round(S.pts),w:false}],unit:'pts',html:html()}),window.__skFast?0:900)}
   function move(dx,dy){if(S.sel<0)S.sel=0;const r=clamp12((S.sel/9|0)+dy,0,8),c=clamp12(S.sel%9+dx,0,8);S.sel=r*9+c}
   const hitBtn=(px,py)=>KT.find(b=>px>=b.x-3&&px<=b.x+b.w+3&&py>=b.y-3&&py<=b.y+b.h+3)||null;
-  let art=skArt46(L.H,alto());const V={v:S.v.slice(),pop:[],err:S.err,lines:S.lines.size,done:false,hurt:-1e9,last:-1};
+  let art=skArt46(L.H,alto(),MS);const V={v:S.v.slice(),pop:[],err:S.err,lines:S.lines.size,done:false,hurt:-1e9,last:-1};
   GX.skin({acc:'#c9a8ff'});
   /* número na mão: tocar nas casas escreve direto. Segurar um número (ou tocá-lo sem casa vazia escolhida) o pega */
-  let seg=null;const pega=v=>{S.mao=S.mao===v?0:v;S.hint=null;GX.som('jg_tecla','click')};
+  let seg=null;const pega=v=>{S.mao=S.mao===v?0:v;S.hint=null;som('jg_tecla','click')};
   function numero(v){if(S.mao){pega(v);return}const vazia=S.sel>=0&&!S.given[S.sel]&&!ok(S.sel);if(vazia)place(v);else pega(v)}
   function wrapLines(x,str,maxW,size){x.font=`600 ${size}px ${UI21}`;const out=[];let line='';String(str).split(' ').forEach(w=>{const n=line?line+' '+w:w;if(x.measureText(n).width>maxW&&line){out.push(line);line=w}else line=n});if(line)out.push(line);return out}
   /* efeitos só de imagem, disparados quando o estado muda */
@@ -233,10 +234,10 @@ function sudoku46(C){
     key(code,down){if(!down||mgNow()<C.t0)return;
       const m=code.match(/^(?:Digit|Numpad)([0-9])$/);if(m){const v=+m[1];if(v)place(v);else erase();return}
       if(code==='ArrowLeft')move(-1,0);else if(code==='ArrowRight')move(1,0);else if(code==='ArrowUp')move(0,-1);else if(code==='ArrowDown')move(0,1);
-      else if(code==='Backspace'||code==='Delete')erase();else if(code==='KeyN'||code==='KeyP'){S.pen=!S.pen;GX.som('jg_tecla','click')}else if(code==='KeyH')hint();else if(code==='KeyZ'||code==='KeyU')undo();else if(code==='KeyY')redo();else if(code==='KeyA')autoNotes()},
+      else if(code==='Backspace'||code==='Delete')erase();else if(code==='KeyN'||code==='KeyP'){S.pen=!S.pen;som('jg_tecla','click')}else if(code==='KeyH')hint();else if(code==='KeyZ'||code==='KeyU')undo();else if(code==='KeyY')redo();else if(code==='KeyA')autoNotes()},
     ptr(t,px,py){if(t==='up'){if(seg&&mgNow()>=C.t0)numero(seg.v);seg=null;return}if(t!=='down'||mgNow()<C.t0)return;
-      if(px>=X0&&px<X0+9*CS&&py>=Y0&&py<Y0+9*CS){S.sel=Math.floor((py-Y0)/CS)*9+Math.floor((px-X0)/CS);if(S.mao&&!S.given[S.sel]&&!ok(S.sel))place(S.mao);else GX.som('jg_tecla','click');return}
-      const b=hitBtn(px,py);if(!b)return;if(b.n){seg={v:b.n,at:performance.now()};return}({pen:()=>{S.pen=!S.pen;GX.som('jg_tecla','click')},del:erase,hint,undo,redo,auto:autoNotes})[b.a]()},
+      if(px>=X0&&px<X0+9*CS&&py>=Y0&&py<Y0+9*CS){S.sel=Math.floor((py-Y0)/CS)*9+Math.floor((px-X0)/CS);if(S.mao&&!S.given[S.sel]&&!ok(S.sel))place(S.mao);else som('jg_tecla','click');return}
+      const b=hitBtn(px,py);if(!b)return;if(b.n){seg={v:b.n,at:performance.now()};return}({pen:()=>{S.pen=!S.pen;som('jg_tecla','click')},del:erase,hint,undo,redo,auto:autoNotes})[b.a]()},
     esc(){if(!S.mao&&!S.hint)return false;S.mao=0;S.hint=null;return true},end(){if(S.t>3&&S.hist.length)guarda()},
     step(dt){if(seg&&performance.now()-seg.at>380){if(S.mao!==seg.v)pega(seg.v);GX.vibra(12);seg=null}if(mgNow()<C.t0||S.done)return;S.t+=dt;if(flash){S.clock-=dt;if(S.clock<=0){S.clock=0;lose('⚡ O tempo acabou')}}
       C.hud(GX.chips([{icon:'olho',value:title},{icon:flash?'raio':'relogio',value:mmss21(flash?Math.max(0,S.clock):S.t),tone:flash&&S.clock<30?'warn':null},{icon:'caveira',label:'Erros',value:life?S.err+' de 3':S.err,tone:S.err?(life?'bad':'warn'):null},S.streak>=3?{icon:'chama',value:'x'+mult().toFixed(1)}:null]))},
@@ -348,7 +349,7 @@ const bbSetup47={
 /* ---------- 🎨 arte do Block Blast (GFX60) · SOMENTE VISUAL ----------
    Direção: relicário de um observatório, latão e índigo, blocos de
    esmalte lapidado. Não toca na sacola de peças nem na semente. */
-function bbArt47(){
+function bbArt47(MS){
   const G=window.GFX60,W=480,H=720,TAU=Math.PI*2;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
   const path=(g,X,Y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,r);else g.rect(X,Y,w,h)};
@@ -359,7 +360,8 @@ function bbArt47(){
   const vg=(g,y0,y1,...s)=>{const q=g.createLinearGradient(0,y0,0,y1);s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q};
   const brass=(g,y0,y1)=>vg(g,y0,y1,'#fbe3a0','#b8862e','#6e4a14','#d8ac50');
 
-  const bg=fever=>G.bake(`bb:bg:${fever?1:0}`,W,H,(g,w,h,r)=>{box(g,0,0,w,h,vg(g,0,h,...(fever?['#3a0b36','#5a1246','#1c0618']:['#171038','#241640','#0a0714'])));
+  const bg=fever=>G.bake(`bb:bg:${fever?1:0}:${MS?MS.chave():0}`,W,H,(g,w,h,r)=>{box(g,0,0,w,h,vg(g,0,h,...(fever?['#3a0b36','#5a1246','#1c0618']:['#171038','#241640','#0a0714'])));
+    if(MS){g.globalAlpha=fever?.55:1;MS.cobre(g,'observatorio',0,0,w,h);g.globalAlpha=1}
     G.glow(g,w/2,320,330,fever?'#ff4ab0':'#6a4ac8',fever?.42:.3,{add:false});G.glow(g,w/2,H,260,fever?'#ff8a3a':'#b8802a',.22,{add:false});
     G.paint.stars({n:110,col:fever?'#ffd6ee':'#e4dcff',size:1.4,bottom:1})(g,w,h,r);
     /* constelações */
@@ -412,6 +414,7 @@ function bbCabe47(g,trio){
   return rec(a0,b0,POS.map((_,i)=>i))}
 T3.bb47={cabe:bbCabe47};
 function blast47(C){
+    const MS=window.T3?.mesasArte?.cria('blast')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
   const W=480,H=720,N=8,CS=52,X0=(W-N*CS)/2,Y0=112,TY=616,o=C.room.opt||{};
   const adv=o.m==='a',lv=adv?Math.max(0,Math.min(BBLV47.length-1,+o.lv||0)):-1,L=adv?BBLV47[lv]:null;
   const wts=BBW21[adv?1:(GD12[C.gd]??1)],tot=wts.reduce((a,b)=>a+b,0);
@@ -420,7 +423,7 @@ function blast47(C){
   const me=me21(C),rnd=mb32(((C.seed^0xB10C)+lv*131)>>>0||7);
   const now0=()=>performance.now();
   /* somente visual: arte GFX60, HUD vestido, feixes das linhas limpas e recorde na entrada */
-  const G=window.GFX60,art=bbArt47(),best0=bbProg47().best;let beams=[];
+  const G=window.GFX60,art=bbArt47(MS),best0=bbProg47().best;let beams=[];
   const cell=i=>[X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS+CS/2];
   G.skin({acc:'#ffd36b'});
   if(L)L.map.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;const c={col:'#3a3354',t:0};
@@ -435,7 +438,7 @@ function blast47(C){
     return p}
   /* mão justa: as três peças sempre cabem em alguma ordem (no Pesadelo, só a garantia de que uma cabe) */
   function deal(){S.deals++;let f=L&&L.sun?Math.floor(rnd()*3):-1;if(S.sol){S.sol=0;f=0}
-    for(let n=0;n<24;n++){S.tray=[0,1,2].map(i=>newPiece(i===f));if(C.gd==='pesadelo'&&!L?S.tray.some(anyFit):bbCabe47(S.g,S.tray)!==false)break;S.trocas++}G.som('peca_madeira','click')}
+    for(let n=0;n<24;n++){S.tray=[0,1,2].map(i=>newPiece(i===f));if(C.gd==='pesadelo'&&!L?S.tray.some(anyFit):bbCabe47(S.g,S.tray)!==false)break;S.trocas++}som('peca_madeira','click')}
   const free=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&!S.g[y*N+x];
   const fits=(p,gx,gy)=>p.cells.every(([cx,cy])=>free(gx+cx,gy+cy));
   const anyFit=p=>{if(!p)return false;for(let y=0;y<=N-p.h;y++)for(let x=0;x<=N-p.w;x++)if(fits(p,x,y))return true;return false};
@@ -451,8 +454,8 @@ function blast47(C){
   function hit(i,hard,q){const c=S.g[i];if(!c)return;
     if(c.lock&&!hard)return;
     if(c.ice&&!hard&&c.ice>1){c.ice--;c.t=now0();burstAt(i,'#bff0ff',4);G.emit('estilhacos',...cell(i),{col:'#d8f4ff',amount:.5});return}
-    if(c.gem){S.gems++;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+1 gema',{size:18,col:c.gem});G.som('jg_pega','mgCoin');G.emit('brilho',...cell(i),{col:c.gem})}
-    if(c.cry){S.cry++;S.score+=25;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+25',{size:20,col:'#ffd36b'});G.som('moeda','mgCoin');G.emit('coleta',...cell(i),{col:'#ffd36b'})}
+    if(c.gem){S.gems++;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+1 gema',{size:18,col:c.gem});som('jg_pega','mgCoin');G.emit('brilho',...cell(i),{col:c.gem})}
+    if(c.cry){S.cry++;S.score+=25;C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'+25',{size:20,col:'#ffd36b'});som('moeda','mgCoin');G.emit('coleta',...cell(i),{col:'#ffd36b'})}
     if(c.lock){C.fx?.float(X0+(i%N)*CS+CS/2,Y0+(i/N|0)*CS,'aberta',{size:17,col:'#fff'});G.emit('estilhacos',...cell(i),{col:'#d8cce8'})}
     else if(c.ice)G.emit('estilhacos',...cell(i),{col:'#d8f4ff',amount:.5})
     S.clr.push({i,col:c.ice?'#bff0ff':c.col,t:now0()+q*18});S.g[i]=null;setTimeout(()=>burstAt(i,c.col),q*18);
@@ -460,7 +463,7 @@ function blast47(C){
   function place(p,gx,gy,fromHold){
     if(!fits(p,gx,gy))return false;
     const t=now0(),sp=p.sp||{};p.cells.forEach(([cx,cy],k)=>{const c={col:p.col,t};if(sp[k]==='sun')c.sun=1;if(sp[k]==='cry')c.cry=1;S.g[(gy+cy)*N+gx+cx]=c});
-    S.score+=p.cells.length;S.placed++;if(L)S.mv--;G.som('peca_madeira','mgBall');G.vibra(8);
+    S.score+=p.cells.length;S.placed++;if(L)S.mv--;som('peca_madeira','mgBall');G.vibra(8);
     p.cells.forEach(([cx,cy])=>G.emit('poeira',X0+(gx+cx)*CS+CS/2,Y0+(gy+cy+1)*CS-8,{col:'#d8c8f0',amount:.25,size:.7}));
     const rows=[],cols=[];for(let y=0;y<N;y++)if([...Array(N).keys()].every(x=>S.g[y*N+x]))rows.push(y);for(let x=0;x<N;x++)if([...Array(N).keys()].every(y=>S.g[y*N+x]))cols.push(x);
     const Ln=rows.length+cols.length;
@@ -469,24 +472,24 @@ function blast47(C){
       const set=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)set.add(y*N+x)});cols.forEach(x=>{for(let y=0;y<N;y++)set.add(y*N+x)});
       set.forEach(i=>hit(i,false,(i%N)+(i/N|0)));
       let chain=0;while(S.sunQ.length){const s=S.sunQ.shift();chain++;S.suns++;const sx=s%N,sy=s/N|0;
-        C.fx?.flash('#fff1a8',.25);C.fx?.burst(X0+sx*CS+CS/2,Y0+sy*CS+CS/2,{n:30,col:['#ffd36b','#ff9b3d','#fff'],sp:320,life:.8,size:4,grav:0});G.som('explosao','bb7');
+        C.fx?.flash('#fff1a8',.25);C.fx?.burst(X0+sx*CS+CS/2,Y0+sy*CS+CS/2,{n:30,col:['#ffd36b','#ff9b3d','#fff'],sp:320,life:.8,size:4,grav:0});som('explosao','bb7');
         S.ring.push({x:X0+sx*CS+CS/2,y:Y0+sy*CS+CS/2,t:now0()});G.impact(...cell(s),{col:'#ffd36b',force:1.6});G.emit('explosao',...cell(s),{col:'#ffb81c'});
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=sx+dx,y=sy+dy;if(x<0||y<0||x>=N||y>=N)continue;const j=y*N+x;if(S.g[j]){S.score+=5;hit(j,true,chain*3+Math.abs(dx)+Math.abs(dy))}}}
       if(chain>=2)C.achieve?.('bb_sol');S.sunChain=Math.max(S.sunChain,chain);
       const gain=Math.round(Ln*(Ln+1)/2*50*mult());S.score+=gain;
       if(S.combo>=5&&!S.fever){S.fever=1;C.fx?.flash('#ff7ac8',.35);C.fx?.float(W/2,Y0+CS*2.2,'Fervor: pontos x1,5 até o combo cair',{col:'#ffb3dc',size:20,life:1.6})}
-      G.som('jg_bom','bb'+Math.min(7,S.combo+Ln-1));G.tone(S.combo+Ln-2);G.vibra(14+Ln*8);C.fx?.shake(Math.min(16,3+Ln*2.5+S.combo),.3+Math.min(.3,S.combo*.03));
+      som('jg_bom','bb'+Math.min(7,S.combo+Ln-1));G.tone(S.combo+Ln-2);G.vibra(14+Ln*8);C.fx?.shake(Math.min(16,3+Ln*2.5+S.combo),.3+Math.min(.3,S.combo*.03));
       const cy=Y0+(rows.length?(rows.reduce((a,b)=>a+b,0)/rows.length):3.5)*CS;
       C.fx?.float(W/2,cy,`+${gain}`,{col:'#fff',size:26+Math.min(18,Ln*3)});
       if(S.combo>=2)setTimeout(()=>C.fx?.float(W/2,cy-46,`Combo ${S.combo}, x${mult().toFixed(1).replace('.',',')}`,{col:S.combo>=5?'#ff7ac8':'#ffd36b',size:28+Math.min(18,S.combo*2),life:1.1}),120);
       if(S.combo>=4)C.achieve?.('blast');if(S.combo>=8)C.achieve?.('bb_fervor');
       if(S.combo>=6){for(let k=0;k<4;k++)setTimeout(()=>C.fx?.burst(40+Math.random()*400,Y0+Math.random()*N*CS,{n:16,col:['#ff7ac8','#ffd36b','#7fe3ff'],kind:'star',sp:260,life:.9,size:4}),k*90)}
-      if(S.g.every(c=>!c)){S.score+=300;S.perfect++;setTimeout(()=>{G.som('jg_fase','mgWin');C.fx?.flash('#fff3c0',.45);C.fx?.float(W/2,Y0+CS*4,'Tabuleiro limpo +300',{col:'#ffd36b',size:40,life:1.5});G.emit('confete',W/2,Y0+CS*3)},260)}
+      if(S.g.every(c=>!c)){S.score+=300;S.perfect++;setTimeout(()=>{som('jg_fase','mgWin');C.fx?.flash('#fff3c0',.45);C.fx?.float(W/2,Y0+CS*4,'Tabuleiro limpo +300',{col:'#ffd36b',size:40,life:1.5});G.emit('confete',W/2,Y0+CS*3)},260)}
     }else{S.miss++;if(S.miss>=3&&S.combo){S.combo=0;if(S.fever){S.fever=0;C.fx?.float(W/2,Y0-26,'fervor apagado',{col:'#ff9bd1',size:16})}else C.fx?.float(W/2,Y0-26,'combo perdido',{col:'#c9b995',size:16})}}
     if(S.cry>=10)C.achieve?.('bb_cristal');nivel();
     if(fromHold)S.hold=null;else{S.tray=S.tray.map(q=>q===p?null:q);if(S.tray.every(q=>!q))deal()}
     check();return true}
-  function stash(i){const p=S.tray[i];if(!p||!S.holdOk||S.over)return false;S.tray[i]=S.hold;S.hold=p;S.holdOk=false;G.som('jg_poder','activate');
+  function stash(i){const p=S.tray[i];if(!p||!S.holdOk||S.over)return false;S.tray[i]=S.hold;S.hold=p;S.holdOk=false;som('jg_poder','activate');
     C.fx?.float(HX,TY-60,'guardada',{col:'#7fe3ff',size:14});if(S.tray.every(q=>!q))deal();check();return true}
   function canMove(){if(S.tray.some(anyFit)||anyFit(S.hold))return true;const n=S.tray.filter(Boolean).length;return S.holdOk&&!S.hold&&n===1}
   function check(){if(S.over)return;
@@ -496,8 +499,8 @@ function blast47(C){
   function save(st){let first=false,rec=false;progPut38(p=>{p.bb=p.bb||{};p.bb.lv=p.bb.lv||{};if(L){first=!p.bb.lv[lv];if(st>(p.bb.lv[lv]||0)){p.bb.lv[lv]=st;rec=true}if(BBLV47.every((_,k)=>p.bb.lv[k]))C.achieve?.('bb_aventura')}else if(S.score>(p.bb.best||0)){p.bb.best=S.score;rec=true}});return{first,rec}}
   function end(why){S.over=true;S.why=why;S.overT=why==='win'?1.4:1.2;
     if(why==='win')G.emit('confete',W/2,Y0+CS*2);else G.emit('fumaca',W/2,Y0+CS*N,{col:'#8a6ab0',size:2});
-    if(why==='win'){G.som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,Y0+Math.random()*400,{n:18,col:['#ffd36b','#b48cff','#7fe3ff'],kind:'star',sp:240,life:1,size:4}),k*120)}
-    else G.som('jg_derrota','mgLose')}
+    if(why==='win'){som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);for(let k=0;k<6;k++)setTimeout(()=>C.fx?.burst(60+Math.random()*360,Y0+Math.random()*400,{n:18,col:['#ffd36b','#b48cff','#7fe3ff'],kind:'star',sp:240,life:1,size:4}),k*120)}
+    else som('jg_derrota','mgLose')}
   function finish(){
     const mul=gdMul38(C.gd);let st=0,title,rw;
     if(L){if(S.won)st=S.mv>=Math.ceil(L.mv*.35)?3:S.mv>=Math.ceil(L.mv*.15)?2:1;const sv=save(st);
@@ -535,23 +538,23 @@ function blast47(C){
     key(code,down){
       if(!down||mgNow()<C.t0||S.over)return;const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(code);
       if(n>=0){const p=n===3?S.hold:S.tray[n];if(!p)return;let gx=Math.floor((N-p.w)/2),gy=Math.floor((N-p.h)/2),b=1e9;for(let y=0;y<=N-p.h;y++)for(let x=0;x<=N-p.w;x++)if(fits(p,x,y)){const q=Math.hypot(x-(N-p.w)/2,y-(N-p.h)/2);if(q<b){b=q;gx=x;gy=y}}
-        S.drag={p,i:n,fromHold:n===3?1:0,kb:1,gx,gy,ok:fits(p,gx,gy),dentro:true};G.som('peca_madeira','click');return}
+        S.drag={p,i:n,fromHold:n===3?1:0,kb:1,gx,gy,ok:fits(p,gx,gy),dentro:true};som('peca_madeira','click');return}
       const d=S.drag;if(!d||!d.kb)return;
       const sx=code==='ArrowRight'||code==='KeyD'?1:code==='ArrowLeft'||code==='KeyA'?-1:0,sy=code==='ArrowDown'||code==='KeyS'?1:code==='ArrowUp'||code==='KeyW'?-1:0;
       if(sx||sy){d.gx=clamp12(d.gx+sx,0,N-d.p.w);d.gy=clamp12(d.gy+sy,0,N-d.p.h);d.ok=fits(d.p,d.gx,d.gy);return}
-      if(code==='KeyG'&&!d.fromHold){S.drag=null;if(!stash(d.i))G.som('ui_erro','error');return}
-      if(code==='Enter'||code==='NumpadEnter'||code==='Space'){if(!d.ok){G.som('ui_erro','error');return}S.drag=null;place(d.p,d.gx,d.gy,!!d.fromHold)}},
+      if(code==='KeyG'&&!d.fromHold){S.drag=null;if(!stash(d.i))som('ui_erro','error');return}
+      if(code==='Enter'||code==='NumpadEnter'||code==='Space'){if(!d.ok){som('ui_erro','error');return}S.drag=null;place(d.p,d.gx,d.gy,!!d.fromHold)}},
     esc(){if(!S.drag)return false;S.drag=null;return true},
     ptr(t,px,py,e){
       if(mgNow()<C.t0||S.over)return;
       const lift=e&&e.pointerType==='mouse'?0:70;
       if(t==='down'){
-        if(S.hold&&Math.abs(px-HX)<HW/2+8&&Math.abs(py-TY)<64){S.drag={p:S.hold,fromHold:1,x:px,y:py,lift};dragAt(px,py);G.som('peca_madeira','click');G.vibra(6);return}
-        for(let i=0;i<3;i++){const p=S.tray[i];if(!p)continue;const sc=trayScale(p)*26,w=p.w*sc,h=p.h*sc;if(Math.abs(px-slotX(i))<Math.max(56,w/2+12)&&Math.abs(py-TY)<Math.max(60,h/2+14)){S.drag={p,i,x:px,y:py,lift};dragAt(px,py);G.som('peca_madeira','click');G.vibra(6);return}}}
+        if(S.hold&&Math.abs(px-HX)<HW/2+8&&Math.abs(py-TY)<64){S.drag={p:S.hold,fromHold:1,x:px,y:py,lift};dragAt(px,py);som('peca_madeira','click');G.vibra(6);return}
+        for(let i=0;i<3;i++){const p=S.tray[i];if(!p)continue;const sc=trayScale(p)*26,w=p.w*sc,h=p.h*sc;if(Math.abs(px-slotX(i))<Math.max(56,w/2+12)&&Math.abs(py-TY)<Math.max(60,h/2+14)){S.drag={p,i,x:px,y:py,lift};dragAt(px,py);som('peca_madeira','click');G.vibra(6);return}}}
       else if(t==='move'){if(S.drag&&!S.drag.kb)dragAt(px,py)}
       else if(t==='up'&&S.drag&&!S.drag.kb){const d=S.drag;S.drag=null;
-        if(d.toHold){if(!stash(d.i)){G.som('ui_erro','error');C.fx?.float(HX+40,TY-84,'limpe uma linha para guardar',{col:'#ff9b9b',size:13})}return}
-        if(d.ok)place(d.p,d.gx,d.gy,!!d.fromHold);else if(d.dentro)G.som('ui_erro','error')}
+        if(d.toHold){if(!stash(d.i)){som('ui_erro','error');C.fx?.float(HX+40,TY-84,'limpe uma linha para guardar',{col:'#ff9b9b',size:13})}return}
+        if(d.ok)place(d.p,d.gx,d.gy,!!d.fromHold);else if(d.dentro)som('ui_erro','error')}
     },
     step(dt){
       if(mgNow()<C.t0)return;

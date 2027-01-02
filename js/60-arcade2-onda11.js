@@ -27,7 +27,7 @@ const ecSetup58={
 };
 
 /* arte procedural do Eco: uma Câmara por regra, altar com o pentagrama (só visual) */
-function ecArt58(key){
+function ecArt58(key,MS){
   const G=window.GFX60,W=480,H=560,CX=240,CY=300,RR=150,TAU=Math.PI*2;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
   const ell=(g,X,Y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(X,Y,a,b,rot,0,TAU);g.fill()};
@@ -46,9 +46,10 @@ function ecArt58(key){
   const slot=i=>{const a=-Math.PI/2+i*TAU/5;return[CX+Math.cos(a)*RR,CY+Math.sin(a)*RR]};
   const CANDLES=[[26,138],[454,138],[30,446],[450,446]];
 
-  const bg=()=>G.bake('ec:bg:'+key,W,H,(g,w,h,r)=>{
+  const bg=()=>G.bake('ec:bg:'+key+':'+(MS?MS.chave():0),W,H,(g,w,h,r)=>{
     g.fillStyle=lg(g,0,0,0,h,T.top,T.bot);g.fillRect(0,0,w,h);
     G.fillTile(g,G.tile('tijolo',{size:96,a:T.stone,b:T.bot,seed:5}),0,0,w,h,{alpha:.34});
+    if(MS){g.globalAlpha=.62;MS.cobre(g,'camara',0,0,w,h);g.globalAlpha=1}
     g.fillStyle=rg(g,CX,CY,60,340,'rgba(0,0,0,0)','rgba(0,0,0,.6)');g.fillRect(0,0,w,h);
     if(key==='vel')for(let i=0;i<46;i++){const Y=r()*h,X=r()<.5?r()*70:w-r()*70-30;line(g,[[X,Y],[X+18+r()*40,Y-3]],G.rgba('#ffb060',.14+r()*.26),1+r()*1.5)}
     if(key==='esp')[[22,1],[458,-1]].forEach(([X])=>{box(g,X-20,168,40,210,'#6a88a8',20);box(g,X-15,173,30,200,lg(g,X-15,170,X+15,370,'#d8f2ff','#3a6a90','#102438'),15);line(g,[[X-9,230],[X+7,196]],'rgba(255,255,255,.75)',3);line(g,[[X-9,262],[X+11,220]],'rgba(255,255,255,.35)',2)});
@@ -81,12 +82,13 @@ function ecArt58(key){
 }
 
 function eco58(C){
+    const MS=window.T3?.mesasArte?.cria('eco')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
   const W=480,H=560,CX=240,CY=300,RR=150,SR=50,o=C.room.opt||{},solo=!C.net,jor=solo&&o.m==='jor',CI=jor?Math.max(0,Math.min(5,+o.ch||0)):-1,CH=jor?ECCH58[CI]:null;
   const TW=jor?CH.tw:(ECTW58[o.tw]?o.tw:'cls'),spd=CH&&CH.sp||1;
   const D0=gdPick(C.gd,[760,640,520,420])*spd,DMIN=gdPick(C.gd,[420,330,280,240])*spd,SEQ0=gdPick(C.gd,[1,1,3,4]);
   const S={seq:[],real:[],r:0,ph:'wait',at:0,dur:600,idx:0,lit:-1,litFake:false,litUntil:0,dead:new Set(),best:{},ans:{},prog:{},deadline:0,msg:'Prepare-se…',start:C.players.map(p=>p.u),
     rot:0,cur:0,spinAt:0,esp:false,lives:jor?3:1,hints:1,usedHint:false,score:0,fast:0,lastTap:0,won:false,lost:0,end:false,rw:null,html:''};
-  const GX=window.GFX60,TAU=Math.PI*2,art=ecArt58(jor?['cls','vel','esp','gir','int','all'][CI]:TW);GX.skin({acc:art.T.acc});
+  const GX=window.GFX60,TAU=Math.PI*2,art=ecArt58(jor?['cls','vel','esp','gir','int','all'][CI]:TW,MS);GX.skin({acc:art.T.acc});
   const alive=()=>C.players.filter(p=>!S.dead.has(p.u));
   const nmOf=u=>(C.players.find(p=>p.u===u)||{n:'?'}).n;
   const ang=s=>-Math.PI/2+s*Math.PI*2/5;
@@ -103,12 +105,12 @@ function eco58(C){
   function answer(ok){
     if(ok)GX.emit('coleta',CX,CY,{col:'#ffd36b',size:2.4,amount:1.6});else if(!solo||!S.end){GX.impact(CX,CY,{col:'#ff5b6b',force:1.5});GX.emit('estilhacos',CX,CY,{col:['#ff8a9a','#e8e0ff']})}
     if(solo){if(S.end)return;S.ph='sent';
-      if(ok){const n=S.seq.filter(v=>v<10).length;S.best[C.me]=S.r;S.score+=n*10;S.msg='✓ Certo!';GFX60.som('jg_bom','mgCoin');C.fx?.float(CX,CY,`+${n*10}`,{col:'#ffd36b',size:26});
+      if(ok){const n=S.seq.filter(v=>v<10).length;S.best[C.me]=S.r;S.score+=n*10;S.msg='✓ Certo!';som('jg_bom','mgCoin');C.fx?.float(CX,CY,`+${n*10}`,{col:'#ffd36b',size:26});
         if(S.r%5===0&&S.hints<3){S.hints++;C.fx?.float(CX,CY+40,'+1 Revelação',{col:'#c9b0ff',size:18})}
         if(!jor&&S.r>=15)C.achieve?.('eco_15');
         if(jor&&S.r>=CH.goal){setTimeout(()=>finish(true),700);return}
         setTimeout(()=>{if(!S.end)hostRound()},1100)}
-      else{S.lives--;S.lost++;C.fx?.shake(8,.35);C.fx?.flash('#e0233b',.2);GFX60.som('jg_quebra','fumble');
+      else{S.lives--;S.lost++;C.fx?.shake(8,.35);C.fx?.flash('#e0233b',.2);som('jg_quebra','fumble');
         if(S.lives>0){S.msg=`✕ Eco perdido. Restam ${S.lives}. De novo!`;setTimeout(()=>{if(!S.end)replay(300)},1200)}
         else{S.msg='✕ Errou a sequência.';setTimeout(()=>finish(false),900)}}
       return}
@@ -136,7 +138,7 @@ function eco58(C){
     if(exp()[S.idx]!==i){C.send('eprog',{r:S.r,i:S.idx,x:1});answer(false);return}
     if(now-S.lastTap<650){S.fast++;S.score+=5;C.fx?.float(posOf(i)[0],posOf(i)[1]-60,'⚡+5',{col:'#ffd36b',size:16,life:.5})}S.lastTap=now;
     S.idx++;C.send('eprog',{r:S.r,i:S.idx});if(S.idx>=exp().length)answer(true)}
-  function hint(){if(!solo||S.ph!=='input'||S.hints<=0)return;S.hints--;S.usedHint=true;GFX60.som('jg_aviso','activate');replay(250);S.msg='👁 Revelação: observe de novo'}
+  function hint(){if(!solo||S.ph!=='input'||S.hints<=0)return;S.hints--;S.usedHint=true;som('jg_aviso','activate');replay(250);S.msg='👁 Revelação: observe de novo'}
   const slotEl=j=>((j-Math.round(S.cur))%5+5)%5;
   return{
     g60intro:{title:jor?CH.n:'Eco da Memória',sub:jor?CH.d:'Observe a sequência e repita',acc:art.T.acc},
@@ -151,7 +153,7 @@ function eco58(C){
       const now=Date.now();
       if(S.ph==='wait'&&now>=C.t0&&(C.host||solo)&&!S.r){S.ph='x';hostRound()}
       if(S.ph==='show'){const k=Math.floor((now-S.at)/S.dur);if(now>=S.at&&k<S.seq.length&&k!==S.shown){S.shown=k;light(S.seq[k])}
-        if(now>=S.at+S.seq.length*S.dur){if(S.rot){S.ph='spin';S.spinAt=now;S.msg='🌀 Os Elementos giram…';GFX60.som('jg_gira','bb3')}else toInput(now)}}
+        if(now>=S.at+S.seq.length*S.dur){if(S.rot){S.ph='spin';S.spinAt=now;S.msg='🌀 Os Elementos giram…';som('jg_gira','bb3')}else toInput(now)}}
       if(S.ph==='spin'){const k=Math.min(1,(now-S.spinAt)/750),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;S.cur=S.rot*e;if(k>=1){S.cur=S.rot;toInput(now)}}
       if(S.ph==='input'&&now>S.deadline){S.msg='⏱ Tempo esgotado.';answer(false)}
       if(!solo&&C.host&&S.r&&S.judged!==S.r&&S.ph!=='show'&&S.ph!=='spin'&&now>S.at+S.seq.length*S.dur+3500+S.seq.length*900+2700)hostCheck(true);

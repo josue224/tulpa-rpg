@@ -1,19 +1,22 @@
 /* ===================================================================
    CARTAS E MESA · arte e som (T3.mesasArte): UNO, Blackjack, 21, Roleta,
    Card-Jitsu, Dama, Frota, Velha e Torneio.
-   Materiais e cenários pintados em tools/mesas/arte.py, sons em audio.py.
+   Materiais e cenários pintados em tools/mesas/mesa.py, sons em audio.py.
    Só visual e som: regras, cartas, sigilo, rede e apostas não mudam.
    Sem a imagem (carregando ou falha) vale o desenho antigo.
    =================================================================== */
 (function(){
   'use strict';
   if(!window.T3||T3.mesasArte)return;
-  const ARTE='a1381f072b';
+  const ARTE='b49a15941e';
   const SOM={carta:'carta',mao:'carta',carta_embaralha:'embaralha',ficha:'ficha',ui_toque:'toque',cs_tique:'tique',jg_contagem:'tique',peca_madeira:'peca',ui_erro:'erro',jg_vez:'vez',jg_aviso:'vez',
     arma_mecanica:'arma',tiro_escopeta:'tiro',coracao:'batida',jg_agua:'agua',jg_radar:'radar',explosao:'bum',papel_folha:'papel',jg_risco:'risco',porta_trancada:'porta',jg_golpe:'golpe',jg_dano:'dano',
-    jg_quebra:'quebra',jg_bom:'bom',ui_confirma:'ok',jg_poder:'poder',jg_linha:'linha',conquista:'linha',jg_gira:'gira'};
+    jg_quebra:'quebra',jg_bom:'bom',ui_confirma:'ok',jg_poder:'poder',jg_linha:'linha',conquista:'linha',jg_gira:'gira',
+    jg_tecla:'tecla',jg_pega:'peca',explosao:'bum',jg_fase:'linha',jg_derrota:'derrota',jg_vitoria:'vence',moeda:'ficha',estatica:'estatica',carimbo:'carimbo',despertar:'poder',ui_aba:'papel',
+    jg_estoura:'quebra',energia:'gira',interruptor:'metal',papel_pasta:'papel'};
   const IMGS={uno:['uno'],blackjack:['feltro_roxo'],vinteum:['madeira','feltro_verde'],buckshot:['sala','madeira'],card_jitsu:['dojo','tatame'],dama:['madeira_e'],battletabs:['frota'],torneio:['palco'],
-    velha:['madeira','feltro_verde','feltro_azul','feltro_roxo']};
+    velha:['madeira','feltro_verde','feltro_azul','feltro_roxo'],
+    blast:['observatorio'],sudoku:['madeira_e'],termo:['veu'],stop:['papeis'],codenames:['cortica'],gartic:['atelie'],eco:['camara'],trono:['salao'],clicker:['biblioteca'],sinal:['bunker'],frequencia:['oficina']};
 
   function cria(id){
     const K=T3.estudio?.pacote('mesas',ARTE);if(!K)return null;

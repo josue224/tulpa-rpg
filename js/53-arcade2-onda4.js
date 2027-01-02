@@ -647,7 +647,7 @@ const trSetup45={
 /* ---------- 🎨 arte do Trono do Mestre (GFX60) · SOMENTE VISUAL ----------
    Direção: salão do trono em carmim e ouro, vitral, colunas, velas e
    cartas de pergaminho com retratos pintados. Não lê nem gasta a semente. */
-function trArt45(){
+function trArt45(MS){
   const G=window.GFX60,W=480,H=640,TAU=Math.PI*2;
   const path=(g,X,Y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,r);else g.rect(X,Y,w,h)};
   const box=(g,X,Y,w,h,c,r=0)=>{g.fillStyle=c;path(g,X,Y,w,h,r);g.fill()};
@@ -660,9 +660,10 @@ function trArt45(){
   const gold=(g,y0,y1)=>vg(g,y0,y1,'#fbe3a0','#c8962e','#6e4a14','#e0b456');
 
   /* ===== salão ===== */
-  const hall=()=>G.bake('tr:hall',W,H,(g,w,h,r)=>{
+  const hall=()=>G.bake('tr:hall:'+(MS?MS.chave():0),W,H,(g,w,h,r)=>{
     box(g,0,0,w,h,vg(g,0,h,'#1a0a10','#3a121a','#150709'));
     G.fillTile(g,G.tile('tijolo',{size:80,a:'#3c1a22',b:'#160a0e',seed:7}),0,0,w,520,{alpha:.55});
+    MS?.cobre(g,'salao',0,0,w,548);
     /* vitral */
     const arch=(X,Y,ww,hh)=>{g.beginPath();g.moveTo(X-ww/2,Y+hh);g.lineTo(X-ww/2,Y+ww/2);g.arc(X,Y+ww/2,ww/2,Math.PI,0);g.lineTo(X+ww/2,Y+hh);g.closePath()};
     g.save();arch(w/2,140,330,380);g.clip();box(g,0,0,w,h,'#12060c');
@@ -816,6 +817,7 @@ function trArt45(){
   return{hall,candelabrum,flames,stat,gauge,modIcon,portrait,card,END,amb:G.ambient('poeira',{W,H,n:28,col:'#ffd98a',seed:31})};
 }
 function trono45(C){
+    const MS=window.T3?.mesasArte?.cria('trono')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
   const W=480,H=640,K=gdPick(C.gd,[.8,1.08,1.25,1.5]),rnd=mb32((C.seed^0x7e)>>>0);
   /* o palco cresce no celular em pé: carta e letras maiores */
   const GX=window.GFX60,L=GX.palco({retrato:[480,810],paisagem:[480,640]}),alto=()=>L.H>700,CK=()=>alto()?1.22:1,CY=()=>alto()?430:380;
@@ -835,18 +837,18 @@ function trono45(C){
     const arcs=TRC45cards.arc.filter(c=>!c.crisis&&!c._sched&&!S.used[c.id]&&(c.req?c.req(S.F,S.n):['pact1','det1','comb1','mon1','pc1','cafe1','ment1'].includes(c.id))&&!S.sched.some(s=>s.id===c.id));
     if(arcs.length&&rnd()<.3)return arcs[Math.floor(rnd()*arcs.length)];
     const pool=TRC45cards.base.filter(c=>!S.recent?.includes(c.id));const c=pool[Math.floor(rnd()*pool.length)];S.recent=[...(S.recent||[]).slice(-12),c.id];return c}
-  function next(){S.card=pickCard();S.dx=0;S.inc=0;S.anim=1;if(S.card.crisis)GFX60.som('coracao')}
+  function next(){S.card=pickCard();S.dx=0;S.inc=0;S.anim=1;if(S.card.crisis)som('coracao')}
   function scaled(fx){return fx.map((d,i)=>{let v=d*K;if(d>0&&i===1&&S.mods.mentor)v*=1.25;if(d>0&&i===0&&S.mods.dividas)v*=.5;if(d<0&&i===2&&S.mods.guarda)v*=.5;if(d<0&&i===3&&S.mods.birra)v*=1.25;return Math.round(v)})}
   function choose(side){
     if(!S.card||S.done)return;const c=S.card,o=side<0?c.L:c.R;if(!o)return;
     S.lastSide=side<0?-1:1;/* só para a animação */
     if(c.once||c.arc||c.crisis)S.used[c.id]=1;
     const nota={id:c.id,n:S.n+1,ano:year(),o:GFX60.clean(o.t).replace(/\.$/,''),peso:c._due?3:c.crisis?3:c.arc?2:c._dec?1:0};S.hist.push(nota);
-    if(o.dec){S.dec={k:o.dec,ate:S.n+12};GFX60.som('carimbo','activate');C.fx?.float(W/2,L.H*.2,`Decreto: ${DEC45[o.dec].n}`,{col:'#ffd36b',size:20,life:1.6});S.n++;next();return}
+    if(o.dec){S.dec={k:o.dec,ate:S.n+12};som('carimbo','activate');C.fx?.float(W/2,L.H*.2,`Decreto: ${DEC45[o.dec].n}`,{col:'#ffd36b',size:20,life:1.6});S.n++;next();return}
     let fx=o.fx||[0,0,0,0],endK=o.end,txt='';
-    if(o.roll){const p=clamp12(S.v[o.roll.i],5,95)/100,ok=rnd()<p,r=ok?o.roll.ok:o.roll.no;fx=r.fx;txt=`🎲 ${Math.round(p*100)}% · ${ok?'sucesso':'fracasso'}: ${r.t}`;if(r.end)endK=r.end;S.roll={t:txt,until:performance.now()+1600};nota.o+=ok?' (deu certo)':' (deu errado)';GFX60.som(ok?'jg_vitoria':'ui_erro',ok?'mgWin':'error')}
-    else GFX60.som('carta',side<0?'click':'activate');
-    if(o.set)S.F[o.set]=1;if(o.mod){S.mods[o.mod]=1;S.F[o.mod]=1;S.novo={k:o.mod,at:performance.now()};GFX60.som('carimbo','activate')}if(o.unmod)delete S.mods[o.unmod];
+    if(o.roll){const p=clamp12(S.v[o.roll.i],5,95)/100,ok=rnd()<p,r=ok?o.roll.ok:o.roll.no;fx=r.fx;txt=`🎲 ${Math.round(p*100)}% · ${ok?'sucesso':'fracasso'}: ${r.t}`;if(r.end)endK=r.end;S.roll={t:txt,until:performance.now()+1600};nota.o+=ok?' (deu certo)':' (deu errado)';som(ok?'jg_vitoria':'ui_erro',ok?'mgWin':'error')}
+    else som('carta',side<0?'click':'activate');
+    if(o.set)S.F[o.set]=1;if(o.mod){S.mods[o.mod]=1;S.F[o.mod]=1;S.novo={k:o.mod,at:performance.now()};som('carimbo','activate')}if(o.unmod)delete S.mods[o.unmod];
     if(o.sched){const [id,a,b]=o.sched;S.sched.push({id,at:S.n+1+a+Math.floor(rnd()*(b-a+1)),por:nota})}
     const d=scaled(fx);S.v=S.v.map((v,i)=>v+d[i]);S.n++;nota.d=d;
     if(S.dec){const q=DEC45[S.dec.k].fx;S.v=S.v.map((v,i)=>v+q[i]);if(S.n>S.dec.ate)S.dec=null}
@@ -865,7 +867,7 @@ function trono45(C){
     const L=S.hist.filter(h=>h.peso>=1||h.d&&Math.max(...h.d.map(Math.abs))>=16).sort((a,b)=>b.peso-a.peso||b.n-a.n).slice(0,5).sort((a,b)=>a.n-b.n);
     return cap+(L.length?`<ul class="r38-l">${L.map(h=>`<li>Ano ${h.ano}, sessão ${h.n}: <b>${esc(h.o)}</b></li>`).join('')}</ul>`:'')}
   function finish(k){
-    S.done=true;S.endKey=k;S.end=END45[k];S.v=S.v.map(v=>clamp12(v,0,100));GX.som(k==='lenda'?'jg_fase':'jg_dano');
+    S.done=true;S.endKey=k;S.end=END45[k];S.v=S.v.map(v=>clamp12(v,0,100));som(k==='lenda'?'jg_fase':'jg_dano');
     let fresh=false;progPut38(p=>{p.tr=p.tr||{};p.tr.ends=p.tr.ends||{};if(!p.tr.ends[k]){p.tr.ends[k]=Date.now();fresh=true}if(S.n>(p.tr.best||0))p.tr.best=S.n;if(Object.keys(p.tr.ends).length>=10)C.achieve?.('tr_galeria')});
     if(k==='lenda')C.achieve?.('tr_lenda');
     const mul=gdMul38(C.gd);S.rw={ob:Math.round(S.n/3*mul+(fresh?10:0)+(k==='lenda'?60:0)),why:[`${S.n} sessões`,fresh?'final novo':'',k==='lenda'?'campanha lendária':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
@@ -874,7 +876,7 @@ function trono45(C){
       html:`<p>${esc(S.end[2])}</p>${memoria()}${fresh?'<p class="r38-hi">Final novo na Galeria.</p>':''}<p class="sub">Galeria: ${got} de ${Object.keys(END45).length} finais</p><p class="tr45-gal">${Object.entries(END45).map(([kk,e])=>p.ends[kk]?`<span title="${esc(e[1])}">${e[0]}</span>`:'<span>❔</span>').join(' ')}</p>`}),window.__trFast?0:1400);
   }
   const opt=side=>S.card&&(side<0?S.card.L:S.card.R);
-  const art=trArt45(),V={v:S.v.slice(),pv:S.v.slice(),flash:[-1e9,-1e9,-1e9,-1e9],card:null,prev:null,perigo:[0,0,0,0],done:false,last:performance.now()};
+  const art=trArt45(MS),V={v:S.v.slice(),pv:S.v.slice(),flash:[-1e9,-1e9,-1e9,-1e9],card:null,prev:null,perigo:[0,0,0,0],done:false,last:performance.now()};
   next();V.card=S.card;
   GX.skin({acc:'#ffd36b'});
   const NAME={'🎭':'Mestre Rival','🍕':'A Pizza','☕':'O Bule Sem Fim','📖':'A Mentora','📅':'Fim de Ano','☠':'Perigo Mortal','💔':'A Mesa Dividida','🌑':'O Véu','🪑':'O Trono'};
@@ -896,13 +898,13 @@ function trono45(C){
   function fxEvents(){
     const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
     for(let i=0;i<4;i++){const v=clamp12(S.v[i],0,100);V.v[i]=GX.reduced()?v:V.v[i]+(v-V.v[i])*Math.min(1,dt*5);
-      if(S.v[i]!==V.pv[i]){const up=S.v[i]>V.pv[i];if(Math.abs(S.v[i]-V.pv[i])>1){V.flash[i]=now;GX.emit(up?'coleta':'estilhacos',70+i*112,46,{col:up?TRC45[i]:'#ff6b5b',amount:.6})}V.pv[i]=S.v[i];const pg=S.v[i]<=15||S.v[i]>=85;if(pg&&!V.perigo[i]&&!S.done)GX.som('ui_erro','error');V.perigo[i]=pg}}
+      if(S.v[i]!==V.pv[i]){const up=S.v[i]>V.pv[i];if(Math.abs(S.v[i]-V.pv[i])>1){V.flash[i]=now;GX.emit(up?'coleta':'estilhacos',70+i*112,46,{col:up?TRC45[i]:'#ff6b5b',amount:.6})}V.pv[i]=S.v[i];const pg=S.v[i]<=15||S.v[i]>=85;if(pg&&!V.perigo[i]&&!S.done)som('ui_erro','error');V.perigo[i]=pg}}
     if(S.card!==V.card){V.prev={c:V.card,t0:now,dir:S.lastSide||1};V.card=S.card;GX.emit('brilho',W/2+(S.lastSide||1)*150,CY(),{col:'#ffd36b'});
       if(S.card?.crisis){GX.hitstop(100);C.fx?.shake(7,.35);GX.emit('estilhacos',W/2,230,{col:'#ff6b5b',amount:1.4})}}
     if(S.done&&!V.done){V.done=true;GX.hitstop(120);GX.emit(S.endKey==='lenda'?'confete':'fumaca',W/2,300,{amount:2})}
   }
   /* toque e teclado inclinam a carta primeiro (dá para ver o que mexe); repetir o lado confirma. Arrastar decide direto. */
-  const pende=s=>{if(!S.card||S.done||S.anim>.6)return;if(S.inc===s){S.inc=0;choose(s)}else{S.inc=s;S.info=false;GX.som('ui_toque','click')}};
+  const pende=s=>{if(!S.card||S.done||S.anim>.6)return;if(S.inc===s){S.inc=0;choose(s)}else{S.inc=s;S.info=false;som('ui_toque','click')}};
   return{st:()=>S,choose,pende,
     g60intro:{title:'O Trono do Mestre',sub:'Incline a carta para ver o efeito',acc:'#ffd36b'},
     reward:()=>S.rw,esc:()=>{if(!S.inc&&!S.info)return false;S.inc=0;S.info=false;return true},

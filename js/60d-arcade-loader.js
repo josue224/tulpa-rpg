@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010242';
+  var VER='2027010246';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -120,19 +120,19 @@
     rhythm:['js/games/estudio.js','js/games/rhythm-arte.js','js/60zzz-banda.js'],fuga:['js/games/estudio.js','js/games/fuga-arte.js','js/60zzz-banda.js'],
     vazio:['js/games/estudio.js','js/games/vazio-arte.js',f('51')],runner:['js/games/estudio.js','js/games/corredor-arte.js',f('51')],
     corrida:['js/games/estudio.js','js/games/corrida-arte.js',f('52')],uno:['js/games/estudio.js','js/games/mesas-arte.js',f('52')],
-    santuario:['js/games/estudio.js','js/games/defesa-arte.js',f('53')],trono:[f('53')],
-    sudoku:[f('54')],blast:[f('54')],
+    santuario:['js/games/estudio.js','js/games/defesa-arte.js',f('53')],trono:['js/games/estudio.js','js/games/mesas-arte.js',f('53')],
+    sudoku:['js/games/estudio.js','js/games/mesas-arte.js',f('54')],blast:['js/games/estudio.js','js/games/mesas-arte.js',f('54')],
     doom:['js/games/estudio.js','js/games/doom-arte.js',f('55')],julgamento:['js/games/estudio.js','js/games/julgamento-arte.js',f('55')],
     rinha:['js/games/estudio.js','js/games/rinha-arte.js',f('56')],abismo:['js/games/estudio.js','js/games/abismo-arte.js',f('56')],
-    poco:['js/games/estudio.js','js/games/poco-arte.js',f('57')],clicker:[f('57')],
+    poco:['js/games/estudio.js','js/games/poco-arte.js',f('57')],clicker:['js/games/estudio.js','js/games/mesas-arte.js',f('57')],
     volley:['js/games/estudio.js','js/games/volley-arte.js',f('58')],voo:['js/games/estudio.js','js/games/voo-arte.js',f('58')],
     salto:['js/games/estudio.js','js/games/astral-arte.js',f('59')],coleta:['js/games/estudio.js','js/games/coleta-arte.js',f('59')],
-    eco:[f('60')],velha:['js/games/estudio.js','js/games/mesas-arte.js',f('60')],
-    blackjack:['js/games/estudio.js','js/games/mesas-arte.js',f('60q')],stop:[f('60q')],
-    codenames:[f('60q'),f('60r')],gartic:[f('60q'),f('60r')],
+    eco:['js/games/estudio.js','js/games/mesas-arte.js',f('60')],velha:['js/games/estudio.js','js/games/mesas-arte.js',f('60')],
+    blackjack:['js/games/estudio.js','js/games/mesas-arte.js',f('60q')],stop:['js/games/estudio.js','js/games/mesas-arte.js',f('60q')],
+    codenames:['js/games/estudio.js','js/games/mesas-arte.js',f('60q'),f('60r')],gartic:['js/games/estudio.js','js/games/mesas-arte.js',f('60q'),f('60r')],
     elemental_duo:['js/games/estudio.js','js/games/chama-arte.js',f('60s')],ice_breaker:['js/games/estudio.js','js/games/sorvete-arte.js',f('60s')],
     diner:['js/games/estudio.js','js/games/taverna-arte.js',f('60t')],pacman:['js/games/estudio.js','js/games/labirinto-arte.js',f('60t')],
-    termo:['js/games/termo.js'],
+    termo:['js/games/estudio.js','js/games/mesas-arte.js','js/games/termo.js'],
     slither:['js/games/estudio.js','js/games/arenas-arte.js','js/games/slither.js'],
     agar:['js/games/estudio.js','js/games/arenas-arte.js','js/games/agar.js'],
     buckshot:['js/games/estudio.js','js/games/mesas-arte.js','js/games/buckshot.js'],
@@ -140,11 +140,11 @@
     tank_boom:['js/games/estudio.js','js/games/arenas-arte.js','js/games/tank_boom.js'],
     battletabs:['js/games/estudio.js','js/games/mesas-arte.js','js/games/battletabs.js'],
     card_jitsu:['js/games/estudio.js','js/games/mesas-arte.js','js/games/card_jitsu.js'],
-    sinal:['js/games/sinal.js'],
+    sinal:['js/games/estudio.js','js/games/mesas-arte.js','js/games/sinal.js'],
     arena:['js/games/estudio.js','js/games/arenas-arte.js','js/games/arena.js'],
     vinteum:['js/games/estudio.js','js/games/mesas-arte.js','js/games/vinteum.js'],
     ritmo:['js/60zzz-banda.js','js/games/estudio.js','js/games/ritmo-arte.js','js/games/ritmo.js'],
-    frequencia:['js/games/frequencia.js'],
+    frequencia:['js/games/estudio.js','js/games/mesas-arte.js','js/games/frequencia.js'],
     torneio:['js/games/estudio.js','js/games/mesas-arte.js','js/games/torneio.js'],
     vigilia:['js/games/estudio.js','js/games/vigilia-sim.js','js/games/vigilia.js']
   };

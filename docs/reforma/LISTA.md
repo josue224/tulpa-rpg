@@ -67,17 +67,17 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 7. Quebra-cabeças, palavras e outros
 
-- ⬜ **41. Block Blast Astral** — `js/54-arcade2-onda5.js`
-- ⬜ **42. Sudoku Teosófico** — `js/54-arcade2-onda5.js`
-- ⬜ **43. Termo do Véu** — `js/games/termo.js`
-- ⬜ **44. Stop! do Véu** — `js/60q-arcade-lote7.js`
-- ⬜ **45. Código do Véu** — `js/60r-arcade-lote8.js`
-- ⬜ **46. Esboço Oculto** — `js/60r-arcade-lote8.js`
-- ⬜ **47. Eco da Memória** — `js/60-arcade2-onda11.js`
-- ⬜ **48. O Trono do Mestre** — `js/53-arcade2-onda4.js`
-- ⬜ **49. Teosofia Clicker** — `js/57-arcade2-onda8.js`
-- ⬜ **50. Sinal de Interferência** — `js/games/sinal.js`
-- ⬜ **51. Código da Frequência** — `js/games/frequencia.js`
+- ✅ **41. Block Blast Astral** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **42. Sudoku Teosófico** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **43. Termo do Véu** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **44. Stop! do Véu** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **45. Código do Véu** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **46. Esboço Oculto** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **47. Eco da Memória** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **48. O Trono do Mestre** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **49. Teosofia Clicker** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **50. Sinal de Interferência** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
+- ✅ **51. Código da Frequência** — 02/01/2027, versão 2027010246. cenário pintado em código e sons próprios (tools/mesas/cenas.py); só visual e som.
 
 ## 8. Casa de Apostas
 

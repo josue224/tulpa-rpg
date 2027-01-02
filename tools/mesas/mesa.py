@@ -1,4 +1,4 @@
-"""Cartas e mesa -> assets/mesas/*.webp (pintura própria)   python tools/mesas/arte.py
+"""Cartas e mesa -> assets/mesas/*.webp (pintura própria)   python tools/mesas/mesa.py
 Materiais que repetem (madeira, feltros, tatame) e cenas: mesa do UNO (800x450), mesa da
 Frota, palco do Torneio, sala da Roleta e parede do Dojo."""
 import os, sys

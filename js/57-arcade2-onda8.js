@@ -386,7 +386,7 @@ const ckSetup53={
 /* ---------- arte do Teosofia Clicker (somente visual) ----------
    Biblioteca proibida à luz de velas: estantes, atril com o grimório,
    placas de madeira para os geradores e ícones vetoriais próprios. */
-function ckArt53(){
+function ckArt53(MS){
   const G=window.GFX60,W=800,H=450,TAU=Math.PI*2;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
   const ell=(g,X,Y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(X,Y,a,b,rot,0,TAU);g.fill()};
@@ -400,15 +400,16 @@ function ckArt53(){
   const corners=(g,X,Y,w,h,c)=>{[[X,Y,1,1],[X+w,Y,-1,1],[X,Y+h,1,-1],[X+w,Y+h,-1,-1]].forEach(([u,v,i,j])=>{G.poly(g,[[u,v],[u+i*14,v],[u+i*10,v+j*3],[u+i*3,v+j*3],[u+i*3,v+j*10],[u,v+j*14]],c);disc(g,u+i*5.5,v+j*5.5,1.5,'#fff4c0')})};
 
   /* ===== cenário ===== */
-  const bg=()=>G.bake('ck:bg',W,H,(g,w,h,r)=>{
+  const bg=()=>G.bake('ck:bg:'+(MS?MS.chave():0),W,H,(g,w,h,r)=>{
     g.fillStyle=lg(g,0,0,0,h,'#1c110c','#2a180e','#120a08');g.fillRect(0,0,w,h);
     G.fillTile(g,G.tile('madeira',{size:96,a:'#4a2c1a',b:'#160b05',seed:9}),0,0,w,h,{alpha:.55});
-    for(let row=0;row<5;row++){const sy=20+row*88;
+    const pint=MS?.cobre(g,'biblioteca',0,0,w,h);
+    for(let row=0;!pint&&row<5;row++){const sy=20+row*88;
       let X=2;while(X<w){const bw=7+r()*12,bh=44+r()*26,c=['#6a2a26','#2a4a3a','#2a3458','#6a4a1e','#46245a','#5a5048'][(r()*6)|0];
         if(r()<.08){X+=18;continue}box(g,X,sy+70-bh,bw,bh,lg(g,X,0,X+bw,0,G.shade(c,.18),c,G.shade(c,-.45)),1.5);
         g.fillStyle='rgba(255,214,130,.5)';g.fillRect(X+1,sy+70-bh+6,bw-2,1.4);g.fillRect(X+1,sy+62,bw-2,1.4);if(r()<.35)disc(g,X+bw/2,sy+70-bh*.55,1.8,'rgba(255,214,130,.55)');X+=bw+1}
       box(g,0,sy+70,w,9,lg(g,0,sy+70,0,sy+79,'#8a5a34','#2a160a'));g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,sy+79,w,7)}
-    g.fillStyle='rgba(12,6,4,.58)';g.fillRect(0,0,w,h);
+    g.fillStyle=pint?'rgba(12,6,4,.25)':'rgba(12,6,4,.58)';g.fillRect(0,0,w,h);
     g.fillStyle=rg(g,145,236,20,230,'rgba(255,200,110,.26)','rgba(255,160,80,0)');g.fillRect(0,0,380,h);
     /* arco da alcova do tomo */
     g.strokeStyle='rgba(255,211,107,.18)';g.lineWidth=3;g.beginPath();g.moveTo(24,h);g.lineTo(24,230);g.arc(145,230,121,Math.PI,0);g.lineTo(266,h);g.stroke();
@@ -489,12 +490,13 @@ function ckArt53(){
   return{bg,circle,book,candle,flame,icon,upKey,link,ess,row,btn,tab,cell,info,node,orb,rift,motes,dust};
 }
 function clicker53(C){
+    const MS=window.T3?.mesasArte?.cria('clicker')||null,som=(a,b)=>{if(!MS?.evento(a))window.GFX60.som(a,b)};
   const W=800,H=450,KEY=CKKEY53(),TOME={x:145,y:236,r:84};
   let d=ckLoad53(KEY);
   const S={pops:[],bump:0,offline:0,orb:null,orbAt:0,rift:null,riftAt:0,frenzy:0,storm:0,colapse:0,scroll:0,tab:'up',sel:null,selT:null,ascConf:0,rain:[],msg:'',msgT:0,data:()=>d};
   const has=k=>!!d.up[k],tr=k=>!!d.tree[k];
   /* visual (GFX60): o motor é EN; GX aqui é a coluna dos geradores */
-  const EN=window.GFX60,art=ckArt53(),T=(x,s,X,Y,o)=>EN.hud.text(x,s,X,Y,{al:'center',...o});
+  const EN=window.GFX60,art=ckArt53(MS),T=(x,s,X,Y,o)=>EN.hud.text(x,s,X,Y,{al:'center',...o});
   EN.skin({acc:'#ffd36b'});
   function wrap(x,s,cx,y,maxW,size,col,maxL){let z=EN.fs(size,7.5),lines=[];
     for(let k=0;k<4;k++){x.font=`600 ${z}px "IBM Plex Sans",system-ui,sans-serif`;lines=[];let cur='';for(const w of s.split(' ')){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);if(lines.length<=maxL)break;z*=.88}
@@ -530,25 +532,25 @@ function clicker53(C){
   const orbEvery=()=>(tr('orb1')||has('orbA')?.5:1)*(tr('orb1')&&has('orbA')?.75:1);
   function schedule(){const now=mgNow();S.orbAt=now+(60000+Math.random()*60000)*orbEvery();S.riftAt=now+(180000+Math.random()*120000)*(tr('orb1')?.5:1)}
   schedule();
-  function clickOrb(){S.orb=null;d.orbs++;if(d.orbs>=10)C.achieve?.('ck_orbe');const r=Math.random();GFX60.som('jg_linha','mgWin');
+  function clickOrb(){S.orb=null;d.orbs++;if(d.orbs>=10)C.achieve?.('ck_orbe');const r=Math.random();som('jg_linha','mgWin');
     if(r<.5){S.frenzy=30*(has('orbC')?2:1);say('✨ Frenesi! Produção ×7');C.fx?.flash('#ffd36b',.3)}
     else if(r<.75){S.storm=10;say('⚡ Tempestade de Cliques! Clique ×77');C.fx?.flash('#fff',.25)}
     else{const v=Math.min(d.e*.15,baseRate()*900)+13;gain(v);say(`🌧 Chuva de Essência! +${fmt53(v)}`);for(let k=0;k<40;k++)S.rain.push({x:Math.random()*W,y:-Math.random()*200,v:150+Math.random()*200})}
     schedule();save()}
-  function clickRift(){S.rift=null;d.rifts++;const r=Math.random();GFX60.som('jg_poder','activate');C.fx?.flash('#6a2aa0',.35);
+  function clickRift(){S.rift=null;d.rifts++;const r=Math.random();som('jg_poder','activate');C.fx?.flash('#6a2aa0',.35);
     if(r<.08&&d.asc>=1){d.frag++;say('💎 Um Fragmento Celestial caiu da Fenda!')}
     else if(r<.7||tr('orb2')){const v=Math.min(d.e*.25,baseRate()*3600)+100;gain(v);say(`🕳 Colheita do Vazio! +${fmt53(v)}`);C.achieve?.('ck_fenda')}
     else{S.colapse=60;say('🌑 Colapso Breve: produção ×0,5 por 60 s')}
     S.riftAt=mgNow()+(180000+Math.random()*120000)*(tr('orb1')?.5:1);save()}
-  function buyGen(i){const n=d.buyN==='max'?maxBuy(i):d.buyN;if(n<1){GFX60.som('ui_erro','error');return false}const c=cost(i,n);if(d.e<c){GFX60.som('ui_erro','error');return false}d.e-=c;d.g[i]+=n;GFX60.som('moeda','mgCoin');if(i===10)C.achieve?.('ck_motor');save();return true}
+  function buyGen(i){const n=d.buyN==='max'?maxBuy(i):d.buyN;if(n<1){som('ui_erro','error');return false}const c=cost(i,n);if(d.e<c){som('ui_erro','error');return false}d.e-=c;d.g[i]+=n;som('moeda','mgCoin');if(i===10)C.achieve?.('ck_motor');save();return true}
   const avail=()=>CKU53.filter(u=>!has(u.id)&&u.req(d)).sort((a,b)=>a.c-b.c);
-  function buyUp(u){if(has(u.id)||!u.req(d))return false;if(d.e<u.c){GFX60.som('ui_erro','error');say(`Faltam ${fmt53(u.c-d.e)} de Essência`);return false}d.e-=u.c;d.up[u.id]=1;GFX60.som('jg_poder','activate');save();return true}
-  function buyNode(n){if(tr(n.k))return false;if(n.req&&!tr(n.req)){say('Compre o nó anterior primeiro');GFX60.som('ui_erro','error');return false}if(d.frag-d.spent<n.c){say(`Precisa de ${n.c} Fragmentos livres`);GFX60.som('ui_erro','error');return false}d.spent+=n.c;d.tree[n.k]=1;GFX60.som('jg_linha','mgWin');if(Object.keys(d.tree).length>=10)C.achieve?.('ck_arvore');save();return true}
+  function buyUp(u){if(has(u.id)||!u.req(d))return false;if(d.e<u.c){som('ui_erro','error');say(`Faltam ${fmt53(u.c-d.e)} de Essência`);return false}d.e-=u.c;d.up[u.id]=1;som('jg_poder','activate');save();return true}
+  function buyNode(n){if(tr(n.k))return false;if(n.req&&!tr(n.req)){say('Compre o nó anterior primeiro');som('ui_erro','error');return false}if(d.frag-d.spent<n.c){say(`Precisa de ${n.c} Fragmentos livres`);som('ui_erro','error');return false}d.spent+=n.c;d.tree[n.k]=1;som('jg_linha','mgWin');if(Object.keys(d.tree).length>=10)C.achieve?.('ck_arvore');save();return true}
   function ascend(){const n=fragNext();if(n<1){say('Junte mais Essência para Despertar');return false}
     d.frag+=n;d.asc++;const keepClicks=tr('keep');const up={};if(keepClicks)Object.keys(d.up).filter(k=>k.startsWith('clk')).forEach(k=>up[k]=1);
     d.up=up;d.e=0;d.tot=0;d.g=CKG53.map(()=>0);
     if(tr('ini1')){d.g[0]=15;d.g[1]=5}if(tr('ini2')){for(let i=0;i<3;i++)d.g[i]=Math.max(d.g[i],10)}if(tr('ini3')){for(let i=0;i<5;i++)d.g[i]=Math.max(d.g[i],10)}
-    S.frenzy=S.storm=S.colapse=0;C.achieve?.('ck_despertar');GFX60.som('despertar','mgWin');C.fx?.flash('#fff',.6);say(`✨ Despertar Cósmico! +${n} Fragmento${n>1?'s':''} Celestia${n>1?'is':'l'}`);save();return true}
+    S.frenzy=S.storm=S.colapse=0;C.achieve?.('ck_despertar');som('despertar','mgWin');C.fx?.flash('#fff',.6);say(`✨ Despertar Cósmico! +${n} Fragmento${n>1?'s':''} Celestia${n>1?'is':'l'}`);save();return true}
   /* geometria */
   const ROW=44,GX=300,GY=52,VIS=8,genB=k=>({x:GX,y:GY+k*ROW,w:280,h:ROW-4});
   const tabB={up:{x:604,y:6,w:92,h:26},asc:{x:700,y:6,w:94,h:26}},buyB=[1,10,'max'].map((n,i)=>({n,x:GX+96+i*48,y:18,w:44,h:24})),upArrow={x:GX+250,y:18,w:30,h:24},dnArrow={x:GX+250,y:GY+VIS*ROW-2,w:30,h:22};
@@ -563,8 +565,8 @@ function clicker53(C){
   function click(px,py){
     if(S.orb&&Math.hypot(px-S.orb.x,py-S.orb.y)<30){clickOrb();return}
     if(S.rift&&Math.hypot(px-S.rift.x,py-S.rift.y)<34){clickRift();return}
-    if(Math.hypot(px-TOME.x,py-TOME.y)<TOME.r){const v=perClick();gain(v);d.clicks++;S.bump=1;S.pops.push({x:px,y:py,t:0,s:'+'+fmt53(v)});C.stat?.('clicks');GFX60.som('ui_toque','click');return}
-    for(const b of buyB)if(inB16(b,px,py)){d.buyN=b.n;GFX60.som('ui_aba','click');return}
+    if(Math.hypot(px-TOME.x,py-TOME.y)<TOME.r){const v=perClick();gain(v);d.clicks++;S.bump=1;S.pops.push({x:px,y:py,t:0,s:'+'+fmt53(v)});C.stat?.('clicks');som('ui_toque','click');return}
+    for(const b of buyB)if(inB16(b,px,py)){d.buyN=b.n;som('ui_aba','click');return}
     if(inB16(upArrow,px,py)){S.scroll=Math.max(0,S.scroll-1);return}if(inB16(dnArrow,px,py)){S.scroll=Math.min(Math.max(0,visGens()-VIS),S.scroll+1);return}
     for(let k=0;k<VIS;k++){const i=k+S.scroll;if(i>=visGens())break;if(inB16(genB(k),px,py)){buyGen(i);return}}
     if(inB16(tabB.up,px,py)){S.tab='up';S.sel=null;return}if(inB16(tabB.asc,px,py)){S.tab='asc';S.sel=null;return}
