@@ -91,7 +91,7 @@ const dmSetup48={
 };
 
 /* ---------- 🎨 arte do DOOM (somente visual: não toca regras, RNG nem mapa) ---------- */
-function dmArt48(H=400){
+function dmArt48(H=400,AR){
   const G=window.GFX60,W=640,FOV=Math.PI/3,COLS=W/2,TAU=Math.PI*2,TS=128,LV=14,HZ=H/2,PZ=Math.min(H,554),ALTO=H>500;
   const poly=G.poly;
   const disc=(g,X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill()};
@@ -152,14 +152,16 @@ function dmArt48(H=400){
     disc(g,64,63,21,'#1a141c');disc(g,64,63,18,G.shade(col,.2));ring(g,64,63,18,G.shade(col,.65),2);G.icon(g,'cadeado',64,63,26,'#1a0e08')};
   function paintWall(g,th,type,r){
     g.save();g.beginPath();g.rect(0,0,TS,TS);g.clip();
-    if(type===4)door('#e8b830','#3a2606')(g,r);else if(type===5)door('#4a9af0','#06203a')(g,r);
+    const PI=AR?.parede(th,type);
+    if(PI){g.drawImage(PI,0,0,TS,TS);if(type===6){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(34,18,48,96);line(g,[[66,20],[62,50],[68,74],[63,112]],'rgba(0,0,0,.55)',1.6)}}
+    else if(type===4)door('#e8b830','#3a2606')(g,r);else if(type===5)door('#4a9af0','#06203a')(g,r);
     else{WALL[th][type===6?0:type-1](g,r);
       if(type===6){/* parede secreta: a mesma pedra, mais clara e com uma fresta */g.fillStyle='rgba(255,255,255,.07)';g.fillRect(34,18,48,96);line(g,[[38,16],[36,48],[40,70],[37,114]],'rgba(0,0,0,.6)',1.8);line(g,[[40,17],[38,48],[42,70],[39,114]],'rgba(255,255,255,.35)',1);line(g,[[80,22],[82,58],[78,80],[81,112]],'rgba(255,255,255,.22)',1)}}
     const q=g.createLinearGradient(0,0,0,TS);q.addColorStop(0,'rgba(0,0,0,.38)');q.addColorStop(.16,'rgba(0,0,0,0)');q.addColorStop(.82,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=q;g.fillRect(0,0,TS,TS);
     g.restore()}
   /* atlas: a textura repetida em LV níveis de escuridão (um drawImage por coluna) */
-  const atlas=(th,type)=>G.bake(`dm:wall:${th}:${type}`,TS,TS*LV,g=>{const t=G.bake(`dm:tex:${th}:${type}`,TS,TS,(c,w,h,r)=>paintWall(c,th,type,r));
-    for(let i=0;i<LV;i++){g.drawImage(t,0,i*TS,TS,TS);g.fillStyle=G.rgba(TH[th].fog,i/(LV-1)*.9);g.fillRect(0,i*TS,TS,TS)}});
+  const atlas=(th,type)=>{const f=AR?.parede(th,type)?'p':'';return G.bake(`dm:wall:${th}:${type}${f}`,TS,TS*LV,g=>{const t=G.bake(`dm:tex:${th}:${type}${f}`,TS,TS,(c,w,h,r)=>paintWall(c,th,type,r));
+    for(let i=0;i<LV;i++){g.drawImage(t,0,i*TS,TS,TS);g.fillStyle=G.rgba(TH[th].fog,i/(LV-1)*.9);g.fillRect(0,i*TS,TS,TS)}})};
 
   /* ===== chão e teto (projeção real em baixa resolução) ===== */
   const FS=64;
@@ -174,11 +176,11 @@ function dmArt48(H=400){
      (g,r)=>{box(g,0,0,64,64,'#0c0420');for(let i=0;i<5;i++){const X=r()*64,Y=r()*64,q=g.createRadialGradient(X,Y,0,X,Y,22);q.addColorStop(0,'rgba(130,60,200,.45)');q.addColorStop(1,'rgba(130,60,200,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}for(let i=0;i<26;i++){g.fillStyle=r()<.5?'#fff':'#c58bff';g.fillRect(r()*63,r()*63,1,1)}}]];
   const FLV=16,PX=new Map();
   function planes(th){
-    let p=PX.get(th);if(p)return p;
+    const f=AR?.chao(th,0)&&AR.chao(th,1)?'p':'';let p=PX.get(th+f);if(p)return p;
     const fog=[1,3,5].map(i=>parseInt(TH[th].fog.substr(i,2),16));
-    p=[0,1].map(k=>{const c=G.bake(`dm:plane:${th}:${k}`,FS,FS,(g,w,h,r)=>FLOOR[th][k](g,r)),d=c.getContext('2d').getImageData(0,0,FS,FS).data,out=[];
+    p=[0,1].map(k=>{const c=G.bake(`dm:plane:${th}:${k}${f}`,FS,FS,(g,w,h,r)=>f?g.drawImage(AR.chao(th,k),0,0,FS,FS):FLOOR[th][k](g,r)),d=c.getContext('2d').getImageData(0,0,FS,FS).data,out=[];
       for(let l=0;l<FLV;l++){const a=l/(FLV-1)*.94,u=new Uint32Array(FS*FS);for(let i=0;i<u.length;i++){const j=i*4;u[i]=(255<<24|((d[j+2]*(1-a)+fog[2]*a)|0)<<16|((d[j+1]*(1-a)+fog[1]*a)|0)<<8|((d[j]*(1-a)+fog[0]*a)|0))>>>0}out.push(u)}return out});
-    PX.set(th,p);return p}
+    PX.set(th+f,p);return p}
   let FB=null;
   function floorCast(x,S,th){
     const low=G.low(),bw=low?96:192,bh=low?56:100;
@@ -409,7 +411,7 @@ function dmArt48(H=400){
 }
 
 function doom48(C){
-  const W=640,FOV=Math.PI/3,COLS=W/2,o=C.room.opt||{},inf=o.m==='i',me=me21(C),G=window.GFX60;
+  const W=640,FOV=Math.PI/3,COLS=W/2,o=C.room.opt||{},inf=o.m==='i',me=me21(C),G=window.GFX60,AR=T3.doomArte?.cria()||null,som=(a,b)=>AR?AR.evento(a):G.som(a,b);
   const PL=G.palco({retrato:[640,700],paisagem:[640,400]}),ck=o.ck&&!!o.ck.inf===inf?o.ck:null,seed=ck?ck.seed:C.seed;delete o.ck;
   const EDMG=gdPick(C.gd,[5,7,10,13]),ESPD=gdPick(C.gd,[.85,1,1.15,1.3]),EHP=gdPick(C.gd,[.8,1,1.2,1.45]);
   const f0=ck?ck.fl:!inf&&o.f==='5'?5:1;
@@ -435,19 +437,19 @@ function doom48(C){
   const solid=(x,y)=>cellAt(x,y)>0;
   function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d*4);for(let i=1;i<n;i++){const t=i/n;if(solid(ax+(bx-ax)*t,ay+(by-ay)*t))return false}return true}
   function tryDoor(cx,cy){const v=m[cy]?.[cx];if(v!==4&&v!==5)return false;const nm=v===4?'Dourada':'Azul';
-    if(S.keys[v]){m[cy][cx]=0;G.som('porta_madeira','activate');G.vibra(20);C.fx?.flash(v===4?'#ffd36b':'#7fc8ff',.2);say(`🔓 Porta ${nm} aberta`);return true}
+    if(S.keys[v]){m[cy][cx]=0;som('porta_madeira','activate');G.vibra(20);C.fx?.flash(v===4?'#ffd36b':'#7fc8ff',.2);say(`🔓 Porta ${nm} aberta`);return true}
     const k='d'+v,n=performance.now();if(!(S.lastMsg[k]>n)){S.lastMsg[k]=n+1500;say(`🔒 Porta ${nm}: precisa da Chave ${nm}`);fx5('error')}return false}
   function move(dx,dy){const r=.24;
     const nx=S.x+dx+Math.sign(dx)*r;if(!solid(nx,S.y))S.x+=dx;else tryDoor(Math.floor(nx),Math.floor(S.y));
     const ny=S.y+dy+Math.sign(dy)*r;if(!solid(S.x,ny))S.y+=dy;else tryDoor(Math.floor(S.x),Math.floor(ny))}
   function use(){if(S.phase!=='play'||S.dead)return;for(let d=.4;d<=1.5;d+=.1){const cx=Math.floor(S.x+Math.cos(S.a)*d),cy=Math.floor(S.y+Math.sin(S.a)*d),v=m[cy]?.[cx];if(!v)continue;
-      if(v===6){m[cy][cx]=0;S.secrets++;S.flSec++;S.score+=300;G.som('jg_fase','mgWin');C.fx?.flash('#b48cff',.3);say('✨ Passagem secreta! +300');if(S.flSec===L.secrets.length)C.achieve?.('dm_segredo');return true}
+      if(v===6){m[cy][cx]=0;S.secrets++;S.flSec++;S.score+=300;som('jg_fase','mgWin');C.fx?.flash('#b48cff',.3);say('✨ Passagem secreta! +300');if(S.flSec===L.secrets.length)C.achieve?.('dm_segredo');return true}
       if(v===4||v===5)return tryDoor(cx,cy);
       fx5('click');return false}return false}
   const angTo=(x,y)=>{let da=Math.atan2(y-S.y,x-S.x)-S.a;while(da>Math.PI)da-=TAU16;while(da<-Math.PI)da+=TAU16;return da};
-  const acorda=e=>{if(e.alert)return;e.alert=true;e.acorda=performance.now();e.cool=Math.max(e.cool,.6);G.som('jg_radar')};
+  const acorda=e=>{if(e.alert)return;e.alert=true;e.acorda=performance.now();e.cool=Math.max(e.cool,.6);som('jg_radar')};
   function hurtFoe(e,dmg,expl,wk){if(e.hp<=0)return;const F=DMF48[e.k];if(!expl&&F.arm)dmg*=1-F.arm;e.hp-=dmg;e.hitT=performance.now();acorda(e);S.marcaT=e.hitT;S.marcaK=e.hp<=0?1:0;if(e.k!=='boss')e.tel=Math.max(e.tel,e.tel>0?.18:0);
-    if(e.hp<=0){S.kills++;S.flKill++;S.score+=F.pts;S.usedW.add(wk);if(S.usedW.size>=4)C.achieve?.('dm_arsenal');G.som('jg_bom','mgCoin');G.vibra(14);
+    if(e.hp<=0){S.kills++;S.flKill++;S.score+=F.pts;S.usedW.add(wk);if(S.usedW.size>=4)C.achieve?.('dm_arsenal');som('jg_bom','mgCoin');G.vibra(14);
       C.fx?.float(W/2,PL.H/2-30,`+${F.pts}`,{col:'#ffd36b',size:18});
       if(e.k==='boss'){S.bossKills++;S.score+=0;C.fx?.shake(10,.6);C.fx?.flash('#ffd36b',.4);say('👑 O Chefe caiu! O Portal se abriu.',3);if(wk===0)C.achieve?.('dm_lamina')}
       else if(Math.random()<(e.k==='tan'?.7:.28))S.items.push({x:e.x,y:e.y,k:['luz','ess','vit','arm','sol'][Math.floor(Math.random()*(e.k==='tan'?5:4))]});
@@ -458,22 +460,22 @@ function doom48(C){
   const naMira=()=>{const lim=S.preso?0:S.toque?.13:.05;for(const e of S.en){const d=Math.hypot(e.x-S.x,e.y-S.y);if(d<(DMW48[S.w].rng||22)&&Math.abs(angTo(e.x,e.y))<Math.max(lim,Math.atan2(DMF48[e.k].sz*.42,d))&&los(S.x,S.y,e.x,e.y))return true}return false};
   function fire(){
     if(S.dead||S.cool>0||S.phase!=='play'||mgNow()<C.t0)return;const Wp=DMW48[S.w];
-    if(Wp.am&&S.ammo[Wp.am]<=0){S.cool=.3;G.som('arma_mecanica','error');say(`Sem munição para a ${Wp.n}`,1.2);const nx=[3,2,1,0].find(i=>S.own[i]&&(!DMW48[i].am||S.ammo[DMW48[i].am]>0));if(nx!=null)S.w=nx;return}
+    if(Wp.am&&S.ammo[Wp.am]<=0){S.cool=.3;som('arma_mecanica','error');say(`Sem munição para a ${Wp.n}`,1.2);const nx=[3,2,1,0].find(i=>S.own[i]&&(!DMW48[i].am||S.ammo[DMW48[i].am]>0));if(nx!=null)S.w=nx;return}
     if(Wp.am)S.ammo[Wp.am]--;S.cool=Wp.cd;S.fire=.12;S.noise=.3;
-    if(Wp.melee){S.swing=.25;G.som('soco','click');let best=null,bd=1e9;S.en.forEach(e=>{const d=Math.hypot(e.x-S.x,e.y-S.y);if(d<Wp.rng&&Math.abs(angTo(e.x,e.y))<.6&&d<bd){bd=d;best=e}});if(best){hurtFoe(best,Wp.dmg,false,0);C.fx?.shake(3,.12)}return}
-    if(Wp.proj){G.som('jg_laser','bb5');S.rk.push({x:S.x+Math.cos(S.a)*.3,y:S.y+Math.sin(S.a)*.3,vx:Math.cos(S.a)*9,vy:Math.sin(S.a)*9});return}
-    G.som(S.w===2?'tiro_escopeta':'tiro_pistola','fumble');const n=Wp.pel||1,mira=S.a+ajuda();
+    if(Wp.melee){S.swing=.25;som('soco','click');let best=null,bd=1e9;S.en.forEach(e=>{const d=Math.hypot(e.x-S.x,e.y-S.y);if(d<Wp.rng&&Math.abs(angTo(e.x,e.y))<.6&&d<bd){bd=d;best=e}});if(best){hurtFoe(best,Wp.dmg,false,0);C.fx?.shake(3,.12)}return}
+    if(Wp.proj){som('jg_laser','bb5');S.rk.push({x:S.x+Math.cos(S.a)*.3,y:S.y+Math.sin(S.a)*.3,vx:Math.cos(S.a)*9,vy:Math.sin(S.a)*9});return}
+    som(S.w===2?'tiro_escopeta':'tiro_pistola','fumble');const n=Wp.pel||1,mira=S.a+ajuda();
     for(let p=0;p<n;p++){const a=mira+(n>1?(Math.random()-.5)*2*Wp.sp:0);let best=null,bd=1e9;
       S.en.forEach(e=>{const dx=e.x-S.x,dy=e.y-S.y,d=Math.hypot(dx,dy);let da=Math.atan2(dy,dx)-a;while(da>Math.PI)da-=TAU16;while(da<-Math.PI)da+=TAU16;
         const w=DMF48[e.k].sz*.42;if(Math.abs(da)<Math.atan2(w,d)&&d<bd&&d<Wp.rng&&los(S.x,S.y,e.x,e.y)){bd=d;best=e}});
       if(best){const fall=n>1?(bd<2.5?1:bd<6?.55:.25):1;hurtFoe(best,Wp.dmg*fall,false,S.w)}}
     if(n>1)C.fx?.shake(4,.15)}
-  function explode(x,y){S.booms.push({x,y,t:performance.now()});G.som('explosao','bb7');G.vibra(40);C.fx?.shake(8,.35);const R=DMW48[3].rad;
+  function explode(x,y){S.booms.push({x,y,t:performance.now()});som('explosao','bb7');G.vibra(40);C.fx?.shake(8,.35);const R=DMW48[3].rad;
     S.en.slice().forEach(e=>{const d=Math.hypot(e.x-x,e.y-y);if(d<R&&los(x,y,e.x,e.y))hurtFoe(e,DMW48[3].dmg*(1-d/R*.6),true,3)});
     const d=Math.hypot(S.x-x,S.y-y);if(d<R)hurt(25*(1-d/R),x,y,0,'a sua própria explosão')}
   function hurt(d,sx,sy,luc=0,quem=''){if(S.dead||S.phase!=='play')return;if(quem)S.quem=quem;
     if(luc){S.luc=Math.max(0,S.luc-luc)}d*=S.luc<=0?1.5:1;const ab=Math.min(S.arm,d*.6);S.arm-=ab;S.hp-=d-ab;S.hurt=Math.min(.5,.15+d/40);
-    if(sx!=null)S.dir.push({a:angTo(sx,sy),t:performance.now()});G.som('jg_dano','error');G.vibra(30);C.fx?.shake(2+d/6,.15);
+    if(sx!=null)S.dir.push({a:angTo(sx,sy),t:performance.now()});som('jg_dano','error');G.vibra(30);C.fx?.shake(2+d/6,.15);
     if(S.hp<=0){S.hp=0;die()}}
   /* o que fazer agora, em uma linha, e o caminho até lá (só aparece no mapa para quem está perdido) */
   function objetivo(){const d=L.doors.find(q=>m[q.y][q.x]===q.k);if(d){const n=d.k===4?'Dourada':'Azul';if(S.keys[d.k])return{t:`Abra a Porta ${n}`,x:d.x,y:d.y};const c=S.items.find(q=>q.k==='key'+d.k);return{t:`Ache a Chave ${n}`,x:c?Math.floor(c.x):d.x,y:c?Math.floor(c.y):d.y}}
@@ -498,7 +500,7 @@ function doom48(C){
     else if(d<.85&&e.mcd<=0)e.mtel=.32;
     /* tiro: carrega antes, mira na hora de soltar */
     if(e.tel>0){e.tel-=dt;if(e.tel<=0){e.tel=0;e.cool=F.shot/ESPD*(e.ph===2?.7:1)*(.8+Math.random()*.4);if(see)dispara(e,Math.atan2(dy,dx),F)}}
-    else if(F.shot&&see&&e.cool<=0&&d<11){e.tel=e.tel0=gdPick(C.gd,[.6,.48,.4,.34])*(e.k==='tan'?1.3:1);if(d<9)G.som('jg_poder')}
+    else if(F.shot&&see&&e.cool<=0&&d<11){e.tel=e.tel0=gdPick(C.gd,[.6,.48,.4,.34])*(e.k==='tan'?1.3:1);if(d<9)som('jg_poder')}
   }
   function dispara(e,a0,F){const tiro=(a,v,k)=>S.orbs.push({x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,k,sx:e.x,sy:e.y,q:F.n});
     if(e.k==='ati')tiro(a0,3.6*ESPD,Math.random()<.35?'p':'w');
@@ -512,35 +514,35 @@ function doom48(C){
     else if(k==='w3'){S.ammo.ess+=10;if(!S.own[2]){S.own[2]=true;S.w=2;say('Escopeta de Essência: forte de perto',2.5);C.fx?.flash('#ff9b3d',.25)}else say('💥 +10 Essência',1.2)}
     else if(k==='w4'){S.ammo.sol+=5;if(!S.own[3]){S.own[3]=true;S.w=3;say('Canhão de Sol: explode e fere em volta, você também',3);C.fx?.flash('#ffd36b',.25)}else say('☀ +5 Sol',1.2)}
     else if(k==='key4'||k==='key5'){const v=+k[3];S.keys[v]=true;say(`🔑 Chave ${v===4?'Dourada':'Azul'}`,2);C.fx?.flash(v===4?'#ffd36b':'#7fc8ff',.3)}
-    G.som(k.startsWith('key')||k.startsWith('w')?'jg_fase':'jg_pega',k.startsWith('key')||k.startsWith('w')?'mgWin':'mgCoin');return true}
+    som(k.startsWith('key')||k.startsWith('w')?'jg_fase':'jg_pega',k.startsWith('key')||k.startsWith('w')?'mgWin':'mgCoin');return true}
   function reveal(){const r0=[Math.floor(S.x),Math.floor(S.y)];seen[r0[1]*N+r0[0]]=1;for(let i=0;i<40;i++){const a=i/40*TAU16,dx=Math.cos(a),dy=Math.sin(a);for(let d=.3;d<9;d+=.35){const cx=Math.floor(S.x+dx*d),cy=Math.floor(S.y+dy*d);if(cx<0||cy<0||cx>=N||cy>=N)break;seen[cy*N+cx]=1;if(m[cy][cx])break}}}
   function floorDone(){
     S.phase='tally';S.tally=2.6;const par=60+S.fl*25,tb=Math.max(0,Math.round((par-S.ft)*5));S.score+=500*S.fl+tb;
-    S.flStats.push({f:S.fl,t:S.ft,k:S.flKill,s:S.flSec,st:L.secrets.length,tb});G.som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);
+    S.flStats.push({f:S.fl,t:S.ft,k:S.flKill,s:S.flSec,st:L.secrets.length,tb});som('jg_vitoria','mgWin');C.fx?.flash('#fff3c0',.4);
     progPut38(p=>{p.dm=p.dm||{};if(!inf&&S.fl+1>(p.dm.reach||1))p.dm.reach=Math.min(DMCAMP48,S.fl+1);if(inf&&S.fl>(p.dm.inf||0))p.dm.inf=S.fl});
     if(S.fl+1>=5)C.achieve?.('doom')}
   const DICA={'Perseguidor Veloz':'Ele freia antes do golpe: recue um passo quando brilhar em vermelho.','Atirador de Orbes':'O anel fecha antes do disparo: dê um passo de lado quando ele sumir.','Tanque Blindado':'A armadura corta metade do tiro. O Canhão de Sol ignora a armadura.','Chefe de Andar':'Mantenha distância e gire em volta dele. Guarde o Canhão de Sol para a fúria.','a sua própria explosão':'O Canhão de Sol também fere quem atira: use de longe.'};
   function save(){let rec=false;progPut38(p=>{p.dm=p.dm||{};if(S.won)p.dm.wins=(p.dm.wins||0)+1;if(S.score>(p.dm.best||0)){p.dm.best=S.score;rec=true}});return rec}
   function html(){return`${S.won?'':`<p>Quem te pegou: <b>${esc(S.quem||'o Colapso')}</b>. ${esc(DICA[S.quem]||'Ande de lado enquanto atira.')}</p>`}<ul class="r38-l"><li>🏚 Andares vencidos: <b>${S.flStats.length}</b>${inf?'':` de ${DMCAMP48}`}</li><li>☠ Perseus exorcizados: <b>${S.kills}</b></li><li>✨ Segredos: <b>${S.secrets}</b> de ${S.secTot}</li><li>👑 Chefes: <b>${S.bossKills}</b></li><li>⏱ Tempo: <b>${mmss21(S.t)}</b></li></ul>${S.flStats.length?`<p class="sub">${S.flStats.map(q=>`Andar ${q.f}: ${mmss21(q.t)} · ☠ ${q.k} · ✨ ${q.s}/${q.st}`).join('<br>')}</p>`:''}`}
   function finish(){
-    solta();const rec=save(),mul=gdMul38(C.gd),fd=S.flStats.length-vencidos0;
+    solta();AR?.calar();const rec=save(),mul=gdMul38(C.gd),fd=S.flStats.length-vencidos0;
     S.rw={ob:Math.min(220,Math.round((fd*7+(S.kills-abates0)*.25+(S.secrets-segredos0)*3+(S.bossKills-chefes0)*10)*mul)+(S.won?30:0)+(rec?5:0)),why:[`${fd} andar${fd===1?'':'es'}`,S.won?'campanha vencida':'',rec?'recorde':''].filter(Boolean).join(' · ')};S.rw.xp=Math.round(S.rw.ob*.6);
     C.finish({title:S.won?`Você atravessou os ${DMCAMP48} andares do Colapso`:`O Colapso te alcançou no Andar ${S.fl}`,rows:[{u:C.me,n:me.n,c:me.c,s:S.score,w:S.won}],unit:'pts',html:html()})}
-  function die(){if(S.dead)return;S.dead=true;solta();G.som('jg_derrota','mgLose');G.vibra([40,60,80]);C.fx?.flash('#600',.5);mgLater(finish,window.__dmFast?0:900)}
+  function die(){if(S.dead)return;S.dead=true;solta();som('jg_derrota','mgLose');G.vibra([40,60,80]);C.fx?.flash('#600',.5);mgLater(finish,window.__dmFast?0:900)}
   function win(){S.won=true;S.dead=true;C.achieve?.('dm_campanha');mgLater(finish,window.__dmFast?0:600)}
-  function wpn(i){if(S.own[i]&&i!==S.w){S.w=i;S.cool=Math.max(S.cool,.12);G.som('arma_mecanica','click')}}
+  function wpn(i){if(S.own[i]&&i!==S.w){S.w=i;S.cool=Math.max(S.cool,.12);som('arma_mecanica','click')}}
   /* mouse: clicar no jogo prende o cursor e o mouse passa a mirar. Sem suporte, arrastar vira e clicar atira. */
   const preso=()=>!!MG.cv&&document.pointerLockElement===MG.cv;let semTrava=!MG.cv?.requestPointerLock&&!('requestPointerLock'in Element.prototype);
   const onMM=e=>{if(preso()&&!S.dead&&S.phase==='play')S.a+=clamp12(e.movementX,-160,160)*.0026},onUp=()=>{S.atira=false},onBlur=()=>{S.keys2={};S.atira=false},onLock=()=>{S.preso=preso();if(!S.preso)S.atira=false},onRoda=e=>{if(!S.preso)return;e.preventDefault();const d=e.deltaY>0?1:3;for(let k=1;k<=4;k++){const i=(S.w+d*k)%4;if(S.own[i]){wpn(i);break}}};
   document.addEventListener('mousemove',onMM);document.addEventListener('mouseup',onUp);document.addEventListener('pointerlockchange',onLock);window.addEventListener('blur',onBlur);document.addEventListener('wheel',onRoda,{passive:false});
   let ligado=true;function solta(){if(!ligado)return;ligado=false;document.removeEventListener('mousemove',onMM);document.removeEventListener('mouseup',onUp);document.removeEventListener('pointerlockchange',onLock);window.removeEventListener('blur',onBlur);document.removeEventListener('wheel',onRoda);if(preso())try{document.exitPointerLock()}catch(e){}S.preso=S.atira=false}
   function prende(){if(semTrava)return false;try{const p=MG.cv.requestPointerLock();p?.catch?.(()=>{semTrava=true});return true}catch(e){semTrava=true;return false}}
-  let art=dmArt48(PL.H);PL.muda=()=>{art=dmArt48(PL.H)};
+  let art=dmArt48(PL.H,AR);PL.muda=()=>{art=dmArt48(PL.H,AR)};
   floor(f0);
   G.skin({acc:art.TH[Math.floor((f0-1)/2)%4].acc});
   return{
     g60intro:{title:'DOOM: Colapso Mental',sub:inf?'Modo Infinito':`Andar ${f0} · ${dmTheme48(f0).n}`,acc:art.TH[Math.floor((f0-1)/2)%4].acc},
-    end:solta,esc(){if(S.map){S.map=false;return true}return false},
+    end(){solta();AR?.fim()},esc(){if(S.map){S.map=false;return true}return false},
     next(){return S.dead&&!S.won&&S.ck?.fl>1?{label:`Voltar ao Andar ${S.ck.fl}`,opt:{ck:S.ck}}:null},
     st:()=>S,obj:objetivo,tracar,lvl:()=>L,map:()=>m,fire,use,seen:()=>seen,
     wpn,
@@ -554,12 +556,13 @@ function doom48(C){
       else if(t==='move'&&S.drag&&!preso()){const d=px-S.drag.x;S.a+=d*(rato?.006:.0072);S.drag.moved+=Math.abs(d);S.drag.x=px}
       else if(t==='up'){if(S.drag&&S.drag.moved<8&&!rato)fire();S.drag=null;S.atira=false}},
     step(dt){
+      AR?.ambiente(!S.dead&&!S.map&&!MG.over,Math.floor((S.fl-1)/2)%4);
       if(mgNow()<C.t0||S.dead)return;
       if(S.phase==='tally'){S.tally-=dt;if(S.tally<=0){if(!inf&&S.fl>=DMCAMP48){win();return}floor(S.fl+1)}return}
       if(S.map){guia();C.hud(G.chips([{icon:'relogio',value:'Pausa'},{icon:'bandeira',value:alvoTx}]));return}
       S.t+=dt;S.ft+=dt;S.parado+=dt;const k=S.keys2||{};if(S.atira||k.Space||k.Enter||k.KeyF)if(S.cool<=0&&(DMW48[S.w].am==null||S.ammo[DMW48[S.w].am]>0))fire();S.cool=Math.max(0,S.cool-dt);S.fire=Math.max(0,S.fire-dt);S.swing=Math.max(0,S.swing-dt);S.hurt=Math.max(0,S.hurt-dt);S.noise=Math.max(0,S.noise-dt);
       const turn=(k.ArrowRight?1:0)-(k.ArrowLeft?1:0);/* começa fino para mirar, acelera para virar */S.gira=turn?Math.min(1,S.gira+dt*3.2):0;S.a+=turn*(1.25+1.95*S.gira)*dt;
-      const fw=((k.KeyW||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0),sf=(k.KeyD?1:0)-(k.KeyA?1:0);if(fw||sf){const n=Math.hypot(fw,sf);move((Math.cos(S.a)*fw-Math.sin(S.a)*sf)/n*3.3*dt,(Math.sin(S.a)*fw+Math.cos(S.a)*sf)/n*3.3*dt);S.passo-=dt;if(S.passo<=0){S.passo=.4;G.som('passo_madeira')}}else S.passo=0;
+      const fw=((k.KeyW||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0),sf=(k.KeyD?1:0)-(k.KeyA?1:0);if(fw||sf){const n=Math.hypot(fw,sf);move((Math.cos(S.a)*fw-Math.sin(S.a)*sf)/n*3.3*dt,(Math.sin(S.a)*fw+Math.cos(S.a)*sf)/n*3.3*dt);S.passo-=dt;if(S.passo<=0){S.passo=.4;som('passo_madeira')}}else S.passo=0;
       S.flowT-=dt;if(S.flowT<=0){S.flowT=.3;flow()}S.seenT-=dt;if(S.seenT<=0){S.seenT=.12;reveal();if((S.gT=(S.gT||0)+1)%4===0)guia();S.mirado=naMira()}
       S.en.slice().forEach(e=>stepFoe(e,dt));
       S.orbs.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;if(solid(q.x,q.y))q.dead=true;else if(Math.hypot(q.x-S.x,q.y-S.y)<.34){q.dead=true;if(q.k==='p')hurt(2,q.sx,q.sy,14,q.q);else hurt(q.k==='h'?EDMG*1.5:EDMG,q.sx,q.sy,0,q.q)}});S.orbs=S.orbs.filter(q=>!q.dead);

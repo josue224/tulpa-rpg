@@ -33,7 +33,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 - ✅ **16. Rinha de Tulpas** — 02/01/2027, versão 2027010225. Seis arenas pintadas (fundo, arquitetura em paralaxe e piso) e sons próprios de golpes, bloqueio, Supremo, gongo, torcida e ambiente por arena. Lutadores e regras iguais. Som não ouvido.
 - ✅ **17. Julgamento da Essência** — 02/01/2027, versão 2027010227. Quatro tribunais pintados (igreja, clareira, vazio, sala do juiz) e sons próprios (dano, golpe, escudo, letras, martelo, ambiente por chefe), no solo e no duelo. Balas, turnos e rede iguais. Som não ouvido.
 - ✅ **18. O Labirinto do Abismo** — 02/01/2027, versão 2027010228. Salas pintadas para os quatro andares (duas variações cada: tábuas, lajes, runas e cristal), tocheiros e paredes com volume, sons próprios e ambiente por andar. Mapa, combate e rede iguais. Som não ouvido.
-- ⬜ **19. DOOM: Colapso Mental** — `js/55-arcade2-onda6.js`
+- ✅ **19. DOOM: Colapso Mental** — 02/01/2027, versão 2027010229. Paredes, portas, chão e teto pintados para os quatro temas e sons próprios (armas, explosão, dor, porta, ambiente por tema). Mapa, inimigos e pontuação iguais. Som não ouvido.
 - ⬜ **20. Corrida do Véu** — `js/52-arcade2-onda3.js`
 - ⬜ **21. Defesa do Santuário** — `js/53-arcade2-onda4.js`
 - ⬜ **22. Tulpa Volley** — `js/58-arcade2-onda9.js`
