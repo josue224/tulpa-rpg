@@ -90,9 +90,118 @@ def planta(noite, rng):
     return l
 
 
+# ------------------------------------------------------------------ cassino
+def tampo(x, y, z, rx, rz, m, h=5):
+    return arte.cil(U(x, y, z), rx / 100, h / 100, m, rz=rz / 100)
+
+
+def mesa(feltro):
+    def f(noite, rng):
+        pano = mat(feltro, tuple(int(v * .82) for v in feltro), 'ruido', 18)
+        couro = mat((92, 46, 34), (64, 30, 24), 'ruido', 8, spec=.3, brilho=30)
+        l = [tampo(0, 36, 26, 92, 50, couro, 10), tampo(0, 42, 26, 76, 38, pano, 5), tampo(0, 30, 26, 80, 40, MADEIRA, 6),
+             C(0, 15, 26, 15, 30, MADEIRA_E), tampo(0, 3, 26, 40, 22, MADEIRA, 6)]
+        # painel de pé com a tela do jogo
+        for s in (-1, 1):
+            l += [C(s * 36, 62, -10, 3, 48, OURO)]
+        l += [B(0, 85, -14, 76, 52, 6, FERRO), B(0, 114, -12, 82, 7, 10, OURO)]
+        # fichas e cartas
+        for px, pz, cor, n in ((-52, 30, (235, 70, 90), 5), (-38, 42, (70, 130, 240), 3), (50, 22, (250, 200, 70), 6), (38, 40, (80, 210, 130), 2)):
+            l += [C(px, 45 + i * 3.4, pz, 7.5, 3, liso(cor if i % 2 == 0 else (245, 240, 230), .4)) for i in range(n)]
+        l += [B(px, 45.5 + k * .4, 38, 14, 1, 20, liso((250, 248, 240), .2)) for k, px in enumerate((-18, 0, 18))]
+        return l
+    return f
+
+
+def casa_apostas(noite, rng):
+    v = mat((92, 36, 110), (64, 22, 80), 'madeira', 6, spec=.3)
+    l = [B(0, 30, -18, 262, 60, 40, v), B(0, 63, -16, 276, 9, 52, OURO), B(0, 4, -16, 270, 9, 48, FERRO)]
+    for i in range(-2, 3):
+        l += [D(i * 50, 32, 3, 15, 3, OURO), D(i * 50, 32, 5, 11, 2, neon(arte.FLORES[(i + 2) % 5], .7), sombra=False)]
+    for s in (-1, 1):
+        l += [C(s * 122, 104, -30, 9, 84, OURO), E(s * 122, 152, -30, 13, 13, 13, neon((255, 210, 110), .8), sombra=False)]
+    # roleta de pé
+    l += [D(0, 108, -30, 46, 8, OURO), D(0, 108, -24, 39, 4, FERRO)]
+    for i in range(16):
+        a = i * arte.PI / 8
+        l += [E(np.cos(a) * 31, 108 + np.sin(a) * 31, -20, 6, 6, 4, liso((220, 50, 70) if i % 2 else (30, 26, 40), .5))]
+    l += [D(0, 108, -19, 14, 4, OURO), E(0, 108, -15, 5, 5, 5, neon((255, 240, 200), .7), sombra=False)]
+    for px, n in ((-96, 6), (-80, 4), (82, 5), (98, 7)):
+        l += [C(px, 69 + i * 4, -4, 8, 3.6, liso((235, 70, 90) if i % 2 else (245, 240, 230), .4)) for i in range(n)]
+    for px, ry in ((-50, .5), (52, -.4)):
+        l += [B(px, 79, 0, 22, 22, 22, liso((246, 244, 250), .5, 40))]
+        l += [E(px + dx, 79 + dy, 12, 2.6, 2.6, 2, FERRO) for dx, dy in ((-5, 5), (0, 0), (5, -5))]
+    return l
+
+
+def coluna(noite, rng):
+    m = mat((150, 40, 64), (110, 26, 48), 'reboco', 4, spec=.3)
+    return [B(0, 6, 0, 52, 12, 40, OURO), C(0, 76, 0, 17, 132, m), B(0, 146, 0, 50, 10, 38, OURO),
+            E(0, 164, 0, 13, 15, 13, neon((255, 214, 120), .75), sombra=False)]
+
+
+def caca_niquel(noite, rng):
+    m = mat((196, 56, 70), (140, 34, 52), 'ruido', 4, spec=.45, brilho=40)
+    l = [B(0, 48, 0, 72, 96, 36, m), D(0, 96, 0, 36, 32, m), B(0, 74, 19, 56, 30, 3, CREME)]
+    for k, c in enumerate(((236, 70, 90), (250, 196, 60), (84, 200, 130))):
+        l += [E(-18 + k * 18, 74, 22, 7, 9, 3, liso(c, .5))]
+    l += [B(0, 40, 20, 60, 14, 8, OURO), C(44, 66, 6, 3, 42, OURO), E(44, 90, 6, 8, 8, 8, liso((240, 60, 70), .7, 40))]
+    l += [E(-24 + i * 12, 118 - abs(i - 2) * 4, 16, 4, 4, 3, neon((255, 226, 140), .8), sombra=False) for i in range(5)]
+    return l
+
+
+# ------------------------------------------------------------------ dojo
+def mesa_dojo(noite, rng):
+    l = [B(0, 30, 24, 168, 9, 76, MADEIRA), B(0, 36, 24, 150, 3, 62, mat((180, 46, 40), (140, 32, 30), 'ruido', 16))]
+    for s in (-1, 1):
+        l += [B(s * 66, 14, 24, 14, 26, 58, MADEIRA_E), E(s * 108, 8, 30, 27, 9, 24, mat((60, 64, 130), None, 'ruido', 14))]
+        l += [C(s * 34, 62, -14, 3, 48, MADEIRA_E)]
+    l += [B(0, 85, -16, 76, 52, 6, MADEIRA_E), B(0, 115, -14, 92, 8, 12, mat((176, 44, 40), None, 'madeira', 8))]
+    return l
+
+
+def almofada(noite, rng):
+    return [tampo(0, 5, 0, 104, 36, mat((150, 40, 38), (116, 28, 30), 'ruido', 12), 10), tampo(0, 12, 0, 84, 28, mat((196, 66, 52), None, 'ruido', 14), 7),
+            *[E(s * 92, 14, 6, 9, 11, 9, OURO) for s in (-1, 1)]]
+
+
+def faixas(noite, rng):
+    l = [B(0, 50, -8, 212, 88, 8, MADEIRA), B(0, 50, -3, 196, 74, 2, CREME), B(0, 100, -6, 232, 12, 18, MADEIRA_E)]
+    for s in (-1, 1):
+        l += [B(s * 106, 46, -6, 12, 100, 14, MADEIRA_E)]
+    return l
+
+
+def armas(noite, rng):
+    l = [B(0, 10, 0, 108, 14, 28, MADEIRA_E), *[B(s * 48, 60, -4, 10, 110, 12, MADEIRA_E) for s in (-1, 1)], B(0, 98, -2, 108, 9, 14, MADEIRA_E)]
+    for i in range(4):
+        x = -30 + i * 20
+        l += [C(x, 66, 6, 2.8, 104, MADEIRA), C(x, 34, 6, 3.6, 24, mat((40, 36, 60), None, 'listra', 30)), B(x, 47, 6, 11, 3, 8, OURO)]
+    return l
+
+
+def bonsai(noite, rng):
+    l = [B(0, 12, 0, 66, 24, 34, mat((70, 96, 150), None, 'ruido', 6, spec=.4)), *T((0, 22, 0), (-10, 52, 0), 7, MADEIRA_E), *T((-10, 52, 0), (12, 74, 0), 5, MADEIRA_E)]
+    for px, py in ((-24, 62), (14, 84), (28, 62), (-4, 74)):
+        l += [E(px + rng.uniform(-6, 6), py + rng.uniform(-5, 5), rng.uniform(-6, 8), 15, 10, 13, arte.FOLHA) for _ in range(4)]
+    return l
+
+
+def lampiao(noite, rng):
+    return [tampo(0, 3, 0, 22, 14, arte.PEDRA, 6), C(0, 28, 0, 7, 48, arte.PEDRA), B(0, 55, 0, 34, 8, 28, arte.PEDRA_C),
+            B(0, 72, 0, 24, 24, 20, neon((255, 190, 90), .75), sombra=False), *[B(s * 13, 72, 11, 3, 26, 3, FERRO) for s in (-1, 1)],
+            K(0, 85, 0, 30, 22, arte.PEDRA)]
+
+
 OBJ = {'gab%d' % k: (gabinete(k), (-62, -164, 124, 192), False) for k in range(6)}
 OBJ.update({'balcao': (balcao, (-135, -125, 270, 165), False), 'refri': (refri, (-50, -150, 100, 180), False),
             'jukebox': (jukebox, (-50, -130, 100, 160), False), 'planta': (planta, (-50, -120, 100, 150), False)})
+OBJ.update({'mesa0': (mesa((30, 128, 88)), (-105, -130, 210, 220), False), 'mesa1': (mesa((142, 36, 66)), (-105, -130, 210, 220), False),
+            'casa_apostas': (casa_apostas, (-160, -190, 320, 230), False), 'coluna': (coluna, (-40, -195, 80, 225), False),
+            'niquel': (caca_niquel, (-55, -145, 120, 175), False), 'mesa_dojo': (mesa_dojo, (-150, -140, 300, 230), False),
+            'almofada': (almofada, (-120, -55, 240, 110), False), 'faixas': (faixas, (-130, -125, 260, 150), False),
+            'armas': (armas, (-70, -135, 140, 165), False), 'bonsai': (bonsai, (-60, -115, 120, 145), False),
+            'lampiao': (lampiao, (-40, -125, 80, 150), False)})
 arte.OBJETOS.update(OBJ)
 arte.ORDEM.extend(n for n in OBJ if n not in arte.ORDEM)
 
@@ -305,7 +414,81 @@ def telas():
     return {'telas': [0, 0, folha.width, folha.height]}
 
 
-PINTADOS = {'piso_salao': piso_salao, 'parede_salao': parede_salao, 'telas': telas}
+def piso_cassino():
+    rng, S = np.random.default_rng(11), 640
+    base = rng.normal(0, 6, (S, S, 1)) + np.array((96, 24, 48), np.float32)
+    img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), 'RGB')
+    d = ImageDraw.Draw(img)
+    p = S / 4
+    for i in range(-1, 5):
+        for j in range(-1, 9):
+            x, y = i * p + (j % 2) * p / 2, j * p / 2
+            d.polygon([(x, y - p / 2), (x + p / 2, y), (x, y + p / 2), (x - p / 2, y)], outline=(140, 62, 64), width=5)
+            for a in range(4):
+                dx, dy = ((0, -1), (1, 0), (0, 1), (-1, 0))[a]
+                d.ellipse([x + dx * 22 - 11, y + dy * 22 - 11, x + dx * 22 + 11, y + dy * 22 + 11], (132, 34, 62))
+            d.ellipse([x - 9, y - 9, x + 9, y + 9], (196, 146, 72))
+    return _salva(img, 'piso_cassino', 320, 320)
+
+
+def parede_cassino():
+    W, H = 640, 284
+    x = np.arange(W)
+    dobra = .72 + .28 * np.sin(x / 40 * np.pi * 2) ** 2 + .12 * np.sin(x / 16 * np.pi * 2)
+    a = np.array((112, 22, 50), np.float32)[None, None] * dobra[None, :, None] * np.linspace(.55, 1.05, H)[:, None, None]
+    img = Image.fromarray(np.clip(np.repeat(a, 1, 0), 0, 255).astype(np.uint8), 'RGB')
+    d = ImageDraw.Draw(img)
+    for i in range(0, W, 80):
+        d.pieslice([i, -44, i + 80, 40], 0, 180, (70, 12, 34), outline=(214, 166, 80), width=5)
+    d.rectangle([0, H - 60, W, H], (58, 30, 28))
+    for i in range(0, W, 80):
+        d.rectangle([i + 8, H - 48, i + 72, H - 10], (80, 42, 36), outline=(190, 142, 66), width=3)
+    d.rectangle([0, H - 66, W, H - 56], (214, 166, 80))
+    return _salva(img, 'parede_cassino', 320, 142)
+
+
+def piso_dojo():
+    rng, S = np.random.default_rng(13), 640
+    img = Image.new('RGB', (S, S))
+    for i in range(2):
+        for j in range(2):
+            h = (i + j) % 2
+            w = 320
+            y, x = np.mgrid[0:w, 0:w]
+            v = x if h else y
+            fibra = np.sin(v / 5 * np.pi * 2) * 7 + rng.normal(0, 5, (w, w)) + rng.normal(0, 7, w)[v]
+            a = np.array((196, 176, 118), np.float32) * (1.0 if h else .94) + fibra[..., None]
+            t = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
+            d = ImageDraw.Draw(t)
+            for b in ((0, 0, 14, w), (w - 14, 0, w, w)) if not h else ((0, 0, w, 14), (0, w - 14, w, w)):
+                d.rectangle(b, (74, 66, 52))
+            d.rectangle([0, 0, w - 1, w - 1], outline=(52, 44, 34), width=4)
+            img.paste(t, (i * w, j * w))
+    return _salva(img, 'piso_dojo', 320, 320)
+
+
+def parede_dojo():
+    rng, W, H = np.random.default_rng(17), 640, 284
+    a = rng.normal(0, 4, (H, W, 1)) + np.array((240, 228, 200), np.float32)
+    a = a * np.linspace(.74, 1.02, H)[:, None, None]
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
+    d = ImageDraw.Draw(img)
+    m = (86, 48, 30)
+    for i in range(0, W, 40):
+        d.line([(i, 0), (i, H - 60)], (124, 84, 56), 5)
+    for j in range(30, H - 60, 52):
+        d.line([(0, j), (W, j)], (124, 84, 56), 5)
+    for i in range(0, W, 160):
+        d.rectangle([i - 10, 0, i + 10, H], m)
+    d.rectangle([0, 0, W, 16], m)
+    d.rectangle([0, H - 60, W, H], (112, 66, 40))
+    for i in range(0, W, 20):
+        d.line([(i, H - 56), (i, H)], (82, 48, 30), 3)
+    d.rectangle([0, H - 66, W, H - 54], m)
+    return _salva(img, 'parede_dojo', 320, 142)
+
+
+PINTADOS = {'piso_cassino': piso_cassino, 'parede_cassino': parede_cassino, 'piso_dojo': piso_dojo, 'parede_dojo': parede_dojo, 'piso_salao': piso_salao, 'parede_salao': parede_salao, 'telas': telas}
 
 
 def faz(nome):

@@ -184,7 +184,9 @@
   const TABLEG=['blackjack','uno','velha','stop','rinha','volley','pacman','buckshot','dama','battletabs','vinteum','torneio'],DOJOG=['card_jitsu'];
   function table(g,i,cx,cy){
     const d=GAMES12[g];
-    return{id:'g:'+g,game:g,label:'Mesa de aposta: '+d.name,verb:'',solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>openCasa({tab:'pvp',game:g}),draw(x){
+    return{id:'g:'+g,game:g,label:'Mesa de aposta: '+d.name,verb:'',solid:{x:cx,y:cy,r:62},hit:[cx-100,cy-100,200,185],door:[cx,cy+86],sort:cy+30,act:()=>openCasa({tab:'pvp',game:g}),
+      live(x,t){const a=int();if(a)a.tela(x,t,g,i,cx,cy)},draw(x){
+      const a=int();if(a){const dj=g==='card_jitsu';a.obj(x,dj?'mesa_dojo':'mesa'+(i%2),cx,cy,dj?0:104);a.tela(x,0,g,i,cx,cy);plateFit(x,String(d.short||d.name),cx,cy+44,18,190);return}
       oval(x,cx,cy+36,96,24,'rgba(0,0,0,.34)');box(x,cx-14,cy-6,28,46,6,'#4a2c18',OUT,3);oval(x,cx,cy-14,90,46,'#6b3a1e',OUT,4);oval(x,cx,cy-18,76,36,i%2?'#1f7a55':'#7a2140',OUT,3);
       x.font='34px system-ui,"Segoe UI Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(d.ico||'🎲',cx,cy-22);
       oval(x,cx-44,cy-16,9,6,'#ffd36b',OUT,2);oval(x,cx+46,cy-24,9,6,'#ffd36b',OUT,2);plateFit(x,String(d.short||d.name),cx,cy+50,18,190)}};
@@ -226,12 +228,13 @@
       const base=sc.paint,simples=sc.solids;sc.paint=x=>{const a=int();
         if(a){const cor=['rgba(90,230,255,','rgba(255,95,196,','rgba(170,130,255,','rgba(255,205,90,'];
           a.fundo(x,sc,'SALÃO ARCADE',objs.map(o=>[o.door[0],o.door[1]-16,86,cor[o.n%4]]));
-          sc.solids=simples.concat(a.solidos(w));
+          sc.solids=simples.concat(a.solidos(w,'salao'));
           decor.forEach(d=>{a.tapete(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top-9,20)});return}
         base(x);decor.forEach(d=>{rug(x,d.left,d.top,644,d.hh,d.s.c);plate(x,d.s.t,d.mid,d.top+6,20)})};
       return sc},
     cassino(){
-      const casa={id:'casa-apostas',label:'Casa de Apostas',solid:{x:415,y:200,w:270,h:70},hit:[395,130,310,220],door:[550,340],sort:270,act:()=>openCasa(),draw(x){
+      const casa={id:'casa-apostas',label:'Casa de Apostas',solid:{x:415,y:200,w:270,h:70},hit:[395,130,310,220],door:[550,340],sort:270,act:()=>openCasa(),live(x,t){if(!int()||still())return;const p=Math.floor(t*5);for(let k=0;k<16;k++){if((k+p)%4)continue;const an=k*Math.PI/8;oval(x,550+Math.cos(an)*43,270-108-30-Math.sin(an)*43,3.5,3.5,'#fff6cf')}},draw(x){
+        const a=int();if(a){a.obj(x,'casa_apostas',550,270,150);plate(x,'CASA DE APOSTAS · 7 jogos e mesas',550,288,15);return}
         oval(x,550,284,150,26,'rgba(0,0,0,.34)');box(x,415,190,270,92,14,'#2a1240',OUT,4);box(x,429,202,242,26,8,'#ffd36b',OUT,3);
         text(x,'CASA DE APOSTAS',550,216,17,'#2a1240',900);[['📈',460],['💣',510],['🔮',560],['🎲',610],['🃏',660]].forEach(([e,cx])=>text(x,e,cx,252,24,'#fff'));
         plate(x,'7 jogos e mesas entre jogadores',550,168,15)}};
@@ -242,16 +245,24 @@
         tables.push(table(g,i++,s.x+(alone?0:(k%2?100:-100)),430+row*180));
       }));
       const sc=room('cassino','Cassino do Véu',1100,900,['#4b1730','#551c37'],'#250a19','CASSINO DO VÉU',tables.concat(casa),DOORS.cassino);
-      const base=sc.paint;sc.paint=x=>{base(x);box(x,505,290,90,610,14,'#7a1f3d','#ffd36b',3);
+      const base=sc.paint,simples=sc.solids;sc.paint=x=>{const a=int();
+        if(a){a.fundo(x,sc,'CASSINO DO VÉU',tables.map(o=>[o.door[0],o.door[1]-100,130,'rgba(255,190,90,']).concat([[550,250,210,'rgba(255,200,110,']]));sc.solids=simples.concat(a.solidos(sc.w,'cassino'));
+          box(x,505,300,90,600,14,'#8c1d3a','#d6a650',4);box(x,517,310,66,580,8,null,'rgba(255,214,140,.5)',2);
+          CASSINO.forEach(s=>{a.tapete(x,s.x-210,298,420,574,s.c);plate(x,s.t,s.x,300,18)});return}
+        base(x);box(x,505,290,90,610,14,'#7a1f3d','#ffd36b',3);
         CASSINO.forEach(s=>{rug(x,s.x-210,336,420,536,s.c);plate(x,s.t,s.x,338,20)})};
       return sc},
     dojo(){
       const sensei={id:'sensei',label:'Treinar Card-Jitsu',verb:'',solid:{x:550,y:320,r:46},hit:[450,170,200,230],door:[550,420],sort:330,act:()=>dojoPanel(),draw(x){
-        oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'Sensei Perseus: Card-Jitsu',550,378,18)}};
+        if(int())int().obj(x,'almofada',550,332,114);else oval(x,550,332,110,34,'#7a2b20',OUT,4);K.drawCat(x,550,330,{dir:'down',phase:0,eq:{sk:'orig'}},true);plate(x,'Sensei Perseus: Card-Jitsu',550,378,18)}};
       const belts={id:'faixas',label:'Ver o quadro de faixas',verb:'',solid:{x:150,y:190,w:200,h:34},hit:[140,130,220,110],door:[250,262],sort:224,act:()=>dojoPanel('faixas'),draw(x){
-        box(x,150,144,200,80,8,'#caa66d',OUT,4);BELTS.forEach((b,i)=>box(x,160+i*18.4,160,13,50,3,b[2],OUT,2));plate(x,'Faixas',250,138,18)}};
+        if(int())int().obj(x,'faixas',250,224,112);else box(x,150,144,200,80,8,'#caa66d',OUT,4);BELTS.forEach((b,i)=>box(x,160+i*18.4,160,13,50,3,b[2],OUT,2));plate(x,'Faixas',250,138,18)}};
       const mesa=GAMES12.card_jitsu&&GAMES12.card_jitsu.status!=='soon'?[table('card_jitsu',0,830,520)]:[];
-      return room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','DOJO DO VÉU',[sensei,belts].concat(mesa),DOORS.dojo)}
+      const sc=room('dojo','Dojo do Véu',1100,860,['#c9b57f','#bfa970'],'#5a1f18','DOJO DO VÉU',[sensei,belts].concat(mesa),DOORS.dojo);
+      const base=sc.paint,simples=sc.solids;sc.paint=x=>{const a=int();if(!a)return base(x);
+        a.fundo(x,sc,'DOJO DO VÉU',[[550,320,260,'rgba(255,214,140,'],[830,520,170,'rgba(255,190,110,']]);sc.solids=simples.concat(a.solidos(sc.w,'dojo'));
+        a.tapete(x,330,250,440,210,'#d85a4a')};
+      return sc}
   };
 
   /* ===================== estado ===================== */
@@ -326,7 +337,7 @@
       if(Math.floor(m.phase/Math.PI)!==before){
         /* na praça o passo soa e levanta o que está no chão: grama, pedra, madeira ou poça */
         let cor=null;const art=sc.id==='vila'&&cena();
-        try{if(art)cor=art.passo(m.x,m.y);else if(sc.id==='salao'&&int())cor=int().passo();else T3.perseusVoz&&T3.perseusVoz.passo()}catch(e){}
+        try{if(art)cor=art.passo(m.x,m.y);else if(sc.id!=='vila'&&int())cor=int().passo(sc.id);else T3.perseusVoz&&T3.perseusVoz.passo()}catch(e){}
         if(!still()&&V.dust.length<40)for(let i=0;i<3;i++)V.dust.push({x:m.x+(Math.random()-.5)*34,y:m.y+(Math.random()-.5)*8,vx:-vx*30+(Math.random()-.5)*30,vy:-vy*14-Math.random()*22,t:0,c:cor&&cor[i%2]});}
     }else m.phase+=dt*3;
     if(m.moving!==moving){m.moving=moving;V.net.now()}
@@ -335,7 +346,7 @@
     if(V.mark){V.mark.t+=dt;if(V.mark.t>.7)V.mark=null}
     V.net.step(dt);V.net.tick();
     if(sc.id==='vila'&&cena()){const cats=[m];V.net.peers.forEach(q=>{if(q.s==='vila')cats.push(q)});try{cena().step(dt,cats)}catch(e){console.warn('[vila] praça',e)}}
-    if(sc.id==='salao'&&int())int().step();
+    if(sc.id!=='vila'&&int())int().step(sc.id);
     near();
   }
   function near(){
@@ -379,7 +390,7 @@
     if(V.mark){const p=V.mark.t/.7;x.strokeStyle='rgba(255,246,223,'+(1-p)+')';x.lineWidth=3;x.beginPath();x.ellipse(V.mark.x,V.mark.y,10+p*20,5+p*10,0,0,TAU);x.stroke()}
     const vw=V.vw/V.zoom,vh=V.vh/V.zoom,seen=(a,b,w,h)=>a+w>cx&&a<cx+vw&&b+h>cy&&b<cy+vh;
     const art=sc.id==='vila'?cena():null;art&&art.under(x,t,seen);
-    if(sc.id==='salao'&&int())int().vivo(x,t,sc.w);
+    if(sc.id!=='vila'&&int())int().vivo(x,t,sc.w,sc.id);
     V.dust.forEach(p=>p.c?oval(x,p.x,p.y,2.5+p.t*5,2+p.t*3,'rgba('+p.c+','+(.9-p.t*1.7)+')'):oval(x,p.x,p.y,5+p.t*10,4+p.t*7,'rgba(238,222,190,'+(.55-p.t)+')'));
     const list=V.sprites.map(s=>({y:s.o.sort,f(){if(!seen(s.x,s.y,s.w,s.h))return;
       /* quem passa por trás de uma árvore continua à vista */

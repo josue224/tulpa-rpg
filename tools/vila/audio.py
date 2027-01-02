@@ -240,10 +240,45 @@ for k in range(4):
 for chao in ('grama', 'pedra', 'madeira', 'poca'):
     for k in range(3):
         SONS['passo_%s%d' % (chao, k)] = (passo(chao, k), .3 if chao == 'grama' else .34)
+def cassino():
+    d = 16.0
+    y = ruido(d, 100, 500) * lento(d, 2, 1, .4, .6) * .05 + ruido(d, 500, 1200) * np.clip(lento(d, 5, 0, .1, .7), 0, 1) * .02
+    r = np.random.default_rng(31)
+    for _ in range(40):                                  # fichas batendo
+        em = r.uniform(0, d)
+        for k in range(int(r.integers(1, 5))):
+            u = t(.05)
+            pos(y, np.sin(2 * np.pi * r.uniform(3200, 4800) * u) * np.exp(-u * 110), (em + k * r.uniform(.03, .07)) % d, r.uniform(.008, .03))
+    for i, f0 in enumerate((196, 233, 262, 294, 262, 233, 220, 174)):       # baixo de salão
+        u = t(1.6)
+        pos(y, np.sin(2 * np.pi * f0 / 2 * u) * np.exp(-u * 2.6) * env(len(u), .02, .2), i * 2.0, .035)
+    return reverb(y, 1.3, .35, 4000, circular=True)
+
+
+def dojo():
+    d = 20.0
+    y = ruido(d, 150, 600) * lento(d, 1, 0, .3, .7) * .02 + ruido(d, 2500, 6000) * np.clip(lento(d, 3, 2, .1, .8), 0, 1) * .006
+    for em in (3.5, 13.0):                               # shishi-odoshi
+        u = t(.25)
+        pos(y, (np.sin(2 * np.pi * 620 * u) + .5 * ruido(.25, 500, 2000)) * np.exp(-u * 30), em, .09)
+    for em, f0 in ((.5, 440), (2.4, 523), (7.0, 587), (9.2, 440), (11.0, 392), (16.5, 330), (18.0, 440)):   # koto
+        u = t(2.4)
+        n = sum(np.sin(2 * np.pi * f0 * k * u) / k ** 1.6 * np.exp(-u * (1.6 + k)) for k in range(1, 7))
+        pos(y, n * env(len(u), .004, .3), em, .05)
+    return reverb(y, 2.2, .4, 5000, circular=True)
+
+
+def tatame(k):
+    u = t(.14)
+    r = np.random.default_rng(60 + k)
+    return ruido(.14, 800, 3500) * np.exp(-u * 40) * .5 + np.sin(2 * np.pi * (150 + r.uniform(-12, 12)) * u) * np.exp(-u * 40) * .4
+
+
 SONS.update({'ficha': (ficha(), .45), 'blip': (blip(), .3)})
 for k in range(3):
     SONS['passo_tapete%d' % k] = (tapete(k), .32)
-LACOS = {'salao': (salao(), .3), 'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
+    SONS['passo_tatame%d' % k] = (tatame(k), .3)
+LACOS = {'cassino': (cassino(), .3), 'dojo': (dojo(), .3), 'salao': (salao(), .3), 'dia': (dia(), .3), 'noite': (noite(), .28), 'chuva': (chuva(), .4), 'agua': (agua(), .32), 'vento': (vento(), .35)}
 
 os.makedirs(SAIDA, exist_ok=True)
 tmp = tempfile.mkdtemp()
