@@ -710,11 +710,11 @@ function vazio41(C){
   /* celular em pé: a fase inteira na altura, a câmera acompanha de lado e o minimapa mostra o resto */
   const geo=()=>{EP=PL.id==='retrato';KZ=EP?410/450:1;CY=EP?80:0;G.camOk=false;if(EP)document.querySelector('#mgMain .mg-rot')?.remove()};geo();PL.muda=geo;
   const vx=X=>(X-G.cam)*KZ,vy=Y=>CY+Y*KZ;
-  const art=svArt41(c),luz=GX.lights(W,H,{dark:.34});
+  const AR=T3.vazioArte?.cria(c)||null,art=AR?AR.veste(svArt41(c)):svArt41(c),luz=GX.lights(W,H,{dark:.34});
   function load(k){G.i=k;G.L=svLevel41(c,list[k],C.gd);G.perto=null;G.saida=null;for(let y=0;y<18;y++)for(let q=0;q<32;q++)if(G.L.g[y][q]==='E')G.saida=[q*T+T/2,y*T+T/2];G.S=svSt041(G.L);G.lt=0;G.dl=0;G.rec=[];G.recT=0;G.best=svProg41().gh[G.L.id]||null;G.shown=pnow38();G.camOk=false;G.tent=1}
   /* cada tentativa começa do zero: relógio, serras e o fantasma do recorde andam juntos */
   function respawn(){G.S=svSt041(G.L);G.lt=0;G.rec=[];G.recT=0;G.acum=0;G.tent++;G.camOk=false}
-  function die(){G.deaths++;G.dl++;GX.som('jg_morte','error');GX.vibra?.(30);GX.hitstop(80);GX.emit('explosao',vx(G.S.x),vy(G.S.y),{col:'#ff6a84',amount:.7,size:.8});for(let i=0;i<14;i++)G.parts.push({x:G.S.x,y:G.S.y,vx:(Math.random()-.5)*420,vy:(Math.random()-.8)*420,t:0});G.flash=.15;C.fx?.shake(4,.15);respawn()}
+  function die(){G.deaths++;G.dl++;if(AR)AR.evento('morte');else GX.som('jg_morte','error');GX.vibra?.(30);GX.hitstop(80);GX.emit('explosao',vx(G.S.x),vy(G.S.y),{col:'#ff6a84',amount:.7,size:.8});for(let i=0;i<14;i++)G.parts.push({x:G.S.x,y:G.S.y,vx:(Math.random()-.5)*420,vy:(Math.random()-.8)*420,t:0});G.flash=.15;C.fx?.shake(4,.15);respawn()}
   function levelDone(){
     const L=G.L,t=G.lt,m=svMedal41(L,t);GX.som('jg_fase','mgWin');GX.emit('confete',vx(G.S.x),vy(G.S.y),{amount:.5,size:.8});C.fx?.burst(vx(G.S.x),vy(G.S.y),{n:24,kind:'star',col:[ch.c,'#fff'],sp:220,life:.7});
     let rec=false,first=false,newGold=false;const antes=svProg41().lv[L.id]?.t??null;
@@ -728,11 +728,12 @@ function vazio41(C){
     const falta=k=>t-L.medals[k],alvo=m==='ouro'?'':m==='prata'?`${falta(0).toFixed(1)} s para o ouro`:m==='bronze'?`${falta(1).toFixed(1)} s para a prata`:`${falta(2).toFixed(1)} s para o bronze`;
     G.res.push({n:L.n,t,m,d:G.dl,rec,first,newGold,antes,alvo});
     C.fx?.float(PL.W/2,EP?150:140,`${m?m[0].toUpperCase()+m.slice(1)+' · ':''}${t.toFixed(2)} s${rec&&antes?` · ${(antes-t).toFixed(2)} s mais rápido`:rec?'':''}`,{col:ch.c,size:22,life:1.6});
+    AR?.evento('saida');
     if(G.i<list.length-1){load(G.i+1);return}
     finishRun(true);
   }
   function finishRun(all){
-    if(G.fin)return;G.fin=true;
+    if(G.fin)return;G.fin=true;AR?.calar();if(all)AR?.evento('vence');
     if(all&&list.length>1){C.achieve?.('sv_cap');if(G.deaths===0)C.achieve?.('sv_zero')}
     const pts={ouro:8,prata:5,bronze:3,'':1};const mul=gdMul38(C.gd);
     let ob=G.res.reduce((a,r)=>a+pts[r.m],0)*mul+G.res.filter(r=>r.newGold).length*5+(G.capNew?30:0);
@@ -754,12 +755,12 @@ function vazio41(C){
     if(rows[0]&&rows[0]._n>0)rows[0].w=true;rows.forEach(r=>{delete r._n;delete r._t});
     C.finish({title:rows[0]?.w?`🧱 ${ch.n} · vitória de ${rows[0].n}`:`🧱 ${ch.n} · ninguém passou da 1ª fase`,rows,unit:'pts'})}
   function feito(ev){
-    const X=vx(G.S.x),Y=vy(G.S.y);
-    if(ev==='jump'||ev==='wall'){GX.som('jg_pulo','mgJump');GX.emit('poeira',X-(ev==='wall'?G.S.face*8:0),Y+(ev==='wall'?0:10),{col:art.lip,amount:.5,size:.7})}
-    else if(ev==='dash'){GX.som('jg_poder','activate');C.fx?.burst(X,Y,{n:10,col:[ch.c,'#fff'],sp:160,life:.35,size:2.4,grav:0})}
-    else if(ev==='spring'){fx5('activate');C.fx?.burst(X,Y+10,{n:10,col:'#ffd36b',sp:160,life:.4,ang:-Math.PI/2,spread:1})}
-    else if(ev==='crys'){GX.som('jg_pega','confirm');C.fx?.burst(X,Y,{n:12,kind:'star',col:['#8fe8ff','#fff'],sp:140,life:.4})}
-    else if(ev==='key'){fx5('coin20');GX.emit('coleta',X,Y);C.fx?.float(X,Y-30,`Chave ${countBits(G.S.keys)}/${G.L.nk}`,{col:'#ffd36b',size:20})}
+    const X=vx(G.S.x),Y=vy(G.S.y);AR?.evento(ev);
+    if(ev==='jump'||ev==='wall'){AR||GX.som('jg_pulo','mgJump');GX.emit('poeira',X-(ev==='wall'?G.S.face*8:0),Y+(ev==='wall'?0:10),{col:art.lip,amount:.5,size:.7})}
+    else if(ev==='dash'){AR||GX.som('jg_poder','activate');C.fx?.burst(X,Y,{n:10,col:[ch.c,'#fff'],sp:160,life:.35,size:2.4,grav:0})}
+    else if(ev==='spring'){AR||fx5('activate');C.fx?.burst(X,Y+10,{n:10,col:'#ffd36b',sp:160,life:.4,ang:-Math.PI/2,spread:1})}
+    else if(ev==='crys'){AR||GX.som('jg_pega','confirm');C.fx?.burst(X,Y,{n:12,kind:'star',col:['#8fe8ff','#fff'],sp:140,life:.4})}
+    else if(ev==='key'){AR||fx5('coin20');GX.emit('coleta',X,Y);C.fx?.float(X,Y-30,`Chave ${countBits(G.S.keys)}/${G.L.nk}`,{col:'#ffd36b',size:20})}
   }
   load(0);GX.skin({acc:ch.c});
   const K=G.keys,dirX=()=>((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),dirY=()=>((K.KeyS||K.ArrowDown)?1:0)-((K.KeyW||K.ArrowUp)?1:0);
@@ -775,7 +776,9 @@ function vazio41(C){
     left(u){if(C.host&&mesa){G.fins[u]=G.fins[u]||{n:0,t:0,s:0};C.players=C.players.filter(p=>p.u!==u);check()}},
     reward:()=>G.rw,
     next(){if(mesa||list.length>1||!G.res.length)return null;const l=list[0];if(l<ch.lv.length-1)return{opt:{lv:String(l+1)},label:`Próxima fase: ${ch.lv[l+1].n}`};if(c<4&&svOpenCap41(c+1))return{opt:{cap:String(c+1),lv:'all'},label:`Capítulo ${c+2}: ${SVCH41[c+1].n}`};return null},
+    end(){AR?.fim()},
     step(dt){
+      AR?.ambiente(!G.fin&&!MG.over);
       G.parts=G.parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1200*dt;return p.t<.7});G.flash=Math.max(0,G.flash-dt);
       if(mgNow()<C.t0||G.fin){if(G.fin&&mesa&&C.host&&!G.closed&&G.t>=G.limit){G.wt=(G.wt||0)+dt;if(G.wt>4){C.players.forEach(p=>{G.fins[p.u]=G.fins[p.u]||{n:Number(G.gh[p.u]?.i||0),t:G.t,s:Number(G.gh[p.u]?.i||0)*1000-G.t*10}});check()}}if(G.fin)G.t+=dt;return}
       G.t+=dt;
@@ -783,7 +786,7 @@ function vazio41(C){
       /* passo fixo: o mesmo pulo em qualquer aparelho */
       const inp=G.inp||(G.inp={});inp.dx=dirX();inp.dy=dirY();inp.hold=!!(K.Space||K.KeyK||(!G.L.dash&&(K.KeyW||K.ArrowUp)));
       G.acum=Math.min(.1,G.acum+dt);
-      while(G.acum>=PASSO&&!G.S.dead&&!G.S.done){G.acum-=PASSO;inp.jump=G.jq;inp.dash=G.dq;G.jq=false;G.dq=false;const ar=!G.S.ground,q=G.S.vy;svStep41(G.L,G.S,inp,PASSO);G.lt+=PASSO;if(ar&&G.S.ground&&q>260){G.sq=.14;GX.som('jg_pouso');GX.emit('poeira',vx(G.S.x),vy(G.S.y+10),{col:art.lip,amount:.35,size:.6})}if(G.S.ev)feito(G.S.ev)}
+      while(G.acum>=PASSO&&!G.S.dead&&!G.S.done){G.acum-=PASSO;inp.jump=G.jq;inp.dash=G.dq;G.jq=false;G.dq=false;const ar=!G.S.ground,q=G.S.vy;svStep41(G.L,G.S,inp,PASSO);G.lt+=PASSO;if(ar&&G.S.ground&&q>260){G.sq=.14;if(AR)AR.evento('pouso');else GX.som('jg_pouso');GX.emit('poeira',vx(G.S.x),vy(G.S.y+10),{col:art.lip,amount:.35,size:.6})}if(G.S.ev)feito(G.S.ev)}
       G.sq=Math.max(0,G.sq-dt);
       {const e=G.saida;if(e){const d=Math.round(Math.hypot(e[0]-G.S.x,e[1]-G.S.y)/T);if(G.perto==null||d<G.perto)G.perto=d}}
       if(G.S.dead){die();return}
