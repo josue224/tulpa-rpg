@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010233';
+  var VER='2027010235';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -98,6 +98,7 @@
     'js/games/defesa-arte.js',
     'js/games/volley-arte.js',
     'js/games/coleta-arte.js',
+    'js/games/poco-arte.js',
     'js/games/vigilia-sim.js',
     'js/games/vigilia.js',
     'js/60zzm-medalhas.js',
@@ -118,7 +119,7 @@
     sudoku:[f('54')],blast:[f('54')],
     doom:['js/games/estudio.js','js/games/doom-arte.js',f('55')],julgamento:['js/games/estudio.js','js/games/julgamento-arte.js',f('55')],
     rinha:['js/games/estudio.js','js/games/rinha-arte.js',f('56')],abismo:['js/games/estudio.js','js/games/abismo-arte.js',f('56')],
-    poco:[f('57')],clicker:[f('57')],
+    poco:['js/games/estudio.js','js/games/poco-arte.js',f('57')],clicker:[f('57')],
     volley:['js/games/estudio.js','js/games/volley-arte.js',f('58')],voo:['js/games/estudio.js','js/games/voo-arte.js',f('58')],
     salto:['js/games/estudio.js','js/games/astral-arte.js',f('59')],coleta:['js/games/estudio.js','js/games/coleta-arte.js',f('59')],
     eco:[f('60')],velha:[f('60')],

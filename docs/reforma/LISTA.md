@@ -38,7 +38,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 - ✅ **21. Defesa do Santuário** — 02/01/2027, versão 2027010231. Terreno, calçamento, enfeites e templo pintados para os quatro mapas (deitado e em pé) e sons próprios. Ondas, totens e rede iguais. Som não ouvido.
 - ✅ **22. Tulpa Volley** — 02/01/2027, versão 2027010232. Quatro quadras pintadas (praia, cais, Lua e forja), pisos, três bolas e sons próprios (toque, corte, apito, torcida, ambiente). Física, rede e bots iguais. Som não ouvido.
 - ✅ **23. Coleta de Essência** — 02/01/2027, versão 2027010233. Oficina alquímica pintada (normal e dourada) e sons próprios (coleta, Trinca, bomba, gelo, Colosso, ambiente). Queda, receitas e rede iguais. Som não ouvido.
-- ⬜ **24. Poço das Almas** — `js/57-arcade2-onda8.js`
+- ✅ **24. Poço das Almas** — 02/01/2027, versão 2027010235. Poço de pedra pintado (normal e febre), pinos de alma pintados e sons próprios (escala nos acertos seguidos, balde, portal, ambiente). Física e sementes iguais. Som não ouvido.
 
 ## 4. Ritmo
 
