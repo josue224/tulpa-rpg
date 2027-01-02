@@ -1,0 +1,8 @@
+/* Dados 3D (js/60zzz-dados3d.js): a bandeja é pintura própria, igual em toda estética. */
+.d3-mesa{display:block;width:100%;margin:var(--sp-2) 0;border-radius:var(--ae-rad,10px);pointer-events:none;
+  background:radial-gradient(ellipse at 50% 80%,#3a2c5a,#140e26 72%);box-shadow:inset 0 2px 12px rgba(0,0,0,.55)}
+/* os quadrados de texto entram quando o sólido para */
+.d3-on .die{transition:opacity .18s}
+.d3-on:not(.d3-pousou) .die{opacity:0}
+.d3-on:not(.d3-pousou) .bigresult{visibility:hidden}
+.d3-on .die{animation:none!important}
