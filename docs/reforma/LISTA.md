@@ -36,7 +36,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 - ✅ **19. DOOM: Colapso Mental** — 02/01/2027, versão 2027010229. Paredes, portas, chão e teto pintados para os quatro temas e sons próprios (armas, explosão, dor, porta, ambiente por tema). Mapa, inimigos e pontuação iguais. Som não ouvido.
 - ✅ **20. Corrida do Véu** — 02/01/2027, versão 2027010230. Terrenos pintados dos quatro circuitos, quatro enfeites pintados por circuito e sons próprios (derrapagem, batida, turbo, itens, ambiente). Pista, física e rede iguais. Som não ouvido.
 - ✅ **21. Defesa do Santuário** — 02/01/2027, versão 2027010231. Terreno, calçamento, enfeites e templo pintados para os quatro mapas (deitado e em pé) e sons próprios. Ondas, totens e rede iguais. Som não ouvido.
-- ⬜ **22. Tulpa Volley** — `js/58-arcade2-onda9.js`
+- ✅ **22. Tulpa Volley** — 02/01/2027, versão 2027010232. Quatro quadras pintadas (praia, cais, Lua e forja), pisos, três bolas e sons próprios (toque, corte, apito, torcida, ambiente). Física, rede e bots iguais. Som não ouvido.
 - ⬜ **23. Coleta de Essência** — `js/59-arcade2-onda10.js`
 - ⬜ **24. Poço das Almas** — `js/57-arcade2-onda8.js`
 

@@ -154,7 +154,7 @@ function volley54(C){
     if(!ok.length)return false;const[vx,vy]=fresh?pick12(ok):ok[0];b.vx=vx;b.vy=vy;return true}
   const sayK=k=>SAY12[k+'_'+diff]||SAY12[k];
   function point(t,why){
-    S.sc[t]++;GFX60.som('jg_bom','mgCoin');const spk=S.spike===t;S.spike=null;S.points.push(t);
+    S.sc[t]++;som('jg_bom','mgCoin');const spk=S.spike===t;S.spike=null;S.points.push(t);
     if(S.rally>S.maxRally)S.maxRally=S.rally;if(S.rally>=20&&me&&!multi)C.achieve?.('vb_rally');
     if(S.server===t&&S.touchesSinceServe===0&&ps.some(p=>p.team===t&&p===me)){S.st.ace++;C.achieve?.('vb_ace')}
     ps.forEach(p=>{if(p.team===t)p.en=Math.min(100,p.en+12)});
@@ -163,17 +163,17 @@ function volley54(C){
     if(won){S.sets[t]++;
       if(S.sets[t]>=NEED){S.end=true;finish(t);return}
       S.setN++;say(`Set para ${tname(t)}! Set ${S.setN}`);C.fx?.float(400,150,`SET ${S.setN}`,{col:'#ffd36b',size:40,life:1.6});S.sc=[0,0];place();serve(o2);return}
-    if(S.sc[t]===PTS-1&&S.sets[t]===NEED-1)setTimeout(()=>{C.fx?.float(400,150,'MATCH POINT!',{col:'#ff8fb1',size:36,life:1.4});GFX60.som('jg_aviso','activate')},500);
+    if(S.sc[t]===PTS-1&&S.sets[t]===NEED-1)setTimeout(()=>{C.fx?.float(400,150,'MATCH POINT!',{col:'#ff8fb1',size:36,life:1.4});som('jg_aviso','activate')},500);
     serve(t);const ai=ps.some(p=>p.ai&&p.team===t);
     C.say(spk&&ai?sayFmt(sayK('spike')):multi?(ai?sayFmt(sayK('aiPoint')):sayFmt(SAY12.multiPoint,{t:tname(t)})):sayFmt(t===1?sayK('aiPoint'):sayK('humanPoint')))}
-  function finish(t){const rows=ps.map(p=>({u:p.u,n:p.n,c:p.c,s:SETS>1?S.sets[p.team]:S.sc[p.team],w:p.team===t}));const won=me&&me.team===t;
+  function finish(t){const rows=ps.map(p=>({u:p.u,n:p.n,c:p.c,s:SETS>1?S.sets[p.team]:S.sc[p.team],w:p.team===t}));const won=me&&me.team===t;AR?.calar();AR?.evento('torcida');AR?.evento(won||multi?'vence':'derrota');
     let first=false;if(!multi)progPut38(pp=>{pp.vb=pp.vb||{};if(won){pp.vb.wins=(pp.vb.wins||0)+1;if(cup){if(cs+1>(pp.vb.cs||0))pp.vb.cs=Math.min(3,cs+1);if(cs===3){first=!pp.vb.cup;pp.vb.cup=(pp.vb.cup||0)+1;C.achieve?.('vb_copa')}}}if(S.maxRally>(pp.vb.best||0))pp.vb.best=S.maxRally});
     if(won&&!multi&&S.sc[1-t]===0&&SETS===1)C.achieve?.('vb_perfeito');
     const mul=gdMul38(diff||'medio');S.rw={ob:won?Math.round((multi?10:cup?(cs===3?40:10+cs*4):8+(PTS-7)*.8+(SETS-1)*4)*mul)+(first?20:0):3,why:[cup?`Copa ${cs+1}/4`:'',won?'vitória':'',S.maxRally>=10?`rali de ${S.maxRally}`:''].filter(Boolean).join(' · ')||'partida'};S.rw.xp=Math.round(S.rw.ob*.6);
     C.finish({title:(multi?'Vitória de '+tname(t):(t===1?`${tname(1)} venceu`:`Você venceu ${cup?cup.n:'o Perseus'}!`))+(SETS>1?` · sets ${S.sets[0]} × ${S.sets[1]}`:` · ${S.sc[0]} × ${S.sc[1]}`),rows,unit:SETS>1?'sets':'pts',
       html:`<ul class="r38-l"><li>🏐 Maior rali: <b>${S.maxRally}</b> toques</li><li>💥 Cortadas: <b>${S.st.spk}</b> · 🧱 Bloqueios: <b>${S.st.blk}</b></li><li>🤿 Mergulhos: <b>${S.st.dive}</b> · ✨ Poderes: <b>${S.st.pow}</b></li><li>🎯 Aces: <b>${S.st.ace}</b> · 🏟 ${esc(VBAR54[ar].n)}</li></ul>${cup&&won&&cs<3?`<p class="r38-hi">Próximo rival: ${esc(VBCUP54[cs+1].n)}.</p>`:''}`});
     if(!multi)C.say(t===1?sayFmt(sayK('aiWin')):sayFmt(sayK('humanWin')))}
-  function usePower(p){if(p.en<100)return;p.en=0;if(p===me)S.st.pow++;GFX60.som('jg_poder','activate');C.fx?.flash(p.team?'#ff8fb1':'#7fe3ff',.18);const b=S.b;
+  function usePower(p){if(p.en<100)return;p.en=0;if(p===me)S.st.pow++;som('jg_poder','activate');C.fx?.flash(p.team?'#ff8fb1':'#7fe3ff',.18);const b=S.b;
     if(p.el==='fe'){p.fireReady=1;C.fx?.float(p.x,p.y-60,'Cortada Solar!',{col:'#ffd36b',size:18})}
     else if(p.el==='nat'){S.roots[p.team]=7;C.fx?.float(p.x,p.y-60,'Muralha!',{col:'#7dffa8',size:18})}
     else if(p.el==='ine'){const mine=p.team?b.x>NX:b.x<NX;if(mine){p.x=clamp12(b.x-p.f*10,p.team?NX+6+R:R,p.team?W-R:NX-6-R);p.tp=(p.tp|0)+1;C.fx?.burst(p.x,p.y,{n:14,col:['#c58bff','#000'],sp:160,life:.4,size:3,grav:0})}else p.en=100}
@@ -185,10 +185,10 @@ function volley54(C){
     ps.forEach(p=>{if(p.rec>0)p.rec-=h;const I=p.ai?aiIn(p,h):p.in,sp=p.ai?SP*(AIP.sp||1):SP;const prevA=p.lastA,prevP=p.lastP;p.lastA=I.a;p.lastP=I.p;if(p.eyeAim>0)p.eyeAim-=h;
       if(I.p&&!prevP)usePower(p);
       const ground=p.y>=GY-R-.5;
-      if(I.a&&!prevA){if(ground&&p.dive<=0&&S.wait<=0){p.dive=.38;p.f=I.r?1:I.l?-1:p.f;if(p===me)S.st.dive++;GFX60.som('jg_impulso','mgJump')}else if(!ground){p.spk=.25;p.blk=Math.abs(p.x-NX)<70?.3:0}}
+      if(I.a&&!prevA){if(ground&&p.dive<=0&&S.wait<=0){p.dive=.38;p.f=I.r?1:I.l?-1:p.f;if(p===me)S.st.dive++;som('jg_impulso','mgJump')}else if(!ground){p.spk=.25;p.blk=Math.abs(p.x-NX)<70?.3:0}}
       p.spk=Math.max(0,p.spk-h);p.blk=Math.max(0,p.blk-h);
       if(p.dive>0){p.dive-=h;p.vx=p.f*SP*1.9}else{p.vx=(I.r-I.l)*sp;if(p.vx)p.f=p.vx>0?1:-1}
-      if(p.cd>0)p.cd-=h;if(I.j&&ground&&p.dive<=0){p.vy=JV;if(p.u===C.me)GFX60.som('jg_pulo','mgJump')}
+      if(p.cd>0)p.cd-=h;if(I.j&&ground&&p.dive<=0){p.vy=JV;if(p.u===C.me)som('jg_pulo','mgJump')}
       p.vy+=G*h;p.x+=p.vx*h;p.y+=p.vy*h;if(p.y>GY-R){p.y=GY-R;p.vy=0}p.x=clamp12(p.x,p.team?NX+6+R:R,p.team?W-R:NX-6-R)});
     if(S.wait>0){S.wait-=h;return}
     const b=S.b;b.vy+=GB*h;b.vx+=S.wind*h;b.x+=b.vx*h;b.y+=b.vy*h;
@@ -210,15 +210,15 @@ function volley54(C){
       b.vx=clamp12(vx,-VMAX,VMAX);b.vy=Math.max(-780,vy);S.hits++;S.spike=null;S.fire=null;S.lastHitter=p;
       const dir=p.team?-1:1;
       if(p.dive>0){b.vy=-560;b.vx=dir*120;p.dive=0;C.fx?.float(p.x,p.y-50,'MERGULHO!',{col:'#7fe3ff',size:16})}
-      else if(p.blk>0&&Math.abs(b.x-NX)<90&&b.y<NT){b.vx=dir*300;b.vy=60;p.blk=0;S.spike=p.team;if(!p.ai)S.st.blk++;if(p===me)C.achieve?.('vb_bloqueio');C.fx?.float(p.x,p.y-60,'BLOQUEIO!',{col:'#ffd36b',size:20});GFX60.som('bola','bb5')}
-      else if(p.spk>0&&b.y<NT+20&&Math.abs(b.x-NX)<260){const t=(Math.abs(NX-b.x)+BR+6)/520,vyM=(NT-BR-10-b.y-.5*GB*t*t)/t;b.vx=dir*520;b.vy=clamp12(Math.min(vyM-20,280),-200,320);p.spk=0;S.spike=p.team;if(!p.ai)S.st.spk++;C.fx?.shake(5,.2);C.fx?.float(p.x,p.y-60,'CORTADA!',{col:'#ff9b3d',size:20});GFX60.som('jg_golpe','bb6')}
+      else if(p.blk>0&&Math.abs(b.x-NX)<90&&b.y<NT){b.vx=dir*300;b.vy=60;p.blk=0;S.spike=p.team;if(!p.ai)S.st.blk++;if(p===me)C.achieve?.('vb_bloqueio');C.fx?.float(p.x,p.y-60,'BLOQUEIO!',{col:'#ffd36b',size:20});som('bola','bb5')}
+      else if(p.spk>0&&b.y<NT+20&&Math.abs(b.x-NX)<260){const t=(Math.abs(NX-b.x)+BR+6)/520,vyM=(NT-BR-10-b.y-.5*GB*t*t)/t;b.vx=dir*520;b.vy=clamp12(Math.min(vyM-20,280),-200,320);p.spk=0;S.spike=p.team;if(!p.ai)S.st.spk++;C.fx?.shake(5,.2);C.fx?.float(p.x,p.y-60,'CORTADA!',{col:'#ff9b3d',size:20});som('jg_golpe','bb6')}
       else if(p.ai&&aiHit(p,b))p.cd=.18;
       else if(p.eyeAim>0)aimHole(p,b,false);
       if(burned){b.vx*=.45;b.vy=Math.max(b.vy,-260);C.fx?.float(p.x,p.y-50,'Queimou!',{col:'#ff6b3d',size:16})}
       if(p.fireReady){p.fireReady=0;S.fire={t:p.team};b.vx=dir*Math.max(Math.abs(b.vx),480);C.fx?.flash('#ff9b3d',.2)}
       if(p.ghostReady){p.ghostReady=0;S.ghost=1.4}
       S.fresh=false;p.aiTx=null;break}
-    if(b.y+BR>=GY){const side2=b.x<NX?0:1;if(S.roots[side2]>0){S.roots[side2]=0;b.y=GY-BR-2;b.vy=-620;b.vx=side2?-160:160;C.fx?.float(b.x,GY-60,'Raízes!',{col:'#7dffa8',size:20});GFX60.som('ritual_natureza','bb4');return}
+    if(b.y+BR>=GY){const side2=b.x<NX?0:1;if(S.roots[side2]>0){S.roots[side2]=0;b.y=GY-BR-2;b.vy=-620;b.vx=side2?-160:160;C.fx?.float(b.x,GY-60,'Raízes!',{col:'#7dffa8',size:20});som('ritual_natureza','bb4');return}
       b.y=GY-BR;point(b.x<NX?1:0)}}
   function snap(){C.send('snap',{b:[S.b.x,S.b.y,S.b.vx,S.b.vy].map(v=>Math.round(v)),p:ps.map(p=>[p.u,Math.round(p.x),Math.round(p.y),p.f,Math.round(p.en),p.dive>0?1:0,p.tp|0]),sc:S.sc,ss:S.sets,w:S.wait>0?1:0,h:S.hits,tn:S.touch.n,tt:S.touch.t,r:S.roots.map(v=>v>0?1:0),g:S.ghost>0?1:0,fi:S.fire?S.fire.t:-1,wd:Math.round(S.wind)})}
   /* convidado: manda as teclas E a posição que ele mesmo calculou (o boneco responde na hora, sem esperar a ida e volta pelo servidor).
@@ -226,13 +226,13 @@ function volley54(C){
   function sendIn(){if(!me)return;if(C.host){me.in={...inp};return}sentAt=mgNow();sentX=me.x;sentY=me.y;C.send('in',{...inp,x:Math.round(me.x),y:Math.round(me.y),vy:Math.round(me.vy||0),tp:me.tp|0})}
   /* predição local do próprio boneco (as mesmas regras de movimento do phys) */
   function selfStep(p,h){const I=inp,prevA=p.lastA;p.lastA=I.a;const ground=p.y>=GY-R-.5;
-    if(I.a&&!prevA&&ground&&p.dive<=0&&!S.w){p.dive=.38;p.f=I.r?1:I.l?-1:p.f;GFX60.som('jg_impulso','mgJump')}
+    if(I.a&&!prevA&&ground&&p.dive<=0&&!S.w){p.dive=.38;p.f=I.r?1:I.l?-1:p.f;som('jg_impulso','mgJump')}
     if(p.dive>0){p.dive-=h;p.vx=p.f*SP*1.9}else{p.vx=(I.r-I.l)*SP;if(p.vx)p.f=p.vx>0?1:-1}
-    if(I.j&&ground&&p.dive<=0){p.vy=JV;GFX60.som('jg_pulo','mgJump')}
+    if(I.j&&ground&&p.dive<=0){p.vy=JV;som('jg_pulo','mgJump')}
     p.vy+=G*h;p.x+=p.vx*h;p.y+=p.vy*h;if(p.y>GY-R){p.y=GY-R;p.vy=0}p.x=clamp12(p.x,p.team?NX+6+R:R,p.team?W-R:NX-6-R)}
   let keepAt=0,sentAt=0,sentX=0,sentY=0,selfAcc=0;
   /* visual (GFX60): o motor é GX; G aqui é a gravidade */
-  const GX=window.GFX60,art=vbArt54(ar),T=(x,s,X,Y,o)=>GX.hud.text(x,s,X,Y,{al:'center',...o});
+  const GX=window.GFX60,AR=T3.volleyArte?.cria(ar)||null,art=AR?AR.veste(vbArt54(ar)):vbArt54(ar),som=(a,b)=>AR?AR.evento(a):GX.som(a,b),T=(x,s,X,Y,o)=>GX.hud.text(x,s,X,Y,{al:'center',...o});
   const ELC={fe:'#ffd36b',nat:'#7dffa8',ine:'#c58bff',ilu:'#7fe3ff',ver:'#ff8fb1'},ELI={fe:'sol',nat:'folha',ine:'espiral',ilu:'estrela',ver:'olho'};
   GX.skin({acc:art.TH.acc});
   /* efeitos lidos do estado já calculado (e da posição desenhada): nada volta para a física nem para a rede */
@@ -254,12 +254,13 @@ function volley54(C){
     next(){if(multi)return null;if(cup){const won=S.sets[0]>=NEED;if(won&&cs<3)return{opt:{m:'copa',cs:String(cs+1)},label:`Copa: ${VBCUP54[cs+1].n}`};if(!won)return{opt:{m:'copa',cs:String(cs)},label:'Tentar de novo'};return null}return{opt:{},label:'Revanche'}},
     key(code,down){const v=down?1:0;if(code==='KeyA'||code==='ArrowLeft')inp.l=v;else if(code==='KeyD'||code==='ArrowRight')inp.r=v;else if(code==='KeyW'||code==='ArrowUp'||code==='Space')inp.j=v;else if(code==='KeyS'||code==='ArrowDown'||code==='KeyK')inp.a=v;else if(code==='KeyE'||code==='KeyL')inp.p=v;else return;sendIn()},
     ptr(){},
-    step(dt){const now=mgNow();
+    end(){AR?.fim()},
+    step(dt){AR?.ambiente(!MG.over);const now=mgNow();
       if(!C.host&&me&&now>=C.t0&&!S.end){selfAcc+=dt;while(selfAcc>=1/120){selfStep(me,1/120);selfAcc-=1/120}me.dx=me.x;me.dy=me.y;
         /* enquanto se mexe, manda a posição ~20x/s; parado, só um "estou aqui" a cada 400 ms */
         const moved=Math.abs(me.x-sentX)>.5||Math.abs(me.y-sentY)>.5;if((moved&&now-sentAt>=50)||now-sentAt>400){keepAt=now;sendIn()}}
       else if(!C.host&&now-keepAt>400){keepAt=now;sendIn()}
-      if(S.hits>S.shown){S.shown=S.hits;GFX60.som('bola','mgBall');C.fx?.burst(S.b.x,S.b.y,{n:7,col:['#ffe07a','#fff'],sp:150,life:.35,size:2.4,grav:0})}
+      if(S.hits>S.shown){S.shown=S.hits;som('bola','mgBall');C.fx?.burst(S.b.x,S.b.y,{n:7,col:['#ffe07a','#fff'],sp:150,life:.35,size:2.4,grav:0})}
       if(C.host){if(now<C.t0||S.end)return;S.acc+=dt;while(S.acc>=1/120){phys(1/120);S.acc-=1/120;if(S.end)break}ps.forEach(p=>{p.dx=p.x;p.dy=p.y});if(C.net&&now-S.snapAt>=50){S.snapAt=now;snap()}}
       else{const k=Math.min(1,dt*14);ps.forEach(p=>{if(p.tx==null||p===me)return;p.dx+=(p.tx-p.dx)*k;p.dy+=(p.ty-p.dy)*k});const b=S.b;if(!S.w){b.vy+=GB*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}if(S.tb){b.x+=(S.tb[0]-b.x)*k;b.y+=(S.tb[1]-b.y)*k}}
       const m=me||ps[0],tq=S.touch.t===m.team?S.touch.n:0;C.hud(GX.chips([SETS>1?{icon:'bandeira',label:`set ${S.setN}`,value:`${S.sets[0]}×${S.sets[1]}`}:null,{icon:'trofeu',label:'placar',value:`${S.sc[0]} × ${S.sc[1]}`},{icon:'alvo',label:'toques',value:`${tq}/3`,tone:tq>=3?'warn':null},{icon:'raio',label:'energia',value:`${Math.floor(m.en)}%`},m.en>=100?{icon:ELI[m.el],label:'PODER (E)',value:VBEL54[m.el].n,tone:'ok'}:null,ar!=='normal'?{icon:'nuvem',label:VBAR54[ar].n}:null]))},
