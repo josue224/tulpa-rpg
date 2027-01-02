@@ -66,3 +66,4 @@ Supabase real e suas políticas (RLS), vários aparelhos, call e eco de verdade,
 `tokens.py`: não é teste. Põe um token `?v=` por arquivo; `--conferir` só verifica, `--unico X` volta ao token único.
 
 `python tests/onda27_vigilia.py` — Vigília das Formas: um robô vence as seis noites pela simulação e o jogo é exercitado em 1440 e 390 px (`--capturas`).
+`python tests/onda28_paredes.py` — paredes automáticas num mapa sintético: prévia, porta, aplicar, desfazer, sala automática e IA indisponível (1440 e 390 px).

@@ -178,6 +178,10 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - **Token de jogador nunca é duplicado.** Criatura/ficha do Mestre duplicada ganha **ficha própria** (`T3.bestia.cloneSheet`); NPC rápido ganha identidade própria e **reaproveita a foto** (`npc.ph`; o arquivo só é apagado quando ninguém usa). Itens no chão não são tokens e não se duplicam. Ctrl+C/V/X não são capturados em campo de texto nem com texto selecionado.
 - **Visão por sala** (`vision.mode:'room'`): o cômodo inteiro **mais** o cone do token pelas portas abertas (abertura e alcance do cone valem). Porta fechada ou barricada corta; o token colado nela olha do centro (`eye10`). Quem bloqueia a visão são paredes e portas: desenhe paredes nos limites das salas.
 
+### Paredes e portas automáticas (`js/60zzz-paredes-auto.js`, `css/79`)
+- No editor ✏ (só o Mestre): **🔍 Detectar paredes** (análise da imagem no aparelho: faixa de cor uniforme entre contornos escuros; porta = vão alinhado) abre uma prévia; nada é gravado antes de **Aplicar** (`geoSet10`, entra no Desfazer). **✨ Sala automática** contorna o cômodo clicado. Parede diagonal não é detectada.
+- **Revisar com IA** chama a Edge Function `perseus-paredes` (publicada em 02/01/2027; imagem do mapa vai ao Gemini; só remove linhas e troca parede/porta). Sem ela a prévia continua igual. Teste: `tests/onda28_paredes.py`.
+
 ### Visão de Mesa: palco, atalhos, NPC rápido e criaturas (`js/60ze`–`js/60zg`, `js/60w`)
 - O **mapa é o protagonista**: nada de faixa ou cartões de NPC acima dele. O que flutua sobre o mapa vive dentro de `#mapStage` (herda a tela cheia e o `inert` do Intervalo).
 - **Quem está falando:** `state.speaker` guarda só uma referência (tipo, id, nome, papel e a chave do retrato). **Imagem nunca vai para o estado:** `campaign_blobs` (`npcimg:`, ou `spk:<tipo>:<id>` publicado só quando o Mestre escolhe). Só o Mestre grava. Jogadores veem **só retrato e nome**: nota secreta, status e NPC não escolhido nunca aparecem.

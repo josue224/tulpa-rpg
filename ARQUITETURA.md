@@ -809,3 +809,4 @@ Relatório em `RELATORIO-RECONSTRUCAO-LAYOUT.md`. Estrutura no CSS de base (`css
 - `js/60zzz-portal-vivo.js` + `css/76`: capa animada (arte de `tools/site/arte.py` em `assets/site/`), selo por campanha e passagem.
 - `js/60zzz-dados3d.js` + `css/77`: envolve `tulpaRollFx` e desenha sólidos 3D que param no valor já sorteado.
 - `js/60zzz-papel.js` + `css/78`: borda de dano na ficha e abertura do dossiê na Bancada.
+- `js/60zzz-paredes-auto.js` + `css/79`: detecção de paredes e portas pela imagem, sala automática e revisão pela IA (`supabase/functions/perseus-paredes`); envolve `editRow10`, `tacTool10`, `editDown10`, `paintEditor10` e `editHint10`.
