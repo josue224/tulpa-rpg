@@ -298,7 +298,7 @@
       else{m.x+=vx*SPEED*dt;m.y+=vy*SPEED*dt}
       m.dir=Math.abs(vx)>Math.abs(vy)*.9?(vx<0?'left':'right'):(vy<0?'up':'down');
       const before=Math.floor(m.phase/Math.PI);m.phase+=dt*11;
-      if(!still()&&Math.floor(m.phase/Math.PI)!==before&&V.dust.length<40)for(let i=0;i<3;i++)V.dust.push({x:m.x+(Math.random()-.5)*34,y:m.y+(Math.random()-.5)*8,vx:-vx*30+(Math.random()-.5)*30,vy:-vy*14-Math.random()*22,t:0});
+      if(Math.floor(m.phase/Math.PI)!==before){try{T3.perseusVoz&&T3.perseusVoz.passo()}catch(e){}if(!still()&&V.dust.length<40)for(let i=0;i<3;i++)V.dust.push({x:m.x+(Math.random()-.5)*34,y:m.y+(Math.random()-.5)*8,vx:-vx*30+(Math.random()-.5)*30,vy:-vy*14-Math.random()*22,t:0});}
     }else m.phase+=dt*3;
     if(m.moving!==moving){m.moving=moving;V.net.now()}
     for(let i=V.dust.length-1;i>=0;i--){const p=V.dust[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>.5)V.dust.splice(i,1)}

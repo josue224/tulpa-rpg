@@ -132,7 +132,7 @@ const SPR={img:null,ok:false,cache:{}};
 function sprLoad(){if(SPR.img)return;const im=new Image();im.onload=()=>{SPR.ok=true;SPR.cache={}};im.src=PERSEUS_IMG;SPR.img=im}
 function spr(ci){
   if(!SPR.ok)return null;const k=String(ci);if(SPR.cache[k])return SPR.cache[k];
-  const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(SPR.img,0,0,S,S);
+  const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(SPR.img,0,0,S,S);
   const col=MG_COLORS[ci];
   if(col){
     x.globalCompositeOperation=col.gray?'saturation':'color';x.fillStyle=col.gray?'#808080':col.c;x.fillRect(0,0,S,S);

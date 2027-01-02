@@ -60,16 +60,51 @@
     if(SKINS.size>120)SKINS.clear();SKINS.set(key,out);
     return out;
   }
+  /* piscada: cobre o olho com o pelo logo abaixo e fecha a pálpebra */
+  const FECHA=new Set(['ciber','esqueleto','pirata']);
+  function blink(x,f,pose,eq){
+    const e=POSE[pose].eyes,img=IMG[pose];if(!e||!img||eq?.ac==='oculos'||FECHA.has(eq?.sk))return;
+    const h=POSE[pose].h,w=h*img.width/img.height,q=f.c.width/f.w;
+    e.forEach(([u,v])=>{const ex=(u-.5)*w,ey=(v-1)*h;
+      x.save();x.beginPath();x.ellipse(ex,ey,3.4,3.1,0,0,TAU);x.clip();
+      x.drawImage(f.c,(f.cx+ex-3.6)*q,(f.foot+ey+3.6)*q,7.2*q,6.4*q,ex-3.6,ey-3.2,7.2,6.4);x.restore();
+      x.strokeStyle='#0f0b1c';x.lineWidth=1.7;x.lineCap='round';x.beginPath();x.arc(ex,ey-1.6,3,.18*Math.PI,.82*Math.PI);x.stroke();
+    });
+  }
+  /* o corpo em cima e, andando, os dois pés levantando um de cada vez: abaixo do quadril cada
+     coluna encolhe um pouco, com passagem suave de um lado ao outro (sem recorte à mostra) */
+  function legs(x,f,s){
+    const left=-f.cx,top=-f.foot;
+    if(!s){x.drawImage(f.c,left,top,f.w,f.h);return}
+    const q=f.c.width/f.w,cut=f.foot-22,N=30,cw=f.w/N;
+    x.drawImage(f.c,0,0,f.c.width,(cut+1)*q,left,top,f.w,cut+1);
+    for(let i=0;i<N;i++){
+      const t=clamp((i*cw+cw/2-f.cx+9)/18,0,1),m=t*t*(3-2*t);
+      const up=6*(Math.max(0,s)*(1-m)+Math.max(0,-s)*m),rest=f.foot-cut;
+      x.drawImage(f.c,i*cw*q,cut*q,cw*q,rest*q,left+i*cw,top+cut,cw+.35,rest-up);
+      if(f.h>f.foot)x.drawImage(f.c,i*cw*q,f.foot*q,cw*q,(f.h-f.foot)*q,left+i*cw,top+f.foot-up,cw+.35,f.h-f.foot);
+    }
+  }
   /* desenha um Perseus com os pés em (px,py). a = {dir,moving,phase,eq} */
   function drawCat(x,px,py,a,still){
     const side=a.dir==='left'||a.dir==='right';
-    const f=frame(side?'lado':a.dir==='up'?'costas':'frente',a.eq);
-    const s=a.moving&&!still?Math.sin(a.phase):0,bob=Math.abs(s)*7,idle=!a.moving&&!still?Math.sin(a.phase*.35)*.012:0;
-    x.fillStyle='rgba(20,12,30,.28)';x.beginPath();x.ellipse(px,py,30-bob*.9,9-bob*.3,0,0,TAU);x.fill();
+    const pose=side?'lado':a.dir==='up'?'costas':'frente',f=frame(pose,a.eq);
+    const walk=a.moving&&!still,s=walk?Math.sin(a.phase):0,bob=Math.abs(s)*6;
+    const now=still?0:performance.now()/1000;
+    if(a.born==null)a.born=Math.random()*7;
+    const idle=!walk&&!still?Math.sin(now*2.3+a.born)*.016:0;
+    /* ao virar, um amassadinho que assenta sozinho */
+    if(a.was!==a.dir){if(a.was!=null&&!still)a.turned=now;a.was=a.dir}
+    const t=now-(a.turned||-9),turn=t<.22?Math.sin(t/.22*Math.PI)*.11:0;
+    x.fillStyle='rgba(20,12,30,.16)';x.beginPath();x.ellipse(px,py+1,36-bob,11-bob*.4,0,0,TAU);x.fill();
+    x.fillStyle='rgba(20,12,30,.24)';x.beginPath();x.ellipse(px,py,26-bob,7-bob*.3,0,0,TAU);x.fill();
     if(!f)return;
-    x.save();x.translate(px,py-bob);x.rotate(s*.075);
-    const sq=a.moving&&!still?(1-Math.abs(s))*.05:0;x.scale((a.dir==='right'?-1:1)*(1+sq),1-sq+idle);
-    x.drawImage(f.c,-f.cx,-f.foot,f.w,f.h);x.restore();
+    x.save();x.translate(px,py-bob);x.rotate(walk?(side?(a.dir==='right'?.045:-.045)+s*.03:s*.06):0);
+    const sq=walk?(1-Math.abs(s))*.055:0;
+    x.scale((a.dir==='right'?-1:1)*(1+sq+turn-idle*.6),1-sq-turn*.7+idle);
+    legs(x,f,s);
+    if(!still&&(now+a.born)%4.6<.13)blink(x,f,pose,a.eq);
+    x.restore();
   }
 
   /* ===================== caminho (A* numa grade) ===================== */

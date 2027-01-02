@@ -152,7 +152,7 @@ def publica(dono, outros):
 ROSTO_JS = r"""
 window.__r={
  /* há tinta escura do desenho original perto do ponto? (confere o mapeamento contra a arte) */
- escuro(im,x,y,r){const d=im.getContext('2d').getImageData(Math.round(x-r),Math.round(y-r),r*2+1,r*2+1).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>180&&d[i]+d[i+1]+d[i+2]<150)n++;return n},
+ escuro(im,x,y,r){const q=im.width/128,l=Math.round((r*2+1)*q),d=im.getContext('2d').getImageData(Math.round((x-r)*q),Math.round((y-r)*q),l,l).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>180&&d[i]+d[i+1]+d[i+2]<150)n++;return Math.round(n/(q*q))},
  /* pixels que a expressão muda, em coordenadas do canvas de 128 px do gato */
  muda(eq,mood){const im=petImg20(eq,-1),a=document.createElement('canvas'),b=document.createElement('canvas');
    [a,b].forEach((c,i)=>{c.width=c.height=128;const x=c.getContext('2d');x.translate(64,128);drawCat20(x,im,128,{mood:i?mood:'normal',eq,t:1})});
