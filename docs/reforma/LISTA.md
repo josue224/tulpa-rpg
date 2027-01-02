@@ -81,14 +81,14 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 
 ## 8. Casa de Apostas
 
-- ⬜ **52. Balcão e lobby** — `js/casino/lobby.js`
-- ⬜ **53. Crash** — `js/casino/crash.js`
-- ⬜ **54. Mines** — `js/casino/mines.js`
-- ⬜ **55. Plinko** — `js/casino/plinko.js`
-- ⬜ **56. Dice** — `js/casino/dice.js`
-- ⬜ **57. Keno** — `js/casino/keno.js`
-- ⬜ **58. Roleta** — `js/casino/roulette.js`
-- ⬜ **59. Hi-Lo** — `js/casino/hilo.js`
+- ✅ **52. Balcão e lobby** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **53. Crash** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **54. Mines** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **55. Plinko** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **56. Dice** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **57. Keno** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **58. Roleta** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
+- ✅ **59. Hi-Lo** — 02/01/2027, versão 2027010247. pano pintado por jogo e pedras próprias no Mines (tools/casino); só visual.
 
 ## 9. O resto do site (depois dos jogos, se o Mestre quiser)
 

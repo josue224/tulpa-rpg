@@ -5,6 +5,9 @@
    dice, keno, roulette, hilo) importado só quando escolhido, com
    mount(container, api) e unmount(). Nada aqui toca o escopo global.
    =================================================================== */
+/* panos e pedras pintados em tools/casino/arte.py (só visual) */
+const ARTE='f3eabbf19b';
+const pint=n=>'url("'+new URL('../../assets/casino/'+n+'.webp?a='+ARTE,import.meta.url).href+'")';
 const GAMES=[
   {id:'crash',name:'Crash · Sobrecarga',curto:'Sobrecarga',desc:'O valor sobe até colapsar. Retire antes.',felt:'#1b1c3d'},
   {id:'mines',name:'Mines · Campo de Interferência',curto:'Campo de Interferência',desc:'Abra casas seguras e fuja das minas.',felt:'#12363b'},
@@ -16,7 +19,7 @@ const GAMES=[
 ];
 /* desenho de cada cartão do lobby: o próprio jogo em miniatura, sobre o pano dele */
 const G='#ffd873',B='#f7f3e8';
-const ARTE={
+const MINI={
   crash:()=>'<path d="M8 88C70 84 112 66 150 20" fill="none" stroke="'+G+'" stroke-width="5" stroke-linecap="round"/><path d="M8 88C70 84 112 66 150 20V100H8z" fill="'+G+'" opacity=".16"/><circle cx="150" cy="20" r="7" fill="'+B+'"/><path d="M168 14l8-8M172 24h11M166 34l8 7" stroke="'+B+'" stroke-width="3" stroke-linecap="round"/>',
   mines:()=>[0,1,2,3,4,5,6,7].map(i=>{const x=36+(i%4)*32,y=18+(i>>2)*34;return'<rect x="'+x+'" y="'+y+'" width="28" height="28" rx="6" fill="#fff" opacity="'+(i===2||i===5?.0:.16)+'"/>'+(i===2?'<path d="M'+(x+14)+' '+(y+4)+'l10 10-10 11-10-11z" fill="#8ff0b2"/>':i===5?'<circle cx="'+(x+14)+'" cy="'+(y+15)+'" r="9" fill="#ff8f98"/><path d="M'+(x+14)+' '+(y+2)+'v26M'+(x+1)+' '+(y+15)+'h26" stroke="#ff8f98" stroke-width="3"/>':'')}).join(''),
   plinko:()=>{let o='';for(let r=0;r<5;r++)for(let k=0;k<r+3;k++)o+='<circle cx="'+(100+(k-(r+2)/2)*22)+'" cy="'+(16+r*15)+'" r="3" fill="'+B+'"/>';for(let i=0;i<6;i++)o+='<rect x="'+(35+i*22)+'" y="86" width="19" height="10" rx="3" fill="'+(i===0||i===5?'#ff9a5c':i===1||i===4?G:'#a89af2')+'"/>';return o+'<circle cx="111" cy="38" r="7" fill="'+G+'"/>'},
@@ -26,7 +29,7 @@ const ARTE={
   hilo:()=>'<g transform="rotate(-9 70 54)"><rect x="46" y="18" width="50" height="70" rx="7" fill="'+B+'"/><text x="71" y="62" text-anchor="middle" font-size="28" font-weight="600" fill="#b3142f">7</text></g><g transform="rotate(8 126 54)"><rect x="102" y="18" width="50" height="70" rx="7" fill="'+B+'"/><text x="127" y="62" text-anchor="middle" font-size="28" font-weight="600" fill="#1a1a24">K</text></g><path d="M172 58V34m-8 8l8-9 8 9" fill="none" stroke="'+G+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   pvp:()=>'<ellipse cx="100" cy="58" rx="62" ry="28" fill="#fff" opacity=".14"/><circle cx="100" cy="56" r="13" fill="'+G+'"/><circle cx="24" cy="46" r="12" fill="'+B+'"/><path d="M6 86c0-24 36-24 36 0z" fill="'+B+'"/><circle cx="176" cy="46" r="12" fill="'+B+'"/><path d="M158 86c0-24 36-24 36 0z" fill="'+B+'"/>'
 };
-const pano=(id,felt)=>{const s=h('span',{class:'ca-pano','aria-hidden':'true',style:{'--felt':felt}});s.innerHTML='<svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid meet">'+ARTE[id]()+'</svg>';return s};
+const pano=(id,felt)=>{const s=h('span',{class:'ca-pano','aria-hidden':'true',style:{'--felt':felt}});if(id!=='pvp')s.style.setProperty('--pint',pint(id));s.innerHTML='<svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid meet">'+MINI[id]()+'</svg>';return s};
 const CSS=`
 /* A casca (abas, controles, textos) segue a estética do site. Só a mesa de jogo (.ca-mesa) é cena:
    tem o pano próprio de cada jogo e textos claros fixos, em qualquer estética. */
@@ -35,6 +38,9 @@ const CSS=`
 .ca-mesa,.ca-pano{--ca-bg:#0d0d1c;--ca-bg2:rgba(255,255,255,.1);--ca-line:rgba(255,255,255,.24);--ca-txt:#f7f3e8;--ca-mut:#d9d5e2;--ca-gold:#ffd873;--ca-ok:#8ff0b2;--ca-bad:#ffb0b6;
   --text:#f7f3e8;--text-primary:#f7f3e8;--text-secondary:#d9d5e2;--text-muted:#d9d5e2;--head-text:#f7f3e8;--panel:#1b1c3d;--panel2:#2a2b52;--line:#6a6b92;--accent:#ffd873;--text-on-accent:#241a02;
   --success-text:#8ff0b2;--danger-text:#ffb0b6;--gold-text:#ffd873;background:var(--felt,#1b1c3d);color:#f7f3e8}
+.ca-stage .ca-mesa,.ca-card>.ca-pano{background-image:var(--pint,none);background-size:cover;background-position:center}
+.ca-root .ca-stage .cm-c[data-s=safe],.ca-root .ca-stage .cm-c[data-s=mine]{font-size:0;background-repeat:no-repeat;background-position:center;background-size:78%}
+.ca-root .ca-stage .cm-c[data-s=safe]{background-image:var(--cm-gema)}.ca-root .ca-stage .cm-c[data-s=mine]{background-image:var(--cm-mina)}
 .ca-mesa{border-radius:min(var(--ae-rad,12px),16px);padding:var(--sp-4);min-width:0;display:flex;flex-direction:column;gap:var(--sp-3)}
 .ca-root *{box-sizing:border-box}
 .ca-root button,.ca-root input,.ca-root select{font:inherit;color:inherit}
@@ -316,7 +322,7 @@ async function openGame(id,rs){
   try{mod=await import(new URL('./'+id+'.js?v='+encodeURIComponent(opts.ver||''),import.meta.url).href)}
   catch(e){console.warn('[casa] módulo',id,e);if(my===token){api.toast('Não deu para abrir esse jogo agora.');showLobby()}return}
   if(my!==token||!root)return;
-  const box=h('div',{class:'ca-stage',role:'region','aria-label':meta.name,style:{'--felt':meta.felt}});
+  const box=h('div',{class:'ca-stage',role:'region','aria-label':meta.name,style:{'--felt':meta.felt,'--pint':pint(id),'--cm-gema':pint('gema'),'--cm-mina':pint('bomba')}});
   const back=h('button',{type:'button',onclick:()=>goBack(),'aria-label':'Voltar aos jogos da Casa'},'← Jogos');
   const how=h('button',{type:'button',class:'ca-help','aria-label':'Como jogar '+meta.name,title:'Como jogar',onclick:()=>openHow(id)},'?');
   stage.replaceChildren(h('div',{class:'ca-gamehead'},back,h('h4',{text:meta.curto,title:meta.name}),how),box);

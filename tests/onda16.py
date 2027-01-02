@@ -23,6 +23,8 @@ def pagina(br, url, w=1440, h=900, mob=False):
     pg = br.page()
     pg.call('Emulation.setFocusEmulationEnabled', {'enabled': True})
     abrir_app(pg, url, 'player', w, h, mob)
+    # o padrão guarda só 250 downloads: com o limite estourado, o registro de js/casino/ sumia
+    pg.eval("performance.setResourceTimingBufferSize(3000)")
     # conta de laços: rAF e setInterval pendentes
     pg.eval("""(()=>{const R=new Set(),I=new Set(),r=window.requestAnimationFrame.bind(window),c=window.cancelAnimationFrame.bind(window),si=window.setInterval.bind(window),ci=window.clearInterval.bind(window);
       window.requestAnimationFrame=f=>{const id=r(t=>{R.delete(id);f(t)});R.add(id);return id};window.cancelAnimationFrame=id=>{R.delete(id);c(id)};
