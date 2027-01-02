@@ -896,6 +896,11 @@ function fuArt38(si){
     {paint:MID[si],speed:.2},
     {paint:G.paint.fog({col:acc,a:.12,from:.6}),speed:.4,drift:8},
   ]);
+  /* cenário pintado no lugar do céu e do plano distante; o plano do meio continua vivo */
+  const AR=window.T3?.fugaArte?.cria(si)||null;
+  const parP=AR&&G.parallax(`fu-p-${si}`,W,H,[{paint:MID[si],speed:.2},{paint:G.paint.fog({col:acc,a:.12,from:.6}),speed:.4,drift:8}]);
+  const fundo=(x,cam,t)=>{const im=AR?.longe();if(!im){par.draw(x,cam,0,t);return}
+    const o=-(((cam*.07)%W)+W)%W;x.drawImage(im,o,0,W,H);x.drawImage(im,o+W-.5,0,W,H);parP.draw(x,cam,0,t)};
   const tile=G.tile(A.tile,{a:A.a,b:A.b,seed:si+3}),tileB=G.tile(A.tile,{size:48,a:G.shade(A.a,.12),b:A.b,seed:si+11});
   const amb=G.ambient(A.amb,{W,H,n:22,col:A.ambc,seed:si+5});
   /* faixa de chão (e teto, espelhado) com sombra junto à borda */
@@ -915,7 +920,7 @@ function fuArt38(si){
   return{
     acc,tile,
     back(x,cam,pulse,t){
-      par.draw(x,cam,0,t);
+      fundo(x,cam,t);
       GX0(x,pulse);amb.draw(x,t,cam);
     },
     /* chão e teto ladrilhados; sp = velocidade (as barras acompanham a música) */

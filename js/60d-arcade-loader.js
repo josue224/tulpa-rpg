@@ -23,7 +23,7 @@
 
   /* Token ?v=...: o deste próprio script. Com um token por arquivo (tests/tokens.py), o mapa #tulpaTokens do
      index.html diz o de cada arquivo sem tag, e o que não estiver nele usa a versão do site (tulpa-build) */
-  var VER='2027010236';
+  var VER='2027010237';
   try{
     var cs=document.currentScript||document.querySelector('script[src*="60d-arcade-loader"]');
     if(cs&&cs.src){
@@ -100,6 +100,7 @@
     'js/games/coleta-arte.js',
     'js/games/poco-arte.js',
     'js/games/rhythm-arte.js',
+    'js/games/fuga-arte.js',
     'js/games/vigilia-sim.js',
     'js/games/vigilia.js',
     'js/60zzm-medalhas.js',
@@ -113,7 +114,7 @@
   /* jogo -> módulos além do núcleo, na ordem. Jogo que não está aqui já vem pronto no núcleo. */
   var GAME={
     /* instrumentos e partituras dos jogos de ritmo */
-    rhythm:['js/games/estudio.js','js/games/rhythm-arte.js','js/60zzz-banda.js'],fuga:['js/60zzz-banda.js'],
+    rhythm:['js/games/estudio.js','js/games/rhythm-arte.js','js/60zzz-banda.js'],fuga:['js/games/estudio.js','js/games/fuga-arte.js','js/60zzz-banda.js'],
     vazio:['js/games/estudio.js','js/games/vazio-arte.js',f('51')],runner:['js/games/estudio.js','js/games/corredor-arte.js',f('51')],
     corrida:['js/games/estudio.js','js/games/corrida-arte.js',f('52')],uno:[f('52')],
     santuario:['js/games/estudio.js','js/games/defesa-arte.js',f('53')],trono:[f('53')],

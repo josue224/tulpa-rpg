@@ -43,7 +43,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 ## 4. Ritmo
 
 - ✅ **25. Ritual Rhythm** — 02/01/2027, versão 2027010236. Cinco santuários pintados (um por Semana). A música sintetizada, as janelas e as notas continuam iguais.
-- ⬜ **26. Fuga Além do Véu** — `js/50-arcade2-onda1.js`
+- ✅ **26. Fuga Além do Véu** — 02/01/2027, versão 2027010237. Cenário distante pintado para as 6 fases e o Infinito, rolando em paralaxe. Música, mapa e física iguais.
 - ⬜ **27. Ritmo da Ressonância** — `js/games/ritmo.js`
 
 ## 5. Arenas
