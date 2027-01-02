@@ -182,6 +182,8 @@ Ao publicar, **nunca apague** `supabase/`, `.nojekyll` nem `tulpa-mapa-tatico.sq
 - No editor ✏ (só o Mestre): **🔍 Detectar paredes** (análise da imagem no aparelho: faixa de cor uniforme entre contornos escuros; porta = vão alinhado) abre uma prévia; nada é gravado antes de **Aplicar** (`geoSet10`, entra no Desfazer). **✨ Sala automática** contorna o cômodo clicado, inclusive ambientes abertos (corredor, recepção), sem escapar para fora do prédio; só vira parede o contorno que tem parede de verdade. Parede diagonal não é detectada.
 - **Revisar com IA** chama a Edge Function `perseus-paredes` (publicada em 02/01/2027; imagem do mapa vai ao Gemini; só remove linhas e troca parede/porta). Sem ela a prévia continua igual. Teste: `tests/onda28_paredes.py`.
 
+- **Traçado no editor** (`snap10`, `js/23`): ponta existente ganha; até 7° do eixo o trecho sai reto a partir do ponto anterior (mesmo fora da grade); **Shift** força reto, **Alt** desenha sem encaixe; **✥ Ajustar** arrasta uma ponta com tudo que está preso nela. O ímã é lembrado no aparelho (`tulpa_snap`).
+
 ### Visão de Mesa: palco, atalhos, NPC rápido e criaturas (`js/60ze`–`js/60zg`, `js/60w`)
 - O **mapa é o protagonista**: nada de faixa ou cartões de NPC acima dele. O que flutua sobre o mapa vive dentro de `#mapStage` (herda a tela cheia e o `inert` do Intervalo).
 - **Quem está falando:** `state.speaker` guarda só uma referência (tipo, id, nome, papel e a chave do retrato). **Imagem nunca vai para o estado:** `campaign_blobs` (`npcimg:`, ou `spk:<tipo>:<id>` publicado só quando o Mestre escolhe). Só o Mestre grava. Jogadores veem **só retrato e nome**: nota secreta, status e NPC não escolhido nunca aparecem.

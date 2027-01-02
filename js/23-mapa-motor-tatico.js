@@ -404,15 +404,45 @@ function distPoly10(x,y,pts){let d=Infinity;for(let i=0,j=pts.length-1;i<pts.len
 const smallestRoom10=rs=>rs.slice().sort((a,b)=>polyArea10(a.pts)-polyArea10(b.pts))[0]||null;
 
 /* ---------- editor do Mestre ---------- */
-function snap10(wx,wy,v){
-  const tol=12/v.s,geo=geo10();let best=null,bd=tol;
-  const tryp=(px,py)=>{const d=hyp10(px-wx,py-wy);if(d<bd){bd=d;best=[px,py]}};
+const RETO10=Math.tan(Math.PI*7/180);   /* até 7° do eixo, o traço sai reto */
+/* o: {from: ponto anterior, free: Alt (sem encaixe nenhum), straight: Shift (reto à força), skip: ponta que está sendo arrastada, near: vizinhas dela} */
+function snap10(wx,wy,v,o={}){
+  if(o.free)return[wx,wy];
+  const tol=(TAC10.snap?10:7)/v.s,geo=geo10(),f=o.from;let best=null,bd=tol,eixo=-1;
+  const tryp=(px,py)=>{if(o.skip&&hyp10(px-o.skip[0],py-o.skip[1])<.5)return;const d=hyp10(px-wx,py-wy);if(d<bd){bd=d;best=[px,py]}};
   geo.walls.forEach(w=>{tryp(w.a[0],w.a[1]);tryp(w.b[0],w.b[1])});
   geo.rooms.forEach(r=>r.pts.forEach(p=>tryp(p[0],p[1])));
   (TAC10.poly||[]).forEach(p=>tryp(p[0],p[1]));
-  if(best)return best;
-  if(TAC10.snap){const g=mapCfg7(),h=g.cell/2;return[g.ox+Math.round((wx-g.ox)/h)*h,g.oy+Math.round((wy-g.oy)/h)*h]}
-  return[wx,wy];
+  if(f){const dx=Math.abs(wx-f[0]),dy=Math.abs(wy-f[1]);if(o.straight)eixo=dx<dy?0:1;else if(dx<=dy*RETO10)eixo=0;else if(dy<=dx*RETO10)eixo=1}
+  /* ponta existente ganha (fecha o vão); com Shift, só se ela já estiver na linha */
+  if(best&&!(o.straight&&eixo>=0&&Math.abs(best[eixo]-f[eixo])>.5))return best;
+  let q=[wx,wy];
+  if(TAC10.snap){const g=mapCfg7(),h=g.cell/2;q=[g.ox+Math.round((wx-g.ox)/h)*h,g.oy+Math.round((wy-g.oy)/h)*h]}
+  if(eixo>=0){q[eixo]=f[eixo];if(best)q[1-eixo]=best[1-eixo]}
+  (o.near||[]).forEach(n=>{for(const i of[0,1])if(Math.abs((i?wy:wx)-n[i])<=tol)q[i]=n[i]});
+  return q;
+}
+const traco10=(m,from)=>({from,free:!!m.altKey,straight:!!m.shiftKey});
+/* ✥ Ajustar: arrasta uma ponta; tudo que está preso nela (paredes, portas e cômodos) vai junto */
+function adjustDown10(p){
+  const geo=geo10(),key=geoKey10();let from=null,bd=14/p.v.s;
+  const segs=[...geo.walls.map(w=>[w.a,w.b]),...geo.rooms.flatMap(r=>r.pts.map((a,i)=>[a,r.pts[(i+1)%r.pts.length]]))];
+  segs.forEach(s=>s.forEach(q=>{const d=hyp10(q[0]-p.wx,q[1]-p.wy);if(d<bd){bd=d;from=q}}));
+  if(!from){toast('Arraste a ponta de uma parede, porta ou cômodo.');return true}
+  const igual=q=>hyp10(q[0]-from[0],q[1]-from[1])<.5;
+  const near=segs.flatMap(([a,b])=>igual(a)&&!igual(b)?[b]:igual(b)&&!igual(a)?[a]:[]);
+  const adj=TAC10.adj={to:from,near,moved:false};
+  MAP7.drag={ext:{
+    move(q,e){if(!adj.moved&&hyp10(q.sx-p.sx,q.sy-p.sy)<4)return;adj.moved=true;adj.to=snap10(q.wx,q.wy,q.v,{free:!!e.altKey,skip:from,near});mapDraw7()},
+    up(){
+      TAC10.adj=null;if(!adj.moved||key!==geoKey10()||igual(adj.to))return;
+      const g=geo10(),troca=q=>igual(q)?adj.to.slice():q;
+      g.walls=g.walls.map(w=>({...w,a:troca(w.a),b:troca(w.b)})).filter(w=>hyp10(w.b[0]-w.a[0],w.b[1]-w.a[1])>=1);
+      g.rooms=g.rooms.map(r=>({...r,pts:r.pts.map(troca)}));geoSet10(g);
+    },
+    cancel(){TAC10.adj=null;mapDraw7()}
+  }};
+  mapDraw7();return true;
 }
 function nearWall10(wx,wy,v,onlyDoors,tolW){
   const tol=tolW||10/v.s;let best=null,bd=tol;
@@ -431,22 +461,23 @@ function polyClose10(){
 function editDown10(e,p){
   const v=p.v,m=TAC10.edit,geo=geo10();
   if(e.button===2)return true;/* o direito move o mapa; duplo clique esquerdo confirma (dblclick) */
+  if(m==='adjust')return adjustDown10(p);
   if(m==='wall'){
-    const [sx,sy]=snap10(p.wx,p.wy,v);
+    const [sx,sy]=snap10(p.wx,p.wy,v,traco10(e,TAC10.chain));
     if(TAC10.chain){const [lx,ly]=TAC10.chain;if(hyp10(sx-lx,sy-ly)*v.s<4)return true;geo.walls.push({id:'w'+rid(),a:[lx,ly],b:[sx,sy]});geoSet10(geo)}
     TAC10.chain=[sx,sy];mapDraw7();return true;
   }
   if(m==='door'){
     const w=TAC10.doorA?null:nearWall10(p.wx,p.wy,v,false);
     if(w){geo.walls=geo.walls.map(q=>q.id===w.id?(q.door?{id:q.id,a:q.a,b:q.b}:{...q,door:{open:false,locked:false}}):q);geoSet10(geo);toast(w.door?'Porta virou parede.':'Parede virou porta (fechada e destrancada).');return true}
-    const [sx,sy]=snap10(p.wx,p.wy,v);
+    const [sx,sy]=snap10(p.wx,p.wy,v,traco10(e,TAC10.doorA));
     if(!TAC10.doorA){TAC10.doorA=[sx,sy];mapDraw7();return true}
     const [ax,ay]=TAC10.doorA;TAC10.doorA=null;
     if(hyp10(sx-ax,sy-ay)*v.s<6){mapDraw7();return true}
     geo.walls.push({id:'w'+rid(),a:[ax,ay],b:[sx,sy],door:{open:false,locked:false}});geoSet10(geo);return true;
   }
   if(m==='room'){
-    const [sx,sy]=snap10(p.wx,p.wy,v);
+    const [sx,sy]=snap10(p.wx,p.wy,v,traco10(e,TAC10.poly?.[TAC10.poly.length-1]));
     if(!TAC10.poly)TAC10.poly=[];
     const f=TAC10.poly[0];
     if(f&&TAC10.poly.length>=3&&hyp10(sx-f[0],sy-f[1])*v.s<12){polyClose10();return true}
@@ -494,12 +525,17 @@ function editDown10(e,p){
 function paintEditor10(x,v,g,isM){
   if(!isM||MAP7.tool!=='edit')return;
   const h=TAC10.hover,m=TAC10.edit;
-  const sp=h?snap10(h.wx,h.wy,v):null;
+  const sp=h?snap10(h.wx,h.wy,v,traco10(h,m==='wall'?TAC10.chain:m==='door'?TAC10.doorA:m==='room'?TAC10.poly?.[TAC10.poly.length-1]:null)):null;
   x.save();
   if(m==='wall'&&TAC10.chain&&sp){const [ax,ay]=w2s7(v,...TAC10.chain),[bx,by]=w2s7(v,...sp);x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.setLineDash([6,5]);x.lineWidth=3;x.strokeStyle='rgba(255,140,90,.9)';x.stroke();x.setLineDash([])}
   if(m==='door'&&TAC10.doorA&&sp){const [ax,ay]=w2s7(v,...TAC10.doorA),[bx,by]=w2s7(v,...sp);x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.setLineDash([6,5]);x.lineWidth=4;x.strokeStyle='#d9a066';x.stroke();x.setLineDash([])}
   if(m==='room'&&TAC10.poly&&TAC10.poly.length){x.beginPath();path10(x,v,sp?[...TAC10.poly,sp]:TAC10.poly);x.fillStyle='rgba(160,160,255,.12)';x.fill();x.setLineDash([6,5]);x.lineWidth=2;x.strokeStyle='rgba(200,200,255,.95)';x.stroke();x.setLineDash([]);
     TAC10.poly.forEach((p,i)=>{const [px,py]=w2s7(v,p[0],p[1]);x.beginPath();x.arc(px,py,i?3.5:6,0,TAU10);x.fillStyle=i?'#dcdcff':'#fff';x.fill()})}
+  if(m==='adjust'){
+    const pt=(q,r,cor)=>{const [px,py]=w2s7(v,q[0],q[1]);x.beginPath();x.arc(px,py,r,0,TAU10);x.fillStyle=cor;x.fill();x.lineWidth=1.5;x.strokeStyle='#1a1410';x.stroke()};
+    const g2=geo10();g2.walls.forEach(w=>{pt(w.a,4.5,'#fff');pt(w.b,4.5,'#fff')});g2.rooms.forEach(r=>r.pts.forEach(q=>pt(q,3.5,'#dcdcff')));
+    const a=TAC10.adj;if(a&&a.moved){const [bx,by]=w2s7(v,...a.to);x.setLineDash([6,5]);x.lineWidth=3;x.strokeStyle='rgba(255,140,90,.95)';a.near.forEach(n=>{const [ax,ay]=w2s7(v,n[0],n[1]);x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke()});x.setLineDash([]);pt(a.to,7,'#ff8c5a')}
+  }
   if(m==='lamp'&&sp){const [px,py]=w2s7(v,...sp);x.beginPath();x.arc(px,py,10,0,TAU10);x.setLineDash([4,3]);x.lineWidth=2;x.strokeStyle='#ffd86b';x.stroke();x.setLineDash([])}
   if(m==='sw'&&h){const w=nearWall10(h.wx,h.wy,v,false,mapCfg7().cell*.8);if(w){const [qx,qy]=closestOnSeg10(h.wx,h.wy,w.a[0],w.a[1],w.b[0],w.b[1]),[px,py]=w2s7(v,qx,qy);x.beginPath();x.rect(px-9,py-9,18,18);x.setLineDash([4,3]);x.lineWidth=2;x.strokeStyle='#ffd86b';x.stroke();x.setLineDash([])}}
   if(sp&&(m==='wall'||m==='door'||m==='room')){const [px,py]=w2s7(v,...sp);x.beginPath();x.arc(px,py,6,0,TAU10);x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}
@@ -767,7 +803,7 @@ function actButton10(){
   put10(b,'textContent',near?(near.kind==='sw'?(swLamps10(geo10(),near.obj).some(lampBase10)?'💡 Apagar a luz':'💡 Acender a luz'):(near.obj.door.locked&&!isGM6()?'🔒 Tentar abrir':doorOpen10(near.obj)?'✋ Fechar porta':'✋ Abrir porta')):'✋ Interagir');
   if(h){const msg=TAC10.placing?'Clique no local do mapa onde o token deve aparecer (Esc cancela).':(isGM6()&&MAP7.tool==='edit')?editHint10():(!touch&&t&&canMove7(t)&&!TAC10.hintSeen?'WASD ou setas: andar · mouse ou Q/E: virar · Espaço ou toque em E: interagir · F: lanterna · Shift: correr':(t&&canMove7(t)&&geo10().dark&&hasLight10(charById(t.charId))&&!torchOn10(t)?'Está escuro: aperte F (ou o botão 🔦) para ligar a lanterna.':''));put10(h,'hidden',!msg);put10(h,'textContent',msg)}
 }
-function editHint10(){return{wall:'Parede: clique para marcar pontos; clique duplo (ou Enter) termina a linha. Segure o botão direito para mover o mapa.',door:'Porta: clique numa parede para torná-la porta, ou clique dois pontos para criar uma porta nova.',room:'Cômodo: clique os cantos; clique duplo (ou Enter, ou o primeiro ponto) confirma. Segure o botão direito para mover o mapa.',roomfog:'Névoa do cômodo: clique dentro de um cômodo para revelar ou recolocar a névoa.',rough:'Terreno difícil: clique dentro de um cômodo. Em combate, andar ali custa o dobro (9 m viram 4,5 m).',lamp:'Lâmpada: clique dentro de um cômodo para colocar; clique numa lâmpada para ligar ou apagar.',sw:'Interruptor: clique perto de uma parede do cômodo. Ele liga e apaga as lâmpadas daquele cômodo.',erase:'Apagar: clique numa parede, porta, lâmpada, interruptor ou dentro de um cômodo.'}[TAC10.edit]||''}
+function editHint10(){return{adjust:'Ajustar: arraste a ponta de uma parede, porta ou cômodo; o que está preso nela vai junto. Alt move livre, sem encaixe.',wall:'Parede: clique para marcar pontos; clique duplo (ou Enter) termina a linha. Perto de reto o traço endireita; Shift força reto e Alt desenha livre. Segure o botão direito para mover o mapa.',door:'Porta: clique numa parede para torná-la porta, ou clique dois pontos para criar uma porta nova.',room:'Cômodo: clique os cantos; clique duplo (ou Enter, ou o primeiro ponto) confirma. Segure o botão direito para mover o mapa.',roomfog:'Névoa do cômodo: clique dentro de um cômodo para revelar ou recolocar a névoa.',rough:'Terreno difícil: clique dentro de um cômodo. Em combate, andar ali custa o dobro (9 m viram 4,5 m).',lamp:'Lâmpada: clique dentro de um cômodo para colocar; clique numa lâmpada para ligar ou apagar.',sw:'Interruptor: clique perto de uma parede do cômodo. Ele liga e apaga as lâmpadas daquele cômodo.',erase:'Apagar: clique numa parede, porta, lâmpada, interruptor ou dentro de um cômodo.'}[TAC10.edit]||''}
 
 /* ---------- ponteiro: editor, laser, posicionar token, mirar ---------- */
 function tacDown10(e,p){
@@ -794,7 +830,7 @@ function tacDown10(e,p){
   return false;
 }
 function tacMove10(e,p){
-  TAC10.hover={wx:p.wx,wy:p.wy,sx:p.sx,sy:p.sy};
+  TAC10.hover={wx:p.wx,wy:p.wy,sx:p.sx,sy:p.sy,shiftKey:e.shiftKey,altKey:e.altKey};
   const isM=isGM6();
   if(isM&&(MAP7.drag?.kind==='laser'||(MOV10.laserKey&&!MAP7.drag))){laserAt10(p.wx,p.wy,'move');return true}
   if(MAP7.drag?.kind==='laser')return true;
@@ -818,7 +854,7 @@ function tacTools10(isM,b){
 }
 function editRow10(){
   const m=TAC10.edit,c=(id,l,on,cls='')=>`<button type="button" class="mt-chip ${on?'on':''} ${cls}" data-mt="e:${id}" aria-pressed="${on?'true':'false'}">${l}</button>`;
-  return`<div class="mt-row mt-edit">${c('wall','🧱 Parede',m==='wall')}${c('door','🚪 Porta',m==='door')}${c('room','▢ Cômodo',m==='room')}${c('roomfog','🌫 Névoa do cômodo',m==='roomfog')}${c('rough','🪨 Terreno difícil',m==='rough')}${c('lamp','🔆 Lâmpada',m==='lamp')}${c('sw','💡 Interruptor',m==='sw')}${c('erase','✂ Apagar',m==='erase')}<span class="mt-sep"></span>${c('snap','🧲 Ímã '+(TAC10.snap?'ligado':'desligado'),TAC10.snap)}${c('undo','⤺ Desfazer',false)}${c('allon','Ligar todas as luzes',false)}${c('alloff','Apagar todas as luzes',false)}${c('revealall','Revelar cômodos',false)}${c('hideall','Cobrir cômodos',false)}${c('clear','Apagar tudo',false,'danger')}${c('done','✓ Concluir',false)}</div>`;
+  return`<div class="mt-row mt-edit">${c('wall','🧱 Parede',m==='wall')}${c('door','🚪 Porta',m==='door')}${c('room','▢ Cômodo',m==='room')}${c('roomfog','🌫 Névoa do cômodo',m==='roomfog')}${c('rough','🪨 Terreno difícil',m==='rough')}${c('lamp','🔆 Lâmpada',m==='lamp')}${c('sw','💡 Interruptor',m==='sw')}${c('adjust','✥ Ajustar',m==='adjust')}${c('erase','✂ Apagar',m==='erase')}<span class="mt-sep"></span>${c('snap','🧲 Ímã '+(TAC10.snap?'ligado':'desligado'),TAC10.snap)}${c('undo','⤺ Desfazer',false)}${c('allon','Ligar todas as luzes',false)}${c('alloff','Apagar todas as luzes',false)}${c('revealall','Revelar cômodos',false)}${c('hideall','Cobrir cômodos',false)}${c('clear','Apagar tudo',false,'danger')}${c('done','✓ Concluir',false)}</div>`;
 }
 function tacTool10(id){
   const isM=isGM6();
@@ -831,8 +867,8 @@ function tacTool10(id){
   if(id==='dark'){const g=geo10();g.dark=!g.dark;geoSet10(g,{undo:false});toast(g.dark?'🌑 Ambiente escuro ligado: só a lanterna (ou o tato) revela o mapa.':'Ambiente claro: os cômodos revelados ficam visíveis.');return true}
   if(id.startsWith('e:')){
     const k=id.slice(2),g=geo10();
-    if(['wall','door','room','roomfog','rough','lamp','sw','erase'].includes(k)){if(TAC10.edit==='room'&&k!=='room'&&TAC10.poly)polyClose10();TAC10.edit=k;TAC10.chain=null;TAC10.doorA=null;if(k!=='room')TAC10.poly=null}
-    else if(k==='snap')TAC10.snap=!TAC10.snap;
+    if(['wall','door','room','roomfog','rough','lamp','sw','adjust','erase'].includes(k)){if(TAC10.edit==='room'&&k!=='room'&&TAC10.poly)polyClose10();TAC10.edit=k;TAC10.chain=null;TAC10.doorA=null;if(k!=='room')TAC10.poly=null}
+    else if(k==='snap'){TAC10.snap=!TAC10.snap;lsSet6('tulpa_snap',TAC10.snap)}
     else if(k==='undo')geoUndo10();
     else if(k==='allon'||k==='alloff'){const on=k==='allon',ids=g.lamps.map(l=>l.id);if(!ids.length)toast('Nenhuma lâmpada neste mapa.');else lampSet10(ids,on,'gm')}
     else if(k==='revealall'){g.rooms=g.rooms.map(r=>({...r,open:true}));geoSet10(g)}
@@ -916,7 +952,7 @@ onState6(()=>{
   TAC10.blkSig='';actButton10();mapTools7();
 });
 M6.hooks.leave.push(()=>{TAC10.disp={};TAC10.doorLive={};TAC10.undo=[];TAC10.chain=null;TAC10.poly=null;TAC10.placing=null;TAC10.lampLive={};TAC10.ltLive={};TAC10.fogA={};TAC10.flick=null;MOV10.id=null;MOV10.st=null;MOV10.keys.clear()});
-try{const f=lsGet6('tulpa_follow',null);if(f===false)TAC10.follow=false;TAC10.hintSeen=!!lsGet6('tulpa_tac_hint',0)}catch(e){}
+try{const f=lsGet6('tulpa_follow',null);if(f===false)TAC10.follow=false;TAC10.snap=lsGet6('tulpa_snap',true)!==false;TAC10.hintSeen=!!lsGet6('tulpa_tac_hint',0)}catch(e){}
 /* o inventário pode mudar fora do mapa (ganhou ou perdeu a lanterna): confere a barra e o botão de vez em quando */
 setInterval(()=>{try{if(MAP7.cv&&MAP7.cv.isConnected&&!document.hidden){mapTools7();actButton10()}}catch(e){}},1200);
 /* o tema mudou: redesenha o mapa com as cores novas */

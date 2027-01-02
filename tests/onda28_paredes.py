@@ -52,6 +52,22 @@ try:
           const igual=document.querySelector('.pa-n').textContent===n,livre=!document.querySelector('[data-pa=ai]').disabled;
           tacTool10('e:done');await new Promise(r=>setTimeout(r,200));return {igual,livre,fechou:!document.querySelector('#paredesAuto')}})()""")
         ok(r['igual'] and r['livre'] and r['fechou'], '%d: IA fora do ar não estraga a prévia e Concluir fecha o painel' % w, r)
+        r = pg.eval("""(()=>{MAP7.tool='edit';TAC10.edit='wall';TAC10.snap=true;TAC10.chain=null;geoSet10({walls:[],rooms:[]});
+          const v=mapView7(),c=mapCfg7(),x0=c.ox+c.cell*3.17,y0=c.oy+c.cell*2.31;
+          const clk=(wx,wy,m={})=>editDown10({button:0,...m},{wx,wy,v,sx:wx*v.s,sy:wy*v.s});
+          clk(x0,y0,{altKey:true});clk(x0+c.cell*.3,y0+c.cell*3);const reta=geo10().walls[0];
+          clk(x0+c.cell*2,y0+c.cell*5,{shiftKey:true});const forc=geo10().walls[1];
+          clk(x0+c.cell*3.37,y0+c.cell*6.13,{altKey:true});const livre=geo10().walls[2];
+          return {reta:[reta.a,reta.b],forc:[forc.a,forc.b],livre:livre.b,quer:[Math.round((x0+c.cell*3.37)*10)/10,Math.round((y0+c.cell*6.13)*10)/10]}})()""")
+        ok(r['reta'][0][0] == r['reta'][1][0], '%d: trecho quase reto sai reto a partir de ponto fora da grade' % w, r)
+        ok(r['forc'][0][0] == r['forc'][1][0] or r['forc'][0][1] == r['forc'][1][1], '%d: Shift força reto' % w, r)
+        ok(r['livre'] == r['quer'], '%d: Alt desenha sem encaixe' % w, r)
+        r = pg.eval("""(()=>{tacTool10('e:adjust');TAC10.chain=null;const v=mapView7(),g=geo10(),p=g.walls[0].b;
+          const ev=(wx,wy)=>({wx,wy,v,sx:wx*v.s,sy:wy*v.s});
+          editDown10({button:0},ev(p[0],p[1]));MAP7.drag.ext.move(ev(p[0]+80,p[1]+37),{altKey:true});MAP7.drag.ext.up();MAP7.drag=null;
+          const n=geo10();mapDraw7();const res={a:n.walls[0].b,b:n.walls[1].a,de:p};geoUndo10();res.volta=geo10().walls[0].b;return res})()""")
+        ok(r['a'] == r['b'] and abs(r['a'][0] - r['de'][0] - 80) < 1 and r['volta'] == r['de'], '%d: Ajustar move a ponta com o que está preso e o Desfazer volta' % w, r)
+        pg.frames(3)
         ok(not pg.errors, '%d: sem erro no console' % w, pg.errors[:5])
 finally:
     br.close()
