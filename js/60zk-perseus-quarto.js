@@ -274,13 +274,14 @@
   }
   const defaultWindow=x=>{x.fillStyle='#1b2a52';x.fillRect(300,40,120,96);el(x,380,72,12,12,'#fff6cf');el(x,386,68,11,11,'#1b2a52');x.strokeStyle='#7a4a3a';x.lineWidth=6;x.strokeRect(300,40,120,96);x.lineWidth=3;x.beginPath();x.moveTo(360,40);x.lineTo(360,136);x.moveTo(300,88);x.lineTo(420,88);x.stroke()};
   {const _bg=drawBg20;drawBg20=function(x,bg,W,H,t,lampOn){
-    if(BG7[bg]){x.save();BG7[bg](x,W,H,t||0);x.restore()}else _bg.apply(this,arguments);
+    const pintado=T3.quartoArte?.fundo(x,bg,t||0);
+    if(!pintado){if(BG7[bg]){x.save();BG7[bg](x,W,H,t||0);x.restore()}else _bg.apply(this,arguments)}
     const on=PS30.deco;if(!on)return;
     x.save();
     if(bg==='quarto'||!SHOP20.bg.items[bg]){
       const w=onList(on,'parede')[0],j=onList(on,'janela')[0];
       if(w)drawItem(x,w,t);
-      if(j)drawItem(x,j,t);else if(w)defaultWindow(x);
+      if(j)drawItem(x,j,t);else if(w&&!T3.quartoArte?.janela(x))defaultWindow(x);
     }
     drawFrames(x,PS30.photos);
     const r=onList(on,'tapete')[0];if(r)drawItem(x,r,t);
@@ -366,5 +367,5 @@
       if(PS20.tab==='deco'){petRender20();document.querySelector(`[data-mv30="${k}"]`)?.focus()}
     });
   };
-  T3.quarto={frames:FRAMES,cats:CAT7,drawItem,localPhoto,myPhotos,setPhoto,pickPhoto,backgrounds:Object.keys(BG7)};
+  T3.quarto={frames:FRAMES,cats:CAT7,drawItem,preview,localPhoto,myPhotos,setPhoto,pickPhoto,backgrounds:Object.keys(BG7)};
 })();

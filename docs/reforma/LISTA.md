@@ -18,7 +18,7 @@ Como trabalhar: [GUIA.md](GUIA.md). ⬜ falta · ✅ publicado (data, versão, o
 - ✅ **4. Salão Arcade: máquinas e interiores** — 02/01/2027, versão 2027010113. Gabinetes com volume em seis cores, telinha animada própria de cada jogo, carpete, parede com letreiro de neon e lâmpadas, balcão, máquina de refrigerante, jukebox, plantas, som ambiente e passos no carpete.
 - ✅ **5. Cassino e Dojo** — 02/01/2027, versão 2027010203. Cassino: carpete, cortinas, mesas com telinha do jogo, balcão com roleta, caça-níqueis, colunas; Dojo: tatame, painéis de papel, lampiões, bonsai, suporte de armas, quadro de faixas; ambiente e passos próprios.
 - ✅ **6. Padaria, Spa e Boutique** — 02/01/2027, versão 2027010205. Lojas por dentro com cenário pintado, ícones no lugar dos emojis, o Perseus comendo, tomando banho, dormindo e brincando a cada compra, sons e ambiente próprios.
-- ⬜ **7. Quarto do Perseus: móveis, paredes, janelas e cenários** — `js/33, js/60zk–zn`
+- ✅ **7. Quarto do Perseus: móveis, paredes, janelas e cenários** — 02/01/2027, versão 2027010206. cenários, móveis, plantas, tapetes, papéis de parede, taças e abajur pintados em 3D (tools/quarto), com fogo, pêndulo, velas, chuva, peixes e letreiro animados por cima.
 
 ## 3. Jogos de ação
 

@@ -368,6 +368,7 @@ function drawBg20(x,bg,W,H,t,lampOn){
   x.fillStyle='#8e3e64';x.beginPath();x.ellipse(CX20,H*.86,150,26,0,0,7);x.fill();x.strokeStyle='#d07aa8';x.lineWidth=2;x.beginPath();x.ellipse(CX20,H*.86,132,20,0,0,7);x.stroke();
 }
 function drawLamp20(x,on,t){
+  if(window.T3?.quartoArte?.abajur(x,on))return;
   const tx=420,ty=262;x.fillStyle='#4a2c1e';x.fillRect(tx-34,ty+38,68,10);x.fillRect(tx-28,ty+48,8,60);x.fillRect(tx+20,ty+48,8,60);
   if(on){const g=x.createRadialGradient(tx,ty+10,4,tx,ty+10,130);g.addColorStop(0,'rgba(255,214,120,.42)');g.addColorStop(1,'rgba(255,214,120,0)');x.fillStyle=g;x.fillRect(tx-140,ty-120,280,260)}
   x.fillStyle='#c9a35a';x.fillRect(tx-4,ty-6,8,44);x.fillStyle='#8a6a30';x.beginPath();x.ellipse(tx,ty+38,16,5,0,0,7);x.fill();
